@@ -345,6 +345,7 @@ async function saveDB(mutator){
       if(got.sha) body.sha = got.sha;
       var res = await fetch(apiUrl(), {method:'PUT', headers:ghHeaders(), body: JSON.stringify(body)});
       if(!res.ok) throw new Error('HTTP '+res.status);
+      DB = got.data;
       return result;
     }catch(e){
       lastErr = e;

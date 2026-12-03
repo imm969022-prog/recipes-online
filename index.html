@@ -226,13 +226,13 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
       <div class="fgroup"><input id="regName" placeholder="Имя аккаунта" maxlength="40" required></div>
       <div class="fgroup"><input id="regUser" placeholder="Юзернейм, например @username" maxlength="21" required>
         <div class="fieldhint">Латиница, цифры и _ — от 3 до 20 символов</div></div>
-      <div class="fgroup"><input id="regPhone" placeholder="Номер телефона" maxlength="20" required></div>
+      <div class="fgroup"><input id="regPhone" placeholder="введите, если хотите — любой, он не проверяется" maxlength="20"></div>
       <div class="fgroup"><input id="regPass" type="password" placeholder="Пароль" minlength="4" required></div>
       <div class="fgroup"><input id="regPass2" type="password" placeholder="Повторите пароль" required></div>
       <button class="btn primary" style="width:100%">Создать аккаунт</button>
     </form>
     <form id="logForm" class="hidden" onsubmit="return doLogin(event)">
-      <div class="fgroup"><input id="logPhone" placeholder="Номер телефона" required></div>
+      <div class="fgroup"><input id="logPhone" placeholder="Юзернейм или номер телефона" required></div>
       <div class="fgroup"><input id="logPass" type="password" placeholder="Пароль" required></div>
       <button class="btn primary" style="width:100%">Войти</button>
     </form>
@@ -529,7 +529,7 @@ async function doRegister(e){
   try{
     var fresh = await loadDB();
     var taken = Object.keys(fresh.data.users).some(function(k){ return k.toLowerCase() === uname; });
-    var phoneTaken = Object.keys(fresh.data.users).some(function(k){ return (fresh.data.users[k].phone||'') === phone; });
+    var phoneTaken = phone ? Object.keys(fresh.data.users).some(function(k){ return (fresh.data.users[k].phone||'') === phone; }) : false;
     if(taken){ authMsg('Этот юзернейм уже занят — придумайте другой или войдите', 'err'); return false; }
     if(phoneTaken){ authMsg('На этот номер уже зарегистрирован аккаунт — войдите на вкладке «Вход»', 'err'); return false; }
     await saveDB(function(data){
@@ -552,16 +552,17 @@ async function doRegister(e){
 async function doLogin(e){
   e.preventDefault();
   if(S.busy) return false;
-  var phone = document.getElementById('logPhone').value.trim();
+  var login = document.getElementById('logPhone').value.trim();
+  var loginU = login.replace(/^@+/,'').toLowerCase();
   var pass = document.getElementById('logPass').value;
   setBusy(true);
   try{
     if(!DB) DB = (await loadDB()).data;
     var found = null;
     Object.keys(DB.users).forEach(function(k){
-      if((DB.users[k].phone||'') === phone) found = k;
+      if(k === loginU || (DB.users[k].phone||'') === login) found = k;
     });
-    if(!found){ authMsg('Аккаунт с таким номером не найден — зарегистрируйтесь', 'err'); return false; }
+    if(!found){ authMsg('Аккаунт не найден — зарегистрируйтесь', 'err'); return false; }
     if(DB.users[found].ph !== pwHash(pass)){ authMsg('Неверный пароль', 'err'); return false; }
     S.me = found;
     try{ localStorage.setItem('ro_session', found); }catch(e){}
@@ -575,6 +576,8 @@ async function doLogin(e){
 function logout(){
   S.me = null;
   try{ localStorage.removeItem('ro_session'); }catch(e){}
+  if(window.__banTimer){ clearInterval(window.__banTimer); window.__banTimer = null; }
+  var bo = document.getElementById('banOverlay'); if(bo) bo.remove();
   showAuth();
 }
 function showApp(){
@@ -582,6 +585,8 @@ function showApp(){
   document.getElementById('setupScreen').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   renderUserchip();
+  modSetupNav();
+  modBanCheck();
 }
 function renderUserchip(){
   var u = userByUsername(S.me);
@@ -593,7 +598,9 @@ function renderUserchip(){
 
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
+  if(v === 'mod' && !modIsOwner()){ navTo('home'); return; }
   if(v === 'post') S.post = param;
+  modSetupNav();
   if(v === 'profile'){
     if(!param) param = S.me;
     S.profile = param;
@@ -612,6 +619,8 @@ function render(){
   else if(S.view === 'post') viewPost();
   else if(S.view === 'create') v.innerHTML = viewCreate();
   else if(S.view === 'profile') v.innerHTML = viewProfile();
+  else if(S.view === 'mod') v.innerHTML = viewMod();
+  modBanCheck();
 }
 
 /* ══════════ ГЛАВНАЯ ══════════ */
@@ -758,6 +767,17 @@ function deletePost(pid){
 
 /* ══════════ СОЗДАНИЕ РЕЦЕПТА ══════════ */
 function viewCreate(){
+  if(!modIsOwner() && DB.users[S.me]){
+    var m = modActive(DB.users[S.me],'mute');
+    if(m){
+      return '<div class="pagehead"><h2>Новый рецепт</h2></div>'
+        + '<div class="post-full" style="max-width:640px;text-align:center">'
+        + '<div style="font-size:40px">🔇</div>'
+        + '<h3 style="margin:8px 0">Вы в муте</h3>'
+        + '<div style="opacity:.85">Публикация рецептов недоступна до '+(m.until ? new Date(m.until).toLocaleString('ru-RU') : 'навсегда')+'</div>'
+        + '<div style="margin-top:6px">Причина: '+esc(m.reason||'—')+'</div></div>';
+    }
+  }
   var html = '<div class="pagehead"><h2>Новый рецепт</h2></div>';
   html += '<div class="post-full" style="max-width:640px">'
        + '<form onsubmit="return submitPost(event)">'
@@ -774,6 +794,10 @@ function viewCreate(){
 async function submitPost(e){
   e.preventDefault();
   if(S.busy) return false;
+  if(!modIsOwner() && DB.users[S.me] && modActive(DB.users[S.me],'mute')){
+    toast('Вы в муте — публикация рецептов недоступна');
+    return false;
+  }
   var title = document.getElementById('pTitle').value.trim();
   var cat = document.getElementById('pCat').value;
   var desc = document.getElementById('pDesc').value.trim();
@@ -824,6 +848,7 @@ function viewProfile(){
   html += '<div class="puser">@'+esc(uname)+'</div>';
   html += '<div class="pmeta">На «РецептыOnline» с '+timeStr(u.created)+' · Рецептов: '+posts.length+'</div>';
   if(mine) html += '<div class="pmeta" id="deviceInfo"></div>';
+  html += modPanelHTML(uname);
   html += '<div class="ratebox"><div class="avg">'+(avg ? avg.toFixed(1) : '—')+' ★</div><small>'+nr+' отзыв'+(nr===1?'':'ов')+' пользователей</small></div>';
 
   if(!mine){
@@ -1015,6 +1040,204 @@ async function saveReview(target, fromModal){
   }catch(e){ toast('Ошибка: ' + e.message); }
   finally{ setBusy(false); }
 }
+
+
+/* ══════════ МОДЕРАЦИЯ (владелец @recepty_vk) ══════════ */
+var MOD_OWNER = 'recepty_vk';
+var MOD_UNITS = [[1,'секунд'],[60,'минут'],[3600,'часов'],[86400,'дней'],[2592000,'месяцев'],[31536000,'лет']];
+function modIsOwner(){ return !!S.me && S.me.toLowerCase() === MOD_OWNER; }
+function modActive(u, type){
+  if(!u || !u[type]) return null;
+  var p = u[type];
+  if(p.until && p.until <= Date.now()) return null;
+  return p;
+}
+function modHuman(ms){
+  if(ms < 0) ms = 0;
+  var sec = Math.floor(ms/1000);
+  var d = Math.floor(sec/86400); sec -= d*86400;
+  var h = Math.floor(sec/3600); sec -= h*3600;
+  var m = Math.floor(sec/60); sec -= m*60;
+  var out = [];
+  if(d) out.push(d+' дн');
+  if(h) out.push(h+' ч');
+  if(m) out.push(m+' мин');
+  if(sec || !out.length) out.push(sec+' сек');
+  return out.join(' ');
+}
+function modUntilStr(p){ return p.until ? new Date(p.until).toLocaleString('ru-RU') : 'навсегда'; }
+function modSetupNav(){
+  var owner = modIsOwner();
+  ['topnav','bnav'].forEach(function(id){
+    var nav = document.getElementById(id);
+    if(!nav) return;
+    var btn = nav.querySelector('[data-nav="mod"]');
+    if(owner && !btn){
+      btn = document.createElement('button');
+      btn.setAttribute('data-nav','mod');
+      btn.onclick = function(){ navTo('mod'); };
+      if(id === 'topnav') btn.textContent = '🛡 Модерация';
+      else btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/></svg>Модерация';
+      nav.appendChild(btn);
+    } else if(!owner && btn){ btn.remove(); }
+  });
+}
+function modPanelHTML(uname){
+  if(!modIsOwner() || uname === S.me) return '';
+  var u = DB.users[uname] || {};
+  var b = modActive(u,'ban'), m = modActive(u,'mute');
+  var html = '<div class="pcard" style="border:2px solid #e53935"><h3 style="margin:0 0 8px">🛡 Модерация</h3>';
+  if(b) html += '<div style="font-size:13.5px;color:#e53935;margin:4px 0"><b>Бан</b> до '+modUntilStr(b)+'<br>Причина: '+esc(b.reason||'—')+'</div>';
+  if(m) html += '<div style="font-size:13.5px;color:#fb8c00;margin:4px 0"><b>Мут</b> до '+modUntilStr(m)+'<br>Причина: '+esc(m.reason||'—')+'</div>';
+  html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+    + (b ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'ban\')">Снять бан</button>'
+         : '<button class="btn danger small" onclick="modModal(\''+uname+'\',\'ban\')">Бан</button>')
+    + (m ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'mute\')">Снять мут</button>'
+         : '<button class="btn small" style="background:#fb8c00;color:#fff" onclick="modModal(\''+uname+'\',\'mute\')">Мут</button>')
+    + '<button class="btn danger small" onclick="deleteUserAcc(\''+uname+'\')">🗑 Удалить аккаунт</button>'
+    + '</div></div>';
+  return html;
+}
+function viewMod(){
+  var html = '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users).length+'</div></div>';
+  var names = Object.keys(DB.users).sort(function(a,b){
+    return (DB.users[b].created||'').localeCompare(DB.users[a].created||'');
+  });
+  html += '<div style="display:grid;gap:12px;max-width:760px;margin:0 auto 40px">';
+  names.forEach(function(uname){
+    var u = DB.users[uname];
+    if(!u) return;
+    var posts = DB.posts.filter(function(p){ return p.author === uname; }).length;
+    var b = modActive(u,'ban'), m = modActive(u,'mute');
+    var isSelf = uname === S.me;
+    html += '<div class="post-full" style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'
+      + avatarHTML(u,'')
+      + '<div style="flex:1;min-width:170px">'
+      + '<div style="font-weight:700">'+esc(u.name||uname)+'</div>'
+      + '<div style="opacity:.7;font-size:13.5px">@'+esc(uname)+'</div>'
+      + '<div style="font-size:13px;opacity:.7">Рецептов: '+posts+' · на сайте с '+timeStr(u.created)+'</div>'
+      + (b ? '<div style="margin-top:6px;font-size:13px;color:#e53935"><b>⛔ Бан</b> до '+modUntilStr(b)+' · '+esc(b.reason||'—')+'</div>' : '')
+      + (m ? '<div style="margin-top:6px;font-size:13px;color:#fb8c00"><b>🔇 Мут</b> до '+modUntilStr(m)+' · '+esc(m.reason||'—')+'</div>' : '')
+      + '</div>'
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
+      + '<button class="btn outline small" onclick="navTo(\'profile\',\''+uname+'\')">Профиль</button>';
+    if(!isSelf){
+      html += (b ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'ban\')">Снять бан</button>'
+                 : '<button class="btn danger small" onclick="modModal(\''+uname+'\',\'ban\')">Бан</button>')
+           + (m ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'mute\')">Снять мут</button>'
+                : '<button class="btn small" style="background:#fb8c00;color:#fff" onclick="modModal(\''+uname+'\',\'mute\')">Мут</button>')
+           + '<button class="btn danger small" onclick="deleteUserAcc(\''+uname+'\')">🗑 Удалить</button>';
+    } else {
+      html += '<span style="background:#43a047;color:#fff;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700">Владелец</span>';
+    }
+    html += '</div></div>';
+  });
+  html += '</div>';
+  return html;
+}
+function modModal(uname, type){
+  if(!modIsOwner()){ toast('Нет доступа'); return; }
+  var isBan = type === 'ban';
+  var opts = '';
+  MOD_UNITS.forEach(function(x){ opts += '<option value="'+x[0]+'">'+x[1]+'</option>'; });
+  document.getElementById('modalCard').innerHTML =
+    '<h3>'+(isBan?'⛔ Бан':'🔇 Мут')+' @'+esc(uname)+'</h3>'
+    + '<input id="modReason" maxlength="200" placeholder="Причина (обязательно)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;box-sizing:border-box">'
+    + '<div style="display:flex;gap:8px">'
+    + '<input id="modNum" type="number" min="1" step="1" value="1" style="width:110px;padding:10px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box">'
+    + '<select id="modUnit" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:10px">'+opts+'</select></div>'
+    + '<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">'
+    + '<button class="btn outline" onclick="closeModal()">Отмена</button>'
+    + '<button class="btn primary" onclick="applyMod(\''+uname+'\',\''+type+'\')">Применить</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function applyMod(uname, type){
+  if(!modIsOwner()) return;
+  if(uname === S.me){ toast('Нельзя наказать владельца'); return; }
+  var reason = (document.getElementById('modReason')||{}).value || '';
+  reason = reason.trim();
+  var num = parseInt((document.getElementById('modNum')||{}).value, 10);
+  var unit = parseInt((document.getElementById('modUnit')||{}).value, 10);
+  if(!reason){ toast('Укажите причину'); return; }
+  if(!num || num < 1){ toast('Укажите срок'); return; }
+  var until = Date.now() + num*unit*1000;
+  try{
+    await saveDB(function(data){
+      if(!data.users[uname]) return;
+      data.users[uname][type] = { reason: reason, until: until, at: Date.now(), by: S.me };
+    });
+    closeModal();
+    toast((type==='ban' ? 'Пользователь забанен' : 'Пользователь в муте') + ': @'+uname);
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+async function removeMod(uname, type){
+  if(!modIsOwner()) return;
+  try{
+    await saveDB(function(data){
+      if(data.users[uname]) delete data.users[uname][type];
+    });
+    toast(type==='ban' ? 'Бан снят' : 'Мут снят');
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+async function deleteUserAcc(uname){
+  if(!modIsOwner()) return;
+  if(uname === S.me){ toast('Нельзя удалить свой аккаунт'); return; }
+  if(!DB.users[uname]){ toast('Аккаунт не найден'); return; }
+  if(!confirm('Удалить аккаунт @'+uname+' вместе со всеми его рецептами и отзывами? Это действие необратимо.')) return;
+  try{
+    await saveDB(function(data){
+      delete data.users[uname];
+      delete data.reviews[uname];
+      data.posts = (data.posts||[]).filter(function(p){ return p.author !== uname; });
+      Object.keys(data.reviews||{}).forEach(function(k){
+        data.reviews[k] = (data.reviews[k]||[]).filter(function(r){ return r.from !== uname; });
+      });
+      (data.posts||[]).forEach(function(p){
+        if(p.likes){
+          p.likes.up = (p.likes.up||[]).filter(function(x){ return x !== uname; });
+          p.likes.down = (p.likes.down||[]).filter(function(x){ return x !== uname; });
+        }
+      });
+    });
+    closeModal();
+    toast('Аккаунт @'+uname+' удалён');
+    navTo('mod');
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+function modBanCheck(){
+  var old = document.getElementById('banOverlay');
+  var u = S.me ? DB.users[S.me] : null;
+  var b = modActive(u, 'ban');
+  if(!b){
+    if(old) old.remove();
+    if(window.__banTimer){ clearInterval(window.__banTimer); window.__banTimer = null; }
+    return;
+  }
+  if(old) old.remove();
+  var d = document.createElement('div');
+  d.id = 'banOverlay';
+  d.style.cssText = 'position:fixed;inset:0;background:#141a17;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML = '<div style="max-width:420px;width:100%;background:#1e2621;border:2px solid #e53935;border-radius:18px;padding:28px;color:#fff;text-align:center">'
+    + '<div style="font-size:44px">⛔</div>'
+    + '<h2 style="margin:10px 0 6px">Аккаунт заблокирован</h2>'
+    + '<div style="opacity:.85;font-size:14.5px;line-height:1.6">Причина: <b>'+esc(b.reason||'не указана')+'</b><br>До: '+modUntilStr(b)+'</div>'
+    + '<div id="banLeft" style="margin-top:10px;font-size:15px;color:#ffb4a9;font-weight:600"></div>'
+    + '<button class="btn danger" style="margin-top:18px" onclick="logout()">Выйти из аккаунта</button></div>';
+  document.body.appendChild(d);
+  clearInterval(window.__banTimer);
+  window.__banTimer = setInterval(function(){
+    var bb = modActive(DB.users[S.me], 'ban');
+    if(!bb){ modBanCheck(); return; }
+    var el = document.getElementById('banLeft');
+    if(el && bb.until) el.textContent = 'Осталось: ' + modHuman(bb.until - Date.now());
+  }, 1000);
+}
+setInterval(function(){
+  if(!S.me) return;
+  loadDB().then(function(g){ DB = g.data; modBanCheck(); }).catch(function(){});
+}, 30000);
 
 /* ══════════ ОВЕРЛЕЙ ДОСТИЖЕНИЙ ══════════ */
 function showNextAch(){

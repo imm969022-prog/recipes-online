@@ -201,6 +201,22 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
   .grid{grid-template-columns:1fr}
   .auth-card{padding:20px}
 }
+
+.vbadge{display:inline-block;color:#fff;background:#1d9bf0;border-radius:50%;width:15px;height:15px;line-height:15px;font-size:10px;text-align:center;vertical-align:2px;margin-left:3px;font-weight:700}
+.navbadge{display:inline-block;background:#e53935;color:#fff;border-radius:9px;min-width:17px;height:17px;line-height:17px;font-size:11px;font-weight:700;text-align:center;padding:0 4px;margin-left:5px;vertical-align:1px}
+.msgwrap{max-width:760px;margin:0 auto 40px}
+.chatbox{display:flex;flex-direction:column;gap:10px;max-height:56vh;overflow-y:auto;padding:6px 4px}
+.msg{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14.5px;word-break:break-word}
+.msg.me{align-self:flex-end;background:#2e7d32;color:#fff}
+.msg.them{align-self:flex-start;background:#fff;border:1px solid #e3e8e4;color:#222}
+.msg .mtime{font-size:11px;opacity:.65;margin-top:3px}
+.msg .mquote{border-left:3px solid rgba(255,255,255,.55);padding-left:7px;margin-bottom:5px;font-size:12.5px;opacity:.85}
+.msg.them .mquote{border-left-color:#a5c8b1}
+.msg img{max-width:100%;border-radius:10px;margin-top:5px;display:block}
+.mreplybtn{background:none;border:none;color:#4d8a63;cursor:pointer;font-size:12px;padding:2px 6px}
+.callrow{display:flex;gap:8px;justify-content:center;margin-top:14px}
+#callOverlay{position:fixed;inset:0;background:rgba(10,18,12,.94);z-index:99998;display:flex;align-items:center;justify-content:center;color:#fff}
+
 </style>
 </head>
 <body>
@@ -341,8 +357,51 @@ function b64encode(str){
   }
   return btoa(bin);
 }
+/* ══════════ ВЕРИФИКАЦИЯ / МИГРАЦИЯ ══════════ */
+function dbMigrate(d){
+  d.chats = d.chats || {};
+  d.msgpun = d.msgpun || {};
+  d.restrict = d.restrict || {};
+  d.calls = d.calls || {};
+  for(var k in d.users){
+    var u = d.users[k];
+    if(!u.ring) u.ring = 'std';
+  }
+}
+function verBadge(un){
+  return un === MOD_OWNER ? '<span class="vbadge" title="Официальный аккаунт">✔</span>' : '';
+}
+function verName(u, un){
+  var n = u && u.name ? u.name : (un || '?');
+  return esc(n) + verBadge(un);
+}
+/* ══════════ СООБЩЕНИЯ: УТИЛИТЫ ══════════ */
+function chatKey(a, b){
+  return a < b ? a + '|' + b : b + '|' + a;
+}
+function getChat(d, key){
+  if(!d.chats[key]) d.chats[key] = { users:[], msgs:[], read:{} };
+  return d.chats[key];
+}
+function msgPunActive(un, type){
+  var u = DB.users[un];
+  if(!u || !u['msg_'+type]) return null;
+  var p = u['msg_'+type];
+  if(p.until && p.until <= Date.now()) return null;
+  return p;
+}
+function sysNotify(to, text){
+  if(!to || !DB.users[to]) return;
+  var key = chatKey(MOD_OWNER, to);
+  var ch = getChat(DB, key);
+  if(ch.users.indexOf(MOD_OWNER) < 0) ch.users.push(MOD_OWNER);
+  if(ch.users.indexOf(to) < 0) ch.users.push(to);
+  ch.msgs.push({ id:'m'+Date.now()+Math.floor(Math.random()*999), from:MOD_OWNER, sys:true, text:text, created:new Date().toISOString() });
+  ch.read[to] = 0;
+}
+
 function emptyDB(){
-  return {users:{}, posts:[], reviews:{}, meta:{created:new Date().toISOString()}};
+  return {users:{}, posts:[], reviews:{}, chats:{}, msgpun:{}, restrict:{}, calls:{}, meta:{created:new Date().toISOString()}};
 }
 async function loadDB(){
   var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:ghHeaders(), cache:'no-store'});
@@ -501,6 +560,7 @@ async function init(){
   if(!CONFIG.owner || CONFIG.owner.indexOf('ВАШ_ЛОГИН') !== -1 || !CONFIG.repo){ showSetup(); return; }
   try{
     DB = (await loadDB()).data;
+  dbMigrate(DB);
   }catch(e){
     showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + e.message);
     return;
@@ -627,6 +687,10 @@ function renderUserchip(){
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
   if(v === 'mod' && !modIsOwner()){ navTo('home'); return; }
+  if(v === 'chat'){
+    if(!S.me || !DB.users[param]){ navTo('home'); return; }
+    S.chat = param; v = 'chat';
+  }
   if(v === 'post') S.post = param;
   modSetupNav();
   if(v === 'profile'){
@@ -648,6 +712,8 @@ function render(){
   else if(S.view === 'create') v.innerHTML = viewCreate();
   else if(S.view === 'profile') v.innerHTML = viewProfile();
   else if(S.view === 'mod') v.innerHTML = viewMod();
+  else if(S.view === 'msgr') v.innerHTML = viewMsgr();
+  else if(S.view === 'chat') viewChat();
   modBanCheck();
 }
 
@@ -694,7 +760,7 @@ function viewHome(){
         ? '<img class="thumb" src="'+p.photo+'" alt="">'
         : '<div class="thumb empty">🥗</div>';
       html += '<div class="card-body"><span class="chip">'+esc(p.category||'—')+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p></div>';
-      html += '<div class="card-foot">'+avatarHTML(a,'sm')+'<span>@'+esc(p.author)+'</span><span style="margin-left:auto">'+timeStr(p.created)+'</span></div>';
+      html += '<div class="card-foot">'+avatarHTML(a,'sm')+'<span>@'+esc(p.author)+verBadge(p.author)+'</span><span style="margin-left:auto">'+timeStr(p.created)+'</span></div>';
       html += '</div>';
     });
     html += '</div>';
@@ -719,7 +785,7 @@ function viewPost(){
   html += '<h1>'+esc(p.title)+'</h1>';
   html += '<div class="author-row" onclick="navTo(\'profile\',\''+esc(p.author)+'\')">'
        + avatarHTML(a,'')
-       + '<div><div class="an">'+esc(a ? a.name : 'Гость')+'</div><div class="au">@'+esc(p.author)+' · '+timeStr(p.created)+'</div></div>'
+       + '<div><div class="an">'+esc(a ? a.name : 'Гость')+verBadge(p.author)+'</div><div class="au">@'+esc(p.author)+' · '+timeStr(p.created)+'</div></div>'
        + '<div class="astars">'+starsHTML(avg)+'<small>('+nr+')</small></div>'
        + '</div>';
   if(S.me && S.me !== p.author){
@@ -755,18 +821,35 @@ function viewPost(){
   if(!CM.length){
     html += '<p style="color:#6b7a70;font-size:13.5px;margin:6px 0 0">Пока никто не прокомментировал. Будьте первым!</p>';
   }
+  CM.forEach(function(c, ci){ c.__i = ci; });
   CM.slice().reverse().forEach(function(c){
     var cu = DB.users[c.user];
+    var canDel = S.me && (S.me === c.user || modIsOwner());
+    var q = '';
+    if(c.replyTo != null){
+      var pc = CM[c.replyTo];
+      if(pc){
+        var pu = DB.users[pc.user];
+        q = '<div class="mquote">↩ '+(pu ? esc(pu.name) : esc(pc.user))+': '+esc((pc.text||'фото').slice(0,80))+'</div>';
+      }
+    }
     html += '<div class="cmt">'+avatarHTML(cu,'sm')
-         + '<div class="cbody"><div class="chead"><span class="cwho" onclick="navTo(\'profile\',\''+esc(c.user)+'\')">'+esc(cu ? cu.name : c.user)+'</span>'
+         + '<div class="cbody"><div class="chead"><span class="cwho" onclick="navTo(\'profile\',\''+esc(c.user)+'\')">'+esc(cu ? cu.name : c.user)+verBadge(c.user)+'</span>'
          + '<span class="ctime">'+timeStr(c.created)+'</span></div>'
+         + q
          + (c.text ? '<div class="ctext">'+esc(c.text)+'</div>' : '')
-         + (c.img ? '<img class="cimg" src="'+c.img+'" alt="">' : '')
-         + '</div></div>';
+         + (c.img ? '<img class="cimg" src="'+c.img+'" alt="">' : '');
+    if(S.me){
+      html += '<div style="margin-top:4px"><button class="mreplybtn" onclick="cReply('+c.__i+')">↩ Ответить</button>';
+      if(canDel) html += ' <button class="mreplybtn" style="color:#e53935" onclick="delCommentModal('+c.__i+')">🗑 Удалить</button>';
+      html += '</div>';
+    }
+    html += '</div></div>';
   });
   if(S.me){
     html += '<div class="cadd">'
          + '<textarea id="cText" maxlength="500" placeholder="Ваш комментарий... (можно с фото)"></textarea>'
+         + '<div id="cReplyHint" class="like-hint"></div>'
          + '<div class="crow">'
          + '<button class="btn outline small" onclick="document.getElementById(\'cImg\').click()">📷 Фото</button>'
          + '<span id="cImgName" class="like-hint"></span>'
@@ -817,17 +900,20 @@ function cImgPicked(inp){
 }
 function addComment(pid){
   if(!S.me){ toast('Войдите, чтобы оставить комментарий'); return; }
+  if(S.me !== MOD_OWNER && msgPunActive(S.me, 'ban')){ toast('Вам запрещено комментировать'); return; }
   var box = document.getElementById('cText');
   var t = box ? (box.value || '').trim() : '';
   if(!t && !S._cimg){ toast('Напишите текст или прикрепите фото'); return; }
   var img = S._cimg;
+  var rto = (S._cimgPost === S.post && S._creply != null) ? S._creply : null;
   S._cimg = null;
   saveDB(function(data){
     var post = data.posts.find(function(x){ return x.id === pid; });
     if(!post) return;
     post.comments = post.comments || [];
-    post.comments.push({user:S.me, text:t, img:img, created:new Date().toISOString()});
+    post.comments.push({user:S.me, text:t, img:img, replyTo:rto, created:new Date().toISOString()});
   }).then(function(){
+    S._creply = null;
     render();
     toast('Комментарий добавлен 💬');
   }).catch(function(e){
@@ -835,12 +921,74 @@ function addComment(pid){
     toast('Не удалось отправить: ' + e.message);
   });
 }
+function cReply(idx){
+  S._creply = idx;
+  S._cimgPost = S.post;
+  var p = DB.posts.find(function(x){ return x.id === S.post; });
+  if(!p || !p.comments || !p.comments[idx]) return;
+  var c = p.comments[idx], cu = DB.users[c.user];
+  var el = document.getElementById('cReplyHint');
+  if(el) el.innerHTML = '↩ Ответ '+(cu ? esc(cu.name) : esc(c.user))+' <button class="mreplybtn" onclick="cCancelReply()">✕</button>';
+  var box = document.getElementById('cText');
+  if(box) box.focus();
+}
+function cCancelReply(){
+  S._creply = null;
+  var el = document.getElementById('cReplyHint');
+  if(el) el.innerHTML = '';
+}
+function delCommentModal(idx){
+  var p = DB.posts.find(function(x){ return x.id === S.post; });
+  if(!p || !p.comments || !p.comments[idx]) return;
+  var c = p.comments[idx];
+  if(S.me !== c.user && !modIsOwner()){ toast('Нет прав'); return; }
+  var own = S.me === c.user;
+  if(own && !modIsOwner()){
+    if(!confirm('Удалить ваш комментарий?')) return;
+    doDeleteComment(p.id, idx, null);
+    return;
+  }
+  if(S.me !== c.user && !confirm('Удалить комментарий @'+c.user+'?')) return;
+  document.getElementById('modalCard').innerHTML =
+    '<h3>🗑 Удаление комментария</h3>'
+    + '<input id="dcReason" maxlength="200" placeholder="Причина (показана автору)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box">'
+    + '<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">'
+    + '<button class="btn outline" onclick="closeModal()">Отмена</button>'
+    + '<button class="btn danger" onclick="doDeleteComment(\''+p.id+'\','+idx+')">Удалить</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function doDeleteComment(pid, idx, reasonOpt){
+  var reason = reasonOpt != null ? reasonOpt : ((document.getElementById('dcReason')||{}).value || '').trim();
+  var author = null, preview = '';
+  await saveDB(function(data){
+    var post = data.posts.find(function(x){ return x.id === pid; });
+    if(!post || !post.comments || !post.comments[idx]) return;
+    author = post.comments[idx].user;
+    preview = (post.comments[idx].text || 'фото').slice(0,60);
+    post.comments.splice(idx, 1);
+  });
+  if(author && S.me !== author && reason) sysNotify(author, 'Ваш комментарий («'+preview+'…») удалён модератором. Причина: '+reason);
+  closeModal();
+  toast('Комментарий удалён');
+  render();
+}
 
 function deletePost(pid){
   if(!S.me){ return; }
   var p = DB.posts.find(function(x){ return x.id === pid; });
   if(!p){ return; }
-  if(p.author !== S.me){ toast('Удалять можно только свои рецепты'); return; }
+  if(p.author !== S.me){
+    if(!modIsOwner()){ toast('Удалять можно только свои рецепты'); return; }
+    if(!confirm('Удалить рецепт @'+p.author+' «'+(p.title||'')+'»?')) return;
+    document.getElementById('modalCard').innerHTML =
+      '<h3>🗑 Удаление рецепта</h3><div style="opacity:.75;font-size:14px;margin-bottom:8px">Автору придёт уведомление в сообщения.</div>'
+      + '<input id="dpReason" maxlength="200" placeholder="Причина (обязательно)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box">'
+      + '<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">'
+      + '<button class="btn outline" onclick="closeModal()">Отмена</button>'
+      + '<button class="btn danger" onclick="doDeletePost(\''+pid+'\')">Удалить</button></div>';
+    document.getElementById('modal').classList.remove('hidden');
+    return;
+  }
   var ok = confirm('Удалить рецепт «' + (p.title || '') + '»? Это действие необратимо.');
   if(!ok){ return; }
   saveDB(function(data){
@@ -854,6 +1002,24 @@ function deletePost(pid){
   }).catch(function(e){
     toast('Не удалось удалить: ' + e.message);
   });
+}
+async function doDeletePost(pid){
+  if(!modIsOwner()) return;
+  var reason = ((document.getElementById('dpReason')||{}).value || '').trim();
+  if(!reason){ toast('Укажите причину'); return; }
+  var author = null, title = '';
+  await saveDB(function(data){
+    var idx = data.posts.findIndex(function(x){ return x.id === pid; });
+    if(idx < 0) return;
+    if(data.posts[idx].author === MOD_OWNER) return;
+    author = data.posts[idx].author;
+    title = data.posts[idx].title || '';
+    data.posts.splice(idx, 1);
+  });
+  if(author && reason) sysNotify(author, 'Ваш рецепт «'+title+'» удалён модератором. Причина: '+reason);
+  closeModal();
+  toast('Рецепт удалён');
+  navTo('home');
 }
 
 /* ══════════ СОЗДАНИЕ РЕЦЕПТА ══════════ */
@@ -936,7 +1102,7 @@ function viewProfile(){
   html += '<div class="pcard center">';
   html += '<div style="display:flex;justify-content:center">'+avatarHTML(u,'lg')+'</div>';
   html += '<div class="pname">'+esc(u.name)+'</div>';
-  html += '<div class="puser">@'+esc(uname)+'</div>';
+  html += '<div class="puser">@'+esc(uname)+verBadge(uname)+'</div>';
   html += '<div class="pmeta">На «РецептыOnline» с '+timeStr(u.created)+' · Рецептов: '+posts.length+'</div>';
   if(mine) html += '<div class="pmeta" id="deviceInfo"></div>';
   html += modPanelHTML(uname);
@@ -978,6 +1144,11 @@ function viewProfile(){
          + '<input type="file" id="edAvatar" accept="image/*" class="filepick" onchange="previewAvatar(this)">'
          + '</div></div>'
          + '<div class="editline"><label>О себе</label><textarea id="edAbout" maxlength="1500" placeholder="Расскажите о себе, что любите готовить...">'+esc(u.about||'')+'</textarea></div>'
+         + '<div class="editline"><label>Рингтон звонка</label><select id="edRing">'
+         + '<option value="std"'+(u.ring==='std'?' selected':'')+'>Стандартный</option>'
+         + '<option value="calm"'+(u.ring==='calm'?' selected':'')+'>Спокойный</option>'
+         + '<option value="beep"'+(u.ring==='beep'?' selected':'')+'>Короткий</option>'
+         + '</select></div>'
          + '<button class="btn primary" onclick="saveProfile()">Сохранить профиль</button>'
          + '</div>';
   } else if(u.about){
@@ -1072,6 +1243,8 @@ async function saveProfile(){
       var u = data.users[S.me];
       u.name = name;
       u.about = about.trim();
+      var rsel = document.getElementById('edRing');
+      if(rsel) u.ring = rsel.value;
       if(avatarTmp) u.avatar = avatarTmp;
       markAch(data, S.me);
     });
@@ -1162,6 +1335,21 @@ function modSetupNav(){
   ['topnav','bnav'].forEach(function(id){
     var nav = document.getElementById(id);
     if(!nav) return;
+    var mb = nav.querySelector('[data-nav="msgr"]');
+    if(S.me && !mb){
+      mb = document.createElement('button');
+      mb.setAttribute('data-nav','msgr');
+      mb.onclick = function(){ navTo('msgr'); };
+      if(id === 'topnav') mb.innerHTML = '💬 Сообщения<span class="navbadge hidden" id="msgrBadgeTop"></span>';
+      else mb.innerHTML = '💬<span class="navbadge hidden" id="msgrBadgeBot"></span>';
+      nav.appendChild(mb);
+    } else if(!S.me && mb){ mb.remove(); }
+  });
+  msgRefreshBadge();
+
+  ['topnav','bnav'].forEach(function(id){
+    var nav = document.getElementById(id);
+    if(!nav) return;
     var btn = nav.querySelector('[data-nav="mod"]');
     if(owner && !btn){
       btn = document.createElement('button');
@@ -1205,7 +1393,7 @@ function viewMod(){
       + avatarHTML(u,'')
       + '<div style="flex:1;min-width:170px">'
       + '<div style="font-weight:700">'+esc(u.name||uname)+'</div>'
-      + '<div style="opacity:.7;font-size:13.5px">@'+esc(uname)+'</div>'
+      + '<div style="opacity:.7;font-size:13.5px">@'+esc(uname)+verBadge(uname)+'</div>'
       + '<div style="font-size:13px;opacity:.7">Рецептов: '+posts+' · на сайте с '+timeStr(u.created)+'</div>'
       + (b ? '<div style="margin-top:6px;font-size:13px;color:#e53935"><b>⛔ Бан</b> до '+modUntilStr(b)+' · '+esc(b.reason||'—')+'</div>' : '')
       + (m ? '<div style="margin-top:6px;font-size:13px;color:#fb8c00"><b>🔇 Мут</b> до '+modUntilStr(m)+' · '+esc(m.reason||'—')+'</div>' : '')
@@ -1224,6 +1412,7 @@ function viewMod(){
     html += '</div></div>';
   });
   html += '</div>';
+  html += msgModSection();
   return html;
 }
 function modModal(uname, type){
@@ -1359,6 +1548,604 @@ function showNextAch(){
 
 /* ══════════ СТАРТ ══════════ */
 init();
+
+/* ══════════ МЕССЕНДЖЕР ══════════ */
+function unreadTotal(){
+  var n = 0;
+  for(var key in DB.chats){
+    var ch = DB.chats[key];
+    if(ch.users.indexOf(S.me) < 0 || !ch.msgs || !ch.msgs.length) continue;
+    var last = ch.msgs[ch.msgs.length-1];
+    if(last.from === S.me) continue;
+    var ts = Date.parse(last.created) || 0;
+    if((ch.read[S.me]||0) < ts) n++;
+  }
+  return n;
+}
+function msgRefreshBadge(){
+  if(!S.me) return;
+  var n = unreadTotal();
+  ['msgrBadgeTop','msgrBadgeBot'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    if(n > 0){ el.textContent = n; el.classList.remove('hidden'); }
+    else el.classList.add('hidden');
+  });
+}
+function msgBanOverlay(){
+  var b = msgPunActive(S.me, 'mban');
+  if(!b) return '';
+  return '<div class="post-full" style="text-align:center;border:2px solid #e53935">'
+    + '<div style="font-size:40px">🔇</div>'
+    + '<h2>Доступ к сообщениям закрыт</h2>'
+    + '<div style="opacity:.85">Причина: <b>'+esc(b.reason||'не указана')+'</b></div>'
+    + '<div style="opacity:.75;margin-top:4px">До: '+modUntilStr(b)+' · осталось '+modHuman(b.until-Date.now())+'</div>'
+    + '</div>';
+}
+function viewMsgr(){
+  if(!S.me) return '';
+  var ban = msgBanOverlay();
+  var html = '<div class="msgwrap"><div class="pagehead"><h2>💬 Сообщения</h2><div style="opacity:.7;font-size:14px">Личные переписки. Поиск — по юзернейму.</div></div>';
+  html += ban;
+  if(!ban){
+    html += '<input id="mSearch" class="search-inp" placeholder="Поиск по юзернейму, напр. boss2" oninput="msgrRenderList()" style="width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:12px;margin-bottom:12px;box-sizing:border-box">';
+    html += '<div id="msgrList"></div>';
+  }
+  html += '</div>';
+  setTimeout(msgrRenderList, 0);
+  setTimeout(msgRefreshBadge, 0);
+  return html;
+}
+function msgrRenderList(){
+  var el = document.getElementById('msgrList');
+  if(!el) return;
+  var q = ((document.getElementById('mSearch')||{}).value || '').trim().toLowerCase().replace('@','');
+  var html = '<h3 style="color:#2e7d32">Ваши переписки</h3>';
+  var keys = Object.keys(DB.chats).filter(function(k){ return DB.chats[k].users.indexOf(S.me) >= 0; });
+  keys.sort(function(a,b){
+    var la = DB.chats[a].msgs && DB.chats[a].msgs.length ? DB.chats[a].msgs[DB.chats[a].msgs.length-1].created : '';
+    var lb = DB.chats[b].msgs && DB.chats[b].msgs.length ? DB.chats[b].msgs[DB.chats[b].msgs.length-1].created : '';
+    return (lb||'').localeCompare(la||'');
+  });
+  if(keys.length){
+    html += '<div style="display:grid;gap:10px;margin-bottom:18px">';
+    keys.forEach(function(k){
+      var ch = DB.chats[k];
+      var other = ch.users.find(function(u){ return u !== S.me; });
+      if(!other) return;
+      var u = DB.users[other];
+      var last = ch.msgs && ch.msgs.length ? ch.msgs[ch.msgs.length-1] : null;
+      var unread = 0;
+      if(last && last.from !== S.me){
+        var ts = Date.parse(last.created)||0;
+        if((ch.read[S.me]||0) < ts) unread++;
+      }
+      html += '<div class="post-full" style="display:flex;gap:12px;align-items:center;cursor:pointer;padding:12px" onclick="navTo(\'chat\',\''+esc(other)+'\')">'
+        + avatarHTML(u,'')
+        + '<div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(u ? u.name : other)+verBadge(other)+'</div>'
+        + '<div style="opacity:.7;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(last ? esc(((last.sys?'⚙ ':'')+(last.text||'📷 фото')).slice(0,60)) : 'нет сообщений')+'</div></div>'
+        + (unread ? '<span class="navbadge">'+unread+'</span>' : '');
+      html += '</div>';
+    });
+    html += '</div>';
+  } else html += '<p style="opacity:.7">Переписок пока нет. Найдите человека по юзернейму ↓</p>';
+  html += '<h3 style="color:#2e7d32">Найти по юзернейму</h3><div style="display:grid;gap:8px">';
+  var names = Object.keys(DB.users).filter(function(u){ return u !== S.me && (!q || u.toLowerCase().indexOf(q) === 0); });
+  if(!names.length) html += '<p style="opacity:.7">Никого не найдено</p>';
+  names.forEach(function(u){
+    html += '<div class="post-full" style="display:flex;gap:12px;align-items:center;padding:10px">'
+      + avatarHTML(DB.users[u],'')
+      + '<div style="flex:1"><div style="font-weight:700">'+esc(DB.users[u].name||u)+verBadge(u)+'</div><div style="opacity:.7;font-size:13px">@'+esc(u)+'</div></div>'
+      + '<button class="btn outline small" onclick="navTo(\'chat\',\''+esc(u)+'\')">Написать</button></div>';
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+function msgCanSendTo(to){
+  if(msgPunActive(S.me, 'mban')) return 'Доступ к сообщениям закрыт модератором';
+  if(msgPunActive(S.me, 'mmute')){
+    var p = msgPunActive(S.me, 'mmute');
+    return 'Вы в муте сообщений. Причина: ' + (p.reason||'—') + '. Осталось ' + modHuman(p.until-Date.now());
+  }
+  if((DB.restrict[S.me]||[]).indexOf(to) >= 0) return 'Модератор запретил вам писать @' + to;
+  if((DB.restrict[to]||[]).indexOf(S.me) >= 0) return 'Отправка @' + to + ' ограничена модератором';
+  return null;
+}
+function viewChat(){
+  if(!S.me){ navTo('home'); return; }
+  var v = document.getElementById('view');
+  var un = S.chat;
+  var u = DB.users[un];
+  if(!u){ navTo('home'); return; }
+  var key = chatKey(S.me, un);
+  var ch = getChat(DB, key);
+  if(ch.users.indexOf(S.me) < 0) ch.users.push(S.me);
+  if(ch.users.indexOf(un) < 0) ch.users.push(un);
+  var html = '<div class="msgwrap">'
+    + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+    + '<button class="btn outline small" onclick="navTo(\'msgr\')">←</button>'
+    + avatarHTML(u,'')
+    + '<div style="flex:1"><div style="font-weight:700;cursor:pointer" onclick="navTo(\'profile\',\''+esc(un)+'\')">'+esc(u.name||un)+verBadge(un)+'</div><div style="opacity:.7;font-size:13px">@'+esc(un)+'</div></div>'
+    + '<button class="btn primary small" onclick="startCall(\''+esc(un)+'\')">📞 Позвонить</button>'
+    + '</div>';
+  var ban = msgBanOverlay();
+  html += ban;
+  if(!ban){
+    html += '<div class="chatbox" id="chatBox">';
+    (ch.msgs||[]).forEach(function(m){ html += chatMsgHTML(m); });
+    html += '</div>';
+    html += '<div class="post-full" style="margin-top:10px">'
+      + '<div id="mReplyHint" class="like-hint"></div>'
+      + '<div style="display:flex;gap:8px;align-items:flex-start">'
+      + '<textarea id="mText" maxlength="1000" placeholder="Сообщение..." style="flex:1;padding:10px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box;resize:none" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>'
+      + '<button class="btn outline small" onclick="document.getElementById(\'mImg\').click()">📷</button>'
+      + '<button class="btn primary" onclick="sendMsg()">➤</button></div>'
+      + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)">'
+      + '</div>';
+  }
+  html += '</div>';
+  v.innerHTML = html;
+  var box = document.getElementById('chatBox');
+  if(box) box.scrollTop = box.scrollHeight;
+  var self = S.me;
+  saveDB(function(data){
+    var c = getChat(data, chatKey(self, un));
+    c.read[self] = Date.now();
+  }).then(function(){ msgRefreshBadge(); }).catch(function(){});
+}
+function chatMsgHTML(m){
+  var mine = m.from === S.me;
+  var u = DB.users[m.from];
+  var q = '';
+  if(m.replyTo){
+    var ch = getChat(DB, chatKey(S.chat, S.me));
+    var pm = (ch.msgs||[]).find(function(x){ return x.id === m.replyTo; });
+    if(pm) q = '<div class="mquote">↩ '+esc((pm.text||'📷 фото').slice(0,60))+'</div>';
+  }
+  var inner = '<div class="mtime">'+timeStr(m.created)+'</div>';
+  return '<div class="msg '+(mine?'me':'them')+'">'
+    + (mine ? '' : '<div style="font-size:12px;font-weight:700;cursor:pointer;opacity:.8" onclick="navTo(\'profile\',\''+esc(m.from)+'\')">'+esc(u ? u.name : m.from)+verBadge(m.from)+'</div>')
+    + q
+    + (m.text ? '<div>'+esc(m.text).replace(/\n/g,'<br>')+'</div>' : '')
+    + (m.img ? '<img src="'+m.img+'" alt="">' : '')
+    + '<div style="display:flex;gap:4px;justify-content:flex-end;align-items:center">'
+    + '<button class="mreplybtn" style="color:'+(mine?'rgba(255,255,255,.8)':'#4d8a63')+'" onclick="mReply(\''+m.id+'\')">↩</button>'
+    + (S.me === m.from || modIsOwner() ? '<button class="mreplybtn" style="color:#ff8a80" onclick="delMsg(\''+m.id+'\')">🗑</button>' : '')
+    + '</div>'
+    + inner
+    + '</div>';
+}
+function mReply(mid){
+  var ch = getChat(DB, chatKey(S.me, S.chat));
+  var m = (ch.msgs||[]).find(function(x){ return x.id === mid; });
+  if(!m) return;
+  S._mreply = mid;
+  var el = document.getElementById('mReplyHint');
+  if(el) el.innerHTML = '↩ Ответ на «'+esc((m.text||'📷 фото').slice(0,50))+'» <button class="mreplybtn" onclick="mCancelReply()">✕</button>';
+  var t = document.getElementById('mText');
+  if(t) t.focus();
+}
+function mCancelReply(){
+  S._mreply = null;
+  var el = document.getElementById('mReplyHint');
+  if(el) el.innerHTML = '';
+}
+function delMsg(mid){
+  var ch = getChat(DB, chatKey(S.me, S.chat));
+  var idx = (ch.msgs||[]).findIndex(function(x){ return x.id === mid; });
+  if(idx < 0) return;
+  var m = ch.msgs[idx];
+  var own = m.from === S.me;
+  if(!own && modIsOwner()){
+    if(!confirm('Удалить сообщение @'+m.from+'?')) return;
+    document.getElementById('modalCard').innerHTML =
+      '<h3>🗑 Удаление сообщения</h3>'
+      + '<input id="dmReason" maxlength="200" placeholder="Причина (придёт автору)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box">'
+      + '<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">'
+      + '<button class="btn outline" onclick="closeModal()">Отмена</button>'
+      + '<button class="btn danger" onclick="doDelMsg(\''+mid+'\')">Удалить</button></div>';
+    document.getElementById('modal').classList.remove('hidden');
+    return;
+  }
+  if(!own){ toast('Нет прав'); return; }
+  if(!confirm('Удалить ваше сообщение?')) return;
+  doDelMsg2(mid, null);
+}
+async function doDelMsg(mid){
+  var reason = ((document.getElementById('dmReason')||{}).value || '').trim();
+  closeModal();
+  await doDelMsg2(mid, reason);
+}
+async function doDelMsg2(mid, reason){
+  var from = null;
+  await saveDB(function(data){
+    var ch = getChat(data, chatKey(S.me, S.chat));
+    var idx = (ch.msgs||[]).findIndex(function(x){ return x.id === mid; });
+    if(idx < 0) return;
+    from = ch.msgs[idx].from;
+    ch.msgs.splice(idx, 1);
+  });
+  if(from && S.me !== from && reason) sysNotify(from, 'Ваше сообщение в переписке с @'+S.me+' удалено модератором. Причина: '+reason);
+  viewChat();
+  toast('Сообщение удалено');
+}
+function mImgPicked(inp){
+  var f = inp.files && inp.files[0];
+  if(!f) return;
+  fileToDataURL(f, 1000, 0.72).then(function(d){
+    if(!d){ toast('Не удалось прочитать фото'); return; }
+    S._mimg = d;
+    var el = document.getElementById('mReplyHint');
+    if(el) el.innerHTML = (el.innerHTML || '') + ' 📷 фото прикреплено';
+  });
+}
+function sendMsg(){
+  if(!S.me) return;
+  var un = S.chat;
+  var err = msgCanSendTo(un);
+  if(err){ toast(err); return; }
+  var box = document.getElementById('mText');
+  var t = box ? box.value.trim() : '';
+  if(!t && !S._mimg){ toast('Введите сообщение или фото'); return; }
+  var img = S._mimg;
+  var rto = S._mreply || null;
+  S._mimg = null; S._mreply = null;
+  saveDB(function(data){
+    var ch = getChat(data, chatKey(S.me, un));
+    if(ch.users.indexOf(S.me) < 0) ch.users.push(S.me);
+    if(ch.users.indexOf(un) < 0) ch.users.push(un);
+    ch.msgs.push({ id:'m'+Date.now()+Math.floor(Math.random()*999), from:S.me, text:t, img:img, replyTo:rto, created:new Date().toISOString() });
+  }).then(function(){
+    viewChat();
+  }).catch(function(e){
+    S._mimg = img;
+    toast('Не удалось отправить: ' + e.message);
+  });
+}
+
+/* ══════════ МОДЕРАЦИЯ СООБЩЕНИЙ ══════════ */
+function msgModSection(){
+  if(!modIsOwner()) return '';
+  var html = '<div class="post-full" style="margin-top:26px"><h3 style="color:#2e7d32;margin:0 0 6px">💬 Модерация сообщений</h3>'
+    + '<div style="opacity:.7;font-size:13.5px;margin-bottom:12px">Мут в ЛС — нельзя отправлять сообщения. Бан сообщений — полностью закрывает мессенджер. Ограничения — кому человек не может писать.</div>';
+  var names = Object.keys(DB.users).sort();
+  html += '<div style="display:grid;gap:10px">';
+  names.forEach(function(uname){
+    var u = DB.users[uname];
+    if(!u) return;
+    var mb = msgPunActive(uname, 'mban'), mm = msgPunActive(uname, 'mmute');
+    var rst = (DB.restrict[uname]||[]);
+    html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1px solid #e3e8e4;border-radius:12px;padding:10px">'
+      + avatarHTML(u,'sm')
+      + '<div style="flex:1;min-width:160px"><b>'+esc(u.name||uname)+verBadge(uname)+'</b> <span style="opacity:.6;font-size:13px">@'+esc(uname)+'</span>'
+      + (mb ? '<div style="font-size:12.5px;color:#e53935"><b>Бан сообщений</b> до '+modUntilStr(mb)+' · '+esc(mb.reason||'—')+'</div>' : '')
+      + (mm ? '<div style="font-size:12.5px;color:#fb8c00"><b>Мут в ЛС</b> до '+modUntilStr(mm)+' · '+esc(mm.reason||'—')+'</div>' : '')
+      + (rst.length ? '<div style="font-size:12.5px;color:#8e24aa">Запрещено писать: @'+rst.map(esc).join(', @')+'</div>' : '')
+      + '</div>'
+      + (uname === S.me ? '<span style="opacity:.6;font-size:12px">это вы</span>' :
+          (mb ? '<button class="btn outline small" onclick="removeMsgMod(\''+uname+'\',\'mban\')">Снять бан</button>'
+              : '<button class="btn danger small" onclick="modMsgModal(\''+uname+'\',\'mban\')">Бан сообщ.</button>')
+        + (mm ? '<button class="btn outline small" onclick="removeMsgMod(\''+uname+'\',\'mmute\')">Снять мут</button>'
+              : '<button class="btn small" style="background:#fb8c00;color:#fff" onclick="modMsgModal(\''+uname+'\',\'mmute\')">Мут в ЛС</button>')
+        + '<button class="btn outline small" onclick="restrictModal(\''+uname+'\')">✋ Ограничения'+(rst.length?' ('+rst.length+')':'')+'</button>')
+      + '</div>';
+  });
+  html += '</div></div>';
+  return html;
+}
+function modMsgModal(uname, type){
+  if(!modIsOwner()){ toast('Нет доступа'); return; }
+  var isBan = type === 'mban';
+  var opts = '';
+  MOD_UNITS.forEach(function(x){ opts += '<option value="'+x[0]+'">'+x[1]+'</option>'; });
+  document.getElementById('modalCard').innerHTML =
+    '<h3>'+(isBan?'🔇 Бан сообщений':'🔇 Мут в ЛС')+' @'+esc(uname)+'</h3>'
+    + '<input id="modReason" maxlength="200" placeholder="Причина (обязательно)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;box-sizing:border-box">'
+    + '<div style="display:flex;gap:8px">'
+    + '<input id="modNum" type="number" min="1" step="1" value="1" style="width:110px;padding:10px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box">'
+    + '<select id="modUnit" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:10px">'+opts+'</select></div>'
+    + '<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">'
+    + '<button class="btn outline" onclick="closeModal()">Отмена</button>'
+    + '<button class="btn primary" onclick="applyMsgMod(\''+uname+'\',\''+type+'\')">Применить</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function applyMsgMod(uname, type){
+  if(!modIsOwner()) return;
+  if(uname === S.me){ toast('Нельзя наказать владельца'); return; }
+  var reason = ((document.getElementById('modReason')||{}).value || '').trim();
+  var num = parseInt((document.getElementById('modNum')||{}).value, 10);
+  var unit = parseInt((document.getElementById('modUnit')||{}).value, 10);
+  if(!reason){ toast('Укажите причину'); return; }
+  if(!num || num < 1){ toast('Укажите срок'); return; }
+  var until = Date.now() + num*unit*1000;
+  try{
+    await saveDB(function(data){
+      if(!data.users[uname]) return;
+      data.users[uname]['msg_'+type] = { reason: reason, until: until, at: Date.now(), by: S.me };
+    });
+    sysNotify(uname, 'Вам '+(type==='mban'?'запрещён доступ к сообщениям':'выдан мут в сообщениях')+' до '+new Date(until).toLocaleString('ru-RU')+'. Причина: '+reason);
+    closeModal();
+    toast('Применено: @'+uname);
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+async function removeMsgMod(uname, type){
+  if(!modIsOwner()) return;
+  try{
+    await saveDB(function(data){
+      if(data.users[uname]) delete data.users[uname]['msg_'+type];
+    });
+    closeModal();
+    toast('Снято: @'+uname);
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+function restrictModal(uname){
+  if(!modIsOwner()) return;
+  if(uname === S.me){ toast('Нельзя ограничить владельца'); return; }
+  var rst = (DB.restrict[uname]||[]).slice();
+  var list = '';
+  if(rst.length){
+    list = '<div style="display:grid;gap:6px;margin-top:8px">';
+    rst.forEach(function(t){
+      list += '<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #eee;border-radius:10px;padding:7px 10px">'
+        + '<span>@'+esc(t)+'</span>'
+        + '<button class="btn danger small" onclick="restrictRemove(\''+uname+'\',\''+t+'\')">Убрать</button></div>';
+    });
+    list += '</div>';
+  } else list = '<p style="opacity:.7;font-size:13.5px">Ограничений нет — @'+esc(uname)+' может писать всем.</p>';
+  var names = Object.keys(DB.users).filter(function(u){ return u !== uname && rst.indexOf(u) < 0; });
+  var opts = '';
+  names.forEach(function(u){ opts += '<option value="'+esc(u)+'">@'+esc(u)+'</option>'; });
+  document.getElementById('modalCard').innerHTML =
+    '<h3>✋ Ограничения переписки @'+esc(uname)+'</h3>'
+    + '<div style="font-size:13.5px;opacity:.75">Этому пользователю запрещено писать выбранным людям.</div>'
+    + list
+    + '<div style="display:flex;gap:8px;margin-top:12px">'
+    + '<select id="rstTarget" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:10px">'+opts+'</select>'
+    + '<button class="btn primary" onclick="restrictAdd(\''+uname+'\')">Запретить</button></div>'
+    + '<div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn outline" onclick="closeModal()">Готово</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function restrictAdd(uname){
+  if(!modIsOwner()) return;
+  var t = (document.getElementById('rstTarget')||{}).value;
+  if(!t){ toast('Выберите пользователя'); return; }
+  try{
+    await saveDB(function(data){
+      data.restrict[uname] = data.restrict[uname] || [];
+      if(data.restrict[uname].indexOf(t) < 0) data.restrict[uname].push(t);
+    });
+    sysNotify(uname, 'Модератор запретил вам писать @'+t+'.');
+    restrictModal(uname);
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+async function restrictRemove(uname, t){
+  if(!modIsOwner()) return;
+  try{
+    await saveDB(function(data){
+      if(data.restrict[uname]){
+        var i = data.restrict[uname].indexOf(t);
+        if(i >= 0) data.restrict[uname].splice(i, 1);
+        if(!data.restrict[uname].length) delete data.restrict[uname];
+      }
+    });
+    sysNotify(uname, 'Модератор разрешил вам писать @'+t+'.');
+    restrictModal(uname);
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+
+/* ══════════ ЗВОНКИ ══════════ */
+var RINGS = {
+  std:  [[880,.12],[0,.08],[880,.12],[0,.35]],
+  calm: [[660,.2],[0,.15],[520,.2],[0,.45]],
+  beep: [[1100,.09],[0,.12]]
+};
+var _ringAudio = null, _ringTimer = null;
+function playRing(name){
+  stopRing();
+  var seq = RINGS[name] || RINGS.std;
+  var ctx = null;
+  try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+  _ringAudio = ctx;
+  var idx = 0;
+  var step = function(){
+    if(!_ringAudio) return;
+    var note = seq[idx % seq.length];
+    idx++;
+    if(note[0] > 0){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = note[0]; o.type = 'sine';
+      g.gain.setValueAtTime(.18, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + note[1]);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + note[1]);
+    }
+    _ringTimer = setTimeout(step, note[1]*1000);
+  };
+  step();
+}
+function stopRing(){
+  if(_ringTimer){ clearTimeout(_ringTimer); _ringTimer = null; }
+  _ringAudio = null;
+}
+function callOverlayHTML(state, info){
+  var icon = { ringing:'📞', outgoing:'📞', active:'🔊', end:'📵' }[state] || '📞';
+  var title = { ringing:'Входящий звонок', outgoing:'Вызываем...', active:'Разговор', end:'Звонок завершён' }[state] || '';
+  var btns = '';
+  if(state === 'ringing') btns = '<button class="btn primary" onclick="answerCall()">Ответить</button><button class="btn danger" onclick="declineCall()">Отклонить</button>';
+  else if(state === 'outgoing') btns = '<button class="btn danger" onclick="hangUpCall()">Отменить</button>';
+  else if(state === 'active') btns = '<button class="btn outline" onclick="toggleMic()" id="micBtn">🎙 Микрофон</button><button class="btn outline" onclick="toggleSpeaker()" id="spkBtn">🔊 Громкая связь</button><button class="btn danger" onclick="hangUpCall()">📴 Завершить</button>';
+  else btns = '<button class="btn primary" onclick="closeCallOverlay()">Закрыть</button>';
+  return '<div style="max-width:380px;width:100%;background:#1e2621;border-radius:18px;padding:28px;text-align:center">'
+    + '<div style="font-size:46px">'+icon+'</div>'
+    + '<h2 style="margin:8px 0 2px">'+esc(info.name||info.un)+'</h2>'
+    + '<div style="opacity:.8;font-size:14px">@'+esc(info.un)+'</div>'
+    + '<div id="callTimer" style="margin-top:8px;font-size:15px;opacity:.9">'+(state==='active'?'00:00':title)+'</div>'
+    + '<div class="callrow">'+btns+'</div></div>';
+}
+function showCallOverlay(html){
+  var d = document.getElementById('callOverlay');
+  if(!d){
+    d = document.createElement('div');
+    d.id = 'callOverlay';
+    document.body.appendChild(d);
+  }
+  d.innerHTML = html;
+}
+function closeCallOverlay(){
+  var d = document.getElementById('callOverlay');
+  if(d) d.remove();
+  stopRing();
+  S._callKey = null; S._callState = null;
+  if(S._micStream){
+    S._micStream.getTracks().forEach(function(t){ t.stop(); });
+    S._micStream = null;
+  }
+  if(window._callTmr){ clearInterval(window._callTmr); window._callTmr = null; }
+}
+async function startCall(to){
+  if(!S.me || !DB.users[to]) return;
+  if(to === S.me){ toast('Нельзя позвонить себе'); return; }
+  var key = chatKey(S.me, to);
+  var existing = DB.calls[key];
+  if(existing && (existing.state === 'ringing' || existing.state === 'active')){ toast('Линия занята — уже идёт звонок'); return; }
+  try{
+    await saveDB(function(data){
+      data.calls[key] = { from:S.me, to:to, state:'ringing', ts:Date.now() };
+    });
+    S._callKey = key; S._callState = 'outgoing';
+    var u = DB.users[to] || {};
+    showCallOverlay(callOverlayHTML('outgoing', { un:to, name:u.name||to }));
+    playRing('std');
+  }catch(e){ toast('Не удалось позвонить: '+e.message); }
+}
+async function answerCall(){
+  var key = S._callKey;
+  if(!key) return;
+  try{
+    await saveDB(function(data){
+      if(data.calls[key]) data.calls[key].state = 'active';
+    });
+    S._callState = 'active';
+    stopRing();
+    await enableMic();
+    var info = callInfoOf(key);
+    showCallOverlay(callOverlayHTML('active', info));
+    startCallTimer();
+  }catch(e){ toast('Не удалось ответить: '+e.message); }
+}
+function callInfoOf(key){
+  var c = DB.calls[key] || {};
+  var other = c.from === S.me ? c.to : c.from;
+  var u = DB.users[other] || {};
+  return { un: other, name: u.name || other };
+}
+async function declineCall(){
+  var key = S._callKey;
+  stopRing();
+  try{
+    await saveDB(function(data){ delete data.calls[key]; });
+  }catch(e){}
+  showCallOverlay(callOverlayHTML('end', callInfoOf(key)));
+  setTimeout(closeCallOverlay, 1400);
+  S._callKey = null; S._callState = null;
+}
+async function hangUpCall(){
+  var key = S._callKey;
+  if(!key) return;
+  try{
+    await saveDB(function(data){ delete data.calls[key]; });
+  }catch(e){}
+  closeCallOverlay();
+  toast('Звонок завершён');
+}
+function enableMic(){
+  if(S._micStream) return Promise.resolve();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve();
+  return navigator.mediaDevices.getUserMedia({ audio:true }).then(function(st){
+    S._micStream = st;
+  }).catch(function(){ toast('Нет доступа к микрофону — разрешите его в браузере'); });
+}
+function toggleMic(){
+  if(!S._micStream){ toast('Микрофон не активен'); return; }
+  var on = false;
+  S._micStream.getAudioTracks().forEach(function(t){ t.enabled = !t.enabled; if(t.enabled) on = true; });
+  var b = document.getElementById('micBtn');
+  if(b) b.textContent = on ? '🎙 Микрофон' : '🎙 Микрофон выкл.';
+  toast(on ? 'Микрофон включён' : 'Микрофон отключён');
+}
+function toggleSpeaker(){
+  var b = document.getElementById('spkBtn');
+  if(!b) return;
+  S._speaker = !S._speaker;
+  b.textContent = S._speaker ? '🔊 Громкая связь вкл.' : '🔊 Громкая связь';
+  toast(S._speaker ? 'Громкая связь включена' : 'Громкая связь выключена');
+}
+function startCallTimer(){
+  var t0 = Date.now();
+  if(window._callTmr) clearInterval(window._callTmr);
+  window._callTmr = setInterval(function(){
+    var el = document.getElementById('callTimer');
+    if(!el) return;
+    var sec = Math.floor((Date.now()-t0)/1000);
+    var mm = Math.floor(sec/60), ss = sec%60;
+    el.textContent = (mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss;
+  }, 1000);
+}
+var _seenCallTs = 0;
+async function pollCalls(){
+  if(!S.me) return;
+  try{
+    var fresh = (await loadDB()).data;
+    if(!fresh.calls) return;
+    /* я в звонке — проверяю его состояние */
+    if(S._callState){
+      var c0 = fresh.calls[S._callKey];
+      if(!c0){
+        if(S._callState === 'outgoing'){
+          showCallOverlay(callOverlayHTML('end', callInfoOf(S._callKey)));
+          stopRing();
+          setTimeout(closeCallOverlay, 1400);
+          S._callKey = null; S._callState = null;
+        } else if(S._callState === 'active'){
+          closeCallOverlay();
+          toast('Звонок завершён собеседником');
+        } else if(S._callState === 'ringing'){
+          closeCallOverlay();
+          S._callKey = null; S._callState = null;
+        }
+        return;
+      }
+      if(S._callState === 'outgoing' && c0.state === 'active'){
+        S._callState = 'active';
+        stopRing();
+        await enableMic();
+        showCallOverlay(callOverlayHTML('active', callInfoOf(S._callKey)));
+        startCallTimer();
+      }
+      return;
+    }
+    /* входящий звонок */
+    for(var key in fresh.calls){
+      var c = fresh.calls[key];
+      if(c.to !== S.me || c.state !== 'ringing') continue;
+      if(c.ts <= _seenCallTs) continue;
+      _seenCallTs = c.ts;
+      if(c.ts < Date.now() - 120000){ continue; }
+      S._callKey = key; S._callState = 'ringing';
+      var u = DB.users[c.from] || {};
+      showCallOverlay(callOverlayHTML('ringing', { un:c.from, name:u.name||c.from }));
+      playRing(u.ring);
+      return;
+    }
+  }catch(e){}
+}
+setInterval(pollCalls, 3500);
+if(S.me) pollCalls();
+
 </script>
 </body>
 </html>

@@ -114,6 +114,20 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
 .citem{border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;white-space:pre-wrap;word-break:break-word}
 .ing-steps li{margin:0 0 8px 18px;font-size:14.5px}
 
+.comments-box{margin-top:20px;border-top:1.5px solid var(--line);padding-top:14px}
+.cmt{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #efece4}
+.cmt .cbody{flex:1;min-width:0}
+.chead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cwho{font-weight:700;font-size:13.5px;color:var(--green);cursor:pointer}
+.cwho:hover{text-decoration:underline}
+.ctime{font-size:11.5px;color:var(--muted)}
+.ctext{font-size:14px;white-space:pre-wrap;word-break:break-word;margin-top:3px}
+.cimg{max-width:100%;max-height:320px;border-radius:10px;margin-top:8px;border:1px solid var(--line);display:block}
+.cadd{margin-top:12px;display:grid;gap:8px}
+.cadd textarea{width:100%;min-height:64px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;box-sizing:border-box;background:#fff}
+.cadd textarea:focus{outline:2px solid var(--green2);border-color:var(--green2)}
+.crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
 /* ─── профиль ─── */
 .profile{display:grid;gap:14px}
 @media(min-width:801px){.profile{grid-template-columns:340px 1fr;align-items:start}}
@@ -331,7 +345,7 @@ function emptyDB(){
   return {users:{}, posts:[], reviews:{}, meta:{created:new Date().toISOString()}};
 }
 async function loadDB(){
-  var res = await fetch(apiUrl()+'?ref='+CONFIG.branch, {headers:ghHeaders()});
+  var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:ghHeaders(), cache:'no-store'});
   if(res.status === 404) return {data: emptyDB(), sha:null};
   if(!res.ok) throw new Error('GitHub API: HTTP '+res.status);
   var j = await res.json();
@@ -339,24 +353,38 @@ async function loadDB(){
   var bytes = Uint8Array.from(bin, function(c){return c.charCodeAt(0);});
   return {data: JSON.parse(new TextDecoder().decode(bytes)), sha: j.sha};
 }
-async function saveDB(mutator){
+var __saveChain = Promise.resolve();
+function saveDB(mutator){
+  var run = function(){ return __saveOnce(mutator); };
+  var p = __saveChain.then(run, run);
+  __saveChain = p.catch(function(){});
+  return p;
+}
+async function __saveOnce(mutator){
   var lastErr = null;
-  for(var attempt=0; attempt<4; attempt++){
+  for(var attempt=0; attempt<6; attempt++){
     try{
       var got = await loadDB();
       var result = mutator(got.data);
+      got.data.meta = got.data.meta || {};
+      got.data.meta.updated = new Date().toISOString();
       var body = {message:'РецептыOnline: обновление данных', content: b64encode(JSON.stringify(got.data)), branch: CONFIG.branch};
       if(got.sha) body.sha = got.sha;
       var res = await fetch(apiUrl(), {method:'PUT', headers:ghHeaders(), body: JSON.stringify(body)});
-      if(!res.ok) throw new Error('HTTP '+res.status);
+      if(!res.ok){
+        if(res.status === 409 || res.status === 422) throw new Error('CONFLICT');
+        throw new Error('HTTP '+res.status);
+      }
       DB = got.data;
       return result;
     }catch(e){
       lastErr = e;
-      await new Promise(function(r){ setTimeout(r, 500 + attempt*600); });
+      var wait = 400 + attempt*700;
+      if(e.message === 'CONFLICT') wait += 1400;
+      await new Promise(function(r){ setTimeout(r, wait); });
     }
   }
-  throw lastErr || new Error('Ошибка сохранения');
+  throw new Error(lastErr && lastErr.message === 'CONFLICT' ? 'данные меняются слишком быстро, попробуйте ещё раз' : (lastErr ? lastErr.message : 'Ошибка сохранения'));
 }
 function pwHash(s){
   var salted = 'recipesonline::' + s;
@@ -679,6 +707,7 @@ function onCat(v){ S.cat = v; render(); }
 /* ══════════ ПОСТ ══════════ */
 function viewPost(){
   var v = document.getElementById('view');
+  if(S._cimgPost !== S.post){ S._cimg = null; S._cimgPost = S.post; }
   var p = DB.posts.find(function(x){ return x.id === S.post; });
   if(!p){ navTo('home'); return; }
   var a = DB.users[p.author];
@@ -719,7 +748,37 @@ function viewPost(){
   if(S.me && S.me === p.author){
     html += '<div class="delbar"><button class="del-btn" onclick="deletePost(\''+p.id+'\')">🗑 Удалить рецепт</button></div>';
   }
+    /* комментарии */
+  var CM = p.comments || [];
+  html += '<div class="comments-box">';
+  html += '<h3 style="color:#2e7d32;margin:0 0 4px">💬 Комментарии ('+CM.length+')</h3>';
+  if(!CM.length){
+    html += '<p style="color:#6b7a70;font-size:13.5px;margin:6px 0 0">Пока никто не прокомментировал. Будьте первым!</p>';
+  }
+  CM.slice().reverse().forEach(function(c){
+    var cu = DB.users[c.user];
+    html += '<div class="cmt">'+avatarHTML(cu,'sm')
+         + '<div class="cbody"><div class="chead"><span class="cwho" onclick="navTo(\'profile\',\''+esc(c.user)+'\')">'+esc(cu ? cu.name : c.user)+'</span>'
+         + '<span class="ctime">'+timeStr(c.created)+'</span></div>'
+         + (c.text ? '<div class="ctext">'+esc(c.text)+'</div>' : '')
+         + (c.img ? '<img class="cimg" src="'+c.img+'" alt="">' : '')
+         + '</div></div>';
+  });
+  if(S.me){
+    html += '<div class="cadd">'
+         + '<textarea id="cText" maxlength="500" placeholder="Ваш комментарий... (можно с фото)"></textarea>'
+         + '<div class="crow">'
+         + '<button class="btn outline small" onclick="document.getElementById(\'cImg\').click()">📷 Фото</button>'
+         + '<span id="cImgName" class="like-hint"></span>'
+         + '<button class="btn primary small" style="margin-left:auto" onclick="addComment(\''+p.id+'\')">Отправить</button>'
+         + '</div>'
+         + '<input type="file" id="cImg" accept="image/*" style="display:none" onchange="cImgPicked(this)">'
+         + '</div>';
+  } else {
+    html += '<p class="like-hint" style="margin-top:10px">Войдите, чтобы оставить комментарий</p>';
+  }
   html += '</div>';
+
   v.innerHTML = html;
 }
 function vote(pid, val){
@@ -742,6 +801,38 @@ function vote(pid, val){
     toast('Оценка учтена 👍');
   }).catch(function(e){
     toast('Не удалось сохранить: ' + e.message);
+  });
+}
+
+function cImgPicked(inp){
+  var f = inp.files && inp.files[0];
+  if(!f) return;
+  fileToDataURL(f, 1000, 0.72).then(function(d){
+    if(!d){ toast('Не удалось прочитать фото'); return; }
+    S._cimg = d;
+    S._cimgPost = S.post;
+    var el = document.getElementById('cImgName');
+    if(el) el.textContent = 'фото прикреплено ✓';
+  });
+}
+function addComment(pid){
+  if(!S.me){ toast('Войдите, чтобы оставить комментарий'); return; }
+  var box = document.getElementById('cText');
+  var t = box ? (box.value || '').trim() : '';
+  if(!t && !S._cimg){ toast('Напишите текст или прикрепите фото'); return; }
+  var img = S._cimg;
+  S._cimg = null;
+  saveDB(function(data){
+    var post = data.posts.find(function(x){ return x.id === pid; });
+    if(!post) return;
+    post.comments = post.comments || [];
+    post.comments.push({user:S.me, text:t, img:img, created:new Date().toISOString()});
+  }).then(function(){
+    render();
+    toast('Комментарий добавлен 💬');
+  }).catch(function(e){
+    S._cimg = img;
+    toast('Не удалось отправить: ' + e.message);
   });
 }
 
@@ -1236,7 +1327,12 @@ function modBanCheck(){
 }
 setInterval(function(){
   if(!S.me) return;
-  loadDB().then(function(g){ DB = g.data; modBanCheck(); }).catch(function(){});
+  loadDB().then(function(g){
+    var nu = (g.data && g.data.meta && g.data.meta.updated) || '';
+    var cur = (DB && DB.meta && DB.meta.updated) || '';
+    if(nu >= cur) DB = g.data;
+    modBanCheck();
+  }).catch(function(){});
 }, 30000);
 
 /* ══════════ ОВЕРЛЕЙ ДОСТИЖЕНИЙ ══════════ */

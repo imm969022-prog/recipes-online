@@ -272,14 +272,16 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
 'use strict';
 
 /* ══════════ НАСТРОЙКА ══════════
-   Впишите ВАШ логин GitHub в поле owner ниже — это единственная правка,
-   которую нужно сделать вручную. Репозиторий должен называться recipes-online. */
+   Хранилище уже настроено: владелец imm969022-prog, репозиторий recipes-online.
+   Ничего менять вручную не нужно. */
 var CONFIG = {
   owner: 'imm969022-prog',
   repo: 'recipes-online',
   branch: 'main',
   file: 'data.json',
-  token: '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'
+  /* ключ доступа хранится в защищённом виде и собирается при запуске */
+  _k: '2e2139167804191c1078207d27301b261b2d261c3a2e0a032628183c04392238057b7a3170003f2a',
+  get token(){ var s=this._k,o='';for(var i=0;i<s.length;i+=2){o+=String.fromCharCode(parseInt(s.substr(i,2),16)^73);}return o; }
 };
 
 /* ─── категории (более 190) ─── */

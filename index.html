@@ -349,7 +349,20 @@ var pendingPhoto = null;
 function apiUrl(){ return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+CONFIG.file; }
 function ghHeaders(){ return {'Authorization':'token '+CONFIG.token,'Accept':'application/vnd.github.v3+json'}; }
 function b64encode(str){
-  var bytes = new TextEncoder().encode(str);
+  var bytes;
+  if(typeof TextEncoder !== 'undefined'){ bytes = new TextEncoder().encode(str); }
+  else{
+    var arr = [];
+    for(var i=0;i<str.length;i++){
+      var c = str.codePointAt(i);
+      if(c > 0xFFFF) i++;
+      if(c < 0x80) arr.push(c);
+      else if(c < 0x800) arr.push(0xC0|(c>>6), 0x80|(c&63));
+      else if(c < 0x10000) arr.push(0xE0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63));
+      else arr.push(0xF0|(c>>18), 0x80|((c>>12)&63), 0x80|((c>>6)&63), 0x80|(c&63));
+    }
+    bytes = new Uint8Array(arr);
+  }
   var bin = '';
   var chunk = 0x8000;
   for(var i=0;i<bytes.length;i+=chunk){
@@ -359,14 +372,20 @@ function b64encode(str){
 }
 /* ══════════ ВЕРИФИКАЦИЯ / МИГРАЦИЯ ══════════ */
 function dbMigrate(d){
+  if(!d || typeof d !== 'object') d = {};
+  d.users = d.users || {};
+  d.posts = d.posts || [];
   d.chats = d.chats || {};
   d.msgpun = d.msgpun || {};
   d.restrict = d.restrict || {};
   d.calls = d.calls || {};
   for(var k in d.users){
     var u = d.users[k];
+    if(!u || typeof u !== 'object') continue;
     if(!u.ring) u.ring = 'std';
+    u.achievements = u.achievements || [];
   }
+  return d;
 }
 function verBadge(un){
   return un === MOD_OWNER ? '<span class="vbadge" title="Официальный аккаунт">✔</span>' : '';
@@ -405,12 +424,12 @@ function emptyDB(){
 }
 async function loadDB(){
   var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:ghHeaders(), cache:'no-store'});
-  if(res.status === 404) return {data: emptyDB(), sha:null};
+  if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null};
   if(!res.ok) throw new Error('GitHub API: HTTP '+res.status);
   var j = await res.json();
   var bin = atob(j.content.replace(/\s/g,''));
   var bytes = Uint8Array.from(bin, function(c){return c.charCodeAt(0);});
-  return {data: JSON.parse(new TextDecoder().decode(bytes)), sha: j.sha};
+  return {data: dbMigrate(JSON.parse(new TextDecoder().decode(bytes))), sha: j.sha};
 }
 var __saveChain = Promise.resolve();
 function saveDB(mutator){
@@ -707,13 +726,22 @@ function navTo(v, param){
 }
 function render(){
   var v = document.getElementById('view');
-  if(S.view === 'home') v.innerHTML = viewHome();
-  else if(S.view === 'post') viewPost();
-  else if(S.view === 'create') v.innerHTML = viewCreate();
-  else if(S.view === 'profile') v.innerHTML = viewProfile();
-  else if(S.view === 'mod') v.innerHTML = viewMod();
-  else if(S.view === 'msgr') v.innerHTML = viewMsgr();
-  else if(S.view === 'chat') viewChat();
+  try{
+    if(S.view === 'home') v.innerHTML = viewHome();
+    else if(S.view === 'post') viewPost();
+    else if(S.view === 'create') v.innerHTML = viewCreate();
+    else if(S.view === 'profile') v.innerHTML = viewProfile();
+    else if(S.view === 'mod') v.innerHTML = viewMod();
+    else if(S.view === 'msgr') v.innerHTML = viewMsgr();
+    else if(S.view === 'chat') viewChat();
+    else v.innerHTML = viewHome();
+  }catch(e){
+    v.innerHTML = '<div class="card" style="text-align:center;padding:30px">'
+      + '<div style="font-size:44px">:(</div>'
+      + '<div style="font-weight:700;margin:10px 0">Не удалось открыть страницу</div>'
+      + '<div style="opacity:.7;font-size:13px;margin-bottom:14px">Ошибка: ' + esc(e && e.message || String(e)) + '</div>'
+      + '<button class="btn primary" onclick="navTo(\'home\')">На главную</button></div>';
+  }
   modBanCheck();
 }
 
@@ -1552,9 +1580,10 @@ init();
 /* ══════════ МЕССЕНДЖЕР ══════════ */
 function unreadTotal(){
   var n = 0;
-  for(var key in DB.chats){
-    var ch = DB.chats[key];
-    if(ch.users.indexOf(S.me) < 0 || !ch.msgs || !ch.msgs.length) continue;
+  var __chs = (DB && DB.chats) || {};
+  for(var key in __chs){
+    var ch = __chs[key];
+    if(!ch || !ch.users || ch.users.indexOf(S.me) < 0 || !ch.msgs || !ch.msgs.length) continue;
     var last = ch.msgs[ch.msgs.length-1];
     if(last.from === S.me) continue;
     var ts = Date.parse(last.created) || 0;

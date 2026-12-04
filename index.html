@@ -322,7 +322,7 @@ body.ny .nybanner{display:flex}
 .agebadge.a18{border-color:#c62828;color:#c62828}
 .adlabel{background:#fff3cd;color:#8a6100;font-weight:800;font-size:11px;letter-spacing:.8px;text-transform:uppercase;padding:2px 8px;border-radius:8px}
 .adfoot .admark{display:flex;align-items:center;gap:8px}
-/* фикс: пузыри сообщений не сжимаются и не налезают друг на друга */
+.paid-blur{filter:blur(7px);user-select:none;pointer-events:none}\n/* фикс: пузыри сообщений не сжимаются и не налезают друг на друга */
 .chatbox>*{flex-shrink:0}
 .msg{flex:0 0 auto;width:fit-content;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
 .msg>div{min-width:0}
@@ -384,7 +384,7 @@ body.ny .nybanner{display:flex}
 <div id="app" class="hidden">
   <header>
     <div class="hwrap">
-      <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v9</span><span class="brandhat nydeco">🎅</span></div>
+      <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v10</span><span class="brandhat nydeco">🎅</span></div>
       <nav class="topnav" id="topnav">
         <button data-nav="home" onclick="navTo('home')">Главная</button>
         <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
@@ -502,6 +502,8 @@ function dbMigrate(d){
   d.calls = d.calls || {};
   d.feed = d.feed || [];
   d.ads = d.ads || [];
+  d.marketAds = d.marketAds || [];
+  d.tasks = d.tasks || {};
   d.ads.forEach(function(a){
     if(a && a.video && a.status !== 'pending' && !(a.status === 'active' && a.until > Date.now())) a.video = null;
   });
@@ -995,6 +997,10 @@ function viewPost(){
        + '<div><div class="an">'+esc(a ? a.name : 'Гость')+verBadge(p.author)+'</div><div class="au">@'+esc(p.author)+' · '+timeStr(p.created)+'</div></div>'
        + '<div class="astars">'+starsHTML(avg)+'<small>('+nr+')</small></div>'
        + '</div>';
+  if(p.paid && p.author !== S.me && !(p.buyers||[]).includes(S.me)){
+    html += '<div class="post-full" style="margin-top:12px;text-align:center"><div style="font-size:42px">🔒</div><h2>Платная публикация</h2><p>Содержимое доступно после однократной покупки.</p><div style="font-weight:800;font-size:22px;margin:12px">🪙 '+coinFmt(p.price||0)+'</div><button class="btn primary" onclick="buyPaidPost(\''+p.id+'\')">Открыть навсегда · '+coinFmt(p.price||0)+' 🪙</button></div></div>';
+    v.innerHTML = html; return;
+  }
   if(S.me && S.me !== p.author){
     html += '<button class="btn outline small" onclick="openReview(\''+esc(p.author)+'\')">⭐ Оценить профиль автора</button>';
   }
@@ -1251,6 +1257,7 @@ function viewCreate(){
        + '<div class="editline"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" placeholder="Картофель — 3 шт.&#10;Капуста — 300 г&#10;Сметана — по вкусу"></textarea></div>'
        + '<div class="editline"><label>Как готовить (каждый шаг с новой строки) *</label><textarea id="pSteps" placeholder="Шаг 1: ...&#10;Шаг 2: ..." required></textarea></div>'
        + '<div class="editline"><label>Фото (необязательно)</label><input type="file" id="pPhoto" accept="image/*" class="filepick"></div>'
+       + (modIsOwner() ? '<div class="editline"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
        + '<button class="btn primary" type="submit" style="width:100%">Опубликовать рецепт</button>'
        + '</form></div>';
   return html;
@@ -1267,6 +1274,9 @@ async function submitPost(e){
   var desc = document.getElementById('pDesc').value.trim();
   var ing = document.getElementById('pIng').value.trim();
   var steps = document.getElementById('pSteps').value.trim();
+  var paidMode = modIsOwner() && document.getElementById('pPaidMode') ? document.getElementById('pPaidMode').value : 'free';
+  var paidPrice = paidMode === 'paid' ? Math.floor(Number((document.getElementById('pPrice')||{}).value)) : 0;
+  if(paidMode === 'paid' && (!Number.isSafeInteger(paidPrice) || paidPrice < 1)){ toast('Укажите цену не менее 1 коина'); return false; }
   if(title.length < 3 || desc.length < 5 || steps.length < 5){ toast('Заполните название, описание и способ готовки'); return false; }
   setBusy(true);
   var fInput = document.getElementById('pPhoto');
@@ -1279,7 +1289,7 @@ async function submitPost(e){
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
         title: title, category: cat, desc: desc, ing: ing, steps: steps,
-        photo: photo, author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}
+        photo: photo, author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
       });
       markAch(data, S.me);
     });
@@ -1292,6 +1302,35 @@ async function submitPost(e){
   return false;
 }
 
+
+
+async function buyPaidPost(pid){
+  if(S.busy || !S.me) return;
+  var buyer = S.me;
+  setBusy(true);
+  try{
+    var r = await saveDB(function(d){
+      var p = d.posts.find(function(x){return x.id===pid;});
+      var u = d.users[buyer];
+      if(!p || !p.paid) return {ok:false,msg:'Публикация недоступна'};
+      p.buyers = p.buyers || [];
+      if(p.buyers.indexOf(buyer)>=0) return {ok:true,already:true};
+      var price = Math.max(0,Math.floor(Number(p.price)||0));
+      if(p.author !== buyer && buyer !== MOD_OWNER && (!u || (u.coins||0)<price)) return {ok:false,msg:'Недостаточно коинов'};
+      if(p.author !== buyer && buyer !== MOD_OWNER){
+        u.coins = (u.coins||0)-price;
+        var author = d.users[p.author];
+        if(author) author.coins = (author.coins||0)+price;
+      }
+      p.buyers.push(buyer);
+      return {ok:true};
+    });
+    if(!r.ok){toast(r.msg);return;}
+    toast(r.already?'Уже куплено':'Покупка успешна! Доступ сохранён навсегда');
+    renderUserchip(); render();
+  }catch(e){toast('Ошибка покупки: '+e.message);}
+  finally{setBusy(false);}
+}
 
 /* ══════════ ПРОФИЛЬ ══════════ */
 function viewProfile(){
@@ -1489,7 +1528,7 @@ function pickModalStar(n){
     sp.classList.toggle('on', Number(sp.getAttribute('data-v')) <= n);
   });
 }
-function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+function closeModal(){ if(typeof marketTimer !== 'undefined' && marketTimer){ toast('Дождитесь окончания времени просмотра рекламы'); return; } document.getElementById('modal').classList.add('hidden'); }
 async function saveReview(target, fromModal){
   if(!S.me) return;
   if(target === S.me){ toast('Нельзя оценить свой профиль'); return; }
@@ -2098,9 +2137,116 @@ function viewCoins(){
            + (a.text ? '<div class="ftext">'+esc(a.text)+'</div>' : '') + adMediaHTML(a) + st + '</div>';
     });
   }
+  html += '<h3 class="sech">🏪 Биржа рекламы</h3>'+marketplaceHTML();
+  html += '<h3 class="sech">🎯 Задания</h3>'+tasksHTML();
   html += '</div>';
   return html;
 }
+
+var MARKET_REWARDS = {'0':0,'5':80,'10':800,'15':1500,'30':2000};
+function marketCost(views,seconds){return Math.max(0,Math.floor(views)*MARKET_REWARDS[String(seconds)]*3);}
+function marketplaceHTML(){
+  var ads=DB.marketAds||[], mine=ads.filter(function(a){return a.author===S.me;});
+  var h='<div class="post-full"><h4 style="margin-bottom:8px">Создать задание в бирже</h4>'
+    +'<div class="editline"><label>Заголовок</label><input id="mTitle" maxlength="100" placeholder="Название рекламы"></div>'
+    +'<div class="editline"><label>Описание</label><textarea id="mDesc" maxlength="1000" placeholder="Опишите предложение"></textarea></div>'
+    +'<div class="editline"><label>Ссылка</label><input id="mUrl" type="url" placeholder="https://example.com"></div>'
+    +'<div class="editline"><label>Количество показов</label><input id="mViews" type="number" min="1" max="100000" value="10" oninput="marketPricePreview()"></div>'
+    +'<div class="editline"><label>Время просмотра</label><select id="mSeconds" onchange="marketPricePreview()"><option value="0">0 секунд — 0 коинов</option><option value="5">5 секунд — 80 коинов</option><option value="10">10 секунд — 800 коинов</option><option value="15">15 секунд — 1500 коинов</option><option value="30">30 секунд — 2000 коинов</option></select></div>'
+    +'<div id="marketPrice" class="like-hint" style="font-weight:800;margin-bottom:10px">Стоимость: —</div>'
+    +'<button class="btn primary" onclick="marketCreate()">Опубликовать задание</button>'
+    +'<p class="fieldhint">Стоимость: 3 × награда участнику × число показов. Старые рекламные задания и «Коины за рекламу» не затрагиваются.</p></div>';
+  h+='<h4 class="sech">Доступные задания биржи</h4>';
+  var available=ads.filter(function(a){return a.status==='active' && (a.done||[]).indexOf(S.me)<0 && a.author!==S.me && (a.done||[]).length<a.views;});
+  if(!available.length) h+='<div class="empty-state">Пока нет доступных заданий</div>';
+  available.forEach(function(a){h+='<div class="post-full" style="margin-bottom:10px"><b>'+esc(a.title)+'</b><p style="margin:6px 0">'+esc(a.description)+'</p><div class="like-hint">'+a.seconds+' сек. · награда '+a.reward+' 🪙 · осталось '+Math.max(0,a.views-(a.done||[]).length)+' показов</div><button class="btn primary small" style="margin-top:8px" onclick="marketStart(\''+a.id+'\')">Открыть рекламу</button></div>';});
+  if(mine.length){h+='<h4 class="sech">Мои задания и статистика</h4>';mine.forEach(function(a){var done=(a.done||[]).length;h+='<div class="post-full" style="margin-bottom:8px"><b>'+esc(a.title)+'</b><div class="like-hint">Оплачено показов: '+a.views+' · Завершено: '+done+' · Потрачено: '+a.spent+' 🪙 · Получено участниками: '+(a.rewardPaid||0)+' 🪙 · Осталось: '+Math.max(0,a.views-done)+'</div></div>';});}
+  return h;
+}
+function marketPricePreview(){
+  var v=Math.floor(Number((document.getElementById('mViews')||{}).value)||0), sec=(document.getElementById('mSeconds')||{}).value||'0';
+  var el=document.getElementById('marketPrice'); if(el) el.textContent='Стоимость: '+coinFmt(marketCost(v,sec))+' 🪙 (3× награда × показы)';
+}
+async function marketCreate(){
+  if(S.busy)return;
+  var title=((document.getElementById('mTitle')||{}).value||'').trim(), description=((document.getElementById('mDesc')||{}).value||'').trim(), url=((document.getElementById('mUrl')||{}).value||'').trim();
+  var views=Math.floor(Number((document.getElementById('mViews')||{}).value)), seconds=String((document.getElementById('mSeconds')||{}).value||'0');
+  if(title.length<3||description.length<5||!/^https?:\/\//i.test(url)||!Number.isSafeInteger(views)||views<1||views>100000||!Object.prototype.hasOwnProperty.call(MARKET_REWARDS,seconds)){toast('Проверьте заголовок, описание, ссылку, показы и время');return;}
+  var reward=MARKET_REWARDS[seconds], cost=marketCost(views,seconds), own=modIsOwner(), author=S.me;
+  if(!own && coinsOf(author)<cost){toast('Недостаточно коинов. Нужно '+coinFmt(cost));return;}
+  setBusy(true);
+  try{
+    var r=await saveDB(function(d){
+      var u=d.users[author];if(!u)return {ok:false,msg:'Аккаунт не найден'};
+      if(!own){if((u.coins||0)<cost)return {ok:false,msg:'Баланс изменился: недостаточно коинов'};u.coins=(u.coins||0)-cost;}
+      d.marketAds=d.marketAds||[];
+      d.marketAds.push({id:'ma'+Date.now()+Math.floor(Math.random()*9999),author:author,title:title,description:description,url:url,views:views,seconds:Number(seconds),reward:reward,spent:cost,rewardPaid:0,done:[],status:'active',created:new Date().toISOString()});
+      return {ok:true};
+    });
+    if(!r.ok){toast(r.msg);return;}toast('Задание создано');renderUserchip();render();
+  }catch(e){toast('Ошибка создания: '+e.message);}finally{setBusy(false);}
+}
+var marketTimer=null, marketCurrent=null;
+function marketStart(id){
+  var a=(DB.marketAds||[]).find(function(x){return x.id===id;});
+  if(!a||a.status!=='active'||(a.done||[]).indexOf(S.me)>=0||(a.done||[]).length>=a.views){toast('Задание уже недоступно');return;}
+  marketCurrent=id;
+  var remain=a.seconds;
+  var card='<h3>📢 '+esc(a.title)+'</h3><p style="margin-bottom:10px">'+esc(a.description)+'</p><a href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">Открыть рекламную ссылку ↗</a><div id="marketCountdown" style="font-size:26px;font-weight:800;text-align:center;margin:18px">Осталось: '+remain+' сек.</div><div class="modal-actions"><button class="btn outline" id="marketClose" '+(remain>0?'disabled':'')+' onclick="marketComplete(\''+id+'\')">'+(remain>0?'Подождите…':'Закрыть и получить награду')+'</button></div>';
+  document.getElementById('modalCard').innerHTML=card;document.getElementById('modal').classList.remove('hidden');
+  if(marketTimer)clearInterval(marketTimer);
+  if(remain===0){document.getElementById('marketClose').textContent='Закрыть (без награды)';return;}
+  marketTimer=setInterval(function(){remain--;var c=document.getElementById('marketCountdown'),b=document.getElementById('marketClose');if(c)c.textContent='Осталось: '+Math.max(0,remain)+' сек.';if(remain<=0){clearInterval(marketTimer);marketTimer=null;if(b){b.disabled=false;b.textContent='Закрыть и получить '+a.reward+' 🪙';}}},1000);
+}
+async function marketComplete(id){
+  if(marketTimer){clearInterval(marketTimer);marketTimer=null;}
+  var user=S.me;
+  try{
+    var r=await saveDB(function(d){
+      var a=(d.marketAds||[]).find(function(x){return x.id===id;});
+      if(!a||a.status!=='active')return {ok:false,msg:'Задание недоступно'};
+      a.done=a.done||[];
+      if(a.done.indexOf(user)>=0)return {ok:false,msg:'Награда уже получена'};
+      if(a.done.length>=a.views)return {ok:false,msg:'Все показы завершены'};
+      a.done.push(user);a.rewardPaid=(a.rewardPaid||0)+(a.reward||0);
+      if(a.reward>0&&d.users[user])d.users[user].coins=(d.users[user].coins||0)+a.reward;
+      return {ok:true,reward:a.reward||0};
+    });
+    closeModal();marketCurrent=null;toast(r.ok?'Награда начислена: +'+r.reward+' 🪙':r.msg);renderUserchip();render();
+  }catch(e){toast('Не удалось завершить: '+e.message);}
+}
+function tasksHTML(){
+  var u=DB.users[S.me]||{}, claimed=(DB.tasks&&DB.tasks[S.me])||[];
+  var definitions=[
+    {id:'profile_about',title:'Заполните раздел «О себе»',desc:'Добавьте описание в настройках профиля',reward:100,check:function(){return !!(u.about||'').trim();}},
+    {id:'first_recipe',title:'Опубликуйте первый рецепт',desc:'Создайте хотя бы один рецепт',reward:150,check:function(){return DB.posts.some(function(p){return p.author===S.me;});}},
+    {id:'first_comment',title:'Оставьте комментарий',desc:'Прокомментируйте запись в ленте',reward:50,check:function(){return DB.feed.some(function(p){return (p.comments||[]).some(function(c){return c.user===S.me;});});}},
+    {id:'first_like',title:'Поставьте лайк в ленте',desc:'Поставьте отметку «Нравится»',reward:30,check:function(){return DB.feed.some(function(p){return (p.likes||[]).indexOf(S.me)>=0;});}}
+  ];
+  var h='<div class="shopgrid">';
+  definitions.forEach(function(t){var done=claimed.indexOf(t.id)>=0, valid=t.check();h+='<div class="shopitem'+(done?' own':'')+'"><div class="sn">'+esc(t.title)+'</div><div class="sd">'+esc(t.desc)+'</div><div class="adstat">+'+t.reward+' 🪙</div>'+(done?'<b>Получено ✓</b>':('<button class="btn primary small" '+(!valid?'disabled':'')+' onclick="taskClaim(\''+t.id+'\')">'+(valid?'Получить награду':'Сначала выполните')+'</button>'))+'</div>';});
+  return h+'</div>';
+}
+async function taskClaim(id){
+  var user=S.me, rewards={profile_about:100,first_recipe:150,first_comment:50,first_like:30};
+  try{
+    var r=await saveDB(function(d){
+      var u=d.users[user];if(!u)return {ok:false,msg:'Аккаунт не найден'};
+      d.tasks=d.tasks||{};d.tasks[user]=d.tasks[user]||[];
+      if(d.tasks[user].indexOf(id)>=0)return {ok:false,msg:'Награда уже получена'};
+      var valid=false;
+      if(id==='profile_about')valid=!!(u.about||'').trim();
+      if(id==='first_recipe')valid=d.posts.some(function(p){return p.author===user;});
+      if(id==='first_comment')valid=d.feed.some(function(p){return (p.comments||[]).some(function(c){return c.user===user;});});
+      if(id==='first_like')valid=d.feed.some(function(p){return (p.likes||[]).indexOf(user)>=0;});
+      if(!valid||!Object.prototype.hasOwnProperty.call(rewards,id))return {ok:false,msg:'Условие задания ещё не выполнено'};
+      d.tasks[user].push(id);if(user!==MOD_OWNER)u.coins=(u.coins||0)+rewards[id];
+      return {ok:true,reward:rewards[id]};
+    });
+    toast(r.ok?'Получено +'+r.reward+' коинов':' '+r.msg);renderUserchip();render();
+  }catch(e){toast('Ошибка: '+e.message);}
+}
+
 async function buyPerk(id){
   if(S.busy) return;
   var pk = PERKS.find(function(x){ return x.id === id; });
@@ -2183,6 +2329,7 @@ function viewFeed(){
          + '<textarea id="fText" maxlength="2000" placeholder="Что нового?"></textarea></div>'
          + '<div class="crow" style="margin-top:8px"><button class="btn outline small" onclick="document.getElementById(\'fPhoto\').click()">📷 Фото</button>'
          + '<span id="fPhotoName" class="like-hint"></span>'
+         + (modIsOwner() ? '<select id="fPaidMode" style="max-width:130px"><option value="free">Бесплатно</option><option value="paid">Платно</option></select><input id="fPrice" type="number" min="1" step="1" value="100" style="max-width:100px" title="Цена в коинах">' : '')
          + '<button class="btn primary small" style="margin-left:auto" onclick="feedPublish()">Опубликовать</button></div>'
          + '<input type="file" id="fPhoto" accept="image/*" style="display:none" onchange="fPhotoPicked(this)"></div>';
   }
@@ -2216,8 +2363,12 @@ function feedPostHTML(p){
   var h = '<div class="fpost" id="fp_'+p.id+'"><div class="fhead">'+avatarHTML(a,'')
     + '<div style="min-width:0"><div class="an" onclick="navTo(\'profile\',\''+esc(p.author)+'\')">'+verName(a,p.author)+'</div><div class="au">@'+esc(p.author)+' · '+timeStr(p.created)+'</div></div>'
     + (canDel ? '<button class="mreplybtn" style="margin-left:auto;color:#e53935" onclick="feedDelete(\''+p.id+'\')">🗑</button>' : '')
-    + '</div>'
-    + (p.text ? '<div class="ftext">'+esc(p.text)+'</div>' : '')
+    + '</div>';
+  if(p.paid && p.author !== S.me && !(p.buyers||[]).includes(S.me)){
+    h += '<div style="position:relative;overflow:hidden;border-radius:12px;margin:8px 0;padding:24px;text-align:center;background:#f4f4f4"><div style="filter:blur(7px);user-select:none;pointer-events:none">'+esc(p.text||'Содержимое публикации')+'</div><div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.55)"><b>🔒 Платная публикация</b><div style="margin:5px">🪙 '+coinFmt(p.price||0)+'</div><button class="btn primary small" onclick="buyPaidFeed(\''+p.id+'\')">Купить доступ</button></div></div></div>';
+    return h;
+  }
+  h += (p.text ? '<div class="ftext">'+esc(p.text)+'</div>' : '')
     + (p.photo ? '<img class="fimg" src="'+p.photo+'" alt="">' : '')
     + '<div class="fact"><button class="like-btn'+(liked?' on':'')+'" onclick="feedLike(\''+p.id+'\')">❤ <span>'+likes.length+'</span></button>'
     + '<button class="like-btn" onclick="feedToggle(\''+p.id+'\')">💬 <span>'+cm.length+'</span></button></div>';
@@ -2247,6 +2398,25 @@ function feedPostHTML(p){
   }
   return h + '</div>';
 }
+
+async function buyPaidFeed(pid){
+  if(S.busy || !S.me) return;
+  var buyer=S.me; setBusy(true);
+  try{
+    var r=await saveDB(function(d){
+      var p=d.feed.find(function(x){return x.id===pid;}), u=d.users[buyer];
+      if(!p || !p.paid) return {ok:false,msg:'Публикация недоступна'};
+      p.buyers=p.buyers||[];
+      if(p.buyers.indexOf(buyer)>=0) return {ok:true,already:true};
+      var price=Math.max(0,Math.floor(Number(p.price)||0));
+      if(p.author!==buyer && buyer!==MOD_OWNER && (!u || (u.coins||0)<price)) return {ok:false,msg:'Недостаточно коинов'};
+      if(p.author!==buyer && buyer!==MOD_OWNER){u.coins=(u.coins||0)-price;var au=d.users[p.author];if(au) au.coins=(au.coins||0)+price;}
+      p.buyers.push(buyer); return {ok:true};
+    });
+    if(!r.ok){toast(r.msg);return;}
+    toast(r.already?'Уже куплено':'Доступ открыт навсегда'); renderUserchip(); feedRefreshPost(pid);
+  }catch(e){toast('Ошибка покупки: '+e.message);}finally{setBusy(false);}
+}
 function feedRefreshPost(pid){
   var el = document.getElementById('fp_'+pid), p = DB.feed.find(function(x){ return x.id === pid; });
   if(el && p) el.outerHTML = feedPostHTML(p); else render();
@@ -2267,10 +2437,13 @@ async function feedPublish(){
   var t = ((document.getElementById('fText')||{}).value || '').trim();
   if(!t && !S._fphoto){ toast('Напишите текст или добавьте фото'); return; }
   var photo = S._fphoto || null, me_ = S.me;
+  var isPaid = modIsOwner() && (document.getElementById('fPaidMode')||{}).value === 'paid';
+  var price = isPaid ? Math.floor(Number((document.getElementById('fPrice')||{}).value)) : 0;
+  if(isPaid && (!Number.isSafeInteger(price) || price < 1)){toast('Укажите цену не менее 1 коина');return;}
   setBusy(true);
   try{
     await saveDB(function(d){
-      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, created:new Date().toISOString(), likes:[], comments:[] });
+      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[] });
     });
     S._fphoto = null;
     toast('Пост опубликован 🎉');

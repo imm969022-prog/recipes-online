@@ -1586,8 +1586,130 @@ function modPanelHTML(uname){
     + '</div>' + modExtraHTML(uname) + '</div>';
   return html;
 }
+
+/* ══════════ СБРОС ДАННЫХ И АВТОСБРОС ══════════ */
+var RESET_TYPES = [
+  ['recipes','🍲 Рецепты','Все опубликованные рецепты (посты рецептов)'],
+  ['chats','💬 ЛС и чаты','Личные переписки и сообщения'],
+  ['feed','📰 Лента','Посты общей ленты'],
+  ['perks','✨ Улучшения','Купленные улучшения профилей и значки'],
+  ['coins','🪙 Коины','Баланс коинов всех пользователей, кроме владельца'],
+  ['achievements','🏆 Достижения','Открытые достижения пользователей']
+];
+function resetMeta(d){
+  d.meta = d.meta || {};
+  d.meta.resetSettings = d.meta.resetSettings || {enabled:false,period:'daily',types:['recipes'],nextAt:0};
+  return d.meta.resetSettings;
+}
+function modResetPanelHTML(){
+  if(!modIsOwner()) return '';
+  var cfg = resetMeta(DB);
+  var h = '<section class="post-full" style="max-width:760px;margin:0 auto 16px;border:2px solid #e53935">'
+    + '<h3 style="color:#c62828;margin-bottom:6px">♻️ Сброс данных</h3>'
+    + '<p style="font-size:13px;color:var(--muted);margin-bottom:12px">Выберите нужные разделы. Сброс затронет всех пользователей и будет сохранён в базе сайта.</p>'
+    + '<button class="btn danger" onclick="resetStep2()">1. Настроить ручной сброс</button>'
+    + '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">'
+    + '<h3 style="color:var(--green);margin-bottom:8px">⏱ Автоматический сброс</h3>'
+    + '<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="autoResetEnabled" type="checkbox" style="width:auto" '+(cfg.enabled?'checked':'')+'> Включить автосброс</label>'
+    + '<label style="display:block;font-size:13px;margin:8px 0 4px">Периодичность</label>'
+    + '<select id="autoResetPeriod"><option value="daily" '+(cfg.period==='daily'?'selected':'')+'>Каждый день</option><option value="weekly" '+(cfg.period==='weekly'?'selected':'')+'>Каждую неделю</option><option value="monthly" '+(cfg.period==='monthly'?'selected':'')+'>Каждый месяц</option></select>'
+    + '<div style="font-size:13px;font-weight:700;margin:10px 0 5px">Что автоматически сбрасывать</div>';
+  RESET_TYPES.forEach(function(t){
+    h += '<label style="display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:13.5px"><input type="checkbox" class="autoResetType" value="'+t[0]+'" style="width:auto;margin-top:3px" '+(cfg.types.indexOf(t[0])>=0?'checked':'')+'><span><b>'+t[1]+'</b><br><span style="color:var(--muted)">'+t[2]+'</span></span></label>';
+  });
+  h += '<div class="like-hint" style="margin:8px 0">Следующий запуск: '+(cfg.enabled && cfg.nextAt ? new Date(cfg.nextAt).toLocaleString('ru-RU') : 'не назначен')+'. Автосброс выполняется, когда владелец откроет сайт.</div>'
+    + '<button class="btn primary small" onclick="saveAutoReset()">Сохранить настройки автосброса</button></div></section>';
+  return h;
+}
+function resetStep2(){
+  if(!modIsOwner()) return;
+  var h = '<h3>♻️ Шаг 2. Что сбросить?</h3><p style="font-size:13px;color:var(--muted);margin-bottom:12px">Отметьте один или несколько разделов.</p>';
+  RESET_TYPES.forEach(function(t){
+    h += '<label style="display:flex;gap:9px;align-items:flex-start;padding:9px;border:1px solid var(--line);border-radius:10px;margin:7px 0"><input type="checkbox" class="manualResetType" value="'+t[0]+'" style="width:auto;margin-top:3px"><span><b>'+t[1]+'</b><br><small style="color:var(--muted)">'+t[2]+'</small></span></label>';
+  });
+  h += '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn danger" onclick="resetStep3()">Далее</button></div>';
+  document.getElementById('modalCard').innerHTML = h;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function resetStep3(){
+  if(!modIsOwner()) return;
+  var types = Array.from(document.querySelectorAll('.manualResetType:checked')).map(function(x){return x.value;});
+  if(!types.length){toast('Выберите хотя бы один раздел');return;}
+  var labels = RESET_TYPES.filter(function(t){return types.indexOf(t[0])>=0;}).map(function(t){return t[1];});
+  document.getElementById('modalCard').innerHTML = '<h3>🔐 Шаг 3. Подтверждение</h3>'
+    + '<p style="font-size:13.5px;margin-bottom:8px">Будут сброшены:</p><div class="citem" style="margin-bottom:12px">'+labels.map(esc).join('<br>')+'</div>'
+    + '<p style="font-size:13px;color:#c62828;margin-bottom:8px">Действие необратимо. Для подтверждения введите секретный код.</p>'
+    + '<input id="resetSecret" type="password" inputmode="numeric" autocomplete="off" placeholder="Секретный код">'
+    + '<div class="modal-actions"><button class="btn outline" onclick="resetStep2()">Назад</button><button class="btn danger" onclick="performManualReset()">Подтвердить сброс</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+  window.__manualResetTypes = types;
+}
+function applyResetTypes(d, types){
+  types = types || [];
+  if(types.indexOf('recipes')>=0) d.posts = [];
+  if(types.indexOf('chats')>=0){ d.chats = {}; d.msgpun = {}; }
+  if(types.indexOf('feed')>=0) d.feed = [];
+  if(types.indexOf('perks')>=0) Object.keys(d.users||{}).forEach(function(un){ if(un !== MOD_OWNER) d.users[un].perks = {}; });
+  if(types.indexOf('coins')>=0) Object.keys(d.users||{}).forEach(function(un){ if(un !== MOD_OWNER) d.users[un].coins = 0; });
+  if(types.indexOf('achievements')>=0) Object.keys(d.users||{}).forEach(function(un){ if(un !== MOD_OWNER) d.users[un].achievements = []; });
+}
+async function performManualReset(){
+  if(!modIsOwner()) return;
+  var code = (document.getElementById('resetSecret')||{}).value || '';
+  if(code !== '1535'){toast('Неверный секретный код');return;}
+  var types = window.__manualResetTypes || [];
+  if(!types.length){toast('Не выбраны разделы');return;}
+  try{
+    await saveDB(function(d){applyResetTypes(d,types);});
+    window.__manualResetTypes = [];
+    closeModal();
+    toast('Выбранные данные успешно сброшены');
+    render();
+  }catch(e){toast('Ошибка сброса: '+e.message);}
+}
+function nextResetAt(period, from){
+  var d = new Date(from || Date.now());
+  if(period === 'weekly') d.setDate(d.getDate()+7);
+  else if(period === 'monthly') d.setMonth(d.getMonth()+1);
+  else d.setDate(d.getDate()+1);
+  return d.getTime();
+}
+async function saveAutoReset(){
+  if(!modIsOwner()) return;
+  var enabled = !!(document.getElementById('autoResetEnabled')||{}).checked;
+  var period = (document.getElementById('autoResetPeriod')||{}).value || 'daily';
+  var types = Array.from(document.querySelectorAll('.autoResetType:checked')).map(function(x){return x.value;});
+  if(enabled && !types.length){toast('Выберите разделы для автосброса');return;}
+  try{
+    await saveDB(function(d){
+      var old = resetMeta(d);
+      d.meta.resetSettings = {enabled:enabled,period:period,types:types,nextAt:enabled ? (old.enabled && old.period===period && old.nextAt>Date.now() ? old.nextAt : nextResetAt(period,Date.now())) : 0};
+    });
+    toast('Настройки автосброса сохранены');
+    render();
+  }catch(e){toast('Ошибка: '+e.message);}
+}
+async function checkAutoReset(){
+  if(!modIsOwner() || !DB || window.__autoResetBusy) return;
+  var cfg = resetMeta(DB);
+  if(!cfg.enabled || !cfg.nextAt || cfg.nextAt>Date.now() || !cfg.types.length) return;
+  window.__autoResetBusy = true;
+  try{
+    await saveDB(function(d){
+      var c = resetMeta(d);
+      if(!c.enabled || !c.nextAt || c.nextAt>Date.now()) return;
+      applyResetTypes(d,c.types);
+      c.lastAt = Date.now();
+      c.nextAt = nextResetAt(c.period,Date.now());
+    });
+    toast('Автоматический сброс выполнен');
+    if(S.view==='mod') render();
+  }catch(e){toast('Ошибка автосброса: '+e.message);}
+  finally{window.__autoResetBusy=false;}
+}
 function viewMod(){
   var html = '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users).length+'</div></div>';
+  html += modResetPanelHTML();
   html += modAdsHTML();
   var names = Object.keys(DB.users).sort(function(a,b){
     return (DB.users[b].created||'').localeCompare(DB.users[a].created||'');

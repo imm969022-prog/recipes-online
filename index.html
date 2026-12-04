@@ -308,6 +308,20 @@ body.ny .nybanner{display:flex}
 .rowbtns{display:flex;gap:6px;flex-wrap:wrap}
 .adstat{font-size:13px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.flake,.gs i,.nytree span{animation:none}}
+
+/* ═════ v9: награды, новые товары, реклама 0+/12+/18+ и видео ═════ */
+.achcard .arew{font-size:12px;font-weight:800;color:#b26a00;margin-top:4px}
+.achcard.unlocked .arew{color:#2e7d32}
+.ach-card .achreward{display:inline-block;background:#fff8e1;border:1.5px solid #ffd54f;color:#8a5a00;font-weight:800;font-size:18px;border-radius:20px;padding:6px 16px;margin:0 0 18px;animation:pop .5s ease .35s both}
+.gname{background:linear-gradient(90deg,#b8860b,#ffd54f 50%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:800}
+.rframe{box-shadow:0 0 0 2px #e53935,0 0 0 4px #fdd835,0 0 0 6px #43a047,0 0 0 8px #1e88e5}
+.pcard.pbg2{background:linear-gradient(180deg,#d7f0dc,#fff 65%)}
+.pcard.pbg3{background:linear-gradient(180deg,#ffe0cc,#fff 65%)}
+.fvid{width:100%;max-height:480px;border-radius:12px;display:block;margin-bottom:10px;background:#000;border:1px solid var(--line)}
+.agebadge{display:inline-block;border:1.5px solid #8a6100;color:#8a6100;font-weight:800;font-size:11.5px;border-radius:7px;padding:0 6px;line-height:18px}
+.agebadge.a18{border-color:#c62828;color:#c62828}
+.adlabel{background:#fff3cd;color:#8a6100;font-weight:800;font-size:11px;letter-spacing:.8px;text-transform:uppercase;padding:2px 8px;border-radius:8px}
+.adfoot .admark{display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -365,7 +379,7 @@ body.ny .nybanner{display:flex}
 <div id="app" class="hidden">
   <header>
     <div class="hwrap">
-      <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v8</span><span class="brandhat nydeco">🎅</span></div>
+      <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v9</span><span class="brandhat nydeco">🎅</span></div>
       <nav class="topnav" id="topnav">
         <button data-nav="home" onclick="navTo('home')">Главная</button>
         <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
@@ -434,10 +448,11 @@ var CAT = {
 
 /* ─── достижения ─── */
 var ACH = [
- {id:'novice',    icon:'🌱', name:'Новичок',              need:'Создайте 1 пост рецепта',                    check:function(u,avg,nr){return (u.postCount||0)>=1;}},
- {id:'apprentice',icon:'📚', name:'Ученик профессионала', need:'Создайте 15 постов рецептов',                check:function(u,avg,nr){return (u.postCount||0)>=15;}},
- {id:'pro',       icon:'🏅', name:'Профессионал',         need:'30 постов + «о себе» + оценка профиля от 3 звёзд', check:function(u,avg,nr){return (u.postCount||0)>=30 && (u.about||'').trim().length>0 && nr>=1 && avg>=3;}},
- {id:'wizard',    icon:'🧙', name:'Ученик волшебника',    need:'100 постов + «о себе» + оценка профиля от 4 звёзд', check:function(u,avg,nr){return (u.postCount||0)>=100 && (u.about||'').trim().length>0 && nr>=1 && avg>=4;}}
+ {id:'novice',    icon:'🌱', name:'Новичок',              need:'Создайте 1 пост рецепта',                    reward:5,   check:function(u,avg,nr){return (u.postCount||0)>=1;}},
+ {id:'apprentice',icon:'📚', name:'Ученик профессионала', need:'Создайте 15 постов рецептов',                reward:10,  check:function(u,avg,nr){return (u.postCount||0)>=15;}},
+ {id:'pro',       icon:'🏅', name:'Профессионал',         need:'30 постов + «о себе» + оценка профиля от 3 звёзд', reward:25, check:function(u,avg,nr){return (u.postCount||0)>=30 && (u.about||'').trim().length>0 && nr>=1 && avg>=3;}},
+ {id:'master',    icon:'👨‍🍳', name:'Мастер кухни',         need:'Создайте 50 постов рецептов',                reward:50,  check:function(u,avg,nr){return (u.postCount||0)>=50;}},
+ {id:'wizard',    icon:'🧙', name:'Ученик волшебника',    need:'100 постов + «о себе» + оценка профиля от 4 звёзд', reward:100, check:function(u,avg,nr){return (u.postCount||0)>=100 && (u.about||'').trim().length>0 && nr>=1 && avg>=4;}}
 ];
 
 /* ─── состояние ─── */
@@ -482,6 +497,9 @@ function dbMigrate(d){
   d.calls = d.calls || {};
   d.feed = d.feed || [];
   d.ads = d.ads || [];
+  d.ads.forEach(function(a){
+    if(a && a.video && a.status !== 'pending' && !(a.status === 'active' && a.until > Date.now())) a.video = null;
+  });
   for(var k in d.users){
     var u = d.users[k];
     if(!u || typeof u !== 'object') continue;
@@ -497,11 +515,16 @@ function verBadge(un){
   if(hasPerk(un,'vip')) h += '<span class="pbadge" title="VIP">👑</span>';
   if(hasPerk(un,'star')) h += '<span class="pbadge" title="Звезда">⭐</span>';
   if(hasPerk(un,'tree')) h += '<span class="pbadge" title="Новогодний значок">🎄</span>';
+  for(var bi=0; bi<BADGE_PERKS.length; bi++){
+    if(hasPerk(un, BADGE_PERKS[bi][0])) h += '<span class="pbadge" title="'+BADGE_PERKS[bi][2]+'">'+BADGE_PERKS[bi][1]+'</span>';
+  }
   return h;
 }
 function verName(u, un){
   var n = u && u.name ? u.name : (un || '?');
-  return esc(n) + verBadge(un);
+  var nm = esc(n);
+  if(hasPerk(un,'gname')) nm = '<span class="gname">'+nm+'</span>';
+  return nm + verBadge(un);
 }
 /* ══════════ СООБЩЕНИЯ: УТИЛИТЫ ══════════ */
 function chatKey(a, b){
@@ -539,9 +562,15 @@ async function loadDB(){
   if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null};
   if(!res.ok) throw new Error('GitHub API: HTTP '+res.status);
   var j = await res.json();
-  var bin = atob(j.content.replace(/\s/g,''));
-  var bytes = Uint8Array.from(bin, function(c){return c.charCodeAt(0);});
-  return {data: dbMigrate(JSON.parse(tdDecode(bytes))), sha: j.sha};
+  if(j.content && j.encoding === 'base64'){
+    var bin = atob(j.content.replace(/\s/g,''));
+    var bytes = Uint8Array.from(bin, function(c){return c.charCodeAt(0);});
+    return {data: dbMigrate(JSON.parse(tdDecode(bytes))), sha: j.sha};
+  }
+  var h2 = ghHeaders(); h2['Accept'] = 'application/vnd.github.v3.raw';
+  var r2 = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:h2, cache:'no-store'});
+  if(!r2.ok) throw new Error('GitHub API: HTTP '+r2.status);
+  return {data: dbMigrate(JSON.parse(await r2.text())), sha: j.sha};
 }
 var __saveChain = Promise.resolve();
 function saveDB(mutator){
@@ -622,8 +651,9 @@ function avatarHTML(u, cls){
     h = '<div class="avatar '+cls+' avtext">'+ch+'</div>';
   }
   var p = u && u.perks;
-  if(p && (p.frame || p.hat)){
+  if(p && (p.frame || p.rframe || p.hat)){
     if(p.frame) h = h.replace('class="avatar ','class="avatar gframe ');
+    if(p.rframe) h = h.replace('class="avatar ','class="avatar rframe ');
     if(p.hat) h = '<span class="avw">'+h+'<i class="hat">🎅</i></span>';
   }
   return h;
@@ -644,9 +674,28 @@ function markAch(data, username){
     if(ACH[i].check(u, avg, nr)) got.push(ACH[i].id);
   }
   var fresh = got.filter(function(id){ return (u.achievements||[]).indexOf(id) < 0; });
+  /* награда коинами: один раз за каждое достижение (в т.ч. тем, кто получил его раньше) */
+  u.achRewarded = u.achRewarded || [];
+  var total = 0, names = [];
+  got.forEach(function(id){
+    if(u.achRewarded.indexOf(id) >= 0) return;
+    var a = ACH.find(function(x){ return x.id === id; });
+    if(!a) return;
+    u.achRewarded.push(id);
+    if(username !== MOD_OWNER && a.reward){
+      u.coins = (u.coins||0) + a.reward;
+      total += a.reward;
+      names.push('«'+a.name+'» +'+a.reward);
+    }
+  });
+  if(total > 0){
+    sysNotifyIn(data, username, '🏆 Награда за достижения: +'+total+' коинов 🪙 ('+names.join(', ')+'). Баланс: '+u.coins+'.');
+  }
   if(fresh.length){
     u.achievements = got;
-    for(var k=0;k<fresh.length;k++) achQueue.push(fresh[k]);
+    if(username === S.me){
+      for(var k=0;k<fresh.length;k++){ if(achQueue.indexOf(fresh[k]) < 0) achQueue.push(fresh[k]); }
+    }
   }
 }
 function toast(text){
@@ -1251,7 +1300,7 @@ function viewProfile(){
 
   var html = '<div class="profile">';
   /* левая колонка */
-  html += '<div class="pcard center'+(hasPerk(uname,'pbg')?' pbg':'')+'">';
+  html += '<div class="pcard center'+pbgClass(uname)+'">';
   html += '<div style="display:flex;justify-content:center">'+avatarHTML(u,'lg')+'</div>';
   html += '<div class="pname">'+esc(u.name)+'</div>';
   html += '<div class="puser">@'+esc(uname)+verBadge(uname)+'</div>';
@@ -1316,6 +1365,7 @@ function viewProfile(){
          + '<div class="aicon">'+a.icon+'</div>'
          + '<div class="aname">'+esc(a.name)+'</div>'
          + '<div class="adesc">'+esc(a.need)+'</div>'
+         + (a.reward ? '<div class="arew">🪙 +'+a.reward+' коинов</div>' : '')
          + '<div class="aprog">'+(unlocked ? 'Получено ✓' : prog)+'</div>'
          + '</div>';
   });
@@ -1358,6 +1408,7 @@ function achProgress(u, a){
   var posts = u.postCount || 0;
   if(a.id === 'novice') return posts + ' / 1 постов';
   if(a.id === 'apprentice') return posts + ' / 15 постов';
+  if(a.id === 'master') return Math.min(posts,50) + ' / 50 постов';
   if(a.id === 'pro') return Math.min(posts,30) + '/30 постов · о себе ' + ((u.about||'').trim()?'✓':'—') + ' · ' + (avgStarsOf(DB,u.username)||0).toFixed(1) + '★';
   if(a.id === 'wizard') return Math.min(posts,100) + '/100 постов · о себе ' + ((u.about||'').trim()?'✓':'—') + ' · ' + (avgStarsOf(DB,u.username)||0).toFixed(1) + '★';
   return '';
@@ -1771,8 +1822,10 @@ function showNextAch(){
     + '<div class="att">Достижение получено!</div>'
     + '<div class="aname2">'+esc(a.name)+'</div>'
     + '<div class="adesc2">'+esc(a.need)+'</div>'
+    + (a.reward && S.me !== MOD_OWNER ? '<div class="achreward">+'+a.reward+' 🪙 коинов</div><br>' : '')
     + '<button class="btn primary" onclick="showNextAch()">Отлично!</button>';
   ov.classList.remove('hidden');
+  try{ renderCoinChip(); }catch(e){}
 }
 
 
@@ -1829,14 +1882,38 @@ var AD_PLANS = [
   {id:'48h', label:'48 часов',  ms:48*3600000,    price:32000},
   {id:'30d', label:'30 дней',   ms:30*86400000,   price:100000}
 ];
+var AD_AGES = ['0+','12+','18+'];
+var AD_VIDEO_MAX = 2 * 1024 * 1024; /* 2 МБ: всё хранится в одном файле базы */
+function ageBadge(age){ age = AD_AGES.indexOf(age) >= 0 ? age : '0+'; return '<span class="agebadge'+(age==='18+'?' a18':'')+'">'+age+'</span>'; }
+function adMediaHTML(a, st){
+  return (a.photo ? '<img class="fimg" src="'+a.photo+'" alt=""'+(st?' style="'+st+'"':'')+'>' : '')
+       + (a.video ? '<video class="fvid" src="'+a.video+'" controls playsinline preload="metadata"'+(st?' style="'+st+'"':'')+'></video>' : '');
+}
 var PERKS = [
   {id:'star',  icon:'⭐', name:'Звезда у имени',       desc:'Золотая звезда рядом с вашим именем по всему сайту', price:150},
   {id:'tree',  icon:'🎄', name:'Новогодний значок',    desc:'Ёлочка рядом с именем', price:100},
   {id:'frame', icon:'🟡', name:'Золотая рамка',        desc:'Сияющая рамка вокруг вашего аватара', price:300},
   {id:'hat',   icon:'🎅', name:'Колпак Деда Мороза',   desc:'Праздничный колпак на вашем аватаре', price:250},
   {id:'pbg',   icon:'❄️', name:'Снежный фон профиля',  desc:'Праздничный голубой фон карточки профиля', price:400},
-  {id:'vip',   icon:'👑', name:'VIP-корона',           desc:'Корона у имени — вы заметны везде', price:1000}
+  {id:'vip',   icon:'👑', name:'VIP-корона',           desc:'Корона у имени — вы заметны везде', price:1000},
+  {id:'heart', icon:'❤️', name:'Сердечко у имени',     desc:'Красное сердечко рядом с вашим именем', price:80},
+  {id:'fire',  icon:'🔥', name:'Огонёк у имени',       desc:'Горячий огонёк рядом с именем', price:120},
+  {id:'snowman',icon:'⛄', name:'Снеговик у имени',     desc:'Весёлый снеговик рядом с именем', price:120},
+  {id:'gift',  icon:'🎁', name:'Подарок у имени',      desc:'Новогодний подарок рядом с именем', price:150},
+  {id:'chef',  icon:'👨‍🍳', name:'Значок повара',        desc:'Поварской значок — для настоящих кулинаров', price:200},
+  {id:'gname', icon:'✨', name:'Золотое имя',          desc:'Ваше имя переливается золотом по всему сайту', price:350},
+  {id:'pbg2',  icon:'🎄', name:'Ёлочный фон профиля',  desc:'Зелёный праздничный фон карточки профиля', price:400},
+  {id:'pbg3',  icon:'🌅', name:'Закатный фон профиля', desc:'Тёплый персиковый фон карточки профиля', price:450},
+  {id:'rframe',icon:'🌈', name:'Радужная рамка',       desc:'Разноцветная рамка вокруг аватара', price:500},
+  {id:'diamond',icon:'💎', name:'Бриллиант у имени',    desc:'Редкий бриллиант рядом с именем', price:600}
 ];
+var BADGE_PERKS = [['diamond','💎','Бриллиант'],['chef','👨‍🍳','Повар'],['gift','🎁','Подарок'],['snowman','⛄','Снеговик'],['fire','🔥','Огонёк'],['heart','❤️','Сердечко']];
+function pbgClass(un){
+  if(hasPerk(un,'pbg')) return ' pbg';
+  if(hasPerk(un,'pbg2')) return ' pbg2';
+  if(hasPerk(un,'pbg3')) return ' pbg3';
+  return '';
+}
 function coinsOf(un){
   if(un === MOD_OWNER) return Infinity;
   var u = DB && DB.users ? DB.users[un] : null;
@@ -1861,7 +1938,7 @@ function viewCoins(){
        + (own ? 'Вы владелец: коины безлимитны, покупки бесплатны. Выдавать и отнимать коины можно в «Модерации» и в профиле пользователя.'
               : 'Ваш баланс. Коины выдаёт владелец @'+MOD_OWNER+'.') + '</div></div>';
   html += '<h3 class="sech">🛍 Улучшения профиля</h3><div class="shopgrid">';
-  PERKS.forEach(function(p){
+  PERKS.slice().sort(function(a,b){ return a.price - b.price; }).forEach(function(p){
     var owned = u.perks && u.perks[p.id];
     html += '<div class="shopitem'+(owned?' own':'')+'"><div class="si">'+p.icon+'</div><div class="sn">'+esc(p.name)+'</div><div class="sd">'+esc(p.desc)+'</div>'
          + (owned ? '<div class="adstat" style="color:#2e7d32">Куплено ✓</div>'
@@ -1874,6 +1951,8 @@ function viewCoins(){
   AD_PLANS.forEach(function(p){ opts += '<option value="'+p.id+'">'+p.label+' — '+coinFmt(p.price)+' 🪙</option>'; });
   html += '<div class="editline"><label>Текст рекламы *</label><textarea id="adText" maxlength="400" placeholder="Что рекламируем?"></textarea></div>'
        + '<div class="editline"><label>Фото (необязательно)</label><input type="file" id="adPhoto" accept="image/*" class="filepick" onchange="adPhotoPicked(this)"></div>'
+       + '<div class="editline"><label>Видео (необязательно, до 2 МБ)</label><input type="file" id="adVideo" accept="video/*" class="filepick" onchange="adVideoPicked(this)"><div id="adVideoName" class="like-hint"></div></div>'
+       + '<div class="editline"><label>Возраст рекламы *</label><select id="adAge"><option value="">— выберите возраст —</option><option value="0+">0+ (для всех)</option><option value="12+">12+</option><option value="18+">18+</option></select></div>'
        + '<div class="editline"><label>Срок показа</label><select id="adPlan">'+opts+'</select></div>'
        + '<div class="like-hint" style="margin-bottom:12px">Каждую рекламу проверяет @'+MOD_OWNER+'. Срок показа идёт с момента одобрения. Если отклонят — коины вернутся. Реклама появляется случайно под постами в ленте.'+(own?' Ваша реклама публикуется сразу.':'')+'</div>'
        + '<button class="btn primary" onclick="adSubmit()">Отправить на модерацию</button></div>';
@@ -1887,8 +1966,8 @@ function viewCoins(){
       else if(a.status === 'active') st = '<span class="adstat" style="color:#6b7a70">⌛ Завершена</span>';
       else if(a.status === 'rejected') st = '<span class="adstat" style="color:#c62828">❌ Отклонена'+(a.reason?': '+esc(a.reason):'')+(a.paid?' · коины возвращены':'')+'</span>';
       else st = '<span class="adstat" style="color:#c62828">⛔ Снята модератором'+(a.reason?': '+esc(a.reason):'')+'</span>';
-      html += '<div class="post-full" style="margin-bottom:10px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">'+esc(a.label)+' · '+timeStr(a.created)+'</div>'
-           + (a.text ? '<div class="ftext">'+esc(a.text)+'</div>' : '') + (a.photo ? '<img class="fimg" src="'+a.photo+'" alt="">' : '') + st + '</div>';
+      html += '<div class="post-full" style="margin-bottom:10px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">'+esc(a.label)+' · '+timeStr(a.created)+' · '+ageBadge(a.age)+'</div>'
+           + (a.text ? '<div class="ftext">'+esc(a.text)+'</div>' : '') + adMediaHTML(a) + st + '</div>';
     });
   }
   html += '</div>';
@@ -1998,8 +2077,8 @@ function adHTML(a){
   return '<div class="fpost adpost"><div class="fhead">'+avatarHTML(u,'')
     + '<div><div class="an" onclick="navTo(\'profile\',\''+esc(a.author)+'\')">'+verName(u,a.author)+'</div><div class="au"><span class="adtag">Реклама</span> · @'+esc(a.author)+'</div></div></div>'
     + (a.text ? '<div class="ftext">'+esc(a.text)+'</div>' : '')
-    + (a.photo ? '<img class="fimg" src="'+a.photo+'" alt="">' : '')
-    + '<div class="adfoot"><span>Реклама</span><button class="mreplybtn" onclick="navTo(\'profile\',\''+esc(a.author)+'\')">Профиль рекламодателя</button></div></div>';
+    + adMediaHTML(a)
+    + '<div class="adfoot"><span class="admark"><span class="adlabel">Реклама</span>'+ageBadge(a.age)+'</span><button class="mreplybtn" onclick="navTo(\'profile\',\''+esc(a.author)+'\')">Профиль рекламодателя</button></div></div>';
 }
 function feedPostHTML(p){
   var a = DB.users[p.author], likes = p.likes || [], cm = p.comments || [];
@@ -2163,6 +2242,27 @@ async function feedDeleteDo(pid, reason){
 }
 
 /* ═════ v8: РЕКЛАМА ═════ */
+function adVideoPicked(inp){
+  S._advideo = null; S._advideoBusy = false;
+  var nm = document.getElementById('adVideoName');
+  var f = inp.files && inp.files[0];
+  if(nm) nm.textContent = '';
+  if(!f) return;
+  if(f.type && f.type.indexOf('video/') !== 0){ toast('Выберите видеофайл'); inp.value = ''; return; }
+  if(f.size > AD_VIDEO_MAX){
+    toast('Видео слишком большое: максимум 2 МБ ('+(f.size/1048576).toFixed(1)+' МБ выбрано)');
+    inp.value = ''; return;
+  }
+  S._advideoBusy = true;
+  if(nm) nm.textContent = '⏳ загрузка видео...';
+  var fr = new FileReader();
+  fr.onload = function(){
+    S._advideo = fr.result; S._advideoBusy = false;
+    if(nm) nm.textContent = '✓ видео добавлено ('+(f.size/1048576).toFixed(1)+' МБ)';
+  };
+  fr.onerror = function(){ S._advideoBusy = false; if(nm) nm.textContent = ''; toast('Не удалось прочитать видео'); };
+  fr.readAsDataURL(f);
+}
 function adPhotoPicked(inp){
   S._adphoto = null;
   fileToDataURL(inp.files && inp.files[0], 800, 0.72).then(function(d){ S._adphoto = d; if(!d) toast('Не удалось прочитать фото'); });
@@ -2174,7 +2274,10 @@ async function adSubmit(){
   var plan = AD_PLANS.find(function(x){ return x.id === (document.getElementById('adPlan')||{}).value; });
   if(!plan) return;
   if(text.length < 5){ toast('Напишите текст рекламы (от 5 символов)'); return; }
-  var own = modIsOwner(), me_ = S.me, photo = S._adphoto || null;
+  var age = ((document.getElementById('adAge')||{}).value || '');
+  if(AD_AGES.indexOf(age) < 0){ toast('Выберите возраст рекламы: 0+, 12+ или 18+'); return; }
+  if(S._advideoBusy){ toast('Видео ещё загружается, подождите секунду'); return; }
+  var own = modIsOwner(), me_ = S.me, photo = S._adphoto || null, video = S._advideo || null;
   setBusy(true);
   try{
     var res = await saveDB(function(d){
@@ -2185,12 +2288,12 @@ async function adSubmit(){
         if((u.coins||0) < plan.price) return {ok:false,msg:'Не хватает коинов: нужно '+plan.price};
         u.coins = (u.coins||0) - plan.price;
       }
-      var ad = { id:'a'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:text, photo:photo, plan:plan.id, label:plan.label, ms:plan.ms, paid:price, status:'pending', created:new Date().toISOString() };
+      var ad = { id:'a'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:text, photo:photo, video:video, age:age, plan:plan.id, label:plan.label, ms:plan.ms, paid:price, status:'pending', created:new Date().toISOString() };
       if(own){ ad.status = 'active'; ad.approvedAt = Date.now(); ad.until = Date.now() + plan.ms; ad.by = me_; }
       d.ads.push(ad);
       return {ok:true, auto:own};
     });
-    if(res.ok){ S._adphoto = null; toast(res.auto ? '📢 Реклама запущена' : '📢 Отправлено на модерацию'); }
+    if(res.ok){ S._adphoto = null; S._advideo = null; toast(res.auto ? '📢 Реклама запущена' : '📢 Отправлено на модерацию'); }
     else toast(res.msg);
     renderUserchip(); render();
   }catch(e){ toast('Ошибка: '+e.message); }
@@ -2205,9 +2308,9 @@ function modAdsHTML(){
   pend.forEach(function(a){
     var u = DB.users[a.author];
     h += '<div class="citem" style="margin-bottom:10px;white-space:normal"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'+avatarHTML(u,'sm')
-      + '<b>@'+esc(a.author)+'</b><span class="like-hint">· '+esc(a.label)+' · оплачено '+coinFmt(a.paid||0)+' 🪙</span></div>'
+      + '<b>@'+esc(a.author)+'</b><span class="like-hint">· '+esc(a.label)+' · оплачено '+coinFmt(a.paid||0)+' 🪙</span>'+ageBadge(a.age)+'</div>'
       + '<div class="ftext">'+esc(a.text)+'</div>'
-      + (a.photo ? '<img class="fimg" src="'+a.photo+'" alt="" style="max-height:260px">' : '<div class="like-hint" style="margin-bottom:8px">Без фото</div>')
+      + ((a.photo || a.video) ? adMediaHTML(a, 'max-height:260px') : '<div class="like-hint" style="margin-bottom:8px">Без фото и видео</div>')
       + '<div class="rowbtns"><button class="btn primary small" onclick="adApprove(\''+a.id+'\')">✅ Принять</button>'
       + '<button class="btn danger small" onclick="adRejectModal(\''+a.id+'\')">❌ Отклонить</button></div></div>';
   });
@@ -2253,7 +2356,7 @@ async function adReject(id){
     var res = await saveDB(function(d){
       var a = d.ads.find(function(x){ return x.id === id; });
       if(!a || a.status !== 'pending') return {ok:false};
-      a.status = 'rejected'; a.reason = why;
+      a.status = 'rejected'; a.reason = why; a.video = null;
       var u = d.users[a.author];
       if(u && a.paid) u.coins = (u.coins||0) + a.paid;
       sysNotifyIn(d, a.author, 'Ваша реклама отклонена ❌ Причина: '+why+(a.paid ? '. Коины возвращены ('+a.paid+' 🪙).' : ''));
@@ -2280,7 +2383,7 @@ async function adStop(id){
     await saveDB(function(d){
       var a = d.ads.find(function(x){ return x.id === id; });
       if(!a) return;
-      a.status = 'stopped'; a.reason = why;
+      a.status = 'stopped'; a.reason = why; a.video = null;
       if(a.author !== MOD_OWNER) sysNotifyIn(d, a.author, 'Ваша реклама снята модератором ⛔ Причина: '+why);
     });
     closeModal(); toast('Реклама снята'); render();

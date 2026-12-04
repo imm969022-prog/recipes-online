@@ -322,6 +322,11 @@ body.ny .nybanner{display:flex}
 .agebadge.a18{border-color:#c62828;color:#c62828}
 .adlabel{background:#fff3cd;color:#8a6100;font-weight:800;font-size:11px;letter-spacing:.8px;text-transform:uppercase;padding:2px 8px;border-radius:8px}
 .adfoot .admark{display:flex;align-items:center;gap:8px}
+/* фикс: пузыри сообщений не сжимаются и не налезают друг на друга */
+.chatbox>*{flex-shrink:0}
+.msg{flex:0 0 auto;width:fit-content;min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.msg>div{min-width:0}
+.chatCol .chatbox{overflow-y:auto}
 </style>
 </head>
 <body>

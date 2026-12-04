@@ -740,13 +740,13 @@ function navTo(v, param){
   }
   if(v === 'msgr' && !param) S.chat = null;
   if(v === 'post') S.post = param;
-  modSetupNav();
   if(v === 'profile'){
     if(!param) param = S.me;
     S.profile = param;
     if(!DB.users[param]){ navTo('home'); return; }
   }
   S.view = v;
+  modSetupNav();
   document.querySelectorAll('#topnav button, #bnav button').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-nav') === v || (v==='post' && b.getAttribute('data-nav')==='home'));
   });

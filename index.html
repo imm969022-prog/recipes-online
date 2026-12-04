@@ -869,6 +869,7 @@ function showApp(){
   renderUserchip();
   modSetupNav();
   modBanCheck();
+  if(modIsOwner()) setTimeout(checkAutoReset, 1200);
 }
 function renderUserchip(){
   var u = userByUsername(S.me);
@@ -3151,6 +3152,8 @@ async function pollCalls(){
     }
   }catch(e){}
 }
+/* Проверяем расписание автосброса регулярно; checkAutoReset сама проверяет права владельца. */
+setInterval(checkAutoReset, 60000);
 setInterval(pollCalls, 3500);
 if(S.me) pollCalls();
 

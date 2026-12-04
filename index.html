@@ -244,6 +244,70 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
 @media(max-width:1099px){
   .chatCol.open{position:fixed;inset:0;z-index:130;border-radius:0;border:none;overflow-y:auto}
 }
+
+/* ═════ v8: новый год, лента постов, коины, реклама ═════ */
+body.ny{--green:#c62828;--green2:#e53935;--green3:#fdecea}
+body.ny header{background:linear-gradient(90deg,#14532d 0%,#b71c1c 50%,#14532d 100%);z-index:61}
+body.ny .bottomnav button.active{color:#c62828}
+body.ny .sidebarsb button.active{background:#fdecea;color:#c62828}
+.nydeco,.nytree{display:none}
+body.ny .nydeco{display:block}
+body.ny .nytree{display:block}
+.garland{position:absolute;left:0;right:0;top:100%;height:30px;overflow:hidden;white-space:nowrap;font-size:0;pointer-events:none}
+.gs{position:relative;display:inline-block;width:64px;height:30px;vertical-align:top}
+.gs::before{content:'';position:absolute;left:0;right:0;top:-14px;height:28px;border-bottom:2px solid #263238;border-radius:50%}
+.gs i{position:absolute;width:8px;height:12px;margin-left:-4px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;box-shadow:0 0 9px 2px currentColor;animation:twinkle 1.7s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.3}}
+#snow{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+.flake{position:absolute;top:-30px;color:#b3e0ff;text-shadow:0 0 3px rgba(40,70,110,.55);animation:snowfall linear infinite;user-select:none}
+@keyframes snowfall{to{transform:translate3d(var(--dx,0),108vh,0) rotate(360deg)}}
+.nytree{position:fixed;z-index:62;pointer-events:none;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+#treeR{right:8px;bottom:74px;font-size:46px}
+#treeL{left:10px;bottom:12px;font-size:60px;display:none}
+@media(min-width:701px){#treeR{bottom:12px;font-size:64px}}
+@media(min-width:1100px){body.ny #treeL{display:block}}
+.nytree span{display:inline-block;animation:sway 3.5s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.brand{position:relative}
+.brandhat{position:absolute;left:-7px;top:-10px;font-size:19px;transform:rotate(-22deg);pointer-events:none}
+.nybtn{background:rgba(255,255,255,.18);border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer;flex:none}
+.coinchip{margin-left:auto;background:#fff8e1;color:#8a5a00;border:1.5px solid #ffd54f;border-radius:20px;padding:5px 12px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+@media(min-width:701px) and (max-width:1099px){.coinchip{margin-left:0}}
+.nybanner{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:14px 16px;border-radius:16px;color:#fff;background:linear-gradient(110deg,#14532d,#b71c1c);box-shadow:0 6px 18px rgba(183,28,28,.25);font-weight:700}
+body.ny .nybanner{display:flex}
+.nybanner button{margin-left:auto;background:#fff;color:#b71c1c;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.pbadge{margin-left:3px;font-size:13px;vertical-align:1px}
+.gframe{box-shadow:0 0 0 3px #f4b400,0 0 12px 3px rgba(244,180,0,.65)}
+.avw{position:relative;display:inline-flex;flex:none}
+.avw .hat{position:absolute;top:-11px;left:-5px;font-size:20px;font-style:normal;transform:rotate(-20deg);pointer-events:none;line-height:1}
+.avw .avatar.sm + .hat{font-size:13px;top:-8px;left:-4px}
+.avw .avatar.lg + .hat{font-size:44px;top:-26px;left:-8px}
+.pcard.pbg{background:linear-gradient(180deg,#d8ecfb,#fff 65%)}
+.feedcol{max-width:640px;margin:0 auto}
+.fpost,.fcomposer{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 3px 12px rgba(34,51,59,.06)}
+.fhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fhead .an{font-weight:700;font-size:14.5px;cursor:pointer}
+.fhead .au{font-size:12px;color:var(--muted)}
+.ftext{white-space:pre-wrap;word-break:break-word;font-size:15px;margin-bottom:10px}
+.fimg{width:100%;max-height:480px;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px;border:1px solid var(--line)}
+.fact{display:flex;gap:8px;align-items:center;border-top:1px solid #efece4;padding-top:10px}
+.fcomposer textarea{min-height:56px}
+.fmod{margin-top:10px;padding-top:8px;border-top:1px dashed #e8c9c9;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:#c62828}
+.adpost{border:2px solid #ffb300;background:#fffdf5}
+.adtag{background:#fff3cd;color:#8a6100;font-weight:800;font-size:11px;padding:1px 7px;border-radius:8px}
+.adfoot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);border-top:1px solid #f0e6c8;padding-top:8px}
+.coinhero{text-align:center;background:linear-gradient(135deg,#fff8e1,#fff);border:1.5px solid #ffe082;margin-bottom:6px}
+.cbig{font-size:38px;font-weight:800;color:#b26a00}
+.sech{margin:22px 0 10px;color:var(--green)}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.shopitem{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.shopitem .si{font-size:36px}
+.shopitem .sn{font-weight:800;font-size:14.5px}
+.shopitem .sd{font-size:12.5px;color:var(--muted);flex:1}
+.shopitem.own{background:#f2f9f2;border-color:var(--green2)}
+.rowbtns{display:flex;gap:6px;flex-wrap:wrap}
+.adstat{font-size:13px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.flake,.gs i,.nytree span{animation:none}}
 </style>
 </head>
 <body>
@@ -301,19 +365,25 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
 <div id="app" class="hidden">
   <header>
     <div class="hwrap">
-      <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v7</span></div>
+      <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v8</span><span class="brandhat nydeco">🎅</span></div>
       <nav class="topnav" id="topnav">
         <button data-nav="home" onclick="navTo('home')">Главная</button>
+        <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
+        <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
         <button data-nav="create" onclick="navTo('create')">+ Рецепт</button>
         <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
       </nav>
+      <div class="coinchip hidden" id="coinchip" onclick="navTo('coins')" title="Коины"></div>
       <div class="userchip" id="userchip" onclick="navTo('profile', me())"></div>
+      <button class="nybtn" id="nyBtn" onclick="toggleNY()" title="Новогодняя тема">🎄</button>
     </div>
+    <div class="garland nydeco" id="garland"></div>
   </header>
-<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
+<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
   <main id="view"></main>
   <nav class="bottomnav" id="bnav">
     <button data-nav="home" onclick="navTo('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Главная</button>
+    <button data-nav="feed" onclick="navTo('feed')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Лента</button>
     <button data-nav="create" onclick="navTo('create')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Рецепт</button>
     <button data-nav="profile" onclick="navTo('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Профиль</button>
   </nav>
@@ -328,6 +398,9 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
 <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="modal-card" id="modalCard"></div></div>
 
 <div id="toast" class="hidden"></div>
+<div id="snow" class="nydeco"></div>
+<div class="nytree" id="treeL"><span>🎄</span><span style="animation-delay:-1.2s">🎁</span></div>
+<div class="nytree" id="treeR"><span>🎁</span><span style="animation-delay:-2s">🎄</span></div>
 
 <script>
 'use strict';
@@ -407,16 +480,24 @@ function dbMigrate(d){
   d.msgpun = d.msgpun || {};
   d.restrict = d.restrict || {};
   d.calls = d.calls || {};
+  d.feed = d.feed || [];
+  d.ads = d.ads || [];
   for(var k in d.users){
     var u = d.users[k];
     if(!u || typeof u !== 'object') continue;
     if(!u.ring) u.ring = 'std';
+    if(typeof u.coins !== 'number') u.coins = 0;
+    u.perks = u.perks || {};
     u.achievements = u.achievements || [];
   }
   return d;
 }
 function verBadge(un){
-  return un === MOD_OWNER ? '<span class="vbadge" title="Официальный аккаунт">✔</span>' : '';
+  var h = un === MOD_OWNER ? '<span class="vbadge" title="Официальный аккаунт">✔</span>' : '';
+  if(hasPerk(un,'vip')) h += '<span class="pbadge" title="VIP">👑</span>';
+  if(hasPerk(un,'star')) h += '<span class="pbadge" title="Звезда">⭐</span>';
+  if(hasPerk(un,'tree')) h += '<span class="pbadge" title="Новогодний значок">🎄</span>';
+  return h;
 }
 function verName(u, un){
   var n = u && u.name ? u.name : (un || '?');
@@ -437,14 +518,17 @@ function msgPunActive(un, type){
   if(p.until && p.until <= Date.now()) return null;
   return p;
 }
-function sysNotify(to, text){
-  if(!to || !DB.users[to]) return;
+function sysNotifyIn(d, to, text){
+  if(!to || !d.users[to]) return;
   var key = chatKey(MOD_OWNER, to);
-  var ch = getChat(DB, key);
+  var ch = getChat(d, key);
   if(ch.users.indexOf(MOD_OWNER) < 0) ch.users.push(MOD_OWNER);
   if(ch.users.indexOf(to) < 0) ch.users.push(to);
   ch.msgs.push({ id:'m'+Date.now()+Math.floor(Math.random()*999), from:MOD_OWNER, sys:true, text:text, created:new Date().toISOString() });
   ch.read[to] = 0;
+}
+function sysNotify(to, text){
+  saveDB(function(d){ sysNotifyIn(d, to, text); }).catch(function(){});
 }
 
 function emptyDB(){
@@ -531,9 +615,18 @@ function starsHTML(avg){
   return out;
 }
 function avatarHTML(u, cls){
-  if(u && u.avatar) return '<img class="avatar '+cls+'" src="'+u.avatar+'" alt="">';
-  var ch = u && (u.name||u.username) ? esc((u.name||u.username).charAt(0).toUpperCase()) : '?';
-  return '<div class="avatar '+cls+' avtext">'+ch+'</div>';
+  var h;
+  if(u && u.avatar) h = '<img class="avatar '+cls+'" src="'+u.avatar+'" alt="">';
+  else {
+    var ch = u && (u.name||u.username) ? esc((u.name||u.username).charAt(0).toUpperCase()) : '?';
+    h = '<div class="avatar '+cls+' avtext">'+ch+'</div>';
+  }
+  var p = u && u.perks;
+  if(p && (p.frame || p.hat)){
+    if(p.frame) h = h.replace('class="avatar ','class="avatar gframe ');
+    if(p.hat) h = '<span class="avw">'+h+'<i class="hat">🎅</i></span>';
+  }
+  return h;
 }
 function userByUsername(username){ return DB && DB.users ? DB.users[username] : null; }
 function postCountOf(data, username){
@@ -763,6 +856,8 @@ function render(){
     else if(S.view === 'mod') v.innerHTML = viewMod();
     else if(S.view === 'msgr') v.innerHTML = viewMsgr();
     else if(S.view === 'chat') viewChat();
+    else if(S.view === 'feed') v.innerHTML = viewFeed();
+    else if(S.view === 'coins') v.innerHTML = viewCoins();
     else v.innerHTML = viewHome();
   }catch(e){
     v.innerHTML = '<div class="card" style="text-align:center;padding:30px">'
@@ -795,7 +890,7 @@ function viewHome(){
     return ((p.title||'')+' '+(p.desc||'')+' '+(p.category||'')+' @'+p.author).toLowerCase().indexOf(q) !== -1;
   });
   var total = Object.keys(CAT).reduce(function(s,g){ return s + CAT[g].length; }, 0);
-  var html = '<div class="pagehead"><h2>Лента рецептов</h2><span style="color:#6b7a70;font-size:13px">'+total+' категорий · '+DB.posts.length+' рецептов</span></div>';
+  var html = nyBanner() + '<div class="pagehead"><h2>Лента рецептов</h2><span style="color:#6b7a70;font-size:13px">'+total+' категорий · '+DB.posts.length+' рецептов</span></div>';
   html += '<div class="searchrow">'
        + '<input id="searchInp" placeholder="Поиск рецептов..." value="'+esc(S.q)+'" oninput="onSearch(this.value)">'
        + '<select onchange="onCat(this.value)">'+catOptions(S.cat)+'</select>'
@@ -1156,12 +1251,13 @@ function viewProfile(){
 
   var html = '<div class="profile">';
   /* левая колонка */
-  html += '<div class="pcard center">';
+  html += '<div class="pcard center'+(hasPerk(uname,'pbg')?' pbg':'')+'">';
   html += '<div style="display:flex;justify-content:center">'+avatarHTML(u,'lg')+'</div>';
   html += '<div class="pname">'+esc(u.name)+'</div>';
   html += '<div class="puser">@'+esc(uname)+verBadge(uname)+'</div>';
   html += '<div class="pmeta">На «РецептыOnline» с '+timeStr(u.created)+' · Рецептов: '+posts.length+'</div>';
   if(mine) html += '<div class="pmeta" id="deviceInfo"></div>';
+  if(mine) html += '<div class="pmeta" style="margin-top:8px"><span class="coinchip" style="margin:0;display:inline-block" onclick="navTo(\'coins\')">🪙 '+coinFmt(coinsOf(uname))+' · магазин</span></div>';
   html += modPanelHTML(uname);
   html += '<div class="ratebox"><div class="avg">'+(avg ? avg.toFixed(1) : '—')+' ★</div><small>'+nr+' отзыв'+(nr===1?'':'ов')+' пользователей</small></div>';
 
@@ -1431,11 +1527,12 @@ function modPanelHTML(uname){
     + (m ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'mute\')">Снять мут</button>'
          : '<button class="btn small" style="background:#fb8c00;color:#fff" onclick="modModal(\''+uname+'\',\'mute\')">Мут</button>')
     + '<button class="btn danger small" onclick="deleteUserAcc(\''+uname+'\')">🗑 Удалить аккаунт</button>'
-    + '</div></div>';
+    + '</div>' + modExtraHTML(uname) + '</div>';
   return html;
 }
 function viewMod(){
   var html = '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users).length+'</div></div>';
+  html += modAdsHTML();
   var names = Object.keys(DB.users).sort(function(a,b){
     return (DB.users[b].created||'').localeCompare(DB.users[a].created||'');
   });
@@ -1466,7 +1563,9 @@ function viewMod(){
     } else {
       html += '<span style="background:#43a047;color:#fff;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700">Владелец</span>';
     }
-    html += '</div></div>';
+    html += '</div>';
+    if(!isSelf) html += '<div style="flex-basis:100%">'+modExtraHTML(uname)+'</div>';
+    html += '</div>';
   });
   html += '</div>';
   html += msgModSection();
@@ -1474,11 +1573,11 @@ function viewMod(){
 }
 function modModal(uname, type){
   if(!modIsOwner()){ toast('Нет доступа'); return; }
-  var isBan = type === 'ban';
+  var isBan = (type === 'ban' || type === 'fban');
   var opts = '';
   MOD_UNITS.forEach(function(x){ opts += '<option value="'+x[0]+'">'+x[1]+'</option>'; });
   document.getElementById('modalCard').innerHTML =
-    '<h3>'+(isBan?'⛔ Бан':'🔇 Мут')+' @'+esc(uname)+'</h3>'
+    '<h3>'+(isBan?'⛔ Бан':'🔇 Мут')+(type.charAt(0)==='f'?' в постах':'')+' @'+esc(uname)+'</h3>'
     + '<input id="modReason" maxlength="200" placeholder="Причина (обязательно)" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;box-sizing:border-box">'
     + '<div style="display:flex;gap:8px">'
     + '<input id="modNum" type="number" min="1" step="1" value="1" style="width:110px;padding:10px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box">'
@@ -1504,7 +1603,7 @@ async function applyMod(uname, type){
       data.users[uname][type] = { reason: reason, until: until, at: Date.now(), by: S.me };
     });
     closeModal();
-    toast((type==='ban' ? 'Пользователь забанен' : 'Пользователь в муте') + ': @'+uname);
+    toast(((type==='ban'||type==='fban') ? 'Пользователь забанен' : 'Пользователь в муте') + (type.charAt(0)==='f'?' в постах':'') + ': @'+uname);
     render();
   }catch(e){ toast('Ошибка: '+e.message); }
 }
@@ -1514,7 +1613,7 @@ async function removeMod(uname, type){
     await saveDB(function(data){
       if(data.users[uname]) delete data.users[uname][type];
     });
-    toast(type==='ban' ? 'Бан снят' : 'Мут снят');
+    toast((type==='ban'||type==='fban') ? 'Бан снят' : 'Мут снят');
     render();
   }catch(e){ toast('Ошибка: '+e.message); }
 }
@@ -1528,6 +1627,8 @@ async function deleteUserAcc(uname){
       delete data.users[uname];
       delete data.reviews[uname];
       data.posts = (data.posts||[]).filter(function(p){ return p.author !== uname; });
+      data.feed = (data.feed||[]).filter(function(p){ return p.author !== uname; });
+      data.ads = (data.ads||[]).filter(function(a){ return a.author !== uname; });
       Object.keys(data.reviews||{}).forEach(function(k){
         data.reviews[k] = (data.reviews[k]||[]).filter(function(r){ return r.from !== uname; });
       });
@@ -1603,6 +1704,16 @@ function chatFeedHTML(){
 function liveRefresh(){
   if(!S.me) return;
   msgRefreshBadge();
+  try{ renderCoinChip(); adBadgeUpdate(); }catch(e){}
+  var __anyTxt = Array.prototype.some.call(document.querySelectorAll('#view textarea'), function(t){ return t.value; });
+  var __typing = document.activeElement && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName);
+  var __upd = (DB.meta && DB.meta.updated) || '';
+  if(S.view === 'feed' && __upd !== S._fsig && !__anyTxt && !__typing && !S._fphoto){ S._fsig = __upd; render(); }
+  if(S.view === 'mod'){
+    var __sg = (DB.ads||[]).map(function(a){ return a.id + a.status; }).join();
+    if(S._adSig !== undefined && __sg !== S._adSig && !__typing && document.getElementById('modal').classList.contains('hidden')) render();
+    S._adSig = __sg;
+  }
   if(S.view !== 'msgr') return;
   if(document.getElementById('msgrList')) msgrRenderList();
   if(!S.chat) return;
@@ -1624,6 +1735,10 @@ function sbUpdate(){
     b.classList.toggle('active', k === S.view || (S.view==='chat' && k==='msgr') || (S.view==='post' && k==='home'));
   });
 }
+var __sbu0 = sbUpdate;
+sbUpdate = function(){ __sbu0(); try{ adBadgeUpdate(); }catch(e){} };
+var __ruc0 = renderUserchip;
+renderUserchip = function(){ __ruc0(); try{ renderCoinChip(); }catch(e){} };
 var __msn0 = modSetupNav;
 modSetupNav = function(){ try{ __msn0(); }catch(e){} try{ sbUpdate(); }catch(e){} };
 
@@ -1658,6 +1773,545 @@ function showNextAch(){
     + '<div class="adesc2">'+esc(a.need)+'</div>'
     + '<button class="btn primary" onclick="showNextAch()">Отлично!</button>';
   ov.classList.remove('hidden');
+}
+
+
+/* ═════ v8: НОВЫЙ ГОД ═════ */
+try{ if(localStorage.getItem('ro_ny') !== '0') document.body.classList.add('ny'); }catch(e){ document.body.classList.add('ny'); }
+function nyBuild(){
+  var g = document.getElementById('garland');
+  if(g && !g.firstChild){
+    var cols = ['#e53935','#fdd835','#43a047','#1e88e5','#fb8c00'];
+    var n = Math.ceil(Math.max(window.innerWidth, screen.width||0)/64) + 1, h = '';
+    for(var i=0;i<n;i++){
+      h += '<div class="gs">';
+      [[.18,10],[.5,13],[.82,10]].forEach(function(b,k){
+        var c = cols[(i*3+k)%5];
+        h += '<i style="left:'+(b[0]*100)+'%;top:'+b[1]+'px;background:'+c+';color:'+c+';animation-delay:'+(((i*3+k)%7)*0.25)+'s"></i>';
+      });
+      h += '</div>';
+    }
+    g.innerHTML = h;
+  }
+  var sn = document.getElementById('snow');
+  if(sn && !sn.firstChild){
+    var f = '';
+    for(var k=0;k<36;k++){
+      f += '<span class="flake" style="left:'+(Math.random()*100)+'%;font-size:'+(10+Math.random()*14)+'px;opacity:'+(0.5+Math.random()*0.5)+';animation-duration:'+(9+Math.random()*10)+'s;animation-delay:-'+(Math.random()*14)+'s;--dx:'+Math.round(Math.random()*120-60)+'px">'+(k%3?'❄':'❅')+'</span>';
+    }
+    sn.innerHTML = f;
+  }
+}
+function toggleNY(){
+  var on = !document.body.classList.contains('ny');
+  document.body.classList.toggle('ny', on);
+  try{ localStorage.setItem('ro_ny', on ? '1' : '0'); }catch(e){}
+  toast(on ? '🎄 Новогодняя тема включена' : 'Новогодняя тема выключена');
+}
+function nyBanner(){
+  var now = new Date(), ny = new Date(now.getFullYear()+1, 0, 1, 0, 0, 0);
+  var msg;
+  if(now.getMonth() === 0 && now.getDate() <= 10) msg = '🎆 С Новым годом! Пусть на столе всегда будет вкусно!';
+  else {
+    var d = Math.max(1, Math.ceil((ny - now)/86400000)), m10 = d%10, m100 = d%100;
+    var w = (m10===1 && m100!==11) ? 'день' : ((m10>=2 && m10<=4 && (m100<10 || m100>=20)) ? 'дня' : 'дней');
+    msg = '🎄 До Нового года ' + d + ' ' + w + '! Время готовить праздничный стол';
+  }
+  return '<div class="nybanner"><span>'+msg+'</span><button onclick="onCat(\'На Новый год\')">🎁 Новогодние рецепты</button></div>';
+}
+nyBuild();
+
+/* ═════ v8: КОИНЫ И УЛУЧШЕНИЯ ═════ */
+var AD_PLANS = [
+  {id:'5m',  label:'5 минут',   ms:5*60000,       price:50},
+  {id:'30m', label:'30 минут',  ms:30*60000,      price:1500},
+  {id:'12h', label:'12 часов',  ms:12*3600000,    price:5000},
+  {id:'48h', label:'48 часов',  ms:48*3600000,    price:32000},
+  {id:'30d', label:'30 дней',   ms:30*86400000,   price:100000}
+];
+var PERKS = [
+  {id:'star',  icon:'⭐', name:'Звезда у имени',       desc:'Золотая звезда рядом с вашим именем по всему сайту', price:150},
+  {id:'tree',  icon:'🎄', name:'Новогодний значок',    desc:'Ёлочка рядом с именем', price:100},
+  {id:'frame', icon:'🟡', name:'Золотая рамка',        desc:'Сияющая рамка вокруг вашего аватара', price:300},
+  {id:'hat',   icon:'🎅', name:'Колпак Деда Мороза',   desc:'Праздничный колпак на вашем аватаре', price:250},
+  {id:'pbg',   icon:'❄️', name:'Снежный фон профиля',  desc:'Праздничный голубой фон карточки профиля', price:400},
+  {id:'vip',   icon:'👑', name:'VIP-корона',           desc:'Корона у имени — вы заметны везде', price:1000}
+];
+function coinsOf(un){
+  if(un === MOD_OWNER) return Infinity;
+  var u = DB && DB.users ? DB.users[un] : null;
+  return (u && u.coins) || 0;
+}
+function coinFmt(n){ return n === Infinity ? '∞' : Number(n).toLocaleString('ru-RU'); }
+function hasPerk(un, id){
+  var u = DB && DB.users ? DB.users[un] : null;
+  return !!(u && u.perks && u.perks[id]);
+}
+function renderCoinChip(){
+  var el = document.getElementById('coinchip');
+  if(!el) return;
+  if(!S.me){ el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.textContent = '🪙 ' + coinFmt(coinsOf(S.me));
+}
+function viewCoins(){
+  var own = modIsOwner(), bal = coinsOf(S.me), u = DB.users[S.me] || {};
+  var html = '<div class="pagehead"><h2>🪙 Коины</h2></div><div style="max-width:760px;margin:0 auto">';
+  html += '<div class="post-full coinhero"><div class="cbig">🪙 '+coinFmt(bal)+'</div><div class="like-hint">'
+       + (own ? 'Вы владелец: коины безлимитны, покупки бесплатны. Выдавать и отнимать коины можно в «Модерации» и в профиле пользователя.'
+              : 'Ваш баланс. Коины выдаёт владелец @'+MOD_OWNER+'.') + '</div></div>';
+  html += '<h3 class="sech">🛍 Улучшения профиля</h3><div class="shopgrid">';
+  PERKS.forEach(function(p){
+    var owned = u.perks && u.perks[p.id];
+    html += '<div class="shopitem'+(owned?' own':'')+'"><div class="si">'+p.icon+'</div><div class="sn">'+esc(p.name)+'</div><div class="sd">'+esc(p.desc)+'</div>'
+         + (owned ? '<div class="adstat" style="color:#2e7d32">Куплено ✓</div>'
+                  : '<button class="btn primary small" '+((!own && bal < p.price)?'disabled ':'')+'onclick="buyPerk(\''+p.id+'\')">'+(own?'Получить бесплатно':'Купить · '+coinFmt(p.price)+' 🪙')+'</button>')
+         + '</div>';
+  });
+  html += '</div>';
+  html += '<h3 class="sech">📢 Реклама в ленте постов</h3><div class="post-full">';
+  var opts = '';
+  AD_PLANS.forEach(function(p){ opts += '<option value="'+p.id+'">'+p.label+' — '+coinFmt(p.price)+' 🪙</option>'; });
+  html += '<div class="editline"><label>Текст рекламы *</label><textarea id="adText" maxlength="400" placeholder="Что рекламируем?"></textarea></div>'
+       + '<div class="editline"><label>Фото (необязательно)</label><input type="file" id="adPhoto" accept="image/*" class="filepick" onchange="adPhotoPicked(this)"></div>'
+       + '<div class="editline"><label>Срок показа</label><select id="adPlan">'+opts+'</select></div>'
+       + '<div class="like-hint" style="margin-bottom:12px">Каждую рекламу проверяет @'+MOD_OWNER+'. Срок показа идёт с момента одобрения. Если отклонят — коины вернутся. Реклама появляется случайно под постами в ленте.'+(own?' Ваша реклама публикуется сразу.':'')+'</div>'
+       + '<button class="btn primary" onclick="adSubmit()">Отправить на модерацию</button></div>';
+  var mine = (DB.ads||[]).filter(function(a){ return a.author === S.me; }).sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
+  if(mine.length){
+    html += '<h3 class="sech">Мои рекламы</h3>';
+    mine.forEach(function(a){
+      var st;
+      if(a.status === 'pending') st = '<span class="adstat" style="color:#e65100">⏳ На модерации</span>';
+      else if(a.status === 'active' && a.until > Date.now()) st = '<span class="adstat" style="color:#2e7d32">✅ Показывается · осталось '+modHuman(a.until-Date.now())+'</span>';
+      else if(a.status === 'active') st = '<span class="adstat" style="color:#6b7a70">⌛ Завершена</span>';
+      else if(a.status === 'rejected') st = '<span class="adstat" style="color:#c62828">❌ Отклонена'+(a.reason?': '+esc(a.reason):'')+(a.paid?' · коины возвращены':'')+'</span>';
+      else st = '<span class="adstat" style="color:#c62828">⛔ Снята модератором'+(a.reason?': '+esc(a.reason):'')+'</span>';
+      html += '<div class="post-full" style="margin-bottom:10px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">'+esc(a.label)+' · '+timeStr(a.created)+'</div>'
+           + (a.text ? '<div class="ftext">'+esc(a.text)+'</div>' : '') + (a.photo ? '<img class="fimg" src="'+a.photo+'" alt="">' : '') + st + '</div>';
+    });
+  }
+  html += '</div>';
+  return html;
+}
+async function buyPerk(id){
+  if(S.busy) return;
+  var pk = PERKS.find(function(x){ return x.id === id; });
+  if(!pk) return;
+  var me_ = S.me, own = modIsOwner();
+  setBusy(true);
+  try{
+    var res = await saveDB(function(d){
+      var u = d.users[me_];
+      if(!u) return {ok:false,msg:'Аккаунт не найден'};
+      u.perks = u.perks || {};
+      if(u.perks[id]) return {ok:false,msg:'Уже куплено'};
+      if(!own){
+        if((u.coins||0) < pk.price) return {ok:false,msg:'Не хватает коинов'};
+        u.coins = (u.coins||0) - pk.price;
+      }
+      u.perks[id] = true;
+      return {ok:true};
+    });
+    toast(res.ok ? pk.icon+' «'+pk.name+'» — ваше!' : res.msg);
+    renderUserchip(); render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+  finally{ setBusy(false); }
+}
+function coinModal(uname, mode){
+  if(!modIsOwner()){ toast('Нет доступа'); return; }
+  if(uname === MOD_OWNER){ toast('У владельца коины безлимитны'); return; }
+  var give = mode === 'give';
+  document.getElementById('modalCard').innerHTML =
+    '<h3>'+(give?'➕ Выдать коины':'➖ Отнять коины')+' · @'+esc(uname)+'</h3>'
+    + '<div class="like-hint" style="margin-bottom:8px">Сейчас у пользователя: 🪙 '+coinFmt(coinsOf(uname))+'</div>'
+    + '<input id="coinNum" type="number" min="1" step="1" value="100" style="margin-bottom:10px">'
+    + '<input id="coinWhy" maxlength="150" placeholder="Комментарий (придёт пользователю)">'
+    + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button>'
+    + '<button class="btn primary" onclick="coinApply(\''+uname+'\',\''+mode+'\')">'+(give?'Выдать':'Отнять')+'</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function coinApply(uname, mode){
+  if(!modIsOwner()) return;
+  var n = Math.floor(Number((document.getElementById('coinNum')||{}).value));
+  var why = ((document.getElementById('coinWhy')||{}).value || '').trim();
+  if(!n || n < 1){ toast('Укажите количество'); return; }
+  var give = mode === 'give';
+  try{
+    var res = await saveDB(function(d){
+      var u = d.users[uname];
+      if(!u) return {ok:false};
+      var cur = u.coins || 0, real = give ? n : Math.min(n, cur);
+      u.coins = give ? cur + n : cur - real;
+      sysNotifyIn(d, uname, (give ? 'Владелец выдал вам ' : 'Владелец списал у вас ') + real + ' коинов 🪙.' + (why ? ' Комментарий: '+why : '') + ' Баланс: ' + u.coins + '.');
+      return {ok:true, real:real};
+    });
+    closeModal();
+    toast(res.ok ? (give?'Выдано ':'Отнято ')+res.real+' коинов @'+uname : 'Аккаунт не найден');
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+
+/* ═════ v8: ЛЕНТА ПОСТОВ ═════ */
+S.adSeed = Math.random().toString(36).slice(2);
+function hashStr(t){ var h = 2166136261; for(var i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function fbanned(){ return !modIsOwner() && DB.users[S.me] ? modActive(DB.users[S.me], 'fban') : null; }
+function fmuted(){ return !modIsOwner() && DB.users[S.me] ? modActive(DB.users[S.me], 'fmute') : null; }
+function adIsLive(a){ return a.status === 'active' && a.until > Date.now(); }
+function viewFeed(){
+  var fb = fbanned();
+  if(fb){
+    return '<div class="pagehead"><h2>📰 Лента постов</h2></div><div class="post-full" style="max-width:640px;margin:0 auto;text-align:center;border:2px solid #e53935">'
+      + '<div style="font-size:40px">⛔</div><h3 style="margin:8px 0">Вам закрыт доступ к ленте постов</h3>'
+      + '<div>Причина: <b>'+esc(fb.reason||'не указана')+'</b></div><div style="opacity:.8;margin-top:4px">До: '+modUntilStr(fb)+'</div></div>';
+  }
+  S._fsig = (DB.meta && DB.meta.updated) || '';
+  var fm = fmuted();
+  var html = '<div class="pagehead"><h2>📰 Лента постов</h2><span class="like-hint">'+DB.feed.length+' постов</span></div><div class="feedcol">';
+  if(fm){
+    html += '<div class="fcomposer" style="text-align:center"><div style="font-size:30px">🔇</div><b>Вы в муте в постах</b>'
+         + '<div class="like-hint">До '+modUntilStr(fm)+' · причина: '+esc(fm.reason||'—')+'</div></div>';
+  } else {
+    html += '<div class="fcomposer"><div style="display:flex;gap:10px;align-items:flex-start">'+avatarHTML(DB.users[S.me],'')
+         + '<textarea id="fText" maxlength="2000" placeholder="Что нового?"></textarea></div>'
+         + '<div class="crow" style="margin-top:8px"><button class="btn outline small" onclick="document.getElementById(\'fPhoto\').click()">📷 Фото</button>'
+         + '<span id="fPhotoName" class="like-hint"></span>'
+         + '<button class="btn primary small" style="margin-left:auto" onclick="feedPublish()">Опубликовать</button></div>'
+         + '<input type="file" id="fPhoto" accept="image/*" style="display:none" onchange="fPhotoPicked(this)"></div>';
+  }
+  var posts = DB.feed.slice().sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
+  if(!posts.length){
+    html += '<div class="empty-state"><div class="big">📰</div><div>Пока нет постов. Напишите первый!</div></div>';
+  } else {
+    var live = (DB.ads||[]).filter(adIsLive), last = -5;
+    posts.forEach(function(p, i){
+      html += feedPostHTML(p);
+      if(!live.length) return;
+      var ok = (i - last >= 2) && (hashStr(S.adSeed + p.id) % 100 < 40 || (last < 0 && i === 2) || (last < 0 && i === posts.length-1 && i < 2));
+      if(ok){ html += adHTML(live[hashStr(S.adSeed + 'a' + p.id) % live.length]); last = i; }
+    });
+  }
+  return html + '</div>';
+}
+function adHTML(a){
+  var u = DB.users[a.author];
+  return '<div class="fpost adpost"><div class="fhead">'+avatarHTML(u,'')
+    + '<div><div class="an" onclick="navTo(\'profile\',\''+esc(a.author)+'\')">'+verName(u,a.author)+'</div><div class="au"><span class="adtag">Реклама</span> · @'+esc(a.author)+'</div></div></div>'
+    + (a.text ? '<div class="ftext">'+esc(a.text)+'</div>' : '')
+    + (a.photo ? '<img class="fimg" src="'+a.photo+'" alt="">' : '')
+    + '<div class="adfoot"><span>Реклама</span><button class="mreplybtn" onclick="navTo(\'profile\',\''+esc(a.author)+'\')">Профиль рекламодателя</button></div></div>';
+}
+function feedPostHTML(p){
+  var a = DB.users[p.author], likes = p.likes || [], cm = p.comments || [];
+  var liked = S.me && likes.indexOf(S.me) >= 0;
+  var open = S.fopen && S.fopen[p.id];
+  var canDel = S.me && (S.me === p.author || modIsOwner());
+  var h = '<div class="fpost" id="fp_'+p.id+'"><div class="fhead">'+avatarHTML(a,'')
+    + '<div style="min-width:0"><div class="an" onclick="navTo(\'profile\',\''+esc(p.author)+'\')">'+verName(a,p.author)+'</div><div class="au">@'+esc(p.author)+' · '+timeStr(p.created)+'</div></div>'
+    + (canDel ? '<button class="mreplybtn" style="margin-left:auto;color:#e53935" onclick="feedDelete(\''+p.id+'\')">🗑</button>' : '')
+    + '</div>'
+    + (p.text ? '<div class="ftext">'+esc(p.text)+'</div>' : '')
+    + (p.photo ? '<img class="fimg" src="'+p.photo+'" alt="">' : '')
+    + '<div class="fact"><button class="like-btn'+(liked?' on':'')+'" onclick="feedLike(\''+p.id+'\')">❤ <span>'+likes.length+'</span></button>'
+    + '<button class="like-btn" onclick="feedToggle(\''+p.id+'\')">💬 <span>'+cm.length+'</span></button></div>';
+  if(modIsOwner() && p.author !== S.me){
+    var m = modActive(a||{}, 'fmute'), b = modActive(a||{}, 'fban');
+    h += '<div class="fmod">🛡 Модерация постов:'
+      + (m ? '<button class="btn outline small" onclick="removeMod(\''+p.author+'\',\'fmute\')">Снять мут</button>'
+           : '<button class="btn small" style="background:#fb8c00;color:#fff" onclick="modModal(\''+p.author+'\',\'fmute\')">🔇 Мут в постах</button>')
+      + (b ? '<button class="btn outline small" onclick="removeMod(\''+p.author+'\',\'fban\')">Снять бан</button>'
+           : '<button class="btn danger small" onclick="modModal(\''+p.author+'\',\'fban\')">⛔ Бан в постах</button>')
+      + '</div>';
+  }
+  if(open){
+    h += '<div class="comments-box" style="margin-top:12px">';
+    if(!cm.length) h += '<p class="like-hint">Комментариев пока нет.</p>';
+    cm.forEach(function(c){
+      var cu = DB.users[c.user], cd = S.me && (S.me === c.user || modIsOwner());
+      h += '<div class="cmt">'+avatarHTML(cu,'sm')+'<div class="cbody"><div class="chead"><span class="cwho" onclick="navTo(\'profile\',\''+esc(c.user)+'\')">'+verName(cu,c.user)+'</span><span class="ctime">'+timeStr(c.created)+'</span></div>'
+        + '<div class="ctext">'+esc(c.text)+'</div>'
+        + (cd ? '<div><button class="mreplybtn" style="color:#e53935" onclick="feedDelComment(\''+p.id+'\',\''+c.id+'\')">🗑 Удалить</button></div>' : '')
+        + '</div></div>';
+    });
+    if(fmuted()) h += '<p class="like-hint" style="margin-top:8px">🔇 Вы в муте — комментировать нельзя</p>';
+    else h += '<div class="cadd"><textarea id="fc_'+p.id+'" maxlength="500" placeholder="Ваш комментарий..."></textarea>'
+      + '<div class="crow"><button class="btn primary small" style="margin-left:auto" onclick="feedComment(\''+p.id+'\')">Отправить</button></div></div>';
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+function feedRefreshPost(pid){
+  var el = document.getElementById('fp_'+pid), p = DB.feed.find(function(x){ return x.id === pid; });
+  if(el && p) el.outerHTML = feedPostHTML(p); else render();
+}
+function fPhotoPicked(inp){
+  S._fphoto = null;
+  var f = inp.files && inp.files[0];
+  var nm = document.getElementById('fPhotoName');
+  if(nm) nm.textContent = f ? '⏳ загрузка...' : '';
+  fileToDataURL(f, 900, 0.72).then(function(d){
+    S._fphoto = d;
+    if(nm) nm.textContent = d ? '✓ фото добавлено' : '';
+  });
+}
+async function feedPublish(){
+  if(S.busy) return;
+  if(fbanned() || fmuted()){ toast('Публикация недоступна'); return; }
+  var t = ((document.getElementById('fText')||{}).value || '').trim();
+  if(!t && !S._fphoto){ toast('Напишите текст или добавьте фото'); return; }
+  var photo = S._fphoto || null, me_ = S.me;
+  setBusy(true);
+  try{
+    await saveDB(function(d){
+      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, created:new Date().toISOString(), likes:[], comments:[] });
+    });
+    S._fphoto = null;
+    toast('Пост опубликован 🎉');
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+  finally{ setBusy(false); }
+}
+async function feedLike(pid){
+  if(!S.me) return;
+  var me_ = S.me;
+  try{
+    await saveDB(function(d){
+      var p = d.feed.find(function(x){ return x.id === pid; });
+      if(!p) return;
+      p.likes = p.likes || [];
+      var i = p.likes.indexOf(me_);
+      if(i >= 0) p.likes.splice(i,1); else p.likes.push(me_);
+    });
+    feedRefreshPost(pid);
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+function feedToggle(pid){
+  S.fopen = S.fopen || {};
+  S.fopen[pid] = !S.fopen[pid];
+  feedRefreshPost(pid);
+}
+async function feedComment(pid){
+  if(S.busy) return;
+  if(fbanned() || fmuted()){ toast('Комментарии недоступны'); return; }
+  var t = ((document.getElementById('fc_'+pid)||{}).value || '').trim();
+  if(!t){ toast('Напишите комментарий'); return; }
+  var me_ = S.me;
+  setBusy(true);
+  try{
+    await saveDB(function(d){
+      var p = d.feed.find(function(x){ return x.id === pid; });
+      if(!p) return;
+      p.comments = p.comments || [];
+      p.comments.push({ id:'c'+Date.now()+Math.floor(Math.random()*1000), user:me_, text:t, created:new Date().toISOString() });
+    });
+    S.fopen = S.fopen || {}; S.fopen[pid] = true;
+    feedRefreshPost(pid);
+  }catch(e){ toast('Ошибка: '+e.message); }
+  finally{ setBusy(false); }
+}
+async function feedDelComment(pid, cid){
+  if(!confirm('Удалить комментарий?')) return;
+  var me_ = S.me, own = modIsOwner();
+  try{
+    await saveDB(function(d){
+      var p = d.feed.find(function(x){ return x.id === pid; });
+      if(!p || !p.comments) return;
+      p.comments = p.comments.filter(function(c){ return !(c.id === cid && (c.user === me_ || own)); });
+    });
+    feedRefreshPost(pid);
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+function feedDelete(pid){
+  var p = DB.feed.find(function(x){ return x.id === pid; });
+  if(!p || !S.me) return;
+  if(p.author === S.me){
+    if(!confirm('Удалить этот пост?')) return;
+    feedDeleteDo(pid, '');
+    return;
+  }
+  if(!modIsOwner()) return;
+  document.getElementById('modalCard').innerHTML =
+    '<h3>🗑 Удаление поста</h3><div class="like-hint" style="margin-bottom:8px">Автору @'+esc(p.author)+' придёт уведомление.</div>'
+    + '<input id="fdReason" maxlength="200" placeholder="Причина (обязательно)">'
+    + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button>'
+    + '<button class="btn danger" onclick="feedDeleteDo(\''+pid+'\',document.getElementById(\'fdReason\').value)">Удалить</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function feedDeleteDo(pid, reason){
+  reason = (reason || '').trim();
+  var me_ = S.me, own = modIsOwner();
+  var p0 = DB.feed.find(function(x){ return x.id === pid; });
+  if(p0 && p0.author !== me_){
+    if(!own) return;
+    if(!reason){ toast('Укажите причину'); return; }
+  }
+  try{
+    await saveDB(function(d){
+      var i = d.feed.findIndex(function(x){ return x.id === pid; });
+      if(i < 0) return;
+      var p = d.feed[i];
+      if(p.author !== me_){
+        if(!own || p.author === MOD_OWNER) return;
+        sysNotifyIn(d, p.author, 'Ваш пост в ленте удалён модератором. Причина: '+reason);
+      }
+      d.feed.splice(i,1);
+    });
+    closeModal();
+    toast('Пост удалён');
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+
+/* ═════ v8: РЕКЛАМА ═════ */
+function adPhotoPicked(inp){
+  S._adphoto = null;
+  fileToDataURL(inp.files && inp.files[0], 800, 0.72).then(function(d){ S._adphoto = d; if(!d) toast('Не удалось прочитать фото'); });
+}
+async function adSubmit(){
+  if(S.busy) return;
+  if(fbanned()){ toast('Вам закрыт доступ к постам'); return; }
+  var text = ((document.getElementById('adText')||{}).value || '').trim();
+  var plan = AD_PLANS.find(function(x){ return x.id === (document.getElementById('adPlan')||{}).value; });
+  if(!plan) return;
+  if(text.length < 5){ toast('Напишите текст рекламы (от 5 символов)'); return; }
+  var own = modIsOwner(), me_ = S.me, photo = S._adphoto || null;
+  setBusy(true);
+  try{
+    var res = await saveDB(function(d){
+      var u = d.users[me_];
+      if(!u) return {ok:false,msg:'Аккаунт не найден'};
+      var price = own ? 0 : plan.price;
+      if(!own){
+        if((u.coins||0) < plan.price) return {ok:false,msg:'Не хватает коинов: нужно '+plan.price};
+        u.coins = (u.coins||0) - plan.price;
+      }
+      var ad = { id:'a'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:text, photo:photo, plan:plan.id, label:plan.label, ms:plan.ms, paid:price, status:'pending', created:new Date().toISOString() };
+      if(own){ ad.status = 'active'; ad.approvedAt = Date.now(); ad.until = Date.now() + plan.ms; ad.by = me_; }
+      d.ads.push(ad);
+      return {ok:true, auto:own};
+    });
+    if(res.ok){ S._adphoto = null; toast(res.auto ? '📢 Реклама запущена' : '📢 Отправлено на модерацию'); }
+    else toast(res.msg);
+    renderUserchip(); render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+  finally{ setBusy(false); }
+}
+function modAdsHTML(){
+  var ads = DB.ads || [];
+  var pend = ads.filter(function(a){ return a.status === 'pending'; }).sort(function(a,b){ return (a.created||'').localeCompare(b.created||''); });
+  var live = ads.filter(adIsLive);
+  var h = '<div style="max-width:760px;margin:0 auto 14px"><div class="post-full" style="border:2px solid #fb8c00"><h3 style="color:#e65100;margin-bottom:10px">📢 Реклама на модерации ('+pend.length+')</h3>';
+  if(!pend.length) h += '<div class="like-hint">Новых реклам нет</div>';
+  pend.forEach(function(a){
+    var u = DB.users[a.author];
+    h += '<div class="citem" style="margin-bottom:10px;white-space:normal"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'+avatarHTML(u,'sm')
+      + '<b>@'+esc(a.author)+'</b><span class="like-hint">· '+esc(a.label)+' · оплачено '+coinFmt(a.paid||0)+' 🪙</span></div>'
+      + '<div class="ftext">'+esc(a.text)+'</div>'
+      + (a.photo ? '<img class="fimg" src="'+a.photo+'" alt="" style="max-height:260px">' : '<div class="like-hint" style="margin-bottom:8px">Без фото</div>')
+      + '<div class="rowbtns"><button class="btn primary small" onclick="adApprove(\''+a.id+'\')">✅ Принять</button>'
+      + '<button class="btn danger small" onclick="adRejectModal(\''+a.id+'\')">❌ Отклонить</button></div></div>';
+  });
+  h += '</div>';
+  if(live.length){
+    h += '<div class="post-full" style="margin-top:12px"><h3 style="color:var(--green);margin-bottom:10px">Сейчас идут ('+live.length+')</h3>';
+    live.forEach(function(a){
+      h += '<div class="citem" style="margin-bottom:8px;white-space:normal;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b>@'+esc(a.author)+'</b> · осталось '+modHuman(a.until-Date.now())
+        + '<div class="like-hint">'+esc((a.text||'').slice(0,90))+'</div></div>'
+        + '<button class="btn danger small" onclick="adStopModal(\''+a.id+'\')">Снять</button></div>';
+    });
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+async function adApprove(id){
+  if(!modIsOwner() || S.busy) return;
+  try{
+    var res = await saveDB(function(d){
+      var a = d.ads.find(function(x){ return x.id === id; });
+      if(!a || a.status !== 'pending') return {ok:false};
+      a.status = 'active'; a.approvedAt = Date.now(); a.until = a.approvedAt + a.ms; a.by = S.me;
+      sysNotifyIn(d, a.author, 'Ваша реклама одобрена ✅ Показ: '+a.label+', до '+new Date(a.until).toLocaleString('ru-RU')+'.');
+      return {ok:true};
+    });
+    toast(res.ok ? 'Реклама одобрена' : 'Уже обработана');
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+function adRejectModal(id){
+  document.getElementById('modalCard').innerHTML =
+    '<h3>❌ Отклонить рекламу</h3><div class="like-hint" style="margin-bottom:8px">Коины вернутся автору.</div>'
+    + '<input id="adWhy" maxlength="200" placeholder="Причина (обязательно)">'
+    + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button>'
+    + '<button class="btn danger" onclick="adReject(\''+id+'\')">Отклонить</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function adReject(id){
+  if(!modIsOwner()) return;
+  var why = ((document.getElementById('adWhy')||{}).value || '').trim();
+  if(!why){ toast('Укажите причину'); return; }
+  try{
+    var res = await saveDB(function(d){
+      var a = d.ads.find(function(x){ return x.id === id; });
+      if(!a || a.status !== 'pending') return {ok:false};
+      a.status = 'rejected'; a.reason = why;
+      var u = d.users[a.author];
+      if(u && a.paid) u.coins = (u.coins||0) + a.paid;
+      sysNotifyIn(d, a.author, 'Ваша реклама отклонена ❌ Причина: '+why+(a.paid ? '. Коины возвращены ('+a.paid+' 🪙).' : ''));
+      return {ok:true};
+    });
+    closeModal();
+    toast(res.ok ? 'Реклама отклонена, коины возвращены' : 'Уже обработана');
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+function adStopModal(id){
+  document.getElementById('modalCard').innerHTML =
+    '<h3>⛔ Снять рекламу</h3><div class="like-hint" style="margin-bottom:8px">Коины не возвращаются.</div>'
+    + '<input id="adWhy" maxlength="200" placeholder="Причина (обязательно)">'
+    + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button>'
+    + '<button class="btn danger" onclick="adStop(\''+id+'\')">Снять</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function adStop(id){
+  if(!modIsOwner()) return;
+  var why = ((document.getElementById('adWhy')||{}).value || '').trim();
+  if(!why){ toast('Укажите причину'); return; }
+  try{
+    await saveDB(function(d){
+      var a = d.ads.find(function(x){ return x.id === id; });
+      if(!a) return;
+      a.status = 'stopped'; a.reason = why;
+      if(a.author !== MOD_OWNER) sysNotifyIn(d, a.author, 'Ваша реклама снята модератором ⛔ Причина: '+why);
+    });
+    closeModal(); toast('Реклама снята'); render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+}
+function adBadgeUpdate(){
+  var n = modIsOwner() ? (DB.ads||[]).filter(function(a){ return a.status === 'pending'; }).length : 0;
+  document.querySelectorAll('[data-nav="mod"], #sbModBtn').forEach(function(b){
+    var x = b.querySelector('.adbadge');
+    if(n > 0){
+      if(!x){ x = document.createElement('span'); x.className = 'navbadge adbadge'; b.appendChild(x); }
+      x.textContent = n;
+    } else if(x) x.remove();
+  });
+}
+function modExtraHTML(uname){
+  var u = DB.users[uname] || {}, fb = modActive(u,'fban'), fm = modActive(u,'fmute');
+  var h = '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #e0c0c0;text-align:left">'
+    + '<div style="font-size:13px;margin-bottom:6px"><b>🪙 Коины:</b> '+coinFmt(coinsOf(uname))+'</div>'
+    + '<div class="rowbtns"><button class="btn primary small" onclick="coinModal(\''+uname+'\',\'give\')">➕ Выдать</button>'
+    + '<button class="btn danger small" onclick="coinModal(\''+uname+'\',\'take\')">➖ Отнять</button></div>'
+    + '<div style="font-size:13px;margin:10px 0 6px"><b>📰 В постах:</b></div>';
+  if(fb) h += '<div style="font-size:12.5px;color:#e53935;margin-bottom:4px">⛔ Бан до '+modUntilStr(fb)+' · '+esc(fb.reason||'—')+'</div>';
+  if(fm) h += '<div style="font-size:12.5px;color:#fb8c00;margin-bottom:4px">🔇 Мут до '+modUntilStr(fm)+' · '+esc(fm.reason||'—')+'</div>';
+  h += '<div class="rowbtns">'
+    + (fm ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'fmute\')">Снять мут</button>'
+          : '<button class="btn small" style="background:#fb8c00;color:#fff" onclick="modModal(\''+uname+'\',\'fmute\')">🔇 Мут</button>')
+    + (fb ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'fban\')">Снять бан</button>'
+          : '<button class="btn danger small" onclick="modModal(\''+uname+'\',\'fban\')">⛔ Бан</button>')
+    + '</div></div>';
+  return h;
 }
 
 /* ══════════ СТАРТ ══════════ */

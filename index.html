@@ -1228,8 +1228,8 @@ function viewPost(){
        + '<button class="like-btn down'+(myVote===-1?' on':'')+'" onclick="vote(\''+p.id+'\',-1)">👎 <span>'+L.down.length+'</span></button>'
        + (S.me ? '' : '<span class="like-hint">Войдите, чтобы оценить рецепт</span>')
        + '</div>';
-  if(S.me && S.me === p.author){
-    html += '<div class="delbar"><button class="del-btn" onclick="deletePost(\''+p.id+'\')">🗑 Удалить рецепт</button></div>';
+  if(S.me && (S.me === p.author || modIsOwner())){
+    html += '<div class="delbar"><button class="del-btn" onclick="deletePost(\''+p.id+'\')">🗑 Удалить рецепт'+(S.me !== p.author ? ' (модератор)' : '')+'</button></div>';
   }
   /* комментарии */
   var CM = p.comments || [];

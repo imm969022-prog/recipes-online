@@ -421,21 +421,6 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
 .fmtopt small{opacity:.65;font-size:12px}
 .fmtopt:has(input:checked){border-color:var(--green2);background:var(--green3)}
 .fmtbadge{display:inline-block;background:#e7f1ff;color:#1d6fd1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;vertical-align:2px}
-
-/* v11: мобильная компоновка чата, вложения и каналы */
-@media(max-width:700px){
-  html,body{min-height:100%;height:auto} body{overflow-x:hidden}
-  main#view{padding:10px 10px calc(92px + env(safe-area-inset-bottom))}
-  .chatCol.open{position:fixed;inset:0;z-index:130;height:100dvh;min-height:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);overflow:hidden}
-  .chatCol.open .chathead{position:relative;top:auto;flex:none;padding-top:max(10px,env(safe-area-inset-top))}
-  .chatCol.open .chatbox{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  .chatCol.open .composer{position:relative;bottom:auto;flex:none;padding-bottom:max(10px,env(safe-area-inset-bottom))}
-  .chatCol.open .composerrow{align-items:flex-end}
-  .chatCol.open .composer textarea{min-height:42px;max-height:112px;font-size:16px}
-  .chatCol.open .iconbtn,.chatCol.open .sendbtn{width:40px;height:40px}
-  .chatCol.open .msg{max-width:88%;font-size:14px}
-  .chatCol.open .chathead .btn{padding:7px 9px}
-}
 </style>
 </head>
 <body>
@@ -496,7 +481,7 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
       <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v10</span><span class="brandhat nydeco">🎅</span></div>
       <nav class="topnav" id="topnav">
         <button data-nav="home" onclick="navTo('home')">Главная</button>
-        
+        <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
         <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
         <button data-nav="create" onclick="navTo('create')">+ Рецепт</button>
         <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
@@ -507,10 +492,11 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
     </div>
     <div class="garland nydeco" id="garland"></div>
   </header>
-<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
+<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
   <main id="view"></main>
   <nav class="bottomnav" id="bnav">
     <button data-nav="home" onclick="navTo('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Главная</button>
+    <button data-nav="feed" onclick="navTo('feed')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Лента</button>
     <button data-nav="create" onclick="navTo('create')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Рецепт</button>
     <button data-nav="profile" onclick="navTo('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Профиль</button>
   </nav>
@@ -705,15 +691,14 @@ function emptyDB(){
 }
 var BASE = null;            /* последняя известная копия базы на сервере: {text, sha, stamp} */
 var PEND = [];              /* изменения, показанные сразу, но ещё не сохранённые на сервере */
-var __saveQueue = [], __saveRunning = false, __saveTimer = null;
+var __saveQueue = [], __saveRunning = false;
 function dbStamp(d){ return (d && d.meta && d.meta.updated) || ''; }
 async function fetchRemote(cond){
   var h = ghHeaders();
   if(cond && S._etag) h['If-None-Match'] = S._etag;
   var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), {headers:h, cache:'no-store'});
   if(res.status === 304) return null;
-  /* Не создаём пустую базу поверх существующей по ошибке/неверному пути. */
-  if(res.status === 404) throw new Error('Файл data.json не найден в GitHub. Запись остановлена, чтобы не затереть данные пустой базой.');
+  if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null, text:null, etag:null};
   if(!res.ok){
     var er = new Error('GitHub API: HTTP '+res.status);
     er.status = res.status;
@@ -767,15 +752,10 @@ function optSave(fn){
 function saveDB(mutator){
   return new Promise(function(resolve, reject){
     __saveQueue.push({m:mutator, resolve:resolve, reject:reject, done:false});
-    /* Небольшое окно объединяет почти одновременные действия в один коммит. */
-    if(!__saveRunning && !__saveTimer){
-      __saveTimer = setTimeout(function(){ __saveTimer = null; __saveFlush(); }, 70);
-    }
+    if(!__saveRunning) __saveFlush();
   });
 }
 async function __saveFlush(){
-  if(__saveRunning) return;
-  if(__saveTimer){ clearTimeout(__saveTimer); __saveTimer = null; }
   __saveRunning = true;
   while(__saveQueue.length){
     var batch = __saveQueue.splice(0, __saveQueue.length);
@@ -783,22 +763,14 @@ async function __saveFlush(){
     catch(e){ batch.forEach(function(it){ if(!it.done){ it.done = true; it.reject(e); } }); }
   }
   __saveRunning = false;
-  if(__saveQueue.length && !__saveTimer){
-    __saveTimer = setTimeout(function(){ __saveTimer = null; __saveFlush(); }, 0);
-  }
 }
 async function __saveBatch(batch){
   var lastErr = null;
-  /* Короткие повторы вместо прежних длинных пауз на несколько секунд. */
-  for(var attempt=0; attempt<4; attempt++){
+  for(var attempt=0; attempt<6; attempt++){
     try{
       var got;
-      if(attempt === 0 && BASE && BASE.text && BASE.sha){
-        got = {data: dbMigrate(JSON.parse(BASE.text)), sha: BASE.sha};
-      } else {
-        got = await loadDB();
-        if(!got || !got.sha || !got.text) throw new Error('Не удалось получить актуальную версию data.json; запись отменена для защиты данных.');
-      }
+      if(attempt === 0 && BASE){ got = {data: dbMigrate(JSON.parse(BASE.text)), sha: BASE.sha}; }
+      else { got = await loadDB(); }
       var results = [], errs = [];
       batch.forEach(function(it, i){
         try{ results[i] = it.m(got.data); }catch(e){ errs[i] = e; }
@@ -806,16 +778,17 @@ async function __saveBatch(batch){
       got.data.meta = got.data.meta || {};
       got.data.meta.updated = new Date().toISOString();
       var text = JSON.stringify(got.data);
-      var body = {message:'РецептыOnline: обновление данных ('+batch.length+' операций)', content: b64encode(text), branch: CONFIG.branch, sha:got.sha};
+      var body = {message:'РецептыOnline: обновление данных', content: b64encode(text), branch: CONFIG.branch};
+      if(got.sha) body.sha = got.sha;
       var res = await fetch(apiUrl(), {method:'PUT', headers:ghHeaders(), body: JSON.stringify(body)});
       if(!res.ok){
         if(res.status === 409 || res.status === 422) throw new Error('CONFLICT');
-        var detail = '';
-        try{ detail = (await res.json()).message || ''; }catch(ignore){}
-        throw new Error('HTTP '+res.status+(detail ? ': '+detail : ''));
+        throw new Error('HTTP '+res.status);
       }
-      var rj = await res.json();
-      BASE = {text:text, sha:rj.content.sha, stamp:got.data.meta.updated};
+      try{
+        var rj = await res.json();
+        BASE = {text:text, sha:rj.content.sha, stamp:got.data.meta.updated};
+      }catch(e2){ BASE = null; }
       DB = got.data;
       applyPending();
       batch.forEach(function(it, i){
@@ -826,15 +799,11 @@ async function __saveBatch(batch){
     }catch(e){
       lastErr = e;
       var conflict = e && e.message === 'CONFLICT';
-      /* После конфликта обязательно перечитываем свежую версию, не затирая чужие изменения. */
-      BASE = null;
-      if(attempt < 3){
-        var delay = conflict ? [80,150,260][attempt] : [120,260,450][attempt];
-        await new Promise(function(r){ setTimeout(r, delay); });
-      }
+      if(conflict || attempt > 0) BASE = null;
+      await new Promise(function(r){ setTimeout(r, conflict ? 100 + Math.random()*250 : 500 + attempt*600); });
     }
   }
-  throw new Error(lastErr && lastErr.message === 'CONFLICT' ? 'Одновременно меняются данные. Повторите действие через пару секунд.' : (lastErr ? lastErr.message : 'Ошибка сохранения'));
+  throw new Error(lastErr && lastErr.message === 'CONFLICT' ? 'данные меняются слишком быстро, попробуйте ещё раз' : (lastErr ? lastErr.message : 'Ошибка сохранения'));
 }
 
 function pwHash(s){
@@ -1112,7 +1081,6 @@ function renderUserchip(){
 
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
-  if(v === 'feed') v = 'home';
   if(v === 'mod' && !modIsOwner()){ navTo('home'); return; }
   if(v === 'chat'){
     if(!S.me || (param !== BOT && !DB.users[param])){ navTo('home'); return; }
@@ -1149,6 +1117,7 @@ function render(){
     else if(S.view === 'mod') v.innerHTML = viewMod();
     else if(S.view === 'msgr') v.innerHTML = viewMsgr();
     else if(S.view === 'chat') viewChat();
+    else if(S.view === 'feed') v.innerHTML = viewFeed();
     else if(S.view === 'coins') v.innerHTML = viewCoins();
     else v.innerHTML = viewHome();
   }catch(e){
@@ -1881,6 +1850,7 @@ function modPanelHTML(uname){
 var RESET_TYPES = [
   ['recipes','🍲 Рецепты','Все опубликованные рецепты (посты рецептов)'],
   ['chats','💬 ЛС и чаты','Личные переписки и сообщения'],
+  ['feed','📰 Лента','Посты общей ленты'],
   ['perks','✨ Улучшения','Купленные улучшения профилей и значки'],
   ['coins','🪙 Коины','Баланс коинов всех пользователей, кроме владельца'],
   ['achievements','🏆 Достижения','Открытые достижения пользователей']
@@ -2686,7 +2656,7 @@ function viewFeed(){
   }
   S._fsig = (DB.meta && DB.meta.updated) || '';
   var fm = fmuted();
-  var html = '<div class="pagehead"><h2>📰 Лента постов</h2><span class="like-hint">'+DB.feed.length+' постов</span><button class="btn outline small" onclick="navTo(\'channels\')">📢 Каналы</button></div><div class="feedcol">';
+  var html = '<div class="pagehead"><h2>📰 Лента постов</h2><span class="like-hint">'+DB.feed.length+' постов</span></div><div class="feedcol">';
   if(fm){
     html += '<div class="fcomposer" style="text-align:center"><div style="font-size:30px">🔇</div><b>Вы в муте в постах</b>'
          + '<div class="like-hint">До '+modUntilStr(fm)+' · причина: '+esc(fm.reason||'—')+'</div></div>';
@@ -2743,7 +2713,7 @@ function feedPostHTML(p){
     cm.forEach(function(c){
       var cu = DB.users[c.user], cd = S.me && (S.me === c.user || modIsOwner());
       h += '<div class="cmt">'+avatarHTML(cu,'sm')+'<div class="cbody"><div class="chead"><span class="cwho" onclick="navTo(\'profile\',\''+esc(c.user)+'\')">'+verName(cu,c.user)+'</span><span class="ctime">'+timeStr(c.created)+'</span></div>'
-        + (c.replyTo ? '<div class="like-hint">↳ Ответ на комментарий</div>' : '') + '<div class="ctext">'+esc(c.text)+'</div>'
+        + '<div class="ctext">'+esc(c.text)+'</div>'
         + (cd ? '<div><button class="mreplybtn" style="color:#e53935" onclick="feedDelComment(\''+p.id+'\',\''+c.id+'\')">🗑 Удалить</button></div>' : '')
         + '</div></div>';
     });
@@ -2788,7 +2758,7 @@ function fPhotoPicked(inp){
     if(nm) nm.textContent = d ? '✓ фото добавлено' : '';
   });
 }
-function feedPublish(){
+async function feedPublish(){
   if(S.busy) return;
   if(fbanned() || fmuted()){ toast('Публикация недоступна'); return; }
   var t = ((document.getElementById('fText')||{}).value || '').trim();
@@ -2797,10 +2767,16 @@ function feedPublish(){
   var isPaid = modIsOwner() && (document.getElementById('fPaidMode')||{}).value === 'paid';
   var price = isPaid ? Math.floor(Number((document.getElementById('fPrice')||{}).value)) : 0;
   if(isPaid && (!Number.isSafeInteger(price) || price < 1)){toast('Укажите цену не менее 1 коина');return;}
-  var post={id:'f'+Date.now()+Math.floor(Math.random()*1000),author:me_,text:t,photo:photo,created:new Date().toISOString(),likes:[],comments:[],paid:isPaid,price:price,buyers:[]};
-  S._fphoto = null;
-  try{optSave(function(d){d.feed=d.feed||[];if(!d.feed.some(function(x){return x.id===post.id;}))d.feed.push(post);});render();toast('Пост сразу появился · синхронизация в фоне 🎉');}
-  catch(e){toast('Ошибка публикации: '+e.message);}
+  setBusy(true);
+  try{
+    await saveDB(function(d){
+      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[] });
+    });
+    S._fphoto = null;
+    toast('Пост опубликован 🎉');
+    render();
+  }catch(e){ toast('Ошибка: '+e.message); }
+  finally{ setBusy(false); }
 }
 function feedListHTML(){
   var html = '';
@@ -3203,7 +3179,6 @@ function msgCanSendTo(to){
   return null;
 }
 function groupAvatar(g, cls){
-  if(g && g.avatar) return '<img class="avatar '+(cls||'')+'" style="object-fit:cover" src="'+g.avatar+'">';
   var ch = (g.name||'Г').trim().charAt(0).toUpperCase() || 'Г';
   var hue = hashStr(g.id||'g') % 360;
   return '<div class="avatar '+(cls||'')+' avtext gav" style="background:linear-gradient(135deg,hsl('+hue+',58%,58%),hsl('+((hue+40)%360)+',58%,44%))">'+esc(ch)+'</div>';
@@ -3351,10 +3326,10 @@ function viewChat(){
       html += '<div class="botnote">🔔 Это служебный чат. Сюда приходят сообщения о модерации: муты, баны, ограничения, удаления и награды.</div>';
     } else {
       html += '<div class="composer"><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
-        + '<button class="iconbtn" onclick="byId(\'mImg\').click()" title="Прикрепить фото">📷</button>' + '<button class="iconbtn" onclick="byId(\'mFile\').click()" title="Прикрепить файл">📎</button>'
+        + '<button class="iconbtn" onclick="byId(\'mImg\').click()" title="Прикрепить фото">📷</button>'
         + '<textarea id="mText" rows="1" maxlength="1000" placeholder="Сообщение..." oninput="mAutoGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendMsg();}"></textarea>'
         + '<button class="sendbtn" onclick="sendMsg()" title="Отправить">➤</button></div>'
-        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)">' + '<input type="file" id="mFile" style="display:none" onchange="mFilePicked(this)"></div>';
+        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)"></div>';
     }
   }
   var col = byId('chatCol');
@@ -3416,7 +3391,6 @@ function chatMsgHTML(m, c){
     + q
     + (m.text ? '<div class="mtext">'+mentionize(m.text)+'</div>' : '')
     + (m.img ? '<img src="'+m.img+'" alt="">' : '')
-    + (m.file && m.file.data ? '<a class="msgfile" href="'+m.file.data+'" download="'+esc(m.file.name||'file')+'">📎 '+esc(m.file.name||'Файл')+' · скачать</a>' : '')
     + '<div class="mfoot"><span class="mtime">'+hmTime(m.created)+(mine ? (sending ? ' 🕓' : ' ✓') : '')+'</span>'+actions+'</div>'
     + '</div>';
 }
@@ -3428,7 +3402,6 @@ function renderMHint(){
     if(m) h += '↩ Ответ на «'+esc((m.text||'📷 фото').slice(0,50))+'» <button class="mreplybtn" onclick="mCancelReply()">✕</button> ';
   }
   if(S._mimg) h += '📷 Фото прикреплено <button class="mreplybtn" onclick="S._mimg=null;renderMHint()">✕</button>';
-  if(S._mfile) h += '📎 '+esc(S._mfile.name)+' <button class="mreplybtn" onclick="S._mfile=null;renderMHint()">✕</button>';
   el.innerHTML = h;
 }
 function mReply(mid){
@@ -3517,10 +3490,10 @@ function sendMsg(){
   if(err){ toast(err); return; }
   var box = byId('mText');
   var t = box ? box.value.trim() : '';
-  if(!t && !S._mimg && !S._mfile){ toast('Введите сообщение или прикрепите файл'); return; }
-  var m = { id:'m'+Date.now()+Math.floor(Math.random()*9999), from:S.me, text:t, img:S._mimg||null, file:S._mfile||null, replyTo:S._mreply||null, created:new Date().toISOString() };
+  if(!t && !S._mimg){ toast('Введите сообщение или фото'); return; }
+  var m = { id:'m'+Date.now()+Math.floor(Math.random()*9999), from:S.me, text:t, img:S._mimg||null, replyTo:S._mreply||null, created:new Date().toISOString() };
   var gid = S.group, un = S.chat, me_ = S.me, img = S._mimg, rto = S._mreply;
-  S._mimg = null; S._mfile = null; S._mreply = null;
+  S._mimg = null; S._mreply = null;
   if(box){ box.value = ''; box.style.height = ''; box.focus(); }
   renderMHint();
   S._sending[m.id] = true;
@@ -3562,12 +3535,10 @@ function contactsOf(me_){
   return arr.map(function(x){ return x.un; });
 }
 function groupModal(){
-  if(DB.users[S.me] && DB.users[S.me].noGroupCreate){ toast('Вам запрещено создавать группы'); return; }
   var err = msgPunErr(); if(err){ toast(err); return; }
   S._gSel = [];
   byId('modalCard').innerHTML = '<h3>👥 Новая группа</h3>'
     + '<input id="gName" maxlength="40" placeholder="Название группы" style="margin-bottom:6px">'
-    + '<label class="btn outline small">🖼 Аватар группы<input id="gAvatar" type="file" accept="image/*" style="display:none"></label><span id="gAvatarName" class="like-hint"></span>'
     + '<div class="gsec">С кем вы уже общались</div><div id="gContacts" class="gchips"></div>'
     + '<div class="gsec">Добавить по @username</div>'
     + '<div class="grow"><input id="gUser" maxlength="21" placeholder="@username" onkeydown="if(event.key===\'Enter\'){event.preventDefault();gAddUser();}"><button class="btn outline small" onclick="gAddUser()">Добавить</button></div>'
@@ -3589,7 +3560,6 @@ function gRender(){
   var cn = byId('gCnt'); if(cn) cn.textContent = S._gSel.length + 1;
 }
 function gToggle(un){
-  if(DB.users[un] && DB.users[un].noGroupJoin){ toast('@'+un+' запрещено вступать в группы'); return; }
   var i = S._gSel.indexOf(un);
   if(i >= 0) S._gSel.splice(i,1);
   else if(S._gSel.length + 1 >= GROUP_MAX) toast('Максимум '+GROUP_MAX+' участников');
@@ -3608,14 +3578,13 @@ function gAddUser(){
   inp.value = '';
   gRender();
 }
-async function gCreate(){
-  var gf=byId('gAvatar')&&byId('gAvatar').files[0], gAvatar=gf?await fileToDataURL(gf,420,.82):null;
+function gCreate(){
   var name = ((byId('gName')||{}).value || '').trim();
   if(name.length < 2){ toast('Введите название группы (от 2 символов)'); return; }
   if(!S._gSel.length){ toast('Добавьте хотя бы одного участника'); return; }
   var err = msgPunErr(); if(err){ toast(err); return; }
   var me_ = S.me, now = new Date().toISOString();
-  var g = { id:'g'+Date.now()+Math.floor(Math.random()*9999), name:name, avatar:gAvatar, owner:me_, members:[me_].concat(S._gSel), created:now, read:{},
+  var g = { id:'g'+Date.now()+Math.floor(Math.random()*9999), name:name, owner:me_, members:[me_].concat(S._gSel), created:now, read:{},
     msgs:[{ id:'m'+Date.now()+Math.floor(Math.random()*999), from:me_, info:true, sys:true, text:'@'+me_+' создал(а) группу «'+name+'»', created:now }] };
   g.read[me_] = Date.now();
   optSave(function(d){
@@ -3631,7 +3600,6 @@ function groupInfo(){
   var isOwner = g.owner === S.me;
   var h = '<h3>👥 '+esc(g.name)+'</h3><div class="like-hint">Участников: '+g.members.length+'</div>';
   if(isOwner) h += '<div class="grow" style="margin:10px 0"><input id="gmName" maxlength="40" value="'+esc(g.name)+'"><button class="btn outline small" onclick="gmRename()">Переименовать</button></div>';
-  if(isOwner) h += '<label class="btn outline small">🖼 Изменить аватар<input id="gmAvatar" type="file" accept="image/*" style="display:none" onchange="gmAvatarChange(this)"></label>';
   h += '<div class="gmembers">' + g.members.map(function(un){
     var u = DB.users[un];
     return '<div class="gmrow">'+avatarHTML(u,'sm')
@@ -3651,7 +3619,6 @@ function groupInfo(){
   byId('modalCard').innerHTML = h;
   byId('modal').classList.remove('hidden');
 }
-async function gmAvatarChange(inp){var f=inp.files&&inp.files[0],gid=S.group;if(!f)return;var a=await fileToDataURL(f,420,.82);if(!a)return;try{await gmApply(function(g){if(g.owner!==S.me)return;g.avatar=a;});groupInfo();}catch(e){toast('Не удалось обновить аватар: '+e.message);}}
 function gmApply(fn){
   var gid = S.group;
   var p = optSave(function(d){
@@ -3668,7 +3635,6 @@ function gmInfoMsg(g, iid, text, now){
 function gmAfter(){ groupInfo(); refreshChatBox(true); msgrRenderList(); }
 function gmAddUser(un){
   var g = DB.groups && DB.groups[S.group]; if(!g) return;
-  if(DB.users[un] && (DB.users[un].noGroupJoin || (DB.users[un].blockedGroups||[]).indexOf(S.group)>=0)){ toast('Пользователю @'+un+' запрещено вступать в эту группу'); return; }
   var err = msgPunErr(); if(err){ toast(err); return; }
   if(g.members.indexOf(un) >= 0){ toast('Уже в группе'); return; }
   if(g.members.length >= GROUP_MAX){ toast('Максимум '+GROUP_MAX+' участников'); return; }
@@ -3868,7 +3834,6 @@ async function restrictRemove(uname, t){
     render();
   }catch(e){ toast('Ошибка: '+e.message); }
 }
-
 
 /* ══════════ ЗВОНКИ ══════════ */
 var RINGS = {

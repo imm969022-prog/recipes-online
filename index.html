@@ -421,6 +421,32 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
 .fmtopt small{opacity:.65;font-size:12px}
 .fmtopt:has(input:checked){border-color:var(--green2);background:var(--green3)}
 .fmtbadge{display:inline-block;background:#e7f1ff;color:#1d6fd1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;vertical-align:2px}
+
+/* ═════ v10.1: чат на телефоне строго по размеру экрана, вложения ═════ */
+html,body{overflow-x:hidden;max-width:100%}
+.chatCol,.chathead,.chatbox,.composer,.composerrow{min-width:0;max-width:100%}
+.chathead>*{min-width:0}
+.chathead .btn{flex:none}
+.composerrow>*{min-width:0}
+.composer textarea{width:0;flex:1 1 auto;font-size:16px}
+.msg{overflow-wrap:anywhere}
+.msg img{max-height:320px;object-fit:contain}
+.mfile{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.07);border-radius:12px;padding:8px 10px;margin-top:4px;text-decoration:none;color:inherit;font-size:14px}
+.mfile span{display:flex;flex-direction:column;min-width:0}
+.mfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.mfile small{opacity:.7;font-size:11.5px}
+@media(max-width:1099px){
+  body.chatopen{overflow:hidden}
+  .chatCol.open{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;z-index:130;border-radius:0;border:none;box-shadow:none}
+  .chatCol.open .chatbox{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
+  .chathead{padding:8px;gap:8px;flex:none}
+  .chathead .btn.small{padding:8px 11px}
+  .hideM{display:none}
+  .composer{flex:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  .composerrow{gap:6px}
+  .iconbtn,.sendbtn{width:42px;height:42px}
+  .chatbox .msg{max-width:88%}
+}
 </style>
 </head>
 <body>
@@ -1100,6 +1126,7 @@ function navTo(v, param){
     if(!DB.users[param]){ navTo('home'); return; }
   }
   S.view = v;
+  document.body.classList.toggle('chatopen', v === 'msgr' && !!(S.chat || S.group));
   modSetupNav();
   document.querySelectorAll('#topnav button, #bnav button').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-nav') === v || (v==='post' && b.getAttribute('data-nav')==='home'));
@@ -3211,7 +3238,7 @@ function dlgHTML(o){
 }
 function previewOf(c, isG){
   var l = lastOf(c); if(!l) return '';
-  var t = l.info ? (l.text||'') : (l.text ? l.text : '📷 Фото');
+  var t = l.info ? (l.text||'') : (l.text ? l.text : (l.file ? '📎 '+l.file.name : '📷 Фото'));
   t = t.replace(/\s+/g,' ').slice(0,46);
   var who = '';
   if(!l.info && l.from === S.me) who = 'Вы: ';
@@ -3308,15 +3335,15 @@ function viewChat(){
   var head = '<div class="chathead"><button class="btn outline small chatBack" onclick="navTo(\'msgr\')">←</button>';
   if(isG){
     head += groupAvatar(g,'')
-      + '<div class="chtitle" onclick="groupInfo()"><div class="chname">👥 '+esc(g.name)+'</div><div class="chsub">'+g.members.length+' '+plMembers(g.members.length)+' · нажмите, чтобы открыть список</div></div>'
-      + '<button class="btn outline small" onclick="groupInfo()">👥 Участники</button>';
+      + '<div class="chtitle" onclick="groupInfo()"><div class="chname">👥 '+esc(g.name)+'</div><div class="chsub">'+g.members.length+' '+plMembers(g.members.length)+'</div></div>'
+      + '<button class="btn outline small" onclick="groupInfo()">👥<span class="hideM"> Участники</span></button>';
   } else if(isBotChat){
     head += avatarHTML(BOT_USER,'')
       + '<div class="chtitle"><div class="chname">Уведомления <span class="botchip">БОТ</span></div><div class="chsub">Служебные сообщения от модерации · отвечать нельзя</div></div>';
   } else {
     head += avatarHTML(u,'')
       + '<div class="chtitle" onclick="navTo(\'profile\',\''+esc(S.chat)+'\')"><div class="chname">'+esc(u.name||S.chat)+verBadge(S.chat)+'</div><div class="chsub">@'+esc(S.chat)+'</div></div>'
-      + '<button class="btn primary small" onclick="startCall(\''+esc(S.chat)+'\')">📞 Позвонить</button>';
+      + '<button class="btn primary small" onclick="startCall(\''+esc(S.chat)+'\')">📞<span class="hideM"> Позвонить</span></button>';
   }
   head += '</div>';
   var html = head + ban;
@@ -3326,10 +3353,11 @@ function viewChat(){
       html += '<div class="botnote">🔔 Это служебный чат. Сюда приходят сообщения о модерации: муты, баны, ограничения, удаления и награды.</div>';
     } else {
       html += '<div class="composer"><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
-        + '<button class="iconbtn" onclick="byId(\'mImg\').click()" title="Прикрепить фото">📷</button>'
+        + '<button class="iconbtn" onclick="byId(\'mImg\').click()" title="Фото">📷</button>'
+        + '<button class="iconbtn" onclick="byId(\'mFile\').click()" title="Прикрепить файл">📎</button>'
         + '<textarea id="mText" rows="1" maxlength="1000" placeholder="Сообщение..." oninput="mAutoGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendMsg();}"></textarea>'
         + '<button class="sendbtn" onclick="sendMsg()" title="Отправить">➤</button></div>'
-        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)"></div>';
+        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)"><input type="file" id="mFile" style="display:none" onchange="mFilePicked(this)"></div>';
     }
   }
   var col = byId('chatCol');
@@ -3391,6 +3419,7 @@ function chatMsgHTML(m, c){
     + q
     + (m.text ? '<div class="mtext">'+mentionize(m.text)+'</div>' : '')
     + (m.img ? '<img src="'+m.img+'" alt="">' : '')
+    + (m.file ? '<a class="mfile" href="'+m.file.data+'" download="'+esc(m.file.name)+'">📎 <span><b>'+esc(m.file.name)+'</b><small>'+fileSizeStr(m.file.size||0)+' · скачать</small></span></a>' : '')
     + '<div class="mfoot"><span class="mtime">'+hmTime(m.created)+(mine ? (sending ? ' 🕓' : ' ✓') : '')+'</span>'+actions+'</div>'
     + '</div>';
 }
@@ -3401,7 +3430,8 @@ function renderMHint(){
     var c = convo(DB), m = c && (c.msgs||[]).find(function(x){ return x.id === S._mreply; });
     if(m) h += '↩ Ответ на «'+esc((m.text||'📷 фото').slice(0,50))+'» <button class="mreplybtn" onclick="mCancelReply()">✕</button> ';
   }
-  if(S._mimg) h += '📷 Фото прикреплено <button class="mreplybtn" onclick="S._mimg=null;renderMHint()">✕</button>';
+  if(S._mimg) h += '📷 Фото прикреплено <button class="mreplybtn" onclick="S._mimg=null;renderMHint()">✕</button> ';
+  if(S._mfile) h += '📎 '+esc(S._mfile.name)+' <button class="mreplybtn" onclick="S._mfile=null;renderMHint()">✕</button>';
   el.innerHTML = h;
 }
 function mReply(mid){
@@ -3482,6 +3512,28 @@ function mImgPicked(inp){
   });
   inp.value = '';
 }
+var MFILE_MAX = 1.5 * 1024 * 1024; /* всё хранится в одном файле базы */
+function mFilePicked(inp){
+  var f = inp.files && inp.files[0];
+  inp.value = '';
+  if(!f) return;
+  if(f.type && f.type.indexOf('image/') === 0){
+    fileToDataURL(f, 1000, 0.72).then(function(d){
+      if(!d){ toast('Не удалось прочитать фото'); return; }
+      S._mimg = d; renderMHint();
+    });
+    return;
+  }
+  if(f.size > MFILE_MAX){ toast('Файл слишком большой: максимум 1,5 МБ ('+(f.size/1048576).toFixed(1)+' МБ выбрано)'); return; }
+  var fr = new FileReader();
+  fr.onload = function(){
+    S._mfile = {name:f.name.slice(0,80), size:f.size, type:f.type||'application/octet-stream', data:fr.result};
+    renderMHint();
+  };
+  fr.onerror = function(){ toast('Не удалось прочитать файл'); };
+  fr.readAsDataURL(f);
+}
+function fileSizeStr(n){ return n > 1048576 ? (n/1048576).toFixed(1)+' МБ' : Math.max(1,Math.round(n/1024))+' КБ'; }
 function sendMsg(){
   if(!S.me) return;
   var isG = !!S.group;
@@ -3490,10 +3542,10 @@ function sendMsg(){
   if(err){ toast(err); return; }
   var box = byId('mText');
   var t = box ? box.value.trim() : '';
-  if(!t && !S._mimg){ toast('Введите сообщение или фото'); return; }
-  var m = { id:'m'+Date.now()+Math.floor(Math.random()*9999), from:S.me, text:t, img:S._mimg||null, replyTo:S._mreply||null, created:new Date().toISOString() };
+  if(!t && !S._mimg && !S._mfile){ toast('Введите сообщение, фото или файл'); return; }
+  var m = { id:'m'+Date.now()+Math.floor(Math.random()*9999), from:S.me, text:t, img:S._mimg||null, file:S._mfile||null, replyTo:S._mreply||null, created:new Date().toISOString() };
   var gid = S.group, un = S.chat, me_ = S.me, img = S._mimg, rto = S._mreply;
-  S._mimg = null; S._mreply = null;
+  S._mimg = null; S._mreply = null; S._mfile = null;
   if(box){ box.value = ''; box.style.height = ''; box.focus(); }
   renderMHint();
   S._sending[m.id] = true;

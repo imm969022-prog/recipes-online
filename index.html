@@ -421,6 +421,29 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
 .fmtopt small{opacity:.65;font-size:12px}
 .fmtopt:has(input:checked){border-color:var(--green2);background:var(--green3)}
 .fmtbadge{display:inline-block;background:#e7f1ff;color:#1d6fd1;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;vertical-align:2px}
+
+/* v11: мобильная компоновка чата, вложения и каналы */
+.msgfile,.channel-file{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:9px 11px;border-radius:10px;background:rgba(46,125,50,.09);color:inherit;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
+.channel-card{background:#fffdf8;border:1px solid var(--cozy-line);border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:var(--cozy-shadow)}
+.channel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--cozy-line)}
+.channel-post{padding:13px 0;border-bottom:1px solid var(--cozy-line)}
+.channel-post .like-btn{margin-top:8px}
+.channel-comments{margin-top:10px}
+.channel-publish{padding-top:12px;display:grid;gap:8px}
+@media(max-width:700px){
+  html,body{min-height:100%;height:auto} body{overflow-x:hidden}
+  main#view{padding:10px 10px calc(92px + env(safe-area-inset-bottom))}
+  .chatCol.open{position:fixed;inset:0;z-index:130;height:100dvh;min-height:0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);overflow:hidden}
+  .chatCol.open .chathead{position:relative;top:auto;flex:none;padding-top:max(10px,env(safe-area-inset-top))}
+  .chatCol.open .chatbox{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .chatCol.open .composer{position:relative;bottom:auto;flex:none;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .chatCol.open .composerrow{align-items:flex-end}
+  .chatCol.open .composer textarea{min-height:42px;max-height:112px;font-size:16px}
+  .chatCol.open .iconbtn,.chatCol.open .sendbtn{width:40px;height:40px}
+  .chatCol.open .msg{max-width:88%;font-size:14px}
+  .chatCol.open .chathead .btn{padding:7px 9px}
+  .channel-card{padding:11px}.channel-head{align-items:flex-start}.channel-publish textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -481,7 +504,7 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
       <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v10</span><span class="brandhat nydeco">🎅</span></div>
       <nav class="topnav" id="topnav">
         <button data-nav="home" onclick="navTo('home')">Главная</button>
-        <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
+        <button data-nav="feed" onclick="navTo('feed')">Лента постов</button><button data-nav="channels" onclick="navTo('channels')">📢 Каналы</button>
         <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
         <button data-nav="create" onclick="navTo('create')">+ Рецепт</button>
         <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
@@ -492,7 +515,7 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
     </div>
     <div class="garland nydeco" id="garland"></div>
   </header>
-<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
+<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-sb="channels" onclick="navTo('channels')">📢 Каналы</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
   <main id="view"></main>
   <nav class="bottomnav" id="bnav">
     <button data-nav="home" onclick="navTo('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Главная</button>
@@ -613,6 +636,8 @@ function dbMigrate(d){
     u.achievements = u.achievements || [];
   }
   d.groups = d.groups || {};
+  d.channels = d.channels || {};
+  d.channelPun = d.channelPun || {};
   for(var gk in d.groups){
     var gg = d.groups[gk];
     if(!gg || typeof gg !== 'object'){ delete d.groups[gk]; continue; }
@@ -1081,7 +1106,7 @@ function renderUserchip(){
 
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
-  if(v === 'mod' && !modIsOwner()){ navTo('home'); return; }
+  if((v === 'mod' || v === 'channelsAdmin') && !modIsOwner()){ navTo('home'); return; }
   if(v === 'chat'){
     if(!S.me || (param !== BOT && !DB.users[param])){ navTo('home'); return; }
     S.chat = param; S.group = null; v = 'msgr';
@@ -1118,6 +1143,7 @@ function render(){
     else if(S.view === 'msgr') v.innerHTML = viewMsgr();
     else if(S.view === 'chat') viewChat();
     else if(S.view === 'feed') v.innerHTML = viewFeed();
+    else if(S.view === 'channels') v.innerHTML = viewChannels();
     else if(S.view === 'coins') v.innerHTML = viewCoins();
     else v.innerHTML = viewHome();
   }catch(e){
@@ -2006,6 +2032,7 @@ function viewMod(){
   });
   html += '</div>';
   html += msgModSection();
+  html += channelModerationHTML();
   return html;
 }
 function modModal(uname, type){
@@ -2656,7 +2683,7 @@ function viewFeed(){
   }
   S._fsig = (DB.meta && DB.meta.updated) || '';
   var fm = fmuted();
-  var html = '<div class="pagehead"><h2>📰 Лента постов</h2><span class="like-hint">'+DB.feed.length+' постов</span></div><div class="feedcol">';
+  var html = '<div class="pagehead"><h2>📰 Лента постов</h2><span class="like-hint">'+DB.feed.length+' постов</span><button class="btn outline small" onclick="navTo(\'channels\')">📢 Каналы</button></div><div class="feedcol">';
   if(fm){
     html += '<div class="fcomposer" style="text-align:center"><div style="font-size:30px">🔇</div><b>Вы в муте в постах</b>'
          + '<div class="like-hint">До '+modUntilStr(fm)+' · причина: '+esc(fm.reason||'—')+'</div></div>';
@@ -2713,7 +2740,7 @@ function feedPostHTML(p){
     cm.forEach(function(c){
       var cu = DB.users[c.user], cd = S.me && (S.me === c.user || modIsOwner());
       h += '<div class="cmt">'+avatarHTML(cu,'sm')+'<div class="cbody"><div class="chead"><span class="cwho" onclick="navTo(\'profile\',\''+esc(c.user)+'\')">'+verName(cu,c.user)+'</span><span class="ctime">'+timeStr(c.created)+'</span></div>'
-        + '<div class="ctext">'+esc(c.text)+'</div>'
+        + (c.replyTo ? '<div class="like-hint">↳ Ответ на комментарий</div>' : '') + '<div class="ctext">'+esc(c.text)+'</div>'
         + (cd ? '<div><button class="mreplybtn" style="color:#e53935" onclick="feedDelComment(\''+p.id+'\',\''+c.id+'\')">🗑 Удалить</button></div>' : '')
         + '</div></div>';
     });
@@ -3326,10 +3353,10 @@ function viewChat(){
       html += '<div class="botnote">🔔 Это служебный чат. Сюда приходят сообщения о модерации: муты, баны, ограничения, удаления и награды.</div>';
     } else {
       html += '<div class="composer"><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
-        + '<button class="iconbtn" onclick="byId(\'mImg\').click()" title="Прикрепить фото">📷</button>'
+        + '<button class="iconbtn" onclick="byId(\'mImg\').click()" title="Прикрепить фото">📷</button>' + '<button class="iconbtn" onclick="byId(\'mFile\').click()" title="Прикрепить файл">📎</button>'
         + '<textarea id="mText" rows="1" maxlength="1000" placeholder="Сообщение..." oninput="mAutoGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendMsg();}"></textarea>'
         + '<button class="sendbtn" onclick="sendMsg()" title="Отправить">➤</button></div>'
-        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)"></div>';
+        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)">' + '<input type="file" id="mFile" style="display:none" onchange="mFilePicked(this)"></div>';
     }
   }
   var col = byId('chatCol');
@@ -3391,6 +3418,7 @@ function chatMsgHTML(m, c){
     + q
     + (m.text ? '<div class="mtext">'+mentionize(m.text)+'</div>' : '')
     + (m.img ? '<img src="'+m.img+'" alt="">' : '')
+    + (m.file && m.file.data ? '<a class="msgfile" href="'+m.file.data+'" download="'+esc(m.file.name||'file')+'">📎 '+esc(m.file.name||'Файл')+' · скачать</a>' : '')
     + '<div class="mfoot"><span class="mtime">'+hmTime(m.created)+(mine ? (sending ? ' 🕓' : ' ✓') : '')+'</span>'+actions+'</div>'
     + '</div>';
 }
@@ -3402,6 +3430,7 @@ function renderMHint(){
     if(m) h += '↩ Ответ на «'+esc((m.text||'📷 фото').slice(0,50))+'» <button class="mreplybtn" onclick="mCancelReply()">✕</button> ';
   }
   if(S._mimg) h += '📷 Фото прикреплено <button class="mreplybtn" onclick="S._mimg=null;renderMHint()">✕</button>';
+  if(S._mfile) h += '📎 '+esc(S._mfile.name)+' <button class="mreplybtn" onclick="S._mfile=null;renderMHint()">✕</button>';
   el.innerHTML = h;
 }
 function mReply(mid){
@@ -3490,10 +3519,10 @@ function sendMsg(){
   if(err){ toast(err); return; }
   var box = byId('mText');
   var t = box ? box.value.trim() : '';
-  if(!t && !S._mimg){ toast('Введите сообщение или фото'); return; }
-  var m = { id:'m'+Date.now()+Math.floor(Math.random()*9999), from:S.me, text:t, img:S._mimg||null, replyTo:S._mreply||null, created:new Date().toISOString() };
+  if(!t && !S._mimg && !S._mfile){ toast('Введите сообщение или прикрепите файл'); return; }
+  var m = { id:'m'+Date.now()+Math.floor(Math.random()*9999), from:S.me, text:t, img:S._mimg||null, file:S._mfile||null, replyTo:S._mreply||null, created:new Date().toISOString() };
   var gid = S.group, un = S.chat, me_ = S.me, img = S._mimg, rto = S._mreply;
-  S._mimg = null; S._mreply = null;
+  S._mimg = null; S._mfile = null; S._mreply = null;
   if(box){ box.value = ''; box.style.height = ''; box.focus(); }
   renderMHint();
   S._sending[m.id] = true;
@@ -3535,6 +3564,7 @@ function contactsOf(me_){
   return arr.map(function(x){ return x.un; });
 }
 function groupModal(){
+  if(DB.users[S.me] && DB.users[S.me].noGroupCreate){ toast('Вам запрещено создавать группы'); return; }
   var err = msgPunErr(); if(err){ toast(err); return; }
   S._gSel = [];
   byId('modalCard').innerHTML = '<h3>👥 Новая группа</h3>'
@@ -3560,6 +3590,7 @@ function gRender(){
   var cn = byId('gCnt'); if(cn) cn.textContent = S._gSel.length + 1;
 }
 function gToggle(un){
+  if(DB.users[un] && DB.users[un].noGroupJoin){ toast('@'+un+' запрещено вступать в группы'); return; }
   var i = S._gSel.indexOf(un);
   if(i >= 0) S._gSel.splice(i,1);
   else if(S._gSel.length + 1 >= GROUP_MAX) toast('Максимум '+GROUP_MAX+' участников');
@@ -3635,6 +3666,7 @@ function gmInfoMsg(g, iid, text, now){
 function gmAfter(){ groupInfo(); refreshChatBox(true); msgrRenderList(); }
 function gmAddUser(un){
   var g = DB.groups && DB.groups[S.group]; if(!g) return;
+  if(DB.users[un] && (DB.users[un].noGroupJoin || (DB.users[un].blockedGroups||[]).indexOf(S.group)>=0)){ toast('Пользователю @'+un+' запрещено вступать в эту группу'); return; }
   var err = msgPunErr(); if(err){ toast(err); return; }
   if(g.members.indexOf(un) >= 0){ toast('Уже в группе'); return; }
   if(g.members.length >= GROUP_MAX){ toast('Максимум '+GROUP_MAX+' участников'); return; }
@@ -3834,6 +3866,73 @@ async function restrictRemove(uname, t){
     render();
   }catch(e){ toast('Ошибка: '+e.message); }
 }
+
+
+/* ══════════ КАНАЛЫ: публикации только владельца ══════════ */
+function channelOwner(){return modIsOwner();}
+function channelPunActive(un,kind){var p=((DB.channelPun||{})[un]||{})[kind];return p&&(!p.until||p.until>Date.now())?p:null;}
+function channelCanSee(ch){return !!ch&&(ch.visibility==='public'||channelOwner()||(ch.subscribers||[]).indexOf(S.me)>=0);}
+function channelAttachmentHTML(a){if(!a||!a.data)return '';if((a.type||'').indexOf('image/')===0)return '<img class="fimg" src="'+a.data+'" alt="'+esc(a.name||'Вложение')+'">';return '<a class="channel-file" href="'+a.data+'" download="'+esc(a.name||'Файл')+'">📎 '+esc(a.name||'Файл')+' · скачать</a>';}
+function viewChannels(){
+ var list=Object.keys(DB.channels||{}).map(function(k){return DB.channels[k];}).filter(channelCanSee).sort(function(a,b){return (b.created||'').localeCompare(a.created||'');});
+ var h='<div class="pagehead"><h2>📢 Каналы</h2><span class="like-hint">Публикации владельца</span>'+(channelOwner()?'<button class="btn primary small" onclick="channelCreateModal()">＋ Создать канал</button>':'')+'</div>';
+ if(!list.length)return h+'<div class="empty-state"><div class="big">📢</div><div>Пока нет доступных каналов</div></div>';
+ list.forEach(function(ch){
+  var own=channelOwner(),sub=(ch.subscribers||[]).indexOf(S.me)>=0;
+  h+='<section class="channel-card"><div class="channel-head"><div><b>📢 '+esc(ch.name)+'</b> <span class="chip">'+(ch.visibility==='private'?'🔒 Приватный':'🌐 Публичный')+'</span><div class="like-hint">'+(ch.subscribers||[]).length+' подписчиков · '+esc(ch.description||'')+'</div></div>'
+   +(own?'<button class="btn outline small" onclick="channelManage(\''+ch.id+'\')">Управление</button>':(sub?'<button class="btn outline small" onclick="channelUnsub(\''+ch.id+'\')">Отписаться</button>':(ch.visibility==='public'?'<button class="btn primary small" onclick="channelSub(\''+ch.id+'\')">Подписаться</button>':'<span class="like-hint">По приглашению</span>')))+'</div>';
+  (ch.posts||[]).slice().sort(function(a,b){return (b.created||'').localeCompare(a.created||'');}).forEach(function(p){
+   var open=!!(S._channelOpen&&S._channelOpen[p.id]);
+   h+='<article class="channel-post"><div class="like-hint">'+timeStr(p.created)+'</div>'+(p.text?'<div class="ftext">'+esc(p.text)+'</div>':'')+channelAttachmentHTML(p.file)
+    +'<button class="like-btn" onclick="channelToggleComments(\''+p.id+'\')">💬 Прокомментировать · '+(p.comments||[]).length+'</button>'
+    +(own?'<button class="mreplybtn del" onclick="channelDeletePost(\''+ch.id+'\',\''+p.id+'\')">Удалить публикацию</button>':'');
+   if(open){
+    h+='<div class="cmlist channel-comments">';
+    (p.comments||[]).forEach(function(c){h+='<div class="cmt"><div class="cbody"><div class="chead"><b>'+esc((DB.users[c.user]||{}).name||c.user)+'</b><span class="ctime">@'+esc(c.user)+' · '+timeStr(c.created)+'</span></div><div class="ctext">'+esc(c.text)+'</div>'+(own?'<button class="mreplybtn" onclick="channelReply(\''+p.id+'\',\''+c.id+'\',\''+c.user+'\')">Ответить</button><button class="mreplybtn del" onclick="channelDeleteComment(\''+ch.id+'\',\''+p.id+'\',\''+c.id+'\')">Удалить</button>':'')+'</div></div>';});
+    h+='</div>';var mt=channelPunActive(S.me,'mute'),bn=channelPunActive(S.me,'ban');
+    h+=(mt||bn?'<p class="like-hint">⛔ Комментирование ограничено: '+esc((mt||bn).reason||'')+'</p>':'<div class="cadd">'+(S._chReply&&S._chReply.pid===p.id?'<div class="like-hint">Ответ для @'+esc(S._chReply.user)+' <button class="mreplybtn" onclick="S._chReply=null;render()">Отмена</button></div>':'')+'<textarea id="chc_'+p.id+'" maxlength="500" placeholder="Напишите комментарий..."></textarea><button class="btn primary small" onclick="channelComment(\''+ch.id+'\',\''+p.id+'\')">Отправить</button></div>');
+   }
+   h+='</article>';
+  });
+  if(own)h+='<div class="channel-publish"><textarea id="chtext_'+ch.id+'" maxlength="5000" placeholder="Новая публикация в канал..."></textarea><div class="rowbtns"><label class="btn outline small">📎 Файл<input type="file" id="chfile_'+ch.id+'" style="display:none" onchange="channelFilePicked(\''+ch.id+'\',this)"></label><span id="chfilename_'+ch.id+'" class="like-hint"></span><button class="btn primary small" onclick="channelPublish(\''+ch.id+'\')">Опубликовать</button></div></div>';
+  h+='</section>';
+ });
+ return h;
+}
+function channelCreateModal(){if(!channelOwner())return;byId('modalCard').innerHTML='<h3>📢 Создать канал</h3><input id="chName" maxlength="60" placeholder="Название канала"><textarea id="chDesc" maxlength="240" placeholder="Описание" style="margin-top:8px"></textarea><div class="gsec">Тип канала</div><select id="chVisibility"><option value="public">Публичный — виден всем</option><option value="private">Приватный — по приглашению</option></select><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="channelCreate()">Создать</button></div>';byId('modal').classList.remove('hidden');}
+async function channelCreate(){if(!channelOwner())return;var name=(byId('chName').value||'').trim(),desc=(byId('chDesc').value||'').trim(),visibility=byId('chVisibility').value;if(name.length<2){toast('Название должно быть не короче 2 символов');return;}var id='ch'+Date.now();try{await saveDB(function(d){d.channels=d.channels||{};d.channels[id]={id:id,name:name,description:desc,visibility:visibility,owner:MOD_OWNER,subscribers:[MOD_OWNER],posts:[],created:new Date().toISOString()};});closeModal();toast('Канал создан');render();}catch(e){toast('Ошибка: '+e.message);}}
+async function channelSub(id){var ch=DB.channels[id];if(!ch||ch.visibility!=='public'||!S.me)return;try{await saveDB(function(d){var c=d.channels[id];if(c&&c.subscribers.indexOf(S.me)<0)c.subscribers.push(S.me);});render();}catch(e){toast('Ошибка подписки: '+e.message);}}
+async function channelUnsub(id){if(channelOwner())return;try{await saveDB(function(d){var c=d.channels[id];if(c)c.subscribers=c.subscribers.filter(function(x){return x!==S.me;});});render();}catch(e){toast('Ошибка: '+e.message);}}
+function channelManage(id){if(!channelOwner())return;var ch=DB.channels[id];if(!ch)return;var rows=(ch.subscribers||[]).map(function(un){return '<div class="gmrow"><div class="gminfo"><b>'+esc((DB.users[un]||{}).name||un)+'</b><small>@'+esc(un)+'</small></div>'+(un!==MOD_OWNER?'<button class="btn danger small" onclick="channelRemoveSub(\''+id+'\',\''+un+'\')">Удалить</button>':'<span class="like-hint">Владелец</span>')+'</div>';}).join('');byId('modalCard').innerHTML='<h3>Управление каналом «'+esc(ch.name)+'»</h3><div class="gsec">Подписчики ('+(ch.subscribers||[]).length+')</div><div class="gmembers">'+(rows||'Пока нет подписчиков')+'</div><div class="gsec">Добавить подписчика по @username</div><div class="grow"><input id="chInvite" placeholder="@username"><button class="btn primary small" onclick="channelAddSub(\''+id+'\')">Добавить</button></div><div class="modal-actions"><button class="btn danger small" onclick="channelDelete(\''+id+'\')">Удалить канал</button><button class="btn outline" onclick="closeModal()">Закрыть</button></div>';byId('modal').classList.remove('hidden');}
+async function channelAddSub(id){if(!channelOwner())return;var un=findUser(parseUn(byId('chInvite').value));if(!un){toast('Пользователь не найден');return;}try{await saveDB(function(d){var c=d.channels[id];if(c&&c.subscribers.indexOf(un)<0)c.subscribers.push(un);});sysNotify(un,'Вас добавили в канал «'+DB.channels[id].name+'».');channelManage(id);}catch(e){toast('Ошибка: '+e.message);}}
+async function channelRemoveSub(id,un){if(!channelOwner())return;try{await saveDB(function(d){var c=d.channels[id];if(c)c.subscribers=c.subscribers.filter(function(x){return x!==un;});});channelManage(id);}catch(e){toast('Ошибка: '+e.message);}}
+async function channelDelete(id){if(!channelOwner()||!confirm('Удалить канал и все его публикации?'))return;try{await saveDB(function(d){delete d.channels[id];});closeModal();render();}catch(e){toast('Ошибка: '+e.message);}}
+function channelFilePicked(id,inp){var f=inp.files&&inp.files[0];if(!f)return;if(f.size>4*1024*1024){toast('Файл больше 4 МБ');inp.value='';return;}var r=new FileReader();r.onload=function(){S._chFiles=S._chFiles||{};S._chFiles[id]={name:f.name,type:f.type,data:r.result};var el=byId('chfilename_'+id);if(el)el.textContent='✓ '+f.name;};r.readAsDataURL(f);}
+async function channelPublish(id){if(!channelOwner())return;var t=(byId('chtext_'+id).value||'').trim(),f=(S._chFiles||{})[id]||null;if(!t&&!f){toast('Добавьте текст или файл');return;}try{await saveDB(function(d){var c=d.channels[id];if(c){c.posts=c.posts||[];c.posts.push({id:'cp'+Date.now(),text:t,file:f,created:new Date().toISOString(),comments:[]});}});if(S._chFiles)delete S._chFiles[id];toast('Публикация отправлена');render();}catch(e){toast('Ошибка: '+e.message);}}
+function channelReply(pid,cid,user){if(!channelOwner())return;S._chReply={pid:pid,cid:cid,user:user};render();var t=byId('chc_'+pid);if(t)t.focus();}
+function channelToggleComments(pid){S._channelOpen=S._channelOpen||{};S._channelOpen[pid]=!S._channelOpen[pid];render();}
+async function channelComment(id,pid){if(!S.me)return;var t=(byId('chc_'+pid).value||'').trim();if(!t){toast('Введите комментарий');return;}var restriction=channelPunActive(S.me,'mute')||channelPunActive(S.me,'ban');if(restriction){toast('Вам запрещено комментировать в каналах');return;}var c={id:'cc'+Date.now(),user:S.me,text:t,replyTo:(S._chReply&&S._chReply.pid===pid?S._chReply.cid:null),created:new Date().toISOString()};S._chReply=null;try{await saveDB(function(d){var p=(d.channels[id].posts||[]).find(function(x){return x.id===pid;});if(p){p.comments=p.comments||[];p.comments.push(c);}});S._channelOpen=S._channelOpen||{};S._channelOpen[pid]=true;render();}catch(e){toast('Ошибка: '+e.message);}}
+async function channelDeleteComment(id,pid,cid){if(!channelOwner())return;try{await saveDB(function(d){var p=(d.channels[id].posts||[]).find(function(x){return x.id===pid;});if(p)p.comments=(p.comments||[]).filter(function(c){return c.id!==cid;});});render();}catch(e){toast('Ошибка: '+e.message);}}
+async function channelDeletePost(id,pid){if(!channelOwner()||!confirm('Удалить публикацию?'))return;try{await saveDB(function(d){var c=d.channels[id];if(c)c.posts=c.posts.filter(function(p){return p.id!==pid;});});render();}catch(e){toast('Ошибка: '+e.message);}}
+function channelModerationHTML(){if(!modIsOwner())return '';var h='<div class="post-full" style="margin-top:20px"><h3 style="color:var(--green)">📢 Модерация комментариев каналов</h3><p class="like-hint">Мут запрещает писать комментарии на срок, бан закрывает комментарии.</p>';Object.keys(DB.users||{}).forEach(function(un){if(un===MOD_OWNER)return;var m=channelPunActive(un,'mute'),b=channelPunActive(un,'ban');h+='<div class="rowbtns" style="align-items:center;border-bottom:1px solid var(--line);padding:8px 0"><b style="flex:1">@'+esc(un)+'</b>'+(m?'<button class="btn outline small" onclick="channelPunRemove(\''+un+'\',\'mute\')">Снять мут</button>':'<button class="btn outline small" onclick="channelPunModal(\''+un+'\',\'mute\')">Мут комментариев</button>')+(b?'<button class="btn outline small" onclick="channelPunRemove(\''+un+'\',\'ban\')">Снять бан</button>':'<button class="btn danger small" onclick="channelPunModal(\''+un+'\',\'ban\')">Бан комментариев</button>')+'</div>';});h+='<div class="gsec">Ограничения групп</div><p class="like-hint">Запрет создания групп и вступления в группы.</p>';Object.keys(DB.users||{}).forEach(function(un){if(un===MOD_OWNER)return;var u=DB.users[un];h+='<div class="rowbtns" style="padding:6px 0;border-bottom:1px solid var(--line)"><b style="flex:1">@'+esc(un)+'</b><button class="btn '+(u.noGroupCreate?'outline':'danger')+' small" onclick="groupRestriction(\''+un+'\',\'noGroupCreate\')">'+(u.noGroupCreate?'Разрешить создавать':'Запретить создавать')+'</button><button class="btn '+(u.noGroupJoin?'outline':'danger')+' small" onclick="groupRestriction(\''+un+'\',\'noGroupJoin\')">'+(u.noGroupJoin?'Разрешить вступать':'Запретить вступать')+'</button></div>';});
+ var gids=Object.keys(DB.groups||{});
+ h+='<div class="gsec">Точечный запрет вступления в группу</div>';
+ if(gids.length){
+  h+='<div class="grow"><select id="restrictGroupUser"><option value="">Пользователь</option>'+Object.keys(DB.users||{}).filter(function(x){return x!==MOD_OWNER;}).map(function(x){return '<option value="'+esc(x)+'">@'+esc(x)+'</option>';}).join('')+'</select><select id="restrictGroupId">'+gids.map(function(gid){return '<option value="'+esc(gid)+'">'+esc(DB.groups[gid].name||gid)+'</option>';}).join('')+'</select><button class="btn danger small" onclick="toggleSpecificGroupRestriction()">Переключить</button></div>';
+ }else h+='<p class="like-hint">Нет созданных групп.</p>';
+ return h+'</div>'; }
+function channelPunModal(un,kind){if(!modIsOwner())return;var opts=MOD_UNITS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join('');byId('modalCard').innerHTML='<h3>'+(kind==='mute'?'Мут':'Бан')+' комментариев @'+esc(un)+'</h3><input id="chPunReason" placeholder="Причина"><div class="grow"><input id="chPunNum" type="number" min="1" value="1"><select id="chPunUnit">'+opts+'</select></div><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="channelPunApply(\''+un+'\',\''+kind+'\')">Применить</button></div>';byId('modal').classList.remove('hidden');}
+async function channelPunApply(un,kind){if(!modIsOwner()||un===MOD_OWNER)return;var reason=(byId('chPunReason').value||'').trim(),num=Number(byId('chPunNum').value),unit=Number(byId('chPunUnit').value);if(!reason||!num||num<1){toast('Укажите причину и срок');return;}try{await saveDB(function(d){d.channelPun=d.channelPun||{};d.channelPun[un]=d.channelPun[un]||{};d.channelPun[un][kind]={reason:reason,until:Date.now()+num*unit*1000,by:S.me};});closeModal();render();}catch(e){toast('Ошибка: '+e.message);}}
+async function channelPunRemove(un,kind){if(!modIsOwner())return;try{await saveDB(function(d){if(d.channelPun&&d.channelPun[un])delete d.channelPun[un][kind];});render();}catch(e){toast('Ошибка: '+e.message);}}
+async function toggleSpecificGroupRestriction(){
+ if(!modIsOwner())return;
+ var un=byId('restrictGroupUser').value,gid=byId('restrictGroupId').value;
+ if(!un||!gid){toast('Выберите пользователя и группу');return;}
+ try{await saveDB(function(d){var u=d.users[un];u.blockedGroups=u.blockedGroups||[];var i=u.blockedGroups.indexOf(gid);if(i>=0)u.blockedGroups.splice(i,1);else u.blockedGroups.push(gid);});toast('Ограничение для группы обновлено');render();}
+ catch(e){toast('Ошибка: '+e.message);}
+}
+async function groupRestriction(un,field){if(!modIsOwner()||un===MOD_OWNER)return;try{await saveDB(function(d){d.users[un][field]=!d.users[un][field];});render();}catch(e){toast('Ошибка: '+e.message);}}
+function mFilePicked(inp){var f=inp.files&&inp.files[0];if(!f)return;if(f.size>4*1024*1024){toast('Максимальный размер файла — 4 МБ');inp.value='';return;}var r=new FileReader();r.onload=function(){S._mfile={name:f.name,type:f.type,data:r.result};renderMHint();};r.readAsDataURL(f);inp.value='';}
 
 /* ══════════ ЗВОНКИ ══════════ */
 var RINGS = {

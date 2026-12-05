@@ -717,14 +717,15 @@ function emptyDB(){
 }
 var BASE = null;            /* последняя известная копия базы на сервере: {text, sha, stamp} */
 var PEND = [];              /* изменения, показанные сразу, но ещё не сохранённые на сервере */
-var __saveQueue = [], __saveRunning = false;
+var __saveQueue = [], __saveRunning = false, __saveTimer = null;
 function dbStamp(d){ return (d && d.meta && d.meta.updated) || ''; }
 async function fetchRemote(cond){
   var h = ghHeaders();
   if(cond && S._etag) h['If-None-Match'] = S._etag;
   var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), {headers:h, cache:'no-store'});
   if(res.status === 304) return null;
-  if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null, text:null, etag:null};
+  /* Не создаём пустую базу поверх существующей по ошибке/неверному пути. */
+  if(res.status === 404) throw new Error('Файл data.json не найден в GitHub. Запись остановлена, чтобы не затереть данные пустой базой.');
   if(!res.ok){
     var er = new Error('GitHub API: HTTP '+res.status);
     er.status = res.status;
@@ -778,10 +779,15 @@ function optSave(fn){
 function saveDB(mutator){
   return new Promise(function(resolve, reject){
     __saveQueue.push({m:mutator, resolve:resolve, reject:reject, done:false});
-    if(!__saveRunning) __saveFlush();
+    /* Небольшое окно объединяет почти одновременные действия в один коммит. */
+    if(!__saveRunning && !__saveTimer){
+      __saveTimer = setTimeout(function(){ __saveTimer = null; __saveFlush(); }, 70);
+    }
   });
 }
 async function __saveFlush(){
+  if(__saveRunning) return;
+  if(__saveTimer){ clearTimeout(__saveTimer); __saveTimer = null; }
   __saveRunning = true;
   while(__saveQueue.length){
     var batch = __saveQueue.splice(0, __saveQueue.length);
@@ -789,14 +795,22 @@ async function __saveFlush(){
     catch(e){ batch.forEach(function(it){ if(!it.done){ it.done = true; it.reject(e); } }); }
   }
   __saveRunning = false;
+  if(__saveQueue.length && !__saveTimer){
+    __saveTimer = setTimeout(function(){ __saveTimer = null; __saveFlush(); }, 0);
+  }
 }
 async function __saveBatch(batch){
   var lastErr = null;
-  for(var attempt=0; attempt<6; attempt++){
+  /* Короткие повторы вместо прежних длинных пауз на несколько секунд. */
+  for(var attempt=0; attempt<4; attempt++){
     try{
       var got;
-      if(attempt === 0 && BASE){ got = {data: dbMigrate(JSON.parse(BASE.text)), sha: BASE.sha}; }
-      else { got = await loadDB(); }
+      if(attempt === 0 && BASE && BASE.text && BASE.sha){
+        got = {data: dbMigrate(JSON.parse(BASE.text)), sha: BASE.sha};
+      } else {
+        got = await loadDB();
+        if(!got || !got.sha || !got.text) throw new Error('Не удалось получить актуальную версию data.json; запись отменена для защиты данных.');
+      }
       var results = [], errs = [];
       batch.forEach(function(it, i){
         try{ results[i] = it.m(got.data); }catch(e){ errs[i] = e; }
@@ -804,17 +818,16 @@ async function __saveBatch(batch){
       got.data.meta = got.data.meta || {};
       got.data.meta.updated = new Date().toISOString();
       var text = JSON.stringify(got.data);
-      var body = {message:'РецептыOnline: обновление данных', content: b64encode(text), branch: CONFIG.branch};
-      if(got.sha) body.sha = got.sha;
+      var body = {message:'РецептыOnline: обновление данных ('+batch.length+' операций)', content: b64encode(text), branch: CONFIG.branch, sha:got.sha};
       var res = await fetch(apiUrl(), {method:'PUT', headers:ghHeaders(), body: JSON.stringify(body)});
       if(!res.ok){
         if(res.status === 409 || res.status === 422) throw new Error('CONFLICT');
-        throw new Error('HTTP '+res.status);
+        var detail = '';
+        try{ detail = (await res.json()).message || ''; }catch(ignore){}
+        throw new Error('HTTP '+res.status+(detail ? ': '+detail : ''));
       }
-      try{
-        var rj = await res.json();
-        BASE = {text:text, sha:rj.content.sha, stamp:got.data.meta.updated};
-      }catch(e2){ BASE = null; }
+      var rj = await res.json();
+      BASE = {text:text, sha:rj.content.sha, stamp:got.data.meta.updated};
       DB = got.data;
       applyPending();
       batch.forEach(function(it, i){
@@ -825,11 +838,15 @@ async function __saveBatch(batch){
     }catch(e){
       lastErr = e;
       var conflict = e && e.message === 'CONFLICT';
-      if(conflict || attempt > 0) BASE = null;
-      await new Promise(function(r){ setTimeout(r, conflict ? 100 + Math.random()*250 : 500 + attempt*600); });
+      /* После конфликта обязательно перечитываем свежую версию, не затирая чужие изменения. */
+      BASE = null;
+      if(attempt < 3){
+        var delay = conflict ? [80,150,260][attempt] : [120,260,450][attempt];
+        await new Promise(function(r){ setTimeout(r, delay); });
+      }
     }
   }
-  throw new Error(lastErr && lastErr.message === 'CONFLICT' ? 'данные меняются слишком быстро, попробуйте ещё раз' : (lastErr ? lastErr.message : 'Ошибка сохранения'));
+  throw new Error(lastErr && lastErr.message === 'CONFLICT' ? 'Одновременно меняются данные. Повторите действие через пару секунд.' : (lastErr ? lastErr.message : 'Ошибка сохранения'));
 }
 
 function pwHash(s){
@@ -2788,7 +2805,7 @@ function fPhotoPicked(inp){
     if(nm) nm.textContent = d ? '✓ фото добавлено' : '';
   });
 }
-async function feedPublish(){
+function feedPublish(){
   if(S.busy) return;
   if(fbanned() || fmuted()){ toast('Публикация недоступна'); return; }
   var t = ((document.getElementById('fText')||{}).value || '').trim();
@@ -2797,16 +2814,10 @@ async function feedPublish(){
   var isPaid = modIsOwner() && (document.getElementById('fPaidMode')||{}).value === 'paid';
   var price = isPaid ? Math.floor(Number((document.getElementById('fPrice')||{}).value)) : 0;
   if(isPaid && (!Number.isSafeInteger(price) || price < 1)){toast('Укажите цену не менее 1 коина');return;}
-  setBusy(true);
-  try{
-    await saveDB(function(d){
-      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[] });
-    });
-    S._fphoto = null;
-    toast('Пост опубликован 🎉');
-    render();
-  }catch(e){ toast('Ошибка: '+e.message); }
-  finally{ setBusy(false); }
+  var post={id:'f'+Date.now()+Math.floor(Math.random()*1000),author:me_,text:t,photo:photo,created:new Date().toISOString(),likes:[],comments:[],paid:isPaid,price:price,buyers:[]};
+  S._fphoto = null;
+  try{optSave(function(d){d.feed=d.feed||[];if(!d.feed.some(function(x){return x.id===post.id;}))d.feed.push(post);});render();toast('Пост сразу появился · синхронизация в фоне 🎉');}
+  catch(e){toast('Ошибка публикации: '+e.message);}
 }
 function feedListHTML(){
   var html = '';
@@ -3921,7 +3932,7 @@ async function channelRejectJoin(id,un){var ch=DB.channels[id];if(!channelIsOwne
 async function channelRemoveSub(id,un){var ch=DB.channels[id];if(!channelIsOwner(ch))return;try{await saveDB(function(d){var c=d.channels[id];if(c)c.subscribers=(c.subscribers||[]).filter(function(x){return x!==un;});});channelManage(id);}catch(e){toast('Ошибка: '+e.message);}}
 async function channelDelete(id){var ch=DB.channels[id];if(!channelIsOwner(ch)&&!modIsOwner())return;if(!confirm('Удалить канал и все его публикации?'))return;try{await saveDB(function(d){delete d.channels[id];});closeModal();navTo('channels');}catch(e){toast('Ошибка: '+e.message);}}
 function channelFilePicked(id,inp){var f=inp.files&&inp.files[0];if(!f)return;if(f.size>8*1024*1024){toast('Файл больше 8 МБ');inp.value='';return;}var r=new FileReader();r.onload=function(){S._chFiles=S._chFiles||{};S._chFiles[id]={name:f.name,type:f.type,data:r.result};var el=byId('chfilename_'+id);if(el)el.textContent='✓ '+f.name;};r.readAsDataURL(f);}
-async function channelPublish(id){var ch=DB.channels[id],un=S.me,pun=channelPunActive(un,'ban')||channelPunActive(un,'mute');if(!channelIsOwner(ch)&&!modIsOwner()){toast('Публиковать может только владелец канала');return;}if(pun){toast('Публикации запрещены: '+pun.reason);return;}var t=(byId('chtext_'+id).value||'').trim(),f=(S._chFiles||{})[id]||null;if(!t&&!f){toast('Добавьте текст или файл');return;}try{await saveDB(function(d){var c=d.channels[id];if(c){c.posts=c.posts||[];c.posts.push({id:'cp'+Date.now(),text:t,file:f,created:new Date().toISOString()});}});if(S._chFiles)delete S._chFiles[id];toast('Публикация опубликована');render();}catch(e){toast('Ошибка: '+e.message);}}
+function channelPublish(id){var ch=DB.channels[id],un=S.me,pun=channelPunActive(un,'ban')||channelPunActive(un,'mute');if(!channelIsOwner(ch)&&!modIsOwner()){toast('Публиковать может только владелец канала');return;}if(pun){toast('Публикации запрещены: '+pun.reason);return;}var t=(byId('chtext_'+id).value||'').trim(),f=(S._chFiles||{})[id]||null;if(!t&&!f){toast('Добавьте текст или файл');return;}var post={id:'cp'+Date.now()+Math.floor(Math.random()*999),text:t,file:f,created:new Date().toISOString()};if(S._chFiles)delete S._chFiles[id];try{optSave(function(d){var c=d.channels&&d.channels[id];if(c){c.posts=c.posts||[];if(!c.posts.some(function(x){return x.id===post.id;}))c.posts.push(post);}});render();toast('Публикация сразу добавлена · синхронизация в фоне');}catch(e){toast('Ошибка: '+e.message);}}
 async function channelDeletePost(id,pid){var ch=DB.channels[id];if(!channelIsOwner(ch)&&!modIsOwner())return;if(!confirm('Удалить публикацию?'))return;try{await saveDB(function(d){var c=d.channels[id];if(c)c.posts=(c.posts||[]).filter(function(p){return p.id!==pid;});});render();}catch(e){toast('Ошибка: '+e.message);}}
 function channelModerationHTML(){if(!modIsOwner())return '';var pending=Object.keys(DB.channels||{}).map(function(k){return DB.channels[k]}).filter(function(c){return c.status==='pending'});var all=Object.keys(DB.channels||{}).map(function(k){return DB.channels[k]});var h='<div class="post-full" style="margin-top:20px"><h3 style="color:var(--green)">📢 Заявки публичных каналов</h3>'+(pending.length?pending.map(function(c){return '<div class="gmrow" style="padding:10px 0;border-bottom:1px solid var(--line)">'+channelAvatar(c,'')+'<div style="flex:1"><b>'+esc(c.name)+'</b><div class="like-hint">@'+esc(c.owner)+' · '+esc(c.description)+'</div></div><button class="btn primary small" onclick="channelApprovePublic(\''+c.id+'\')">Одобрить</button><button class="btn danger small" onclick="channelRejectPublic(\''+c.id+'\')">Отклонить</button></div>';}).join(''):'<p class="like-hint">Новых заявок нет</p>')+'<h3 style="margin:20px 0 8px;color:var(--green)">Все каналы</h3>';
  all.forEach(function(c){h+='<div class="gmrow" style="padding:9px 0;border-bottom:1px solid var(--line)">'+channelAvatar(c,'')+'<div style="flex:1;min-width:120px"><b>'+esc(c.name)+'</b><div class="like-hint">'+(c.visibility==='private'?'🔒 Приватный':'🌐 Публичный')+' · владелец @'+esc(c.owner)+' · '+(c.status==='pending'?'На модерации':'Активен')+'</div></div><button class="btn outline small" onclick="channelAdminManage(\''+c.id+'\')">Открыть</button><button class="btn danger small" onclick="channelAdminDelete(\''+c.id+'\')">Удалить</button></div>';});return h+'</div>';}

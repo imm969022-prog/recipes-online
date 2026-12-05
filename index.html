@@ -447,6 +447,11 @@ html,body{overflow-x:hidden;max-width:100%}
   .iconbtn,.sendbtn{width:42px;height:42px}
   .chatbox .msg{max-width:88%}
 }
+
+/* ═════ v10.2: сгорающие вложения ═════ */
+.mttl{font-size:11.5px;opacity:.8;margin-top:4px}
+.mttl b{font-variant-numeric:tabular-nums}
+.mgone{font-size:12.5px;opacity:.75;font-style:italic;padding:6px 10px;margin-top:4px;border-radius:10px;background:rgba(0,0,0,.06)}
 </style>
 </head>
 <body>
@@ -614,6 +619,18 @@ function b64encode(str){
 /* ══════════ БОТ «УВЕДОМЛЕНИЯ» ══════════ */
 var BOT = 'notify_bot';
 var BOT_USER = {username:BOT, name:'Уведомления', bot:true, avatar:null};
+/* срок жизни вложений в сообщениях: считается с момента, когда получатель открыл чат */
+var FILE_TTL = 30*60*1000;          /* файлы — 30 минут */
+var IMG_TTL = 48*3600*1000;         /* фото — 48 часов */
+var __purgeCount = 0, __purgeNeeded = false;
+function purgeMsgs(list){
+  var now = Date.now();
+  (list||[]).forEach(function(m){
+    if(!m || !m.mr) return;
+    if(m.file && now > m.mr + FILE_TTL){ m.fileGone = {name:m.file.name, size:m.file.size}; m.file = null; __purgeCount++; }
+    if(m.img && now > m.mr + IMG_TTL){ m.imgGone = true; m.img = null; __purgeCount++; }
+  });
+}
 /* ══════════ ВЕРИФИКАЦИЯ / МИГРАЦИЯ ══════════ */
 function dbMigrate(d){
   if(!d || typeof d !== 'object') d = {};
@@ -668,6 +685,8 @@ function dbMigrate(d){
     bc.read = bc.read || {};
     bc.read[other] = Math.max(bc.read[other]||0, (ch0.read && ch0.read[other]) || 0);
   });
+  Object.keys(d.chats).forEach(function(ck){ purgeMsgs(d.chats[ck] && d.chats[ck].msgs); });
+  Object.keys(d.groups).forEach(function(gk){ purgeMsgs(d.groups[gk] && d.groups[gk].msgs); });
   return d;
 }
 function verBadge(un){
@@ -743,7 +762,10 @@ async function fetchRemote(cond){
     if(!r2.ok) throw new Error('GitHub API: HTTP '+r2.status);
     text = await r2.text();
   }
-  return {data: dbMigrate(JSON.parse(text)), sha: j.sha, text: text, etag: etag};
+  var __pc0 = __purgeCount;
+  var __dd = dbMigrate(JSON.parse(text));
+  __purgeNeeded = __purgeCount > __pc0;
+  return {data: __dd, sha: j.sha, text: text, etag: etag};
 }
 function noteRemote(g, withEtag){
   if(!g || !g.text) return;
@@ -816,6 +838,7 @@ async function __saveBatch(batch){
         BASE = {text:text, sha:rj.content.sha, stamp:got.data.meta.updated};
       }catch(e2){ BASE = null; }
       DB = got.data;
+      __purgeNeeded = false;
       applyPending();
       batch.forEach(function(it, i){
         it.done = true;
@@ -2201,6 +2224,7 @@ function liveRefresh(){
     var __ok = S.group ? (DB.groups && DB.groups[S.group] && DB.groups[S.group].members.indexOf(S.me) >= 0) : true;
     if(!__ok){ S.group = null; toast('Группа больше недоступна'); navTo('msgr'); return; }
     markReadNow();
+    startMediaTimers();
   }
   msgRefreshBadge();
   try{ renderCoinChip(); adBadgeUpdate(); }catch(e){}
@@ -3238,7 +3262,7 @@ function dlgHTML(o){
 }
 function previewOf(c, isG){
   var l = lastOf(c); if(!l) return '';
-  var t = l.info ? (l.text||'') : (l.text ? l.text : (l.file ? '📎 '+l.file.name : '📷 Фото'));
+  var t = l.info ? (l.text||'') : (l.text ? l.text : (l.file ? '📎 '+l.file.name : (l.fileGone ? '📎 '+l.fileGone.name : '📷 Фото')));
   t = t.replace(/\s+/g,' ').slice(0,46);
   var who = '';
   if(!l.info && l.from === S.me) who = 'Вы: ';
@@ -3366,6 +3390,7 @@ function viewChat(){
   refreshChatBox(true);
   renderMHint();
   markReadNow();
+  startMediaTimers();
   msgrRenderList();
   if(window.innerWidth >= 1100){ var inp = byId('mText'); if(inp) inp.focus(); }
 }
@@ -3384,9 +3409,9 @@ function chatSig(c){
   var m = (c && c.msgs) || [];
   var s = m.length + '|' + (m.length ? m[m.length-1].id : '') + '|' + (m.length > 1 ? m[m.length-2].id : '');
   if(S.group && c) s += '|' + c.name + '|' + (c.members||[]).length;
-  return s + '|' + Object.keys(S._sending||{}).length;
+  return s + '|' + Object.keys(S._sending||{}).length + '|' + m.filter(function(x){ return x.mr || x.file || x.img || x.fileGone || x.imgGone; }).map(function(x){ return (x.mr||0)+(x.file?'f':'')+(x.img?'i':''); }).join(',');
 }
-function refreshChatBox(force){
+function refreshChatBox(force, keep){
   var box = byId('chatBox'); if(!box) return;
   var c = convo(DB); if(!c) return;
   var sig = chatSig(c);
@@ -3395,7 +3420,31 @@ function refreshChatBox(force){
   var st = box.scrollTop;
   box.innerHTML = chatFeedHTML(c);
   box.setAttribute('data-sig', sig);
-  box.scrollTop = (atBot || force) ? box.scrollHeight : st;
+  box.scrollTop = (atBot || (force && !keep)) ? box.scrollHeight : st;
+}
+function fmtLeft(ms){
+  var s = Math.max(0, Math.ceil(ms/1000));
+  if(s >= 3600){ return Math.floor(s/3600)+' ч '+Math.floor((s%3600)/60)+' мин'; }
+  var ss = s % 60;
+  return Math.floor(s/60)+':'+(ss<10?'0':'')+ss;
+}
+function mediaHTML(m){
+  var h = '', now = Date.now();
+  if(m.img){
+    h += '<img src="'+m.img+'" alt="">';
+    h += m.mr ? '<div class="mttl">🕒 Фото исчезнет через <b class="mexp" data-exp="'+(m.mr+IMG_TTL)+'">'+fmtLeft(m.mr+IMG_TTL-now)+'</b></div>'
+              : '<div class="mttl">🕒 Фото хранится 48 ч после прочтения получателем</div>';
+  } else if(m.imgGone){
+    h += '<div class="mgone">🔥 Фото удалено — прошло 48 ч после прочтения</div>';
+  }
+  if(m.file){
+    h += '<a class="mfile" href="'+m.file.data+'" download="'+esc(m.file.name)+'">📎 <span><b>'+esc(m.file.name)+'</b><small>'+fileSizeStr(m.file.size||0)+' · скачать</small></span></a>';
+    h += m.mr ? '<div class="mttl">🔥 Файл сгорит через <b class="mexp" data-exp="'+(m.mr+FILE_TTL)+'">'+fmtLeft(m.mr+FILE_TTL-now)+'</b></div>'
+              : '<div class="mttl">🔥 Файл сгорит через 30 мин после прочтения получателем</div>';
+  } else if(m.fileGone){
+    h += '<div class="mgone">🔥 Файл «'+esc(m.fileGone.name||'')+'» сгорел — прошло 30 мин после прочтения</div>';
+  }
+  return h;
 }
 function chatMsgHTML(m, c){
   if(m.info) return '<div class="infomsg">'+mentionize(m.text||'')+'</div>';
@@ -3418,8 +3467,7 @@ function chatMsgHTML(m, c){
     + (showName ? '<div class="mfrom"'+(isBotMsg?'':' onclick="navTo(\'profile\',\''+esc(m.from)+'\')"')+'>'+(isBotMsg ? '🔔 Уведомления' : esc(u ? u.name : m.from)+verBadge(m.from))+'</div>' : '')
     + q
     + (m.text ? '<div class="mtext">'+mentionize(m.text)+'</div>' : '')
-    + (m.img ? '<img src="'+m.img+'" alt="">' : '')
-    + (m.file ? '<a class="mfile" href="'+m.file.data+'" download="'+esc(m.file.name)+'">📎 <span><b>'+esc(m.file.name)+'</b><small>'+fileSizeStr(m.file.size||0)+' · скачать</small></span></a>' : '')
+    + mediaHTML(m)
     + '<div class="mfoot"><span class="mtime">'+hmTime(m.created)+(mine ? (sending ? ' 🕓' : ' ✓') : '')+'</span>'+actions+'</div>'
     + '</div>';
 }
@@ -3430,8 +3478,8 @@ function renderMHint(){
     var c = convo(DB), m = c && (c.msgs||[]).find(function(x){ return x.id === S._mreply; });
     if(m) h += '↩ Ответ на «'+esc((m.text||'📷 фото').slice(0,50))+'» <button class="mreplybtn" onclick="mCancelReply()">✕</button> ';
   }
-  if(S._mimg) h += '📷 Фото прикреплено <button class="mreplybtn" onclick="S._mimg=null;renderMHint()">✕</button> ';
-  if(S._mfile) h += '📎 '+esc(S._mfile.name)+' <button class="mreplybtn" onclick="S._mfile=null;renderMHint()">✕</button>';
+  if(S._mimg) h += '📷 Фото — хранится 48 ч после прочтения <button class="mreplybtn" onclick="S._mimg=null;renderMHint()">✕</button> ';
+  if(S._mfile) h += '📎 '+esc(S._mfile.name)+' — сгорит через 30 мин после прочтения <button class="mreplybtn" onclick="S._mfile=null;renderMHint()">✕</button>';
   el.innerHTML = h;
 }
 function mReply(mid){
@@ -3440,6 +3488,45 @@ function mReply(mid){
   var t = byId('mText'); if(t) t.focus();
 }
 function mCancelReply(){ S._mreply = null; renderMHint(); }
+/* таймер вложений стартует, когда получатель открыл чат и увидел сообщение */
+function startMediaTimers(){
+  if(!S.me || S.view !== 'msgr' || (!S.chat && !S.group) || document.hidden) return;
+  var c = convo(DB); if(!c) return;
+  var ids = (c.msgs||[]).filter(function(m){ return m.from !== S.me && m.from !== BOT && !m.mr && (m.file || m.img); }).map(function(m){ return m.id; });
+  if(!ids.length) return;
+  var ts = Date.now(), gid = S.group, un = S.chat;
+  optSave(function(d){
+    var c2 = convoOf(d, gid, un); if(!c2) return;
+    (c2.msgs||[]).forEach(function(m){ if(ids.indexOf(m.id) >= 0 && !m.mr) m.mr = ts; });
+  }).catch(function(){});
+  refreshChatBox(false);
+}
+var __lastScan = 0, __purgeBusy = false;
+function mediaTick(){
+  if(!S.me || !DB) return;
+  var now = Date.now(), expired = false;
+  document.querySelectorAll('.mexp').forEach(function(el){
+    var left = Number(el.getAttribute('data-exp')) - now;
+    if(left <= 0) expired = true; else el.textContent = fmtLeft(left);
+  });
+  if(expired || now - __lastScan > 15000){
+    __lastScan = now;
+    var b0 = __purgeCount;
+    dbMigrate(DB);
+    if(__purgeCount > b0){
+      __purgeNeeded = true;
+      if(S.view === 'msgr'){ refreshChatBox(true, true); msgrRenderList(); }
+    }
+  }
+  if(__purgeNeeded && !__purgeBusy){
+    __purgeBusy = true;
+    setTimeout(function(){
+      if(!__purgeNeeded){ __purgeBusy = false; return; }
+      saveDB(function(){}).catch(function(){}).then(function(){ __purgeBusy = false; });
+    }, Math.random()*3000);
+  }
+}
+setInterval(mediaTick, 1000);
 function markReadNow(){
   if(!S.me || S.view !== 'msgr' || (!S.chat && !S.group) || document.hidden) return;
   var c = convo(DB); if(!c) return;

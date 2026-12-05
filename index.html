@@ -496,7 +496,7 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
       <div class="brand" onclick="navTo('home')"><svg width="34" height="34" viewBox="0 0 34 34" style="flex:none;border-radius:8px;display:block" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#2e9e4f"/><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"/><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg><span>РецептыOnline</span><span class="verbadge">v10</span><span class="brandhat nydeco">🎅</span></div>
       <nav class="topnav" id="topnav">
         <button data-nav="home" onclick="navTo('home')">Главная</button>
-        <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
+        
         <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
         <button data-nav="create" onclick="navTo('create')">+ Рецепт</button>
         <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
@@ -507,11 +507,10 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
     </div>
     <div class="garland nydeco" id="garland"></div>
   </header>
-<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
+<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
   <main id="view"></main>
   <nav class="bottomnav" id="bnav">
     <button data-nav="home" onclick="navTo('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Главная</button>
-    <button data-nav="feed" onclick="navTo('feed')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Лента</button>
     <button data-nav="create" onclick="navTo('create')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Рецепт</button>
     <button data-nav="profile" onclick="navTo('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Профиль</button>
   </nav>
@@ -1113,6 +1112,7 @@ function renderUserchip(){
 
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
+  if(v === 'feed') v = 'home';
   if(v === 'mod' && !modIsOwner()){ navTo('home'); return; }
   if(v === 'chat'){
     if(!S.me || (param !== BOT && !DB.users[param])){ navTo('home'); return; }
@@ -1149,7 +1149,6 @@ function render(){
     else if(S.view === 'mod') v.innerHTML = viewMod();
     else if(S.view === 'msgr') v.innerHTML = viewMsgr();
     else if(S.view === 'chat') viewChat();
-    else if(S.view === 'feed') v.innerHTML = viewFeed();
     else if(S.view === 'coins') v.innerHTML = viewCoins();
     else v.innerHTML = viewHome();
   }catch(e){
@@ -1882,7 +1881,6 @@ function modPanelHTML(uname){
 var RESET_TYPES = [
   ['recipes','🍲 Рецепты','Все опубликованные рецепты (посты рецептов)'],
   ['chats','💬 ЛС и чаты','Личные переписки и сообщения'],
-  ['feed','📰 Лента','Посты общей ленты'],
   ['perks','✨ Улучшения','Купленные улучшения профилей и значки'],
   ['coins','🪙 Коины','Баланс коинов всех пользователей, кроме владельца'],
   ['achievements','🏆 Достижения','Открытые достижения пользователей']

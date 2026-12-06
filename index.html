@@ -435,9 +435,8 @@ html,body{overflow-x:hidden;max-width:100%}
 .mfile span{display:flex;flex-direction:column;min-width:0}
 .mfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
 .mfile small{opacity:.7;font-size:11.5px}
-.featnote{color:#e53935;font-weight:700;font-size:13px;margin:4px 0;animation:featblink 1s steps(2,start) infinite}
+.featnote{color:#e53935;font-weight:700;font-size:13px;margin:4px 0}
 .featnote:empty{display:none}
-@keyframes featblink{50%{opacity:.25}}
 span[data-feat]{display:contents}
 .mvid{width:100%;max-width:300px;max-height:340px;border-radius:12px;background:#000;display:block;margin-top:4px}
 .fpvid{width:100%;max-height:480px;border-radius:12px;background:#000;display:block;margin-bottom:10px}
@@ -528,7 +527,7 @@ span[data-feat]{display:contents}
         <button data-nav="home" onclick="navTo('home')">Главная</button>
         <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
         <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
-        <button data-nav="create" onclick="navTo('create')">+ Рецепт</button>
+        <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')">+ Рецепт</button>
         <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
       </nav>
       <div class="coinchip hidden" id="coinchip" onclick="navTo('coins')" title="Коины"></div>
@@ -537,12 +536,12 @@ span[data-feat]{display:contents}
     </div>
     <div class="garland nydeco" id="garland"></div>
   </header>
-<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
+<aside class="sidebarsb" id="sidenav"><button data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-feathide="rec_pub" data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-sb="mod" onclick="navTo('mod')" id="sbModBtn">🛡 Модерация</button></aside>
   <main id="view"></main>
   <nav class="bottomnav" id="bnav">
     <button data-nav="home" onclick="navTo('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Главная</button>
     <button data-nav="feed" onclick="navTo('feed')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Лента</button>
-    <button data-nav="create" onclick="navTo('create')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Рецепт</button>
+    <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Рецепт</button>
     <button data-nav="profile" onclick="navTo('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>Профиль</button>
   </nav>
 </div>
@@ -1541,6 +1540,13 @@ async function doDeletePost(pid){
 
 /* ══════════ СОЗДАНИЕ РЕЦЕПТА ══════════ */
 function viewCreate(){
+  var __rb = featBlock('rec_pub');
+  if(__rb){
+    return '<div class="pagehead"><h2>Новый рецепт</h2></div><div class="post-full" style="max-width:640px;text-align:center;border:2px solid #e53935">'
+      + '<div style="font-size:40px">⛔</div><h3 style="margin:8px 0">Публикация рецептов отключена</h3>'
+      + (__rb.reason ? '<div class="featnote" style="font-size:15px">Причина: '+esc(__rb.reason)+'</div>' : '')
+      + (__rb.until ? '<div style="opacity:.8;margin-top:4px">До: '+new Date(__rb.until).toLocaleString('ru-RU')+'</div>' : '')+'</div>';
+  }
   if(!modIsOwner() && DB.users[S.me]){
     var m = modActive(DB.users[S.me],'mute');
     if(m){
@@ -1569,6 +1575,7 @@ function viewCreate(){
 async function submitPost(e){
   e.preventDefault();
   if(S.busy) return false;
+  if(!featOk('rec_pub')) return false;
   if(!modIsOwner() && DB.users[S.me] && modActive(DB.users[S.me],'mute')){
     toast('Вы в муте — публикация рецептов недоступна');
     return false;
@@ -1693,7 +1700,7 @@ function viewProfile(){
          + '<div class="editline"><label>Имя аккаунта</label><input id="edName" maxlength="40" value="'+esc(u.name)+'"></div>'
          + '<div class="editline"><label>Иконка профиля (фото)</label><div class="avwrap">'
          + avatarHTML(u,'lg')
-         + '<span data-feat="ph_all"><input type="file" id="edAvatar" accept="image/*" class="filepick" onchange="previewAvatar(this)"></span><div class="featnote" data-featnote="ph_all"></div>'
+         + '<span data-feat="ph_ava"><input type="file" id="edAvatar" accept="image/*" class="filepick" onchange="previewAvatar(this)"></span><div class="featnote" data-featnote="ph_ava"></div>'
          + '</div></div>'
          + '<div class="editline"><label>О себе</label><textarea id="edAbout" maxlength="1500" placeholder="Расскажите о себе, что любите готовить...">'+esc(u.about||'')+'</textarea></div>'
          + '<div class="editline"><label>Рингтон звонка</label><select id="edRing">'
@@ -1776,7 +1783,7 @@ function pickProfStar(n){
 /* ══════════ СОХРАНЕНИЕ ПРОФИЛЯ ══════════ */
 var avatarTmp = null;
 function previewAvatar(inp){
-  if(!featOk('ph_all', inp)) return;
+  if(!featOk('ph_ava', inp)) return;
   var file = inp.files && inp.files[0] ? inp.files[0] : null;
   fileToDataURL(file, 256, 0.82).then(function(d){
     avatarTmp = d;
@@ -1863,20 +1870,44 @@ async function saveReview(target, fromModal){
 
 /* ══════════ ПЕРЕКЛЮЧАТЕЛИ ЗАГРУЗОК (модерация) ══════════ */
 var FEAT_DEFS = [
-  {k:'ph_all',  t:'📷 Фото — везде (все места загрузки фото)'},
+  {g:'Всё сразу', k:'up_all',  t:'🧰 Вся загрузка (фото, видео, файлы) — везде'},
+  {k:'up_chat', t:'💬 Все вложения в сообщениях'},
+  {k:'up_post', t:'📰 Все вложения в постах'},
+  {g:'Фото', k:'ph_all',  t:'📷 Фото — везде'},
   {k:'ph_chat', t:'📷 Фото в чатах'},
   {k:'ph_post', t:'📷 Фото в постах'},
   {k:'ph_rec',  t:'📷 Фото в рецептах (рецепты и комментарии)'},
-  {k:'fl_all',  t:'📎 Файлы и видео — везде'},
-  {k:'fl_chat', t:'📎 Файлы и видео в сообщениях'},
-  {k:'fl_post', t:'📎 Файлы и видео в постах'}
+  {k:'ph_ava',  t:'📷 Фото профиля (аватар)'},
+  {g:'Только видео', k:'vd_all',  t:'🎬 Видео — везде'},
+  {k:'vd_chat', t:'🎬 Видео в сообщениях'},
+  {k:'vd_post', t:'🎬 Видео в постах'},
+  {g:'Только файлы', k:'fl_all',  t:'📎 Файлы — везде'},
+  {k:'fl_chat', t:'📎 Файлы в сообщениях'},
+  {k:'fl_post', t:'📎 Файлы в постах'},
+  {g:'Другое', k:'ad_media', t:'📢 Фото и видео в рекламе'},
+  {k:'rec_pub', t:'🍲 Публикация рецептов'},
+  {k:'post_pub', t:'📝 Публикация постов в ленте'}
 ];
+/* какие переключатели закрывают каждое место */
+var FEAT_CHAIN = {
+  ph_chat:['ph_chat','ph_all','up_chat','up_all'],
+  ph_post:['ph_post','ph_all','up_post','up_all'],
+  ph_rec: ['ph_rec','ph_all','up_all'],
+  ph_ava: ['ph_ava','ph_all','up_all'],
+  ph_ad:  ['ad_media','ph_all','up_all'],
+  vd_chat:['vd_chat','vd_all','up_chat','up_all'],
+  vd_post:['vd_post','vd_all','up_post','up_all'],
+  vd_ad:  ['ad_media','vd_all','up_all'],
+  fl_chat:['fl_chat','fl_all','up_chat','up_all'],
+  fl_post:['fl_post','fl_all','up_post','up_all'],
+  rec_pub:['rec_pub'], post_pub:['post_pub']
+};
 function featLabel(k){ var d = FEAT_DEFS.find(function(x){ return x.k === k; }); return d ? d.t.replace(/^\S+\s/,'') : k; }
-/* вернёт null, если загрузка разрешена, иначе {src, reason, until, hidden} */
+/* вернёт null, если разрешено, иначе {src, reason, until, hidden} */
 function featBlock(key){
   if(typeof modIsOwner === 'function' && modIsOwner()) return null;
   var F = (typeof DB !== 'undefined' && DB && DB.feat) || {};
-  var keys = [key]; var kind = key.slice(0,2); if(key !== kind+'_all') keys.push(kind+'_all');
+  var keys = FEAT_CHAIN[key] || [key];
   for(var i=0;i<keys.length;i++){
     var f = F[keys[i]];
     if(f && f.off && (!f.until || f.until > Date.now())) return {src:keys[i], reason:f.reason||'', until:f.until||0, hidden:!f.reason};
@@ -1887,18 +1918,33 @@ function featOk(key, inp){
   var b = featBlock(key);
   if(!b) return true;
   if(inp) try{ inp.value = ''; }catch(e){}
-  toast(b.reason ? '🚫 '+featLabel(b.src)+' отключены: '+b.reason : 'Эта загрузка сейчас недоступна');
+  toast(b.reason ? '🚫 '+featLabel(b.src)+': '+b.reason : 'Это сейчас недоступно');
   return false;
 }
 function featApply(){
   try{
+    /* data-feat: прячем всегда, когда запрещено (причину покажет featnote) */
     Array.prototype.forEach.call(document.querySelectorAll('[data-feat]'), function(el){
       var h = !!featBlock(el.getAttribute('data-feat'));
       if(el.__fh !== h){ el.__fh = h; el.style.display = h ? 'none' : ''; }
     });
+    /* data-feathide: прячем только если запрет без причины */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-feathide]'), function(el){
+      var b = featBlock(el.getAttribute('data-feathide'));
+      var h = !!(b && b.hidden);
+      if(el.__fh2 !== h){ el.__fh2 = h; el.style.display = h ? 'none' : ''; }
+    });
+    /* data-featnote="ключ1,ключ2": красная надпись с причиной и сроком (одинаковые не повторяются) */
     Array.prototype.forEach.call(document.querySelectorAll('[data-featnote]'), function(el){
-      var b = featBlock(el.getAttribute('data-featnote'));
-      var html = (b && b.reason) ? '🚫 '+esc(featLabel(b.src))+' отключены: '+esc(b.reason)+(b.until ? ' · до '+new Date(b.until).toLocaleString('ru-RU') : '') : '';
+      var seen = {}, parts = [];
+      el.getAttribute('data-featnote').split(',').forEach(function(k){
+        var b = featBlock(k);
+        if(b && b.reason && !seen[b.src]){
+          seen[b.src] = 1;
+          parts.push('🚫 '+esc(featLabel(b.src))+' — отключено: '+esc(b.reason)+(b.until ? ' · до '+new Date(b.until).toLocaleString('ru-RU') : ''));
+        }
+      });
+      var html = parts.join('<br>');
       if(el.__fn !== html){ el.__fn = html; el.innerHTML = html; }
     });
   }catch(e){}
@@ -1906,10 +1952,11 @@ function featApply(){
 setInterval(featApply, 300);
 function modFeatHTML(){
   var F = DB.feat || {};
-  var h = '<div class="post-full" style="max-width:760px;margin:0 auto 14px"><h3 style="margin:0 0 4px">🔧 Загрузка фото и файлов</h3>'
-    + '<div class="like-hint" style="margin-bottom:10px">Без причины — кнопка загрузки просто пропадает. С причиной — вместо неё красным мигает причина и срок. Вас (владельца) ограничения не касаются.</div>';
+  var h = '<div class="post-full" style="max-width:760px;margin:0 auto 14px"><h3 style="margin:0 0 4px">🔧 Загрузки и публикации</h3>'
+    + '<div class="like-hint" style="margin-bottom:6px">Без причины — кнопка просто пропадает. С причиной — вместо неё красным показывается причина и срок. Вас (владельца) ограничения не касаются.</div>';
   FEAT_DEFS.forEach(function(d){
     var f = F[d.k], on = !(f && f.off && (!f.until || f.until > Date.now()));
+    if(d.g) h += '<div style="margin:12px 0 2px;font-weight:700;opacity:.75;font-size:13px;text-transform:uppercase">'+d.g+'</div>';
     h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)">'
       + '<div style="flex:1;min-width:190px"><b>'+d.t+'</b><div style="font-size:12.5px;'+(on ? 'color:#43a047' : 'color:#e53935')+'">'
       + (on ? '✅ Разрешено' : '⛔ Запрещено · '+(f.reason ? 'причина: '+esc(f.reason) : 'без причины (скрыто)')+' · до '+modUntilStr(f))
@@ -2554,8 +2601,8 @@ function viewCoins(){
   var opts = '';
   AD_PLANS.forEach(function(p){ opts += '<option value="'+p.id+'">'+p.label+' — '+coinFmt(p.price)+' 🪙</option>'; });
   html += '<div class="editline"><label>Текст рекламы *</label><textarea id="adText" maxlength="400" placeholder="Что рекламируем?"></textarea></div>'
-       + '<div class="featnote" data-featnote="ph_all"></div><div class="editline" data-feat="ph_all"><label>Фото (необязательно)</label><input type="file" id="adPhoto" accept="image/*" class="filepick" onchange="adPhotoPicked(this)"></div>'
-       + '<div class="featnote" data-featnote="fl_all"></div><div class="editline" data-feat="fl_all"><label>Видео (необязательно, до 2 МБ)</label><input type="file" id="adVideo" accept="video/*" class="filepick" onchange="adVideoPicked(this)"><div id="adVideoName" class="like-hint"></div></div>'
+       + '<div class="featnote" data-featnote="ph_ad"></div><div class="editline" data-feat="ph_ad"><label>Фото (необязательно)</label><input type="file" id="adPhoto" accept="image/*" class="filepick" onchange="adPhotoPicked(this)"></div>'
+       + '<div class="featnote" data-featnote="vd_ad"></div><div class="editline" data-feat="vd_ad"><label>Видео (необязательно, до 2 МБ)</label><input type="file" id="adVideo" accept="video/*" class="filepick" onchange="adVideoPicked(this)"><div id="adVideoName" class="like-hint"></div></div>'
        + '<div class="editline"><label>Возраст рекламы *</label><select id="adAge"><option value="">— выберите возраст —</option><option value="0+">0+ (для всех)</option><option value="12+">12+</option><option value="18+">18+</option></select></div>'
        + '<div class="editline"><label>Срок показа</label><select id="adPlan">'+opts+'</select></div>'
        + '<div class="like-hint" style="margin-bottom:12px">Каждую рекламу проверяет @'+MOD_OWNER+'. Срок показа идёт с момента одобрения. Если отклонят — коины вернутся. Реклама появляется случайно под постами в ленте.'+(own?' Ваша реклама публикуется сразу.':'')+'</div>'
@@ -2635,7 +2682,7 @@ function marketMediaTypeChange(){
   if(nm) nm.textContent = ''; if(pv) pv.innerHTML = '';
 }
 function marketMediaPicked(inp){
-  if(!featOk((byId('mMediaType')||{}).value === 'video' ? 'fl_all' : 'ph_all', inp)) return;
+  if(!featOk((byId('mMediaType')||{}).value === 'video' ? 'vd_ad' : 'ph_ad', inp)) return;
   S._mmedia = null; S._mmediaBusy = false;
   var nm = byId('mMediaName'), pv = byId('mMediaPrev');
   if(nm) nm.textContent = ''; if(pv) pv.innerHTML = '';
@@ -2842,12 +2889,12 @@ function viewFeed(){
     html += '<div class="fcomposer" style="text-align:center"><div style="font-size:30px">🔇</div><b>Вы в муте в постах</b>'
          + '<div class="like-hint">До '+modUntilStr(fm)+' · причина: '+esc(fm.reason||'—')+'</div></div>';
   } else {
-    html += '<div class="fcomposer"><div style="display:flex;gap:10px;align-items:flex-start">'+avatarHTML(DB.users[S.me],'')
+    html += '<div class="featnote" data-featnote="post_pub"></div><div class="fcomposer" data-feathide="post_pub"><div style="display:flex;gap:10px;align-items:flex-start">'+avatarHTML(DB.users[S.me],'')
          + '<textarea id="fText" maxlength="2000" placeholder="Что нового?"></textarea></div>'
-         + '<div class="featnote" data-featnote="ph_post"></div><div class="featnote" data-featnote="fl_post"></div>'
+         + '<div class="featnote" data-featnote="ph_post,vd_post,fl_post"></div>'
          + '<div class="crow" style="margin-top:8px;flex-wrap:wrap;gap:6px"><span data-feat="ph_post"><button class="btn outline small" onclick="document.getElementById(\'fPhoto\').click()">📷 Фото</button></span>'
          + '<span id="fPhotoName" class="like-hint"></span>'
-         + '<span data-feat="fl_post"><button class="btn outline small" onclick="document.getElementById(\'fVideo\').click()">🎬 Видео</button></span><span id="fVideoName" class="like-hint"></span>'
+         + '<span data-feat="vd_post"><button class="btn outline small" onclick="document.getElementById(\'fVideo\').click()">🎬 Видео</button></span><span id="fVideoName" class="like-hint"></span>'
          + '<span data-feat="fl_post"><button class="btn outline small" onclick="document.getElementById(\'fFile\').click()">📎 Файл</button></span><span id="fFileName" class="like-hint"></span>'
          + (modIsOwner() ? '<select id="fPaidMode" style="max-width:130px"><option value="free">Бесплатно</option><option value="paid">Платно</option></select><input id="fPrice" type="number" min="1" step="1" value="100" style="max-width:100px" title="Цена в коинах">' : '')
          + '<button class="btn primary small" style="margin-left:auto" onclick="feedPublish()">Опубликовать</button></div>'
@@ -2953,7 +3000,7 @@ function fixVidData(d, f){
 var FEED_VIDEO_MAX = 2 * 1024 * 1024; /* 2 МБ: всё хранится в одном файле базы */
 var FEED_FILE_MAX  = 1.5 * 1024 * 1024;
 function fVideoPicked(inp){
-  if(!featOk('fl_post', inp)) return;
+  if(!featOk('vd_post', inp)) return;
   S._fvideo = null; S._fvideoBusy = false;
   var f = inp.files && inp.files[0];
   var nm = document.getElementById('fVideoName');
@@ -3006,10 +3053,12 @@ function fPhotoPicked(inp){
 }
 async function feedPublish(){
   if(S.busy) return;
+  if(!featOk('post_pub')) return;
   if(fbanned() || fmuted()){ toast('Публикация недоступна'); return; }
   var t = ((document.getElementById('fText')||{}).value || '').trim();
   if(S._fphoto && !featOk('ph_post')){ S._fphoto = null; return; }
-  if((S._fvideo || S._ffile) && !featOk('fl_post')){ S._fvideo = null; S._ffile = null; return; }
+  if(S._fvideo && !featOk('vd_post')){ S._fvideo = null; return; }
+  if(S._ffile && !featOk('fl_post')){ S._ffile = null; return; }
   if(S._fvideoBusy || S._ffileBusy){ toast('Файл ещё загружается, подождите секунду'); return; }
   if(!t && !S._fphoto && !S._fvideo && !S._ffile){ toast('Напишите текст или добавьте фото, видео или файл'); return; }
   var photo = S._fphoto || null, video = S._fvideo || null, pfile = S._ffile || null, me_ = S.me;
@@ -3145,7 +3194,7 @@ async function feedDeleteDo(pid, reason){
 
 /* ═════ v8: РЕКЛАМА ═════ */
 function adVideoPicked(inp){
-  if(!featOk('fl_all', inp)) return;
+  if(!featOk('vd_ad', inp)) return;
   S._advideo = null; S._advideoBusy = false;
   var nm = document.getElementById('adVideoName');
   var f = inp.files && inp.files[0];
@@ -3167,7 +3216,7 @@ function adVideoPicked(inp){
   fr.readAsDataURL(f);
 }
 function adPhotoPicked(inp){
-  if(!featOk('ph_all', inp)) return;
+  if(!featOk('ph_ad', inp)) return;
   S._adphoto = null;
   fileToDataURL(inp.files && inp.files[0], 800, 0.72).then(function(d){ S._adphoto = d; if(!d) toast('Не удалось прочитать фото'); });
 }
@@ -3576,10 +3625,10 @@ function viewChat(){
     if(isBotChat){
       html += '<div class="botnote">🔔 Это служебный чат. Сюда приходят сообщения о модерации: муты, баны, ограничения, удаления и награды.</div>';
     } else {
-      html += '<div class="composer"><div class="featnote" data-featnote="ph_chat"></div><div class="featnote" data-featnote="fl_chat"></div><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
+      html += '<div class="composer"><div class="featnote" data-featnote="ph_chat,vd_chat,fl_chat"></div><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
         + '<span data-feat="ph_chat"><button class="iconbtn" onclick="byId(\'mImg\').click()" title="Фото">📷</button></span>'
         + '<span data-feat="fl_chat"><button class="iconbtn" onclick="byId(\'mFile\').click()" title="Прикрепить файл">📎</button></span>'
-        + '<span data-feat="fl_chat"><button class="iconbtn" onclick="byId(\'mVid\').click()" title="Видео">🎬</button></span>'
+        + '<span data-feat="vd_chat"><button class="iconbtn" onclick="byId(\'mVid\').click()" title="Видео">🎬</button></span>'
         + '<textarea id="mText" rows="1" maxlength="1000" placeholder="Сообщение..." oninput="mAutoGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendMsg();}"></textarea>'
         + '<button class="sendbtn" onclick="sendMsg()" title="Отправить">➤</button></div>'
         + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)"><input type="file" id="mFile" style="display:none" onchange="mFilePicked(this)"><input type="file" id="mVid" accept="video/*" style="display:none" onchange="mFilePicked(this)"></div>';
@@ -3827,7 +3876,7 @@ function mFilePicked(inp){
 /* единая точка прикрепления: кнопка 📎, вставка Ctrl+V и перетаскивание */
 function mAttachFile(f){
   if(!f) return;
-  if(!featOk(f.type && f.type.indexOf('image/') === 0 ? 'ph_chat' : 'fl_chat')) return;
+  if(!featOk(f.type && f.type.indexOf('image/') === 0 ? 'ph_chat' : (isVideoF(f) ? 'vd_chat' : 'fl_chat'))) return;
   if(f.type && f.type.indexOf('image/') === 0){
     fileToDataURL(f, 1000, 0.72).then(function(d){
       if(!d){ toast('Не удалось прочитать фото'); return; }
@@ -3920,7 +3969,7 @@ function sendMsg(){
   var err = isG ? msgPunErr() : msgCanSendTo(S.chat);
   if(err){ toast(err); return; }
   if(S._mimg && !featOk('ph_chat')){ S._mimg = null; renderMHint(); return; }
-  if(S._mfile && !featOk('fl_chat')){ S._mfile = null; renderMHint(); return; }
+  if(S._mfile && !featOk(isVideoF(S._mfile) ? 'vd_chat' : 'fl_chat')){ S._mfile = null; renderMHint(); return; }
   var box = byId('mText');
   var t = box ? box.value.trim() : '';
   if(!t && !S._mimg && !S._mfile){ toast('Введите сообщение, фото или файл'); return; }

@@ -2007,6 +2007,7 @@ async function doDeletePost(pid){
 
 /* ══════════ СОЗДАНИЕ РЕЦЕПТА ══════════ */
 function viewCreate(){
+  S._ingFlagsP=[];
   var __rb = featBlock('rec_pub');
   if(__rb){
     return '<div class="pagehead"><h2>Новый рецепт</h2></div><div class="post-full" style="max-width:640px;text-align:center;border:2px solid #e53935">'
@@ -2037,7 +2038,7 @@ function viewCreate(){
     + '<div class="portbar pub"><button type="button" onclick="pubPort(-1)">−</button><div class="pv"><input id="pPort" type="number" min="1" max="50" value="1" oninput="S._pp=null;pubPrev()"> <span>порций</span></div><button type="button" onclick="pubPort(1)">+</button></div>'
     + '<div class="pchips"><span class="pchip" onclick="pubPortSet(1)">1</span><span class="pchip" onclick="pubPortSet(2)">2</span><span class="pchip" onclick="pubPortSet(4)">4</span><span class="pchip" onclick="pubPortSet(6)">6</span><span class="pchip" onclick="pubPortSet(8)">8</span><span class="pchip" onclick="pubPortSet(10)">10</span><span class="pchip" onclick="pubPortSet(20)">20</span><span class="pchip" onclick="pubPortSet(50)">50</span></div>'
     + '<div class="editline" style="margin-top:12px"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" rows="6" oninput="pubPrev()" placeholder="Мука — 200 г&#10;Яйца 3 шт&#10;2 ст.л. сахара&#10;Молоко пол стакана&#10;Соль щепотка"></textarea></div>'
-    + '<div id="ingPrev"></div></div>'
+    + '<div id="pIngFlags"></div><div id="ingPrev"></div></div>'
     + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="pubhint">Добавляйте шаги по отдельности. К каждому шагу можно прикрепить одно фото.</div><div id="pStepEditor">'+stepEditorHTML("p",[],[])+'</div><div class="step-bulk-menu"><b>🧮 Меню шагов</b><div class="pubhint">Каждый Enter — новый абзац и отдельный шаг. Счётчик покажет число шагов; после разбивки добавьте фото к каждому.</div><textarea id="pStepBulk" rows="4" oninput="recipeStepCount(\'p\')" placeholder="Шаг 1&#10;Шаг 2&#10;Шаг 3"></textarea><small id="pStepBulkCount">0 шагов обнаружено</small><button type="button" class="btn outline small" onclick="applyRecipeStepBulk(\'p\')">Разбить на шаги и настроить фото</button></div><textarea id="pSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea><button type="button" class="btn outline small" onclick="addRecipeStep(\'p\')">＋ Добавить шаг</button></div>'
     + '<div class="pubs"><div class="pubh"><i>4</i>Фото</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div></div></div>'
     + (modIsOwner() ? '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
@@ -2057,6 +2058,7 @@ async function submitPost(e){
   var cat = document.getElementById('pCat').value;
   var desc = document.getElementById('pDesc').value.trim();
   var ing = document.getElementById('pIng').value.trim();
+  var ingNoScale = getIngNoScale('p');
   var stepData;
   try{ stepData = await collectRecipeSteps('p'); }
   catch(stepErr){ toast('Не удалось обработать шаги или фотографии: '+(stepErr.message||'ошибка')); return false; }
@@ -2078,7 +2080,7 @@ async function submitPost(e){
       u.postCount = (u.postCount||0) + 1;
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
-        title: title, category: cat, desc: desc, ing: ing, steps: steps, stepPhotos: stepData.photos,
+        title: title, category: cat, desc: desc, ing: ing, ingNoScale: ingNoScale, steps: steps, stepPhotos: stepData.photos,
         photo: photo, portions: port, format: ((document.getElementById('pFormat')||{}).value === 'quick' ? 'quick' : 'full'), author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
       });
       markAch(data, S.me);
@@ -2332,24 +2334,27 @@ async function changeAccountPassword(){
 function editRecipe(pid){
   var recipe=DB.posts.find(function(x){return x.id===pid;});
   if(!recipe||!S.me||(recipe.author!==S.me&&!modIsOwner())){toast('Нет прав на редактирование');return;}
+  S._ingFlagsEr=(recipe.ingNoScale||[]).slice();
   var card=document.getElementById('modalCard');
   card.innerHTML='<h3>✏️ Редактирование рецепта</h3>'
     +'<div class="editline"><label>Название</label><input id="erTitle" maxlength="90" value="'+esc(recipe.title||'')+'"></div>'
     +'<div class="editline"><label>Категория</label><select id="erCat">'+catOptions(recipe.category||'')+'</select></div>'
     +'<div class="editline"><label>Формат</label><select id="erFormat"><option value="full"'+(recipe.format!=='quick'?' selected':'')+'>🍲 Подробный рецепт</option><option value="quick"'+(recipe.format==='quick'?' selected':'')+'>⚡ Краткая карточка</option></select></div>'
     +'<div class="editline"><label>Описание</label><textarea id="erDesc" maxlength="1200">'+esc(recipe.desc||'')+'</textarea></div>'
-    +'<div class="editline"><label>Ингредиенты</label><textarea id="erIng" rows="5">'+esc(recipe.ing||'')+'</textarea></div>'
+    +'<div class="editline"><label>Ингредиенты</label><textarea id="erIng" rows="5" oninput="renderIngFlagEditor(\'er\')">'+esc(recipe.ing||'')+'</textarea></div><div id="erIngFlags"></div>'
     +'<div class="editline"><label>Количество порций</label><input id="erPort" type="number" min="1" max="50" value="'+portClamp(recipe.portions||1)+'"></div>'
     +'<div class="editline"><label>Шаги приготовления</label><div class="pubhint">У каждого шага может быть одно фото. Старые фотографии сохраняются, если их не менять.</div><div id="erStepEditor">'+stepEditorHTML("er",linesOf(recipe.steps),recipe.stepPhotos||[])+'</div><div class="step-bulk-menu"><b>🧮 Меню шагов</b><div class="pubhint">Каждый Enter — новый абзац и отдельный шаг. Счётчик покажет число шагов; после разбивки добавьте фото к каждому.</div><textarea id="erStepBulk" rows="4" oninput="recipeStepCount(\'er\')" placeholder="Шаг 1&#10;Шаг 2"></textarea><small id="erStepBulkCount">0 шагов обнаружено</small><button type="button" class="btn outline small" onclick="applyRecipeStepBulk(\'er\')">Разбить на шаги и настроить фото</button></div><button type="button" class="btn outline small" onclick="addRecipeStep(\'er\')">＋ Добавить шаг</button><textarea id="erSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea></div>'
     +'<div class="editline"><label>Заменить фото (необязательно)</label><input id="erPhoto" type="file" accept="image/*"></div>'
     +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveRecipeEdit(\''+recipe.id+'\')">Сохранить изменения</button></div>';
   document.getElementById('modal').classList.remove('hidden');
+  renderIngFlagEditor('er');
 }
 async function saveRecipeEdit(pid){
   if(S.busy)return;
   var title=((document.getElementById('erTitle')||{}).value||'').trim();
   var desc=((document.getElementById('erDesc')||{}).value||'').trim();
   var ing=((document.getElementById('erIng')||{}).value||'').trim();
+  var ingNoScale=getIngNoScale('er');
   var stepData=await collectRecipeSteps('er');
   var steps=stepData.steps;
   var cat=(document.getElementById('erCat')||{}).value||'';
@@ -2366,7 +2371,7 @@ async function saveRecipeEdit(pid){
     await saveDB(function(d){
       var r=d.posts.find(function(x){return x.id===pid;});
       if(!r||(r.author!==S.me&&!modIsOwner()))throw new Error('Нет прав или рецепт не найден');
-      r.title=title;r.category=cat;r.format=format;r.desc=desc;r.ing=ing;r.steps=steps;r.stepPhotos=stepData.photos;r.portions=portions;
+      r.title=title;r.category=cat;r.format=format;r.desc=desc;r.ing=ing;r.ingNoScale=ingNoScale;r.steps=steps;r.stepPhotos=stepData.photos;r.portions=portions;
       if(photo)r.photo=photo;
       r.edited=new Date().toISOString();r.editedBy=S.me;
     });
@@ -3977,13 +3982,31 @@ function ingPart(v,u){
   var f=ING_P[u]||['шт.','шт.','шт.'],nn=ingFr(v);return{n:nn,u:/^\d+$/.test(nn)?ingPlural(+nn,f):f[1]};}
 function ingQty(it,f){if(it.q==null)return'';var a=ingPart(it.q*f,it.u);if(it.q2!=null){var b=ingPart(it.q2*f,it.u);return a.u===b.u?a.n+'–'+b.n+' '+b.u:a.n+' '+a.u+' – '+b.n+' '+b.u;}return a.n+' '+a.u;}
 function ingTotal(items,f){var g=0;items.forEach(function(it){if(it&&it.q!=null&&ING_G[it.u])g+=(it.q2!=null?(it.q+it.q2)/2:it.q)*ING_G[it.u]*f;});return g;}
-function ingBoxHTML(raw,base,target){
-  var f=target/(base||1),items=String(raw||'').split('\n').map(ingParse).filter(Boolean),h='<ul class="irows">',ok=0;
-  items.forEach(function(it){
+function getIngNoScale(prefix){
+  var raw=(byId(prefix==='p'?'pIng':'erIng')||{}).value||'';
+  var lines=raw.split('\n'),out=[];
+  lines.forEach(function(line,i){var cb=byId(prefix+'IngFlag_'+i);if(cb&&cb.checked)out.push(i);});
+  return out;
+}
+function renderIngFlagEditor(prefix){
+  var raw=(byId(prefix==='p'?'pIng':'erIng')||{}).value||'',box=byId(prefix+'IngFlags');if(!box)return;
+  var flags=prefix==='p'?(S._ingFlagsP||[]):(S._ingFlagsEr||[]),lines=raw.split('\n'),h='<div class="pubhint" style="margin:8px 0">Отметьте продукты, количество которых не нужно менять при пересчёте порций:</div>';
+  var count=0;
+  lines.forEach(function(line,i){if(!line.trim()||/:$/.test(line.trim()))return;count++;h+='<label class="limrow" style="display:flex;align-items:center;gap:9px;cursor:pointer"><input type="checkbox" id="'+prefix+'IngFlag_'+i+'" '+(flags.indexOf(i)>=0?'checked':'')+' onchange="ingFlagChanged(\''+prefix+'\')" style="width:auto;min-width:18px"><span style="flex:1">'+esc(line.trim())+'</span><small>Не пересчитывать</small></label>';});
+  box.innerHTML=count?h:'<div class="pubhint">Добавьте ингредиенты, чтобы настроить пересчёт.</div>';
+}
+function ingFlagChanged(prefix){
+  var flags=getIngNoScale(prefix);if(prefix==='p')S._ingFlagsP=flags;else S._ingFlagsEr=flags;
+  if(prefix==='p')pubPrev();
+}
+function ingBoxHTML(raw,base,target,noScale){
+  var f=target/(base||1),lines=String(raw||'').split('\n'),h='<ul class="irows">',ok=0,gItems=[];
+  lines.forEach(function(line,index){var it=ingParse(line);if(!it)return;
     if(it.h){h+='<li class="ih">'+esc(it.h)+'</li>';return;}
+    if((noScale||[]).indexOf(index)>=0)it.fx=1;
     if(it.fx||it.q==null){h+='<li class="fx"><span class="in">'+esc(ingCap(it.n))+'</span><em>не пересчитывается</em></li>';return;}
-    ok++;h+='<li><span class="in">'+esc(ingCap(it.n))+'</span><b class="iq">'+esc(ingQty(it,f))+'</b></li>';});
-  h+='</ul>';var g=ingTotal(items,f);
+    ok++;gItems.push(it);h+='<li><span class="in">'+esc(ingCap(it.n))+'</span><b class="iq">'+esc(ingQty(it,f))+'</b></li>';});
+  h+='</ul>';var g=ingTotal(gItems,f);
   if(g)h+='<div class="itot"><span>⚖️ Общий вес продуктов</span><b>≈ '+(g>=1000?ingNumS(g/1000,2)+' кг':ingGr(g)+' г')+'</b></div>';
   return h;}
 function portClamp(n){n=Math.floor(Number(n)||1);return Math.max(1,Math.min(50,n));}
@@ -3995,7 +4018,7 @@ function ingBlock(p){
    +'<div class="pv"><b id="portN">'+t+'</b> <span id="portW">'+portWord(t)+'</span></div><button type="button" onclick="portSet(\''+id+'\',1,1)">+</button></div>'
    +'<input type="range" id="portR" min="1" max="50" value="'+t+'" oninput="portSet(\''+id+'\',this.value)"><div class="pchips">'+ch+'</div>'
    +(base>1?'<div class="pnote">Автор писал рецепт на '+base+' '+portWord(base)+' — остальное пересчитано автоматически</div>':'')
-   +'<div id="ingBox">'+ingBoxHTML(p.ing,base,t)+'</div></div>';}
+   +'<div id="ingBox">'+ingBoxHTML(p.ing,base,t,p.ingNoScale||[])+'</div></div>';}
 function portSet(pid,n,rel){
   var p=DB.posts.find(function(x){return x.id===pid;});if(!p)return;
   S._port=S._port||{};var cur=portClamp((S._port[pid])||p.portions||1);n=portClamp(rel?cur+Number(n):n);S._port[pid]=n;
@@ -4004,11 +4027,12 @@ function portSet(pid,n,rel){
   document.querySelectorAll('.pchip').forEach(function(c){c.classList.toggle('on',+c.getAttribute('data-n')===n);});}
 /* публикация: живой разбор */
 function pubPrev(){
+  renderIngFlagEditor('p');
   var el=byId('ingPrev');if(!el)return;var raw=(byId('pIng')||{}).value||'',base=portClamp((byId('pPort')||{}).value),t=portClamp(S._pp||base),ch='';
   var lines=raw.split('\n').filter(function(x){return x.trim();});
   if(!lines.length){el.innerHTML='<div class="pubhint">Здесь появится умный разбор: система найдёт граммы, ложки, штуки и пересчитает на любое число порций.</div>';return;}
   [1,2,4,6,10,20,50].forEach(function(n){ch+='<span class="pchip'+(n===t?' on':'')+'" onclick="pubPP('+n+')">'+n+'</span>';});
-  el.innerHTML='<div class="pubprev"><div class="pph">✨ Так увидят читатели · пересчёт на: <span class="pchips" style="display:inline-flex">'+ch+'</span></div>'+ingBoxHTML(raw,base,t)+'</div>';}
+  el.innerHTML='<div class="pubprev"><div class="pph">✨ Так увидят читатели · пересчёт на: <span class="pchips" style="display:inline-flex">'+ch+'</span></div>'+ingBoxHTML(raw,base,t,S._ingFlagsP||[])+'</div>';}
 function pubPP(n){S._pp=n;pubPrev();}
 function pubPort(d){var i=byId('pPort');i.value=portClamp(Number(i.value||1)+d);S._pp=null;pubPrev();}
 function pubPortSet(n){byId('pPort').value=portClamp(n);S._pp=null;pubPrev();}

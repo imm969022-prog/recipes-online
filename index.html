@@ -1992,7 +1992,7 @@ function viewCreate(){
     + '<div class="pchips"><span class="pchip" onclick="pubPortSet(1)">1</span><span class="pchip" onclick="pubPortSet(2)">2</span><span class="pchip" onclick="pubPortSet(4)">4</span><span class="pchip" onclick="pubPortSet(6)">6</span><span class="pchip" onclick="pubPortSet(8)">8</span><span class="pchip" onclick="pubPortSet(10)">10</span><span class="pchip" onclick="pubPortSet(20)">20</span><span class="pchip" onclick="pubPortSet(50)">50</span></div>'
     + '<div class="editline" style="margin-top:12px"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" rows="6" oninput="pubPrev()" placeholder="Мука — 200 г&#10;Яйца 3 шт&#10;2 ст.л. сахара&#10;Молоко пол стакана&#10;Соль щепотка"></textarea></div>'
     + '<div id="ingPrev"></div></div>'
-    + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="pubhint">Добавляйте шаги по отдельности. К каждому шагу можно прикрепить одно фото.</div><div id="pStepEditor">'+stepEditorHTML("p",[],[])+'</div><textarea id="pSteps" class="hidden" required></textarea><button type="button" class="btn outline small" onclick="addRecipeStep(\'p\')">＋ Добавить шаг</button></div>'
+    + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="pubhint">Добавляйте шаги по отдельности. К каждому шагу можно прикрепить одно фото.</div><div id="pStepEditor">'+stepEditorHTML("p",[],[])+'</div><textarea id="pSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea><button type="button" class="btn outline small" onclick="addRecipeStep(\'p\')">＋ Добавить шаг</button></div>'
     + '<div class="pubs"><div class="pubh"><i>4</i>Фото</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div></div></div>'
     + (modIsOwner() ? '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
     + '<button class="btn primary pubsend" type="submit">🍽 Опубликовать рецепт</button></form>';
@@ -2011,7 +2011,9 @@ async function submitPost(e){
   var cat = document.getElementById('pCat').value;
   var desc = document.getElementById('pDesc').value.trim();
   var ing = document.getElementById('pIng').value.trim();
-  var stepData = await collectRecipeSteps('p');
+  var stepData;
+  try{ stepData = await collectRecipeSteps('p'); }
+  catch(stepErr){ toast('Не удалось обработать шаги или фотографии: '+(stepErr.message||'ошибка')); return false; }
   var steps = stepData.steps;
   var port = portClamp((document.getElementById('pPort')||{}).value);
   var paidMode = modIsOwner() && document.getElementById('pPaidMode') ? document.getElementById('pPaidMode').value : 'free';
@@ -2022,8 +2024,8 @@ async function submitPost(e){
   var fInput = document.getElementById('pPhoto');
   var photo = null;
   if(fInput && fInput.files && fInput.files[0] && !featOk('ph_rec', fInput)){ setBusy(false); return false; }
-  if(fInput && fInput.files && fInput.files[0]) photo = await recipeImageWithStamp(fInput.files[0]);
   try{
+    if(fInput && fInput.files && fInput.files[0]) photo = await recipeImageWithStamp(fInput.files[0]);
     await saveDB(function(data){
       var u = data.users[S.me];
       punGuard(data, S.me, ['mute','ban']);
@@ -2292,7 +2294,7 @@ function editRecipe(pid){
     +'<div class="editline"><label>Описание</label><textarea id="erDesc" maxlength="1200">'+esc(recipe.desc||'')+'</textarea></div>'
     +'<div class="editline"><label>Ингредиенты</label><textarea id="erIng" rows="5">'+esc(recipe.ing||'')+'</textarea></div>'
     +'<div class="editline"><label>Количество порций</label><input id="erPort" type="number" min="1" max="50" value="'+portClamp(recipe.portions||1)+'"></div>'
-    +'<div class="editline"><label>Шаги приготовления</label><div class="pubhint">У каждого шага может быть одно фото. Старые фотографии сохраняются, если их не менять.</div><div id="erStepEditor">'+stepEditorHTML("er",linesOf(recipe.steps),recipe.stepPhotos||[])+'</div><button type="button" class="btn outline small" onclick="addRecipeStep(\'er\')">＋ Добавить шаг</button><textarea id="erSteps" class="hidden"></textarea></div>'
+    +'<div class="editline"><label>Шаги приготовления</label><div class="pubhint">У каждого шага может быть одно фото. Старые фотографии сохраняются, если их не менять.</div><div id="erStepEditor">'+stepEditorHTML("er",linesOf(recipe.steps),recipe.stepPhotos||[])+'</div><button type="button" class="btn outline small" onclick="addRecipeStep(\'er\')">＋ Добавить шаг</button><textarea id="erSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea></div>'
     +'<div class="editline"><label>Заменить фото (необязательно)</label><input id="erPhoto" type="file" accept="image/*"></div>'
     +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveRecipeEdit(\''+recipe.id+'\')">Сохранить изменения</button></div>';
   document.getElementById('modal').classList.remove('hidden');

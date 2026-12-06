@@ -482,6 +482,39 @@ span[data-feat]{display:contents}
   .chatCol.open .notify-composer{max-height:52vh;max-height:52dvh;flex:0 1 auto;scrollbar-gutter:stable}
   .chatCol.open .notify-composer .notify-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* новый интерфейс: лента, публикация, порции */
+.fhero{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:4px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(34,51,59,.05)}
+.fhero input{border:0;padding:12px 0;background:transparent}.fhero input:focus{border:0}
+.ftools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.ftools select{width:auto;flex:1;min-width:150px;padding:9px 12px}
+.ftabs{display:flex;gap:6px;overflow-x:auto}.ftab{white-space:nowrap;padding:8px 14px;border-radius:20px;background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:700;cursor:pointer}.ftab.on{background:var(--green);color:#fff;border-color:var(--green)}
+.hcount{color:var(--muted);font-size:13px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:6px}
+.rcard{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 20px rgba(34,51,59,.07);cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.rcard:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(34,51,59,.13)}
+.rph{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#e8f2e9,#fff3d6)}.rph img{width:100%;height:100%;object-fit:cover;display:block}.rno{height:100%;display:flex;align-items:center;justify-content:center;font-size:54px}
+.rcat{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.93);color:var(--green);font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:12px}
+.rpaid{position:absolute;right:10px;top:10px;background:#f4b400;color:#3a2a00;font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px}
+.rb{padding:13px 15px 6px;flex:1}.rb h3{font-size:17px;margin-bottom:5px}.rb p{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rmeta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;font-weight:700;color:#5a6b60}
+.rfoot{display:flex;align-items:center;gap:8px;padding:10px 15px 13px;font-size:12.5px;color:var(--muted)}
+.pubf{max-width:680px;margin:0 auto 90px}.pubs{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 4px 16px rgba(34,51,59,.06)}
+.pubh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin-bottom:12px}.pubh i{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:14px}
+.pubhint{background:#fff8e1;border:1px dashed #f0d58a;color:#7a5b00;font-size:13px;padding:10px 12px;border-radius:12px;margin-bottom:12px}
+.portbar{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}.portbar button{width:44px;height:44px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:24px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(46,125,50,.28)}
+.portbar .pv{font-size:18px;text-align:center;min-width:120px}.portbar .pv b{font-size:30px;color:var(--green)}.portbar.pub input{width:76px;text-align:center;font-size:24px;font-weight:800;padding:6px}
+#portR{width:100%;padding:0;border:0;accent-color:var(--green);margin:8px 0}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pchip{min-width:36px;text-align:center;padding:6px 11px;border-radius:16px;background:#f1efe6;font-weight:700;font-size:13px;cursor:pointer}.pchip.on{background:var(--green);color:#fff}
+.portbox{background:linear-gradient(180deg,#f4faf4,#fff);border:1px solid #cfe6d1;border-radius:20px;padding:16px;margin:14px 0}.portbox h2{margin:0 0 6px}
+.pnote{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 2px}
+.irows{list-style:none;margin:12px 0 4px;padding:0}.irows li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:10px 4px;border-bottom:1px dashed #d8dccb}
+.irows .in{font-weight:600}.irows .iq{color:var(--green);white-space:nowrap;font-size:15.5px}.irows .fx em{font-size:12px;color:var(--muted)}.irows .ih{font-weight:800;color:#a86a00;border:0;padding-top:14px}
+.itot{display:flex;justify-content:space-between;background:var(--green);color:#fff;border-radius:14px;padding:12px 16px;margin-top:10px;font-weight:700}
+.pubprev{background:#f7fbf7;border:1px solid #cfe6d1;border-radius:16px;padding:12px;margin-top:12px}.pph{font-size:13px;font-weight:700;color:var(--green);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pphoto img{max-width:100%;border-radius:14px;margin-top:10px}
+.pubsend{width:100%;padding:16px;font-size:17px;position:sticky;bottom:12px;z-index:5}
+.rsteps{list-style:none;counter-reset:st;padding:0;margin:10px 0}.rsteps li{counter-increment:st;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 56px;margin-bottom:10px;box-shadow:0 3px 10px rgba(34,51,59,.05)}
+.rsteps li:before{content:counter(st);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body>
@@ -653,7 +686,8 @@ var NOTES_BOT_USER = {username:NOTES_BOT, name:'Заметки', bot:true, avata
 var BOT_USER = {username:BOT, name:'Уведомления', bot:true, avatar:null};
 /* срок жизни вложений в сообщениях: считается с момента, когда получатель открыл чат */
 var FILE_TTL = 30*60*1000;          /* файлы — 30 минут */
-var IMG_TTL = 48*3600*1000;         /* фото — 48 часов */
+var IMG_TTL = 3600*1000;            /* фото — 1 час после прочтения */
+var VID_TTL = 3*60*1000;            /* видео — 3 минуты после просмотра */
 var __purgeCount = 0, __purgeNeeded = false;
 var UNREAD_TTL = 12*3600*1000;      /* в группе: не прочитали все за 12 ч — вложение сгорает */
 function groupNeed(m, grp){
@@ -677,7 +711,7 @@ function purgeMsgs(list, grp){
       }
       return;
     }
-    if(m.file && now > m.mr + FILE_TTL){ m.fileGone = {name:m.file.name, size:m.file.size}; m.file = null; __purgeCount++; }
+    if(m.file && now > m.mr + (isVideoF(m.file) ? VID_TTL : FILE_TTL)){ m.fileGone = {name:m.file.name, size:m.file.size, vid:isVideoF(m.file)}; m.file = null; __purgeCount++; }
     if(m.img && now > m.mr + IMG_TTL){ m.imgGone = true; m.img = null; __purgeCount++; }
   });
 }
@@ -1341,33 +1375,32 @@ function viewHome(){
   var posts = DB.posts.slice().sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
   if(S.cat) posts = posts.filter(function(p){ return p.category === S.cat; });
   if(q) posts = posts.filter(function(p){
-    return ((p.title||'')+' '+(p.desc||'')+' '+(p.category||'')+' @'+p.author).toLowerCase().indexOf(q) !== -1;
+    return ((p.title||'')+' '+(p.desc||'')+' '+(p.category||'')+' '+(p.ing||'')+' @'+p.author).toLowerCase().indexOf(q) !== -1;
   });
   var total = Object.keys(CAT).reduce(function(s,g){ return s + CAT[g].length; }, 0);
-  var html = nyBanner() + '<div class="pagehead"><h2>Лента рецептов</h2><span style="color:#6b7a70;font-size:13px">'+total+' категорий · '+DB.posts.length+' рецептов</span></div>';
-  html += '<div class="searchrow">'
-       + '<input id="searchInp" placeholder="Поиск рецептов..." value="'+esc(S.q)+'" oninput="onSearch(this.value)">'
-       + '<select onchange="onCat(this.value)">'+catOptions(S.cat)+'</select>'
-       + '</div>';
-  html += '<div class="catbar">';
-  var hot = ['Супы','Салаты','Выпечка','Десерты','Паста','Пицца','Шашлык','Завтраки','ПП','Быстро до 15 минут'];
-  hot.forEach(function(c){
+  var sort = S.sort || 'new', sc = function(p){ return ((p.likes&&p.likes.up)||[]).length - ((p.likes&&p.likes.down)||[]).length; };
+  if(sort === 'top') posts.sort(function(x,y){ return sc(y) - sc(x); });
+  if(sort === 'mine') posts = posts.filter(function(p){ return p.author === S.me; });
+  var html = nyBanner() + '<div class="pagehead"><h2>Лента рецептов</h2><span class="hcount">'+posts.length+' из '+DB.posts.length+'</span></div>';
+  html += '<div class="fhero"><span>🔍</span><input id="searchInp" placeholder="Найти рецепт, продукт или автора..." value="'+esc(S.q)+'" oninput="onSearch(this.value)"></div>';
+  html += '<div class="ftools"><div class="ftabs">';
+  [['new','🆕 Новые'],['top','🔥 Популярные'],['mine','👤 Мои']].forEach(function(t){ html += '<span class="ftab'+(sort===t[0]?' on':'')+'" onclick="onSort(\''+t[0]+'\')">'+t[1]+'</span>'; });
+  html += '</div><select onchange="onCat(this.value)">'+catOptions(S.cat)+'</select></div>';
+  html += '<div class="catbar"><span class="catchip'+(!S.cat?' active':'')+'" onclick="onCat(\'\')">Все</span>';
+  ['Супы','Салаты','Выпечка','Десерты','Паста','Пицца','Шашлык','Завтраки','ПП','Быстро до 15 минут'].forEach(function(c){
     html += '<span class="catchip'+(S.cat===c?' active':'')+'" onclick="onCat(\''+esc(c)+'\')">'+esc(c)+'</span>';
   });
   html += '</div>';
   if(!posts.length){
-    html += '<div class="empty-state"><div class="big">🍲</div><div>Пока нет рецептов в этой категории.<br>Станьте первым — нажмите «+ Рецепт»!</div></div>';
+    html += '<div class="empty-state"><div class="big">🍲</div><div>Ничего не найдено.<br>Станьте первым — нажмите «+ Рецепт»!</div></div>';
   } else {
-    html += '<div class="grid">';
+    html += '<div class="rgrid">';
     posts.forEach(function(p){
-      var a = DB.users[p.author];
-      html += '<div class="card" onclick="navTo(\'post\',\''+p.id+'\')">';
-      html += p.photo
-        ? '<img class="thumb" src="'+p.photo+'" alt="">'
-        : '<div class="thumb empty">🥗</div>';
-      html += '<div class="card-body"><span class="chip">'+esc(p.category||'—')+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p></div>';
-      html += '<div class="card-foot">'+avatarHTML(a,'sm')+'<span>@'+esc(p.author)+verBadge(p.author)+'</span><span style="margin-left:auto">'+timeStr(p.created)+'</span></div>';
-      html += '</div>';
+      var a = DB.users[p.author], n = String(p.ing||'').split('\n').map(ingParse).filter(function(x){ return x && !x.h; }).length, pr = portClamp(p.portions||1);
+      html += '<div class="rcard" onclick="navTo(\'post\',\''+p.id+'\')"><div class="rph">'+(p.photo ? '<img src="'+p.photo+'" alt="" loading="lazy">' : '<div class="rno">🥗</div>')
+        + '<span class="rcat">'+esc(p.category||'—')+'</span>'+(p.paid ? '<span class="rpaid">🪙 '+coinFmt(p.price||0)+'</span>' : '')+'</div>'
+        + '<div class="rb"><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p><div class="rmeta"><span>🍽 '+pr+' '+portWord(pr)+'</span>'+(n?'<span>🧂 '+n+'</span>':'')+'<span>👍 '+Math.max(0,sc(p))+'</span></div></div>'
+        + '<div class="rfoot">'+avatarHTML(a,'sm')+'<span>@'+esc(p.author)+verBadge(p.author)+'</span><span style="margin-left:auto">'+timeStr(p.created)+'</span></div></div>';
     });
     html += '</div>';
   }
@@ -1375,6 +1408,7 @@ function viewHome(){
 }
 function onSearch(v){ S.q = v; clearTimeout(onSearch._t); onSearch._t = setTimeout(function(){ render(); var i=document.getElementById('searchInp'); if(i){ i.focus(); i.setSelectionRange(v.length,v.length); } }, 250); }
 function onCat(v){ S.cat = v; render(); }
+function onSort(v){ S.sort = v; render(); }
 
 /* ══════════ ПОСТ ══════════ */
 function viewPost(){
@@ -1402,13 +1436,8 @@ function viewPost(){
     html += '<button class="btn outline small" onclick="openReview(\''+esc(p.author)+'\')">⭐ Оценить профиль автора</button>';
   }
   html += '<h2>Описание</h2><p style="white-space:pre-wrap">'+esc(p.desc)+'</p>';
-  var ing = linesOf(p.ing);
-  if(ing.length){
-    html += '<h2>Ингредиенты</h2><ul class="ing-steps">';
-    ing.forEach(function(x){ html += '<li>'+esc(x)+'</li>'; });
-    html += '</ul>';
-  }
-  html += '<h2>Как готовить</h2><ol class="ing-steps">';
+  if(linesOf(p.ing).length) html += ingBlock(p);
+  html += '<h2>👩‍🍳 Как готовить</h2><ol class="rsteps">';
   linesOf(p.steps).forEach(function(x){ html += '<li>'+esc(x)+'</li>'; });
   html += '</ol>';
 
@@ -1531,6 +1560,7 @@ function addComment(pid){
   var nm = byId('cImgName'); if(nm) nm.textContent = '';
   var hint = byId('cReplyHint'); if(hint) hint.innerHTML = '';
   optSave(function(d){
+    punGuard(d, S.me, ['msg_ban','ban']);
     var post = d.posts.find(function(x){ return x.id === pid; });
     if(!post) return;
     post.comments = post.comments || [];
@@ -1672,17 +1702,22 @@ function viewCreate(){
     }
   }
   var html = '<div class="pagehead"><h2>Новый рецепт</h2></div>';
-  html += '<div class="post-full" style="max-width:640px">'
-       + '<form onsubmit="return submitPost(event)">'
-       + '<div class="editline"><label>Название рецепта *</label><input id="pTitle" maxlength="90" placeholder="Например: Борщ по-бабушкиному" required></div>'
-       + '<div class="editline"><label>Категория *</label><select id="pCat">'+catOptions(S.cat)+'</select></div>'
-       + '<div class="editline"><label>Краткое описание *</label><textarea id="pDesc" maxlength="1200" placeholder="О чём этот рецепт, чем хорош..." required></textarea></div>'
-       + '<div class="editline"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" placeholder="Картофель — 3 шт.&#10;Капуста — 300 г&#10;Сметана — по вкусу"></textarea></div>'
-       + '<div class="editline"><label>Как готовить (каждый шаг с новой строки) *</label><textarea id="pSteps" placeholder="Шаг 1: ...&#10;Шаг 2: ..." required></textarea></div>'
-       + '<div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><label>Фото (необязательно)</label><input type="file" id="pPhoto" accept="image/*" class="filepick"></div>'
-       + (modIsOwner() ? '<div class="editline"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
-       + '<button class="btn primary" type="submit" style="width:100%">Опубликовать рецепт</button>'
-       + '</form></div>';
+  html += '<form class="pubf" onsubmit="return submitPost(event)">'
+    + '<div class="pubs"><div class="pubh"><i>1</i>О чём рецепт</div>'
+    + '<div class="editline"><label>Название *</label><input id="pTitle" maxlength="90" placeholder="Например: Борщ по-бабушкиному" required></div>'
+    + '<div class="editline"><label>Категория *</label><select id="pCat">'+catOptions(S.cat)+'</select></div>'
+    + '<div class="editline"><label>Краткое описание *</label><textarea id="pDesc" maxlength="1200" placeholder="О чём этот рецепт, чем хорош..." required></textarea></div></div>'
+    + '<div class="pubs"><div class="pubh"><i>2</i>Порции и ингредиенты</div>'
+    + '<div class="pubhint">Выберите, на сколько порций пишете (от 1 до 50), и впишите продукты как удобно: «Мука 200 г», «2 ст.л. сахара», «3 яйца», «соль щепотка». Сокращения и ошибки понимаю. Остальное пересчитает система.</div>'
+    + '<div class="portbar pub"><button type="button" onclick="pubPort(-1)">−</button><div class="pv"><input id="pPort" type="number" min="1" max="50" value="1" oninput="S._pp=null;pubPrev()"> <span>порций</span></div><button type="button" onclick="pubPort(1)">+</button></div>'
+    + '<div class="pchips"><span class="pchip" onclick="pubPortSet(1)">1</span><span class="pchip" onclick="pubPortSet(2)">2</span><span class="pchip" onclick="pubPortSet(4)">4</span><span class="pchip" onclick="pubPortSet(6)">6</span><span class="pchip" onclick="pubPortSet(8)">8</span><span class="pchip" onclick="pubPortSet(10)">10</span><span class="pchip" onclick="pubPortSet(20)">20</span><span class="pchip" onclick="pubPortSet(50)">50</span></div>'
+    + '<div class="editline" style="margin-top:12px"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" rows="6" oninput="pubPrev()" placeholder="Мука — 200 г&#10;Яйца 3 шт&#10;2 ст.л. сахара&#10;Молоко пол стакана&#10;Соль щепотка"></textarea></div>'
+    + '<div id="ingPrev"></div></div>'
+    + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="editline"><textarea id="pSteps" rows="6" placeholder="Шаг 1: ...&#10;Шаг 2: ..." required></textarea></div></div>'
+    + '<div class="pubs"><div class="pubh"><i>4</i>Фото</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div></div></div>'
+    + (modIsOwner() ? '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
+    + '<button class="btn primary pubsend" type="submit">🍽 Опубликовать рецепт</button></form>';
+  setTimeout(pubPrev,0);
   return html;
 }
 async function submitPost(e){
@@ -1698,6 +1733,7 @@ async function submitPost(e){
   var desc = document.getElementById('pDesc').value.trim();
   var ing = document.getElementById('pIng').value.trim();
   var steps = document.getElementById('pSteps').value.trim();
+  var port = portClamp((document.getElementById('pPort')||{}).value);
   var paidMode = modIsOwner() && document.getElementById('pPaidMode') ? document.getElementById('pPaidMode').value : 'free';
   var paidPrice = paidMode === 'paid' ? Math.floor(Number((document.getElementById('pPrice')||{}).value)) : 0;
   if(paidMode === 'paid' && (!Number.isSafeInteger(paidPrice) || paidPrice < 1)){ toast('Укажите цену не менее 1 коина'); return false; }
@@ -1710,11 +1746,12 @@ async function submitPost(e){
   try{
     await saveDB(function(data){
       var u = data.users[S.me];
+      punGuard(data, S.me, ['mute','ban']);
       u.postCount = (u.postCount||0) + 1;
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
         title: title, category: cat, desc: desc, ing: ing, steps: steps,
-        photo: photo, author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
+        photo: photo, portions: port, author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
       });
       markAch(data, S.me);
     });
@@ -2555,7 +2592,6 @@ function pollServer(force){
     if(S._pollPause && Date.now() < S._pollPause) return;
     __pollTick++;
     if(document.hidden && __pollTick % 5) return;
-    if(!S._etag && __pollTick % 3) return;
   }
   __pollBusy = true;
   fetchRemote(!force).then(function(g){
@@ -3182,6 +3218,7 @@ async function feedPublish(){
   setBusy(true);
   try{
     await saveDB(function(d){
+      punGuard(d, me_, ['fmute','fban']);
       d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, video:video, file:pfile, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[] });
     });
     S._fphoto = null; S._fvideo = null; S._ffile = null;
@@ -3486,6 +3523,88 @@ function modExtraHTML(uname){
     + '</div></div>';
   return h;
 }
+
+/* ══════════ УМНЫЕ ПОРЦИИ (1–50) ══════════ */
+var ING_W={g:'г,гр,грам,грамм,грамма,граммов,граммы,gr,g',kg:'кг,килограмм,килограмма,килограммов,кило,kg',ml:'мл,миллилитр,миллилитра,миллилитров,ml',l:'л,литр,литра,литров,литры,l',tbsp:'стл,столовая,столовых,столовой,столовые,столовую,ст',tsp:'чл,чайная,чайных,чайной,чайные,чайную,ч',dsp:'дл,десертная,десертных,десертной,десертные,десертную',spoon:'ложка,ложки,ложек,ложку,лож,ложечка,ложечки',cup:'стакан,стакана,стаканов,стаканчик,стак',pc:'шт,штук,штуки,штука,штучка,штучки',pinch:'щепотка,щепотки,щепоток,щепотку,щепоть',bunch:'пучок,пучка,пучков,пучки',clove:'зубчик,зубчика,зубчиков,зубчики',slice:'ломтик,ломтика,ломтиков,ломоть',lobule:'долька,дольки,долек,долю',piece:'кусок,куска,кусков,кусочек,кусочка,кусочков',jar:'банка,банки,банок,банку',pack:'упаковка,упаковки,упаковок,пачка,пачки,пачек,пакет,пакета,пакетов',sprig:'веточка,веточки,веточек,веточку',leaf:'лист,листа,листьев,листья,листика',hand:'горсть,горсти,горстей,горсточка',head:'головка,головки,головок,головку'};
+var ING_P={cup:['стакан','стакана','стаканов'],pinch:['щепотка','щепотки','щепоток'],bunch:['пучок','пучка','пучков'],clove:['зубчик','зубчика','зубчиков'],slice:['ломтик','ломтика','ломтиков'],lobule:['долька','дольки','долек'],piece:['кусок','куска','кусков'],jar:['банка','банки','банок'],pack:['упаковка','упаковки','упаковок'],sprig:['веточка','веточки','веточек'],leaf:['лист','листа','листьев'],hand:['горсть','горсти','горстей'],head:['головка','головки','головок'],spoon:['ложка','ложки','ложек']};
+var ING_G={g:1,kg:1000,ml:1,l:1000,tbsp:15,tsp:5,dsp:10,spoon:15,cup:250};
+var ING_NUM=/(\d+\s+\d+\/\d+|\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔⅛]|полторы|полтора|пол(?=[а-яё\s]))/i;
+var __ingIdx=null;
+function ingNorm(w){return String(w||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я]/g,'');}
+function ingCap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);}
+function ingOsa(a,b){var n=a.length,m=b.length,d=[],i,j;for(i=0;i<=n;i++)d[i]=[i];for(j=1;j<=m;j++)d[0][j]=j;for(i=1;i<=n;i++)for(j=1;j<=m;j++){var c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[n][m];}
+function ingKind(w){w=ingNorm(w);if(!w)return null;if(!__ingIdx){__ingIdx=[];for(var k in ING_W)ING_W[k].split(',').forEach(function(x){__ingIdx.push([ingNorm(x),k]);});}
+  var best=null,bd=9,lim=w.length>=8?2:(w.length>=4?1:0);
+  for(var i=0;i<__ingIdx.length;i++){var e=__ingIdx[i];if(e[0]===w)return e[1];if(lim&&e[0].length>=4&&Math.abs(e[0].length-w.length)<=lim){var dd=ingOsa(w,e[0]);if(dd<=lim&&dd<bd){bd=dd;best=e[1];}}}
+  return best;}
+function ingNumVal(s){s=s.toLowerCase().replace(/\s*\/\s*/,'/').replace(',','.');var F={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125,'пол':.5,'полтора':1.5,'полторы':1.5};if(F[s]!==undefined)return F[s];
+  var a=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(a)return +a[1]+a[2]/a[3];a=s.match(/^(\d+)\/(\d+)$/);if(a)return a[1]/a[2];return parseFloat(s);}
+function ingParse(raw){
+  raw=String(raw||'').trim();if(!raw)return null;
+  if(/:$/.test(raw))return{h:raw.slice(0,-1).trim()};
+  var re=new RegExp(ING_NUM.source,'gi'),m,hit=null,q=null,q2=null,unit=null,pre='',rest='';
+  while((m=re.exec(raw))){if(m.index===0||!/[a-zа-яё0-9]/i.test(raw.charAt(m.index-1))){hit=m;break;}}
+  if(hit){q=ingNumVal(hit[0]);pre=raw.slice(0,hit.index);rest=raw.slice(hit.index+hit[0].length);
+    var rm=new RegExp('^\\s*[-–—]\\s*('+ING_NUM.source+')','i').exec(rest);if(rm){q2=ingNumVal(rm[1]);rest=rest.slice(rm[0].length);}}
+  else{var tk=raw.split(/\s+/),fi=-1;if(!/по вкусу|на глаз|для /i.test(raw))for(var i=0;i<tk.length;i++){var kk=ingKind(tk[i]);if(kk==='pinch'||kk==='bunch'||kk==='hand'){fi=i;unit=kk;break;}}if(fi<0)return{n:raw,fx:1};q=1;tk.splice(fi,1);pre=tk.join(' ');rest='';}
+  if(!unit){var a1=/^\s*([^\s,;()]+)/.exec(rest);
+    if(a1){var k1=ingKind(a1[1]),r2=rest.slice(a1[0].length);
+      if(k1==='tbsp'||k1==='tsp'){unit=k1;rest=r2;var a2=/^\s*([^\s,;()]+)/.exec(r2);if(a2){var n2=ingNorm(a2[1]),k2=ingKind(a2[1]);if(n2==='л'||k2==='spoon'||k2===k1)rest=r2.slice(a2[0].length);}}
+      else if(k1){unit=k1;rest=r2;}}
+    if(!unit)unit='pc';}
+  var nm=(pre+' '+rest).replace(/\(\s*\)/g,'').replace(/\s+/g,' ').replace(/^[\s\-–—:,.;]+|[\s\-–—:,.;]+$/g,'');
+  return{n:nm||'Ингредиент',q:q,q2:q2,u:unit};}
+function ingFr(v){var w=Math.floor(v+1e-9),f=v-w,L=v>=10?[[0,''],[.5,'½'],[1,'']]:[[0,''],[.25,'¼'],[1/3,'⅓'],[.5,'½'],[2/3,'⅔'],[.75,'¾'],[1,'']],b=L[0],bd=9;
+  L.forEach(function(c){var d=Math.abs(f-c[0]);if(d<bd){bd=d;b=c;}});if(b[0]===1)w+=1;if(!w&&!b[1])return'¼';return(w?String(w):'')+b[1];}
+function ingNumS(v,d){var k=Math.pow(10,d);return String(Math.round(v*k)/k).replace('.',',');}
+function ingGr(v){return v<10?ingNumS(Math.round(v*2)/2,1):(v<100?String(Math.round(v)):String(Math.round(v/5)*5));}
+function ingPlural(n,f){var i=Math.floor(Math.abs(n)),a=i%10,b=i%100;return(a===1&&b!==11)?f[0]:(a>=2&&a<=4&&(b<10||b>=20))?f[1]:f[2];}
+function ingPart(v,u){
+  if(u==='kg'&&v<1){v*=1000;u='g';}if(u==='l'&&v<1){v*=1000;u='ml';}
+  if(u==='g')return v>=1000?{n:ingNumS(v/1000,2),u:'кг'}:{n:ingGr(v),u:'г'};
+  if(u==='ml')return v>=1000?{n:ingNumS(v/1000,2),u:'л'}:{n:ingGr(v),u:'мл'};
+  if(u==='kg')return{n:ingNumS(v,2),u:'кг'};if(u==='l')return{n:ingNumS(v,2),u:'л'};
+  if(u==='tbsp')return{n:ingFr(v),u:'ст. л.'};if(u==='tsp')return{n:ingFr(v),u:'ч. л.'};if(u==='dsp')return{n:ingFr(v),u:'дес. л.'};if(u==='pc')return{n:ingFr(v),u:'шт.'};
+  var f=ING_P[u]||['шт.','шт.','шт.'],nn=ingFr(v);return{n:nn,u:/^\d+$/.test(nn)?ingPlural(+nn,f):f[1]};}
+function ingQty(it,f){if(it.q==null)return'';var a=ingPart(it.q*f,it.u);if(it.q2!=null){var b=ingPart(it.q2*f,it.u);return a.u===b.u?a.n+'–'+b.n+' '+b.u:a.n+' '+a.u+' – '+b.n+' '+b.u;}return a.n+' '+a.u;}
+function ingTotal(items,f){var g=0;items.forEach(function(it){if(it&&it.q!=null&&ING_G[it.u])g+=(it.q2!=null?(it.q+it.q2)/2:it.q)*ING_G[it.u]*f;});return g;}
+function ingBoxHTML(raw,base,target){
+  var f=target/(base||1),items=String(raw||'').split('\n').map(ingParse).filter(Boolean),h='<ul class="irows">',ok=0;
+  items.forEach(function(it){
+    if(it.h){h+='<li class="ih">'+esc(it.h)+'</li>';return;}
+    if(it.fx||it.q==null){h+='<li class="fx"><span class="in">'+esc(ingCap(it.n))+'</span><em>не пересчитывается</em></li>';return;}
+    ok++;h+='<li><span class="in">'+esc(ingCap(it.n))+'</span><b class="iq">'+esc(ingQty(it,f))+'</b></li>';});
+  h+='</ul>';var g=ingTotal(items,f);
+  if(g)h+='<div class="itot"><span>⚖️ Общий вес продуктов</span><b>≈ '+(g>=1000?ingNumS(g/1000,2)+' кг':ingGr(g)+' г')+'</b></div>';
+  return h;}
+function portClamp(n){n=Math.floor(Number(n)||1);return Math.max(1,Math.min(50,n));}
+function portWord(n){return ingPlural(n,['порция','порции','порций']);}
+function ingBlock(p){
+  var base=portClamp(p.portions||1),t=portClamp((S._port&&S._port[p.id])||base),id=esc(p.id),ch='';
+  [1,2,4,6,8,10,20,50].forEach(function(n){ch+='<span class="pchip'+(n===t?' on':'')+'" data-n="'+n+'" onclick="portSet(\''+id+'\','+n+')">'+n+'</span>';});
+  return '<div class="portbox"><h2>🧂 Ингредиенты</h2><div class="portbar"><button type="button" onclick="portSet(\''+id+'\',-1,1)">−</button>'
+   +'<div class="pv"><b id="portN">'+t+'</b> <span id="portW">'+portWord(t)+'</span></div><button type="button" onclick="portSet(\''+id+'\',1,1)">+</button></div>'
+   +'<input type="range" id="portR" min="1" max="50" value="'+t+'" oninput="portSet(\''+id+'\',this.value)"><div class="pchips">'+ch+'</div>'
+   +(base>1?'<div class="pnote">Автор писал рецепт на '+base+' '+portWord(base)+' — остальное пересчитано автоматически</div>':'')
+   +'<div id="ingBox">'+ingBoxHTML(p.ing,base,t)+'</div></div>';}
+function portSet(pid,n,rel){
+  var p=DB.posts.find(function(x){return x.id===pid;});if(!p)return;
+  S._port=S._port||{};var cur=portClamp((S._port[pid])||p.portions||1);n=portClamp(rel?cur+Number(n):n);S._port[pid]=n;
+  var a=byId('portN'),w=byId('portW'),r=byId('portR'),b=byId('ingBox');
+  if(a)a.textContent=n;if(w)w.textContent=portWord(n);if(r)r.value=n;if(b)b.innerHTML=ingBoxHTML(p.ing,portClamp(p.portions||1),n);
+  document.querySelectorAll('.pchip').forEach(function(c){c.classList.toggle('on',+c.getAttribute('data-n')===n);});}
+/* публикация: живой разбор */
+function pubPrev(){
+  var el=byId('ingPrev');if(!el)return;var raw=(byId('pIng')||{}).value||'',base=portClamp((byId('pPort')||{}).value),t=portClamp(S._pp||base),ch='';
+  var lines=raw.split('\n').filter(function(x){return x.trim();});
+  if(!lines.length){el.innerHTML='<div class="pubhint">Здесь появится умный разбор: система найдёт граммы, ложки, штуки и пересчитает на любое число порций.</div>';return;}
+  [1,2,4,6,10,20,50].forEach(function(n){ch+='<span class="pchip'+(n===t?' on':'')+'" onclick="pubPP('+n+')">'+n+'</span>';});
+  el.innerHTML='<div class="pubprev"><div class="pph">✨ Так увидят читатели · пересчёт на: <span class="pchips" style="display:inline-flex">'+ch+'</span></div>'+ingBoxHTML(raw,base,t)+'</div>';}
+function pubPP(n){S._pp=n;pubPrev();}
+function pubPort(d){var i=byId('pPort');i.value=portClamp(Number(i.value||1)+d);S._pp=null;pubPrev();}
+function pubPortSet(n){byId('pPort').value=portClamp(n);S._pp=null;pubPrev();}
+function pubPhoto(inp){var b=byId('pPhotoPrev');if(!b)return;var f=inp.files&&inp.files[0];if(!f){b.innerHTML='';return;}var r=new FileReader();r.onload=function(){b.innerHTML='<img src="'+r.result+'" alt="">';};r.readAsDataURL(f);}
+function punGuard(d,who,kinds){if(!who||String(who).toLowerCase()===MOD_OWNER)return;var u=d.users[who];if(!u)return;for(var i=0;i<kinds.length;i++){var p=modActive(u,kinds[i]);if(p)throw new Error((kinds[i].indexOf('mute')>=0?'мут':'бан')+': '+(p.reason||'нарушение правил'));}}
 
 /* ══════════ СТАРТ ══════════ */
 init();
@@ -3891,17 +4010,18 @@ function mediaHTML(m, c){
   if(m.img){
     h += '<img src="'+m.img+'" alt="">';
     h += m.mr ? '<div class="mttl">🕒 Фото исчезнет через <b class="mexp" data-exp="'+(m.mr+IMG_TTL)+'">'+fmtLeft(m.mr+IMG_TTL-now)+'</b></div>'
-              : '<div class="mttl">🕒 Фото хранится 48 ч после '+who+why+'</div>';
+              : '<div class="mttl">🕒 Фото хранится 1 ч после '+who+why+'</div>';
   } else if(m.imgGone){
-    h += '<div class="mgone">🔥 Фото удалено — '+(m.burnWhy === 'unread' ? 'за 12 ч его прочитали не все' : 'прошло 48 ч после прочтения')+'</div>';
+    h += '<div class="mgone">🔥 Фото удалено — '+(m.burnWhy === 'unread' ? 'за 12 ч его прочитали не все' : 'прошёл 1 ч после прочтения')+'</div>';
   }
   if(m.file){
     if(isVideoF(m.file)) h += '<video class="mvid" src="'+m.file.data+'" controls playsinline preload="metadata"></video>';
     h += '<a class="mfile" href="'+m.file.data+'" download="'+esc(m.file.name)+'">'+(isVideoF(m.file)?'🎬':'📎')+' <span><b>'+esc(m.file.name)+'</b><small>'+fileSizeStr(m.file.size||0)+' · скачать</small></span></a>';
-    h += m.mr ? '<div class="mttl">🔥 Файл сгорит через <b class="mexp" data-exp="'+(m.mr+FILE_TTL)+'">'+fmtLeft(m.mr+FILE_TTL-now)+'</b></div>'
-              : '<div class="mttl">🔥 Файл сгорит через 30 мин после '+who+why+'</div>';
+    var __v = isVideoF(m.file), __t = __v ? VID_TTL : FILE_TTL;
+    h += m.mr ? '<div class="mttl">🔥 '+(__v?'Видео':'Файл')+' сгорит через <b class="mexp" data-exp="'+(m.mr+__t)+'">'+fmtLeft(m.mr+__t-now)+'</b></div>'
+              : '<div class="mttl">🔥 '+(__v?'Видео сгорит через 3 мин после просмотра':'Файл сгорит через 30 мин после '+who)+why+'</div>';
   } else if(m.fileGone){
-    h += '<div class="mgone">🔥 Файл «'+esc(m.fileGone.name||'')+'» сгорел — '+(m.burnWhy === 'unread' ? 'за 12 ч его прочитали не все' : 'прошло 30 мин после прочтения')+'</div>';
+    h += '<div class="mgone">🔥 '+(m.fileGone.vid?'Видео':'Файл')+' «'+esc(m.fileGone.name||'')+'» сгорел — '+(m.burnWhy === 'unread' ? 'за 12 ч его прочитали не все' : (m.fileGone.vid ? 'прошло 3 мин после просмотра' : 'прошло 30 мин после прочтения'))+'</div>';
   }
   return h;
 }

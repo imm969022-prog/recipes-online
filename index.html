@@ -673,6 +673,230 @@ span[data-feat]{display:contents}
 }
 
 .recipe-ad-create{background:#fffaf0;border:1px solid #e8d7ae;border-radius:16px;padding:14px;margin:0 0 16px;display:grid;gap:9px}.recipe-ad-create> b{font-size:16px;color:#805b16}.recipe-ad-create #recipeAdPreview img{max-width:220px;max-height:130px;object-fit:cover;border-radius:10px}.recipe-ad-card{display:block;text-decoration:none;color:inherit;position:relative}.recipe-ad-label{position:absolute;right:9px;top:9px;background:#202820d9;color:#fff;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:800;letter-spacing:.2px}.step-bulk-menu{margin:14px 0;padding:13px;border:1px dashed var(--green2);border-radius:13px;background:#f7faf5;display:grid;gap:8px}.step-bulk-menu small{color:var(--green);font-weight:700}.recipe-step-textarea{min-height:76px}
+
+/* Настраиваемый интерфейс и варианты рецептов */
+:root{--ui-brightness:100%;--ui-bg:;}
+body{filter:brightness(var(--ui-brightness));}
+
+.recipe-variant-picker{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.recipe-variant-picker>b{display:block;margin-bottom:10px}
+.variant-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.variant-fields{padding:10px 12px;margin:8px 0 14px;border:1px dashed var(--line);border-radius:12px;background:var(--bg)}
+@media(min-width:1450px){
+  body:not(.wide-calc-list) .portbox .irows{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 18px}
+  body:not(.wide-calc-list) .portbox .irows li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line);min-width:0}
+  body:not(.wide-calc-list) .portbox .irows li.ih{grid-column:1/-1}
+  body:not(.wide-calc-list) .portbox .itot{max-width:360px;margin-left:auto}
+  body.wide-calc-list .portbox .irows{display:block}
+}
+@media(max-width:700px){.pcard #uiCalc{display:none}}
+@media(max-width:700px){
+  .recipe-variant-picker{padding:10px}
+  .variant-tabs{display:grid;grid-template-columns:1fr}
+  .variant-tabs button{width:100%}
+  .variant-fields{padding:8px}
+}
+
+/* FIX 2026-12-06: calculator mode is user-controlled at every desktop/tablet width. */
+@media (min-width:701px){
+  body:not(.wide-calc-list) .portbox .irows{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:22px;
+    row-gap:0;
+    align-items:start;
+  }
+  body:not(.wide-calc-list) .portbox .irows li{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(70px,auto);
+    gap:10px;
+    align-items:center;
+    min-width:0;
+    padding:10px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  body:not(.wide-calc-list) .portbox .irows li .in{min-width:0;overflow-wrap:anywhere}
+  body:not(.wide-calc-list) .portbox .irows li .iq{text-align:right;white-space:nowrap}
+  body:not(.wide-calc-list) .portbox .irows li.fx{grid-template-columns:minmax(0,1fr) auto}
+  body:not(.wide-calc-list) .portbox .irows li.ih{grid-column:1/-1;display:block !important}
+  body:not(.wide-calc-list) .portbox .itot{grid-column:1/-1;width:100%;max-width:none;margin:12px 0 0}
+  body.wide-calc-list .portbox .irows{display:block !important}
+  body.wide-calc-list .portbox .irows li{display:flex !important;justify-content:space-between;gap:12px}
+}
+@media(max-width:700px){
+  body .portbox .irows{display:block !important}
+  body .portbox .irows li{display:flex !important;justify-content:space-between;gap:12px}
+}
+/* Holiday decorations must never cover recipe ratings, buttons or text. */
+#app{position:relative;z-index:1}
+.nytree{z-index:0 !important;opacity:.32;pointer-events:none !important}
+#treeR{right:6px;bottom:8px}
+#treeL{left:6px;bottom:8px}
+#snow{z-index:0 !important;pointer-events:none !important}
+
+
+/* Final calculator compact-table correction: keep quantity beside its ingredient. */
+@media (min-width:701px){
+  body:not(.wide-calc-list) .portbox .irows{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    column-gap:22px !important;
+    row-gap:0 !important;
+    align-items:start;
+  }
+  body:not(.wide-calc-list) .portbox .irows li:not(.ih){
+    display:flex !important;
+    flex-direction:row !important;
+    justify-content:flex-start !important;
+    align-items:baseline !important;
+    gap:8px !important;
+    min-width:0;
+    padding:10px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  body:not(.wide-calc-list) .portbox .irows li .in{
+    flex:0 1 auto !important;
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  body:not(.wide-calc-list) .portbox .irows li .iq{
+    flex:0 0 auto !important;
+    margin-left:0 !important;
+    text-align:left !important;
+    white-space:nowrap;
+  }
+  body:not(.wide-calc-list) .portbox .irows li.fx em{
+    flex:0 0 auto;
+    margin-left:4px;
+  }
+  body:not(.wide-calc-list) .portbox .irows li.ih{
+    grid-column:1/-1;
+    display:block !important;
+  }
+  body:not(.wide-calc-list) .portbox .itot{
+    grid-column:1/-1;
+    width:100%;
+    max-width:none;
+    margin:12px 0 0;
+  }
+  body.wide-calc-list .portbox .irows{display:block !important}
+  body.wide-calc-list .portbox .irows li{
+    display:flex !important;
+    justify-content:space-between !important;
+    gap:12px;
+  }
+}
+
+
+/* Compact calculator: one ingredient column + one separate aligned quantity column. */
+@media (min-width:701px){
+  body:not(.wide-calc-list) .portbox .irows{
+    display:block !important;
+    width:100%;
+    margin:12px 0 4px;
+  }
+  body:not(.wide-calc-list) .portbox .irows li:not(.ih){
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(110px,190px) !important;
+    align-items:baseline !important;
+    column-gap:18px !important;
+    width:100%;
+    min-width:0;
+    padding:10px 8px !important;
+    border-bottom:1px solid var(--line);
+  }
+  body:not(.wide-calc-list) .portbox .irows li .in{
+    grid-column:1;
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  body:not(.wide-calc-list) .portbox .irows li .iq,
+  body:not(.wide-calc-list) .portbox .irows li.fx em{
+    grid-column:2;
+    justify-self:start !important;
+    text-align:left !important;
+    white-space:nowrap;
+    margin:0 !important;
+  }
+  body:not(.wide-calc-list) .portbox .irows li.ih{
+    display:block !important;
+    width:100%;
+    padding:12px 8px 8px !important;
+  }
+  body:not(.wide-calc-list) .portbox .itot{
+    width:100%;
+    max-width:none;
+    margin:12px 0 0;
+  }
+  /* The regular-list setting keeps its original full-width row presentation. */
+  body.wide-calc-list .portbox .irows{display:block !important}
+  body.wide-calc-list .portbox .irows li{
+    display:flex !important;
+    justify-content:space-between !important;
+    gap:12px !important;
+  }
+}
+@media (max-width:700px){
+  body .portbox .irows{display:block !important}
+  body .portbox .irows li{display:flex !important;justify-content:space-between !important;gap:12px !important}
+}
+
+
+/* Compact ingredient table: keep the name and its quantity close together. */
+@media (min-width:701px){
+  body:not(.wide-calc-list) .portbox .irows{
+    display:grid !important;
+    grid-template-columns:max-content max-content !important;
+    grid-auto-rows:auto;
+    justify-content:start !important;
+    align-items:baseline;
+    column-gap:16px !important;
+    row-gap:0 !important;
+    width:max-content !important;
+    max-width:100% !important;
+    margin:12px 0 4px !important;
+  }
+  body:not(.wide-calc-list) .portbox .irows li:not(.ih){
+    display:contents !important;
+  }
+  body:not(.wide-calc-list) .portbox .irows li:not(.ih) .in{
+    grid-column:1;
+    min-width:0;
+    max-width:min(520px, 62vw);
+    overflow-wrap:anywhere;
+    padding:10px 0 8px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  body:not(.wide-calc-list) .portbox .irows li:not(.ih) .iq,
+  body:not(.wide-calc-list) .portbox .irows li:not(.ih).fx em{
+    grid-column:2;
+    justify-self:start;
+    white-space:nowrap;
+    margin:0;
+    padding:10px 8px 8px 0;
+    border-bottom:1px solid var(--line);
+  }
+  body:not(.wide-calc-list) .portbox .irows li.ih{
+    grid-column:1/-1;
+    display:block !important;
+    padding:12px 8px 8px !important;
+  }
+  body:not(.wide-calc-list) .portbox .itot{
+    width:100%;
+    max-width:none;
+    margin:12px 0 0;
+  }
+}
+@media (max-width:700px){
+  body .portbox .irows{display:block !important;width:100% !important}
+  body .portbox .irows li{display:flex !important;justify-content:space-between !important;gap:12px !important}
+}
+
+
+.variant-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;background:var(--card)}
+.variant-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.variant-card-head .btn{width:auto;flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -1649,6 +1873,7 @@ function render(){
       + '<div style="opacity:.7;font-size:13px;margin-bottom:14px">Ошибка: ' + esc(e && e.message || String(e)) + '</div>'
       + '<button class="btn primary" onclick="navTo(\'home\')">На главную</button></div>';
   }
+  applyUiSettings();
   modBanCheck();
 }
 
@@ -1733,6 +1958,12 @@ function viewPost(){
   if(S._cimgPost !== S.post){ S._cimg = null; S._cimgPost = S.post; }
   var p = DB.posts.find(function(x){ return x.id === S.post; });
   if(!p){ navTo('home'); return; }
+  var originalPost=p;
+  var variantIndex=Math.max(0,Math.min((p.variants||[]).length,Number(S._variantIndex&&S._variantIndex[p.id]||0)));
+  if(variantIndex>0 && p.variants && p.variants[variantIndex-1]){
+    var chosenVariant=p.variants[variantIndex-1];
+    p=Object.assign({},p,{ing:chosenVariant.ing,steps:chosenVariant.steps,portions:chosenVariant.portions,ingNoScale:chosenVariant.ingNoScale||[],photo:chosenVariant.photo||p.photo,_variantName:chosenVariant.name});
+  }
   var a = DB.users[p.author];
   var avg = avgStarsOf(DB, p.author);
   var nr = reviewsOf(DB, p.author).length;
@@ -1756,6 +1987,12 @@ function viewPost(){
     html += '<button class="btn outline small" onclick="openReview(\''+esc(p.author)+'\')">⭐ Оценить профиль автора</button>';
   }
   html += '<h2>Описание</h2><p style="white-space:pre-wrap">'+esc(p.desc)+'</p>';
+  if(originalPost.variants && originalPost.variants.length){
+    html += '<div class="recipe-variant-picker"><b>🍲 Вариант приготовления</b><div class="variant-tabs">';
+    var allVariants=[{name:'Основной',index:0}].concat(originalPost.variants.map(function(v,i){return {name:v.name||('Вариант '+(i+2)),index:i+1};}));
+    allVariants.forEach(function(v){html+='<button type="button" class="btn '+(v.index===variantIndex?'primary':'outline')+' small" onclick="selectRecipeVariant(\''+originalPost.id+'\','+v.index+')">'+esc(v.name)+'</button>';});
+    html += '</div></div>';
+  }
   if(linesOf(p.ing).length) html += ingBlock(p);
   html += '<h2>👩‍🍳 Как готовить</h2><ol class="rsteps recipe-steps">';
   linesOf(p.steps).forEach(function(x,i){
@@ -1800,6 +2037,7 @@ function viewPost(){
 
   v.innerHTML = html;
 }
+function selectRecipeVariant(pid,index){S._variantIndex=S._variantIndex||{};S._variantIndex[pid]=index;S._port=S._port||{};delete S._port[pid];render();}
 function vote(pid, val){
   if(!S.me){ toast('Войдите, чтобы поставить оценку'); return; }
   saveDB(function(data){
@@ -2040,11 +2278,37 @@ function viewCreate(){
     + '<div class="editline" style="margin-top:12px"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" rows="6" oninput="pubPrev()" placeholder="Мука — 200 г&#10;Яйца 3 шт&#10;2 ст.л. сахара&#10;Молоко пол стакана&#10;Соль щепотка"></textarea></div>'
     + '<div id="pIngFlags"></div><div id="ingPrev"></div></div>'
     + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="pubhint">Добавляйте шаги по отдельности. К каждому шагу можно прикрепить одно фото.</div><div id="pStepEditor">'+stepEditorHTML("p",[],[])+'</div><div class="step-bulk-menu"><b>🧮 Меню шагов</b><div class="pubhint">Каждый Enter — новый абзац и отдельный шаг. Счётчик покажет число шагов; после разбивки добавьте фото к каждому.</div><textarea id="pStepBulk" rows="4" oninput="recipeStepCount(\'p\')" placeholder="Шаг 1&#10;Шаг 2&#10;Шаг 3"></textarea><small id="pStepBulkCount">0 шагов обнаружено</small><button type="button" class="btn outline small" onclick="applyRecipeStepBulk(\'p\')">Разбить на шаги и настроить фото</button></div><textarea id="pSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea><button type="button" class="btn outline small" onclick="addRecipeStep(\'p\')">＋ Добавить шаг</button></div>'
-    + '<div class="pubs"><div class="pubh"><i>4</i>Фото</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div></div></div>'
+    + '<div class="pubs"><div class="pubh"><i>4</i>🍽 Варианты этого рецепта</div><div class="pubhint">Можно добавить ещё до двух вариантов одного блюда. У каждого будут собственные порции, ингредиенты и шаги. Первый вариант — основной.</div>'
+    + '<div class="pubs"><div class="pubh"><i>4</i>🍽 Варианты этого рецепта</div><div class="pubhint">По умолчанию публикуется один рецепт. При необходимости нажмите «Добавить вариант» — можно добавить ещё два. У каждого варианта свои порции, ингредиенты, шаги и фото.</div>'
+    + '<div id="pVar2Card" class="variant-card hidden"><div class="variant-card-head"><b>Вариант 2</b><button type="button" class="btn outline small" onclick="recipeVariantRemove(2)">Удалить вариант</button></div><div class="editline"><label>Название варианта 2</label><input id="pVar2Name" maxlength="70" placeholder="Например: Ботс-баш с говядиной"></div>'
+    + '<div id="pVar2Fields" class="variant-fields"><div class="editline"><label>Порции варианта 2</label><input id="pVar2Port" type="number" min="1" max="50" value="4"></div><div class="editline"><label>Ингредиенты варианта 2</label><textarea id="pVar2Ing" rows="4" placeholder="Говядина — 700 г&#10;Картофель — 4 шт."></textarea></div><div class="editline"><label>Шаги варианта 2 (каждый с новой строки)</label><textarea id="pVar2Steps" rows="4" placeholder="Подготовьте продукты&#10;Добавьте специи&#10;Готовьте до мягкости"></textarea></div><div class="editline"><label>Фото варианта 2</label><input type="file" id="pVar2Photo" accept="image/*" class="filepick"></div></div></div>'
+    + '<div id="pVar3Card" class="variant-card hidden"><div class="variant-card-head"><b>Вариант 3</b><button type="button" class="btn outline small" onclick="recipeVariantRemove(3)">Удалить вариант</button></div><div class="editline"><label>Название варианта 3</label><input id="pVar3Name" maxlength="70" placeholder="Например: Постный вариант"></div>'
+    + '<div id="pVar3Fields" class="variant-fields"><div class="editline"><label>Порции варианта 3</label><input id="pVar3Port" type="number" min="1" max="50" value="4"></div><div class="editline"><label>Ингредиенты варианта 3</label><textarea id="pVar3Ing" rows="4" placeholder="Нут — 250 г&#10;Картофель — 5 шт."></textarea></div><div class="editline"><label>Шаги варианта 3 (каждый с новой строки)</label><textarea id="pVar3Steps" rows="4" placeholder="Замочите нут&#10;Подготовьте овощи&#10;Тушите до готовности"></textarea></div><div class="editline"><label>Фото варианта 3</label><input type="file" id="pVar3Photo" accept="image/*" class="filepick"></div></div></div>'
+    + '<button id="pAddVariantBtn" type="button" class="btn outline small" onclick="recipeVariantAdd()">＋ Добавить вариант</button></div>'
+    + '<div class="pubs"><div class="pubh"><i>5</i>Фото</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div></div></div>'
     + (modIsOwner() ? '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
     + '<button class="btn primary pubsend" type="submit">🍽 Опубликовать рецепт</button></form>';
   setTimeout(pubPrev,0);
   return html;
+}
+function recipeVariantAdd(){
+  var c2=document.getElementById('pVar2Card'),c3=document.getElementById('pVar3Card'),btn=document.getElementById('pAddVariantBtn');
+  if(c2&&c2.classList.contains('hidden')){c2.classList.remove('hidden');}
+  else if(c3&&c3.classList.contains('hidden')){c3.classList.remove('hidden');}
+  if(btn&&c2&&c3)btn.classList.toggle('hidden',!c2.classList.contains('hidden')&&!c3.classList.contains('hidden'));
+}
+function recipeVariantRemove(n){
+  var card=document.getElementById('pVar'+n+'Card');
+  if(!card)return;
+  var nums=n===2?[2,3]:[3];
+  nums.forEach(function(k){
+    var c=document.getElementById('pVar'+k+'Card');if(c)c.classList.add('hidden');
+    ['Name','Port','Ing','Steps','Photo'].forEach(function(s){
+      var el=document.getElementById('pVar'+k+s);if(!el)return;
+      if(s==='Photo')el.value='';else if(s==='Port')el.value='4';else el.value='';
+    });
+  });
+  var btn=document.getElementById('pAddVariantBtn');if(btn)btn.classList.remove('hidden');
 }
 async function submitPost(e){
   e.preventDefault();
@@ -2064,6 +2328,17 @@ async function submitPost(e){
   catch(stepErr){ toast('Не удалось обработать шаги или фотографии: '+(stepErr.message||'ошибка')); return false; }
   var steps = stepData.steps;
   var port = portClamp((document.getElementById('pPort')||{}).value);
+  var variants = [];
+  for(var vi=2;vi<=3;vi++){
+    var vn=(document.getElementById('pVar'+vi+'Name')||{}).value||'';
+    if(vn.trim()){
+      var ving=((document.getElementById('pVar'+vi+'Ing')||{}).value||'').trim();
+      var vst=((document.getElementById('pVar'+vi+'Steps')||{}).value||'').trim();
+      var vp=portClamp((document.getElementById('pVar'+vi+'Port')||{}).value||port);
+      if(ving.length<2||vst.length<5){toast('Заполните ингредиенты и шаги варианта '+vi+' или очистите его название');return false;}
+      variants.push({name:vn.trim(),portions:vp,ing:ving,steps:vst,ingNoScale:[]});
+    }
+  }
   var paidMode = modIsOwner() && document.getElementById('pPaidMode') ? document.getElementById('pPaidMode').value : 'free';
   var paidPrice = paidMode === 'paid' ? Math.floor(Number((document.getElementById('pPrice')||{}).value)) : 0;
   if(paidMode === 'paid' && (!Number.isSafeInteger(paidPrice) || paidPrice < 1)){ toast('Укажите цену не менее 1 коина'); return false; }
@@ -2074,6 +2349,7 @@ async function submitPost(e){
   if(fInput && fInput.files && fInput.files[0] && !featOk('ph_rec', fInput)){ setBusy(false); return false; }
   try{
     if(fInput && fInput.files && fInput.files[0]) photo = await recipeImageWithStamp(fInput.files[0]);
+    for(var vpi=2;vpi<=3;vpi++){var vfile=(document.getElementById('pVar'+vpi+'Photo')||{}).files;if(variants[vpi-2]&&vfile&&vfile[0])variants[vpi-2].photo=await recipeImageWithStamp(vfile[0]);}
     await saveDB(function(data){
       var u = data.users[S.me];
       punGuard(data, S.me, ['mute','ban']);
@@ -2081,7 +2357,7 @@ async function submitPost(e){
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
         title: title, category: cat, desc: desc, ing: ing, ingNoScale: ingNoScale, steps: steps, stepPhotos: stepData.photos,
-        photo: photo, portions: port, format: ((document.getElementById('pFormat')||{}).value === 'quick' ? 'quick' : 'full'), author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
+        photo: photo, portions: port, variants: variants, format: ((document.getElementById('pFormat')||{}).value === 'quick' ? 'quick' : 'full'), author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
       });
       markAch(data, S.me);
     });
@@ -2124,6 +2400,19 @@ async function buyPaidPost(pid){
   finally{setBusy(false);}
 }
 
+/* Настройки внешнего вида */
+function readUiSettings(){try{return JSON.parse(localStorage.getItem('recipesOnlineUiSettings')||'{}')}catch(e){return {};}}
+function applyUiSettings(){
+  var q=readUiSettings(),root=document.documentElement;
+  root.style.setProperty('--ui-brightness',String(q.brightness||100)+'%');
+  document.body.style.backgroundColor=q.background==='warm'?'#f5efe3':q.background==='white'?'#ffffff':q.background==='sage'?'#edf3ec':q.background==='night'?'#202923':'';
+  document.body.style.zoom=(Number(q.zoom)||100)+'%';
+  root.classList.toggle('wide-calc-list',q.calc==='list');
+  var b=byId('uiBright'),bg=byId('uiBg'),z=byId('uiZoom'),c=byId('uiCalc');
+  if(b)b.value=q.brightness||100;if(bg)bg.value=q.background||'default';if(z)z.value=q.zoom||100;if(c)c.value=q.calc||'auto';
+}
+function applyUiSetting(key,value){var q=readUiSettings();q[key]=key==='brightness'||key==='zoom'?Number(value):value;try{localStorage.setItem('recipesOnlineUiSettings',JSON.stringify(q));}catch(e){}applyUiSettings();}
+function resetUiSettings(){try{localStorage.removeItem('recipesOnlineUiSettings')}catch(e){}applyUiSettings();toast('Настройки отображения сброшены');}
 /* ══════════ ПРОФИЛЬ ══════════ */
 function viewProfile(){
   var uname = S.profile || S.me;
@@ -2198,6 +2487,16 @@ function viewProfile(){
          + '</div>';
   } else if(u.about){
     html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:8px">О себе</h3><p style="white-space:pre-wrap;font-size:14.5px">'+esc(u.about)+'</p></div>';
+  }
+  if(mine){
+    html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:12px">⚙️ Настройки отображения</h3>'
+      + '<div class="editline"><label>Яркость интерфейса</label><input id="uiBright" type="range" min="75" max="120" value="100" oninput="applyUiSetting(\'brightness\',this.value)"></div>'
+      + '<div class="editline"><label>Фон приложения</label><select id="uiBg" onchange="applyUiSetting(\'background\',this.value)"><option value="default">Стандартный</option><option value="warm">Тёплый кремовый</option><option value="white">Светлый</option><option value="sage">Мягкий зелёный</option><option value="night">Тёмный</option></select></div>'
+      + '<div class="editline"><label>Масштаб интерфейса</label><input id="uiZoom" type="range" min="85" max="115" value="100" oninput="applyUiSetting(\'zoom\',this.value)"><small class="like-hint">Можно увеличить или уменьшить элементы приложения.</small></div>';
+    if(window.innerWidth>700){
+      html += '<div class="editline"><label>Вид ингредиентов на компьютере и планшете</label><select id="uiCalc" onchange="applyUiSetting(\'calc\',this.value)"><option value="auto">Компактная таблица — ингредиенты в двух колонках</option><option value="list">Обычный список — друг под другом</option></select><small class="like-hint">Переключение работает при любой ширине окна компьютера. На телефоне сохраняется привычный список.</small></div>';
+    }
+    html += '<button class="btn outline small" onclick="resetUiSettings()">↺ Сбросить настройки отображения</button><div class="like-hint">Настройки сохраняются только в этом браузере. На телефоне расположение калькулятора остаётся прежним.</div></div>';
   }
   /* достижения */
   html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:12px">🏆 Достижения</h3><div class="achgrid">';
@@ -4021,7 +4320,7 @@ function ingBlock(p){
    +'<div id="ingBox">'+ingBoxHTML(p.ing,base,t,p.ingNoScale||[])+'</div></div>';}
 function portSet(pid,n,rel){
   var p=DB.posts.find(function(x){return x.id===pid;});if(!p)return;
-  S._port=S._port||{};var cur=portClamp((S._port[pid])||p.portions||1);n=portClamp(rel?cur+Number(n):n);S._port[pid]=n;
+  var vi0=Number(S._variantIndex&&S._variantIndex[pid]||0),vp0=(vi0>0&&p.variants&&p.variants[vi0-1])?p.variants[vi0-1]:p;S._port=S._port||{};var cur=portClamp((S._port[pid])||vp0.portions||1);n=portClamp(rel?cur+Number(n):n);S._port[pid]=n;
   var a=byId('portN'),w=byId('portW'),r=byId('portR'),b=byId('ingBox');
   if(a)a.textContent=n;if(w)w.textContent=portWord(n);if(r)r.value=n;if(b)b.innerHTML=ingBoxHTML(p.ing,portClamp(p.portions||1),n);
   document.querySelectorAll('.pchip').forEach(function(c){c.classList.toggle('on',+c.getAttribute('data-n')===n);});}
@@ -5612,6 +5911,31 @@ async function saveUserIdentity(uname){
     if(S._idDraft) delete S._idDraft[uname];
     toast('Метки пользователя обновлены');render();
   }catch(e){toast('Ошибка сохранения: '+e.message);}
+}
+
+
+/* FIX 2026-12-06: reliable calculator layout toggle and variant-aware portion scaling. */
+function applyUiSettings(){
+  var q=readUiSettings(),root=document.documentElement;
+  root.style.setProperty('--ui-brightness',String(q.brightness||100)+'%');
+  document.body.style.backgroundColor=q.background==='warm'?'#f5efe3':q.background==='white'?'#ffffff':q.background==='sage'?'#edf3ec':q.background==='night'?'#202923':'';
+  document.body.style.zoom=(Number(q.zoom)||100)+'%';
+  document.body.classList.toggle('wide-calc-list',q.calc==='list');
+  document.body.classList.toggle('wide-calc-compact',q.calc!=='list');
+  var b=byId('uiBright'),bg=byId('uiBg'),z=byId('uiZoom'),c=byId('uiCalc');
+  if(b)b.value=q.brightness||100;if(bg)bg.value=q.background||'default';if(z)z.value=q.zoom||100;if(c)c.value=q.calc||'auto';
+}
+function portSet(pid,n,rel){
+  var original=DB.posts.find(function(x){return x.id===pid;});if(!original)return;
+  var vi=Number(S._variantIndex&&S._variantIndex[pid]||0);
+  var p=(vi>0&&original.variants&&original.variants[vi-1])?original.variants[vi-1]:original;
+  S._port=S._port||{};
+  var cur=portClamp((S._port[pid])||p.portions||1);
+  n=portClamp(rel?cur+Number(n):n);S._port[pid]=n;
+  var a=byId('portN'),w=byId('portW'),r=byId('portR'),b=byId('ingBox');
+  if(a)a.textContent=n;if(w)w.textContent=portWord(n);if(r)r.value=n;
+  if(b)b.innerHTML=ingBoxHTML(p.ing,p.portions||1,n,p.ingNoScale||[]);
+  document.querySelectorAll('.pchip').forEach(function(c){c.classList.toggle('on',+c.getAttribute('data-n')===n);});
 }
 
 </script>

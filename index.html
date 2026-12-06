@@ -3712,7 +3712,10 @@ function viewChat(){
   if(!ban){
     html += '<div class="chatbox" id="chatBox"></div>';
     if(isNotesChat){
-      html += '<div class="botnote">📝 Здесь находятся заметки и полезные материалы.</div>';
+      html += '<div class="botnote">📝 Ваши личные заметки. Их видите только вы.</div>';
+      html += '<div class="composer"><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
+        + '<textarea id="mText" rows="1" maxlength="5000" placeholder="Напишите личную заметку..." oninput="mAutoGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendMsg();}"></textarea>'
+        + '<button class="sendbtn" onclick="sendMsg()" title="Сохранить заметку">➤</button></div></div>';
     } else if(isBotChat){
       html += '<div class="botnote">🔔 Здесь публикуются уведомления и объявления от владельца. Нажмите кнопку в сообщении, чтобы выполнить действие.</div>';
       if(modIsOwner()) html += '<div class="composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div><textarea id="notesText" placeholder="Текст уведомления..." style="width:100%;min-height:58px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div>';
@@ -4060,7 +4063,8 @@ function sendMsg(){
   if(!S.me) return;
   var isG = !!S.group;
   if(!isG && S.chat === BOT) return;
-  var err = isG ? msgCanSendGroup(S.group) : msgCanSendTo(S.chat);
+  /* Личные заметки — собственный блокнот пользователя, не обычный диалог с другим аккаунтом. */
+  var err = isG ? msgCanSendGroup(S.group) : (S.chat === NOTES_BOT ? null : msgCanSendTo(S.chat));
   if(err){ toast(err); return; }
   if(S._mimg && !featOk('ph_chat')){ S._mimg = null; renderMHint(); return; }
   if(S._mfile && !featOk(isVideoF(S._mfile) ? 'vd_chat' : 'fl_chat')){ S._mfile = null; renderMHint(); return; }

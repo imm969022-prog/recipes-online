@@ -631,6 +631,9 @@ span[data-feat]{display:contents}
  #app .bottomnav button svg{width:20px;height:20px}
 }
 
+
+.recipe-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}
+.recipe-format-note{display:inline-flex;align-items:center;gap:6px;margin:4px 0 12px;padding:7px 11px;border-radius:10px;background:#fff6df;color:#805b12;font-size:13px;font-weight:650}
 </style>
 </head>
 <body>
@@ -1530,7 +1533,10 @@ function viewPost(){
   var nr = reviewsOf(DB, p.author).length;
   var html = '<div class="post-full">';
   if(p.photo) html += '<img class="post-photo" src="'+p.photo+'" alt="">';
-  html += '<span class="chip">'+esc(p.category||'—')+'</span>';
+  html += '<div class="recipe-heading-row"><span class="chip">'+esc(p.category||'—')+'</span>'
+       + ((S.me && (S.me === p.author || modIsOwner())) ? '<button class="btn outline small" onclick="editRecipe(\''+p.id+'\')">✏️ Редактировать</button>' : '')
+       + '</div>';
+  if(p.format === 'quick') html += '<div class="recipe-format-note">⚡ Краткая карточка · самое важное в одном месте</div>';
   html += '<h1>'+esc(p.title)+'</h1>';
   html += '<div class="author-row" onclick="navTo(\'profile\',\''+esc(p.author)+'\')">'
        + avatarHTML(a,'')
@@ -1815,6 +1821,7 @@ function viewCreate(){
     + '<div class="pubs"><div class="pubh"><i>1</i>О чём рецепт</div>'
     + '<div class="editline"><label>Название *</label><input id="pTitle" maxlength="90" placeholder="Например: Борщ по-бабушкиному" required></div>'
     + '<div class="editline"><label>Категория *</label><select id="pCat">'+catOptions(S.cat)+'</select></div>'
+    + '<div class="editline"><label>Формат публикации</label><select id="pFormat"><option value="full">🍲 Подробный рецепт</option><option value="quick">⚡ Краткая карточка</option></select><small class="like-hint">Краткая карточка компактно показывает описание, ингредиенты и шаги приготовления.</small></div>'
     + '<div class="editline"><label>Краткое описание *</label><textarea id="pDesc" maxlength="1200" placeholder="О чём этот рецепт, чем хорош..." required></textarea></div></div>'
     + '<div class="pubs"><div class="pubh"><i>2</i>Порции и ингредиенты</div>'
     + '<div class="pubhint">Выберите, на сколько порций пишете (от 1 до 50), и впишите продукты как удобно: «Мука 200 г», «2 ст.л. сахара», «3 яйца», «соль щепотка». Сокращения и ошибки понимаю. Остальное пересчитает система.</div>'
@@ -1860,7 +1867,7 @@ async function submitPost(e){
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
         title: title, category: cat, desc: desc, ing: ing, steps: steps,
-        photo: photo, portions: port, author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
+        photo: photo, portions: port, format: ((document.getElementById('pFormat')||{}).value === 'quick' ? 'quick' : 'full'), author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
       });
       markAch(data, S.me);
     });
@@ -1968,6 +1975,12 @@ function viewProfile(){
          + '<option value="beep"'+(u.ring==='beep'?' selected':'')+'>Короткий</option>'
          + '</select></div>'
          + '<button class="btn primary" onclick="saveProfile()">Сохранить профиль</button>'
+         + '<div class="security-box" style="margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)">'
+         + '<h4 style="margin-bottom:8px">🔐 Смена пароля</h4>'
+         + '<div class="editline"><label>Текущий пароль</label><input id="pwCurrent" type="password" autocomplete="current-password" placeholder="Введите текущий пароль"></div>'
+         + '<div class="editline"><label>Новый пароль</label><input id="pwNew" type="password" minlength="4" autocomplete="new-password" placeholder="Не менее 4 символов"></div>'
+         + '<div class="editline"><label>Повторите новый пароль</label><input id="pwRepeat" type="password" minlength="4" autocomplete="new-password" placeholder="Повторите новый пароль"></div>'
+         + '<button class="btn outline small" onclick="changeAccountPassword()">Изменить пароль</button></div>'
          + '</div>';
   } else if(u.about){
     html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:8px">О себе</h3><p style="white-space:pre-wrap;font-size:14.5px">'+esc(u.about)+'</p></div>';
@@ -2076,6 +2089,77 @@ async function saveProfile(){
     toast('Профиль сохранён');
   }catch(e){ toast('Ошибка: ' + e.message); }
   finally{ setBusy(false); }
+}
+
+
+/* Аккаунт: смена пароля и редактирование рецептов */
+async function changeAccountPassword(){
+  if(!S.me||S.busy)return;
+  var current=(document.getElementById('pwCurrent')||{}).value||'';
+  var next=(document.getElementById('pwNew')||{}).value||'';
+  var repeat=(document.getElementById('pwRepeat')||{}).value||'';
+  if(!current||!next||!repeat){toast('Заполните все поля пароля');return;}
+  if(next.length<4){toast('Новый пароль должен содержать минимум 4 символа');return;}
+  if(next!==repeat){toast('Новые пароли не совпадают');return;}
+  if(pwHash(current)!==((DB.users[S.me]||{}).ph||'')){toast('Текущий пароль указан неверно');return;}
+  if(current===next){toast('Новый пароль должен отличаться от текущего');return;}
+  setBusy(true);
+  try{
+    await saveDB(function(d){
+      var u=d.users[S.me];
+      if(!u||u.ph!==pwHash(current))throw new Error('Пароль уже изменился. Обновите страницу и повторите.');
+      u.ph=pwHash(next);
+      if(d.authSessions)d.authSessions[S.me]=[];
+    });
+    await storeAuthSession(S.me,next);
+    ['pwCurrent','pwNew','pwRepeat'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+    toast('Пароль изменён. Другие сеансы завершены.');
+  }catch(e){toast('Не удалось изменить пароль: '+e.message);}
+  finally{setBusy(false);}
+}
+function editRecipe(pid){
+  var recipe=DB.posts.find(function(x){return x.id===pid;});
+  if(!recipe||!S.me||(recipe.author!==S.me&&!modIsOwner())){toast('Нет прав на редактирование');return;}
+  var card=document.getElementById('modalCard');
+  card.innerHTML='<h3>✏️ Редактирование рецепта</h3>'
+    +'<div class="editline"><label>Название</label><input id="erTitle" maxlength="90" value="'+esc(recipe.title||'')+'"></div>'
+    +'<div class="editline"><label>Категория</label><select id="erCat">'+catOptions(recipe.category||'')+'</select></div>'
+    +'<div class="editline"><label>Формат</label><select id="erFormat"><option value="full"'+(recipe.format!=='quick'?' selected':'')+'>🍲 Подробный рецепт</option><option value="quick"'+(recipe.format==='quick'?' selected':'')+'>⚡ Краткая карточка</option></select></div>'
+    +'<div class="editline"><label>Описание</label><textarea id="erDesc" maxlength="1200">'+esc(recipe.desc||'')+'</textarea></div>'
+    +'<div class="editline"><label>Ингредиенты</label><textarea id="erIng" rows="5">'+esc(recipe.ing||'')+'</textarea></div>'
+    +'<div class="editline"><label>Количество порций</label><input id="erPort" type="number" min="1" max="50" value="'+portClamp(recipe.portions||1)+'"></div>'
+    +'<div class="editline"><label>Шаги приготовления</label><textarea id="erSteps" rows="6">'+esc(recipe.steps||'')+'</textarea></div>'
+    +'<div class="editline"><label>Заменить фото (необязательно)</label><input id="erPhoto" type="file" accept="image/*"></div>'
+    +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveRecipeEdit(\''+recipe.id+'\')">Сохранить изменения</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function saveRecipeEdit(pid){
+  if(S.busy)return;
+  var title=((document.getElementById('erTitle')||{}).value||'').trim();
+  var desc=((document.getElementById('erDesc')||{}).value||'').trim();
+  var ing=((document.getElementById('erIng')||{}).value||'').trim();
+  var steps=((document.getElementById('erSteps')||{}).value||'').trim();
+  var cat=(document.getElementById('erCat')||{}).value||'';
+  var format=(document.getElementById('erFormat')||{}).value==='quick'?'quick':'full';
+  var portions=portClamp((document.getElementById('erPort')||{}).value);
+  if(title.length<3||desc.length<5||steps.length<5){toast('Проверьте название, описание и шаги приготовления');return;}
+  var photoInput=document.getElementById('erPhoto'),photo=null;
+  if(photoInput&&photoInput.files&&photoInput.files[0]){
+    if(!featOk('ph_rec',photoInput))return;
+    try{photo=await fileToDataURL(photoInput.files[0],700,0.72);}catch(e){toast('Не удалось обработать фото');return;}
+  }
+  setBusy(true);
+  try{
+    await saveDB(function(d){
+      var r=d.posts.find(function(x){return x.id===pid;});
+      if(!r||(r.author!==S.me&&!modIsOwner()))throw new Error('Нет прав или рецепт не найден');
+      r.title=title;r.category=cat;r.format=format;r.desc=desc;r.ing=ing;r.steps=steps;r.portions=portions;
+      if(photo)r.photo=photo;
+      r.edited=new Date().toISOString();r.editedBy=S.me;
+    });
+    closeModal();toast('Рецепт обновлён');render();
+  }catch(e){toast('Не удалось сохранить: '+e.message);}
+  finally{setBusy(false);}
 }
 
 /* ══════════ ОТЗЫВЫ ══════════ */

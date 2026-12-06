@@ -634,6 +634,17 @@ span[data-feat]{display:contents}
 
 .recipe-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0}
 .recipe-format-note{display:inline-flex;align-items:center;gap:6px;margin:4px 0 12px;padding:7px 11px;border-radius:10px;background:#fff6df;color:#805b12;font-size:13px;font-weight:650}
+
+.guest-auth-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.guest-auth-actions button{width:100%}
+#app.guest-mode .topnav [data-nav="msgr"],#app.guest-mode .bottomnav [data-nav="msgr"]{display:none!important}
+#app.guest-mode .userchip{cursor:default}
+
+
+#app.guest-mode [data-nav="msgr"]{display:none!important}
+#app.guest-mode .cadd{display:none!important}
+#app.guest-mode .likebar .like-btn{opacity:.55;cursor:not-allowed}
+
 </style>
 </head>
 <body>
@@ -681,6 +692,10 @@ span[data-feat]{display:contents}
 <button class="btn primary" style="width:100%">Войти</button>
 </form>
 <div class="msg" id="authMsg"></div>
+<div class="guest-auth-actions">
+<button class="btn outline" type="button" id="guestEnterBtn" onclick="enterGuestMode()">👀 Продолжить как гость</button>
+<button class="btn text hidden" id="guestBackBtn" type="button" onclick="returnToGuest()">← Назад к просмотру</button>
+</div>
 </div>
 </div>
 <!-- Приложение -->
@@ -762,7 +777,7 @@ var ACH = [
 
 /* ─── состояние ─── */
 var DB = null;
-var S = {me:null, view:'home', post:null, profile:null, cat:'', q:'', busy:false, chat:null, group:null, _sending:{}, _etag:null};
+var S = {me:null, guest:false, guestReturnView:'home', view:'home', post:null, profile:null, cat:'', q:'', busy:false, chat:null, group:null, _sending:{}, _etag:null};
 var achQueue = [];
 var pendingPhoto = null;
 
@@ -1000,6 +1015,7 @@ function adoptServer(g){
 }
 /* сразу показать изменение у себя и сохранить его в фоне (mutator должен быть идемпотентным) */
 function optSave(fn){
+  if(S.guest) return Promise.reject(new Error('Гостевой режим доступен только для просмотра'));
   var entry = {fn: fn};
   PEND.push(entry);
   try{ fn(DB); }catch(e){}
@@ -1008,6 +1024,7 @@ function optSave(fn){
 }
 /* все записи идут в очередь; несколько изменений подряд сохраняются одним коммитом */
 function saveDB(mutator){
+  if(S.guest) return Promise.reject(new Error('Гостевой режим доступен только для просмотра'));
   return new Promise(function(resolve, reject){
     __saveQueue.push({m:mutator, resolve:resolve, reject:reject, done:false});
     if(!__saveRunning) __saveFlush();
@@ -1273,6 +1290,19 @@ function fileToDataURL(file, maxSide, quality){
   });
 }
 
+
+/* Гостевой режим: просмотр без любых действий, изменяющих данные */
+document.addEventListener('click',function(ev){
+  if(!S.guest)return;
+  var el=ev.target&&ev.target.closest?ev.target.closest('button,[role="button"],[onclick]'):null;
+  if(!el)return;
+  var code=el.getAttribute('onclick')||'';
+  if(/navTo\(/.test(code)||/enterGuestMode|returnToGuest|openGuestAuth|switchAuth|closeModal/.test(code))return;
+  ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
+  toast('Гостевой режим — доступен только просмотр. Войдите, чтобы использовать эту функцию.');
+},true);
+document.addEventListener('submit',function(ev){if(S.guest){ev.preventDefault();ev.stopImmediatePropagation();toast('Войдите, чтобы отправлять данные.');}},true);
+
 /* ══════════ ЗАПУСК ══════════ */
 function showSetup(){ document.getElementById('setupScreen').classList.remove('hidden'); }
 function showFatal(msg){
@@ -1319,7 +1349,30 @@ function detectDeviceClass(){
 }
 
 /* ══════════ АВТОРИЗАЦИЯ ══════════ */
+function enterGuestMode(){
+  S.me=null;S.guest=true;S.guestReturnView='home';S.chat=null;S.group=null;
+  var back=document.getElementById('guestBackBtn');if(back)back.classList.add('hidden');
+  showApp();navTo('home');
+}
+function openGuestAuth(returnView){
+  S.guestReturnView=S.view||'home';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  var back=document.getElementById('guestBackBtn');if(back)back.classList.remove('hidden');
+  var enter=document.getElementById('guestEnterBtn');if(enter)enter.classList.add('hidden');
+  switchAuth('log');
+  authMsg('Войдите или зарегистрируйтесь, чтобы '+(returnView==='create'?'добавлять рецепты и публиковать контент':returnView==='msgr'?'переписываться':'открыть этот раздел')+'.');
+}
+function returnToGuest(){
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  S.guest=true;S.me=null;document.getElementById('app').classList.add('guest-mode');
+  var back=document.getElementById('guestBackBtn');if(back)back.classList.add('hidden');
+  var enter=document.getElementById('guestEnterBtn');if(enter)enter.classList.remove('hidden');
+  renderUserchip();navTo(S.guestReturnView||'home');
+}
 function showAuth(){
+  S.guest = false;
   document.getElementById('authScreen').classList.remove('hidden');
   document.getElementById('app').classList.add('hidden');
   switchAuth('reg');
@@ -1356,7 +1409,7 @@ async function doRegister(e){
         postCount: 0, achievements: []
       };
     });
-    S.me = uname;
+    S.me = uname; S.guest=false;
     await storeAuthSession(uname,p1);
     toast('Добро пожаловать, ' + name + '!');
     showApp();
@@ -1381,7 +1434,7 @@ async function doLogin(e){
     });
     if(!found){ authMsg('Аккаунт не найден — зарегистрируйтесь', 'err'); return false; }
     if(DB.users[found].ph !== pwHash(pass)){ authMsg('Неверный пароль', 'err'); return false; }
-    S.me = found;
+    S.me = found; S.guest=false;
     await storeAuthSession(found,pass);
     showApp();
     navTo('home');
@@ -1401,24 +1454,31 @@ function logout(){
   showAuth();
 }
 function showApp(){
+  var back=document.getElementById('guestBackBtn');if(back)back.classList.add('hidden');
+  var enter=document.getElementById('guestEnterBtn');if(enter)enter.classList.remove('hidden');
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('setupScreen').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
+  document.getElementById('app').classList.toggle('guest-mode',!!S.guest);
   renderUserchip();
   modSetupNav();
   modBanCheck();
   if(modIsOwner()) setTimeout(checkAutoReset, 1200);
 }
 function renderUserchip(){
-  var u = userByUsername(S.me);
+  var u = S.me ? userByUsername(S.me) : null;
   var el = document.getElementById('userchip');
-  el.innerHTML = avatarHTML(u, '') + '<span class="chname">@'+esc(S.me)+'</span>';
-  el.querySelector('.avatar').classList.add('sm');
+  if(!el)return;
+  el.innerHTML = avatarHTML(u, '') + '<span class="chname">'+(S.guest?'Гость':'@'+esc(S.me||''))+'</span>';
+  var av=el.querySelector('.avatar');if(av)av.classList.add('sm');
 }
 
 
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
+  if(S.guest && v === 'create'){ openGuestAuth('create'); return; }
+  if(S.guest && (v === 'msgr' || v === 'chat' || v === 'group')){ openGuestAuth('msgr'); return; }
+  if(S.guest && v === 'profile' && !param){ openGuestAuth('profile'); return; }
   if(v === 'mod' && !modIsOwner()){ navTo('home'); return; }
   if(v === 'chat'){
     if(!S.me || (param !== BOT && param !== NOTES_BOT && !DB.users[param])){ navTo('home'); return; }
@@ -2782,7 +2842,7 @@ modSetupNav = function(){ try{ __msn0(); }catch(e){} try{ sbUpdate(); }catch(e){
 
 var __pollBusy = false, __pollTick = 0;
 function pollServer(force){
-  if(!S.me || __pollBusy) return;
+  if(S.guest || !S.me || __pollBusy) return;
   if(!force){
     if(S._pollPause && Date.now() < S._pollPause) return;
     __pollTick++;

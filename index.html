@@ -3718,7 +3718,13 @@ function viewChat(){
         + '<button class="sendbtn" onclick="sendMsg()" title="Сохранить заметку">➤</button></div></div>';
     } else if(isBotChat){
       html += '<div class="botnote">🔔 Здесь публикуются уведомления и объявления от владельца. Нажмите кнопку в сообщении, чтобы выполнить действие.</div>';
-      if(modIsOwner()) html += '<div class="composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div><textarea id="notesText" placeholder="Текст уведомления..." style="width:100%;min-height:58px"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div>';
+      if(modIsOwner()) html += '<div class="composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div>'
+        + '<label style="display:block;font-size:12px;color:var(--muted);margin:6px 0 4px">Кому отправить</label><select id="notifyAudience" onchange="notifyAudienceChanged()" style="width:100%"><option value="all" '+(__notifyMode==='all'?'selected':'')+'>🌍 Всем пользователям</option><option value="selected" '+(__notifyMode==='selected'?'selected':'')+'>👥 Выбранным пользователям</option></select>'
+        + '<div id="notifySelectedInfo" class="like-hint" style="margin-top:5px">Получатели: все зарегистрированные пользователи</div><button class="btn outline small" style="margin-top:6px" onclick="notifyRecipientsModal()">🔎 Найти и выбрать пользователей</button>'
+        + '<textarea id="notesText" placeholder="Текст уведомления..." style="width:100%;min-height:58px;margin-top:8px"></textarea>'
+        + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><button class="btn outline small" onclick="byId(&quot;notifyImg&quot;).click()">📷 Фото</button><button class="btn outline small" onclick="byId(&quot;notifyFile&quot;).click()">📎 Файл / видео</button><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div>'
+        + '<input type="file" id="notifyImg" accept="image/*" style="display:none" onchange="notifyImagePicked(this)"><input type="file" id="notifyFile" style="display:none" onchange="notifyFilePicked(this)">'
+        + '<div id="notifyMediaDraft" class="like-hint" style="margin-top:6px"></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div>';
     } else {
       html += '<div class="composer"><div class="featnote" data-featnote="ph_chat,vd_chat,fl_chat"></div><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
         + '<span data-feat="ph_chat"><button class="iconbtn" onclick="byId(\'mImg\').click()" title="Фото">📷</button></span>'
@@ -3849,7 +3855,7 @@ function startMediaTimers(){
   var c = convo(DB); if(!c) return;
   var me_ = S.me;
   var ids = (c.msgs||[]).filter(function(m){
-    if(m.from === me_ || m.from === BOT || m.from === NOTES_BOT || m.mr || !(m.file || m.img)) return false;
+    if(m.from === me_ || m.from === NOTES_BOT || m.mr || !(m.file || m.img)) return false;
     return !(S.group && m.rb && m.rb[me_]);
   }).map(function(m){ return m.id; });
   if(!ids.length) return;
@@ -4810,23 +4816,71 @@ function notesAddButton(){
   __notesDraftAction={label:label,type:type,value:value};closeModal();
   var e=document.getElementById('notesButtonDraft');if(e)e.textContent='Кнопка добавлена: '+label;
 }
+var __notifyRecipients = [];
+var __notifyMode = 'all';
+var __notifyImg = null, __notifyFile = null;
+function notifyAudienceChanged(){
+  var mode=(document.getElementById('notifyAudience')||{}).value||'all',e=document.getElementById('notifySelectedInfo');__notifyMode=mode;
+  if(e)e.textContent=mode==='all'?'Получатели: все зарегистрированные пользователи':'Выбрано пользователей: '+__notifyRecipients.length;
+}
+function notifyRecipientsModal(){
+  if(!modIsOwner())return;
+  var names=Object.keys(DB.users||{}).sort();
+  var html='<h3>👥 Получатели уведомления</h3><input id="notifySearch" placeholder="Поиск по имени или @юзернейму..." oninput="notifyFilterRecipients()" style="width:100%;margin:8px 0">'
+    +'<div style="display:flex;gap:8px;margin:5px 0 9px"><button class="btn outline small" onclick="notifySelectVisible(true)">Выбрать видимых</button><button class="btn outline small" onclick="notifySelectVisible(false)">Снять видимые</button></div>'
+    +'<div id="notifyRecipientList" style="max-height:48vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px">';
+  names.forEach(function(n){var u=DB.users[n]||{};html+='<label class="notify-recipient" data-search="'+esc((n+' '+(u.name||'')).toLowerCase())+'" style="display:flex;gap:9px;align-items:center;padding:7px 3px;border-bottom:1px solid var(--line)"><input type="checkbox" value="'+esc(n)+'" '+(__notifyRecipients.indexOf(n)>=0?'checked':'')+'><span><b>'+esc(u.name||n)+'</b><small style="display:block;color:var(--muted)">@'+esc(n)+'</small></span></label>';});
+  html+='</div><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="notifySaveRecipients()">Готово</button></div>';
+  byId('modalCard').innerHTML=html;byId('modal').classList.remove('hidden');
+}
+function notifyFilterRecipients(){
+  var q=((byId('notifySearch')||{}).value||'').toLowerCase().trim();
+  document.querySelectorAll('.notify-recipient').forEach(function(e){e.style.display=(!q||e.getAttribute('data-search').indexOf(q)>=0)?'flex':'none';});
+}
+function notifySelectVisible(on){
+  document.querySelectorAll('.notify-recipient').forEach(function(e){if(e.style.display==='none')return;var c=e.querySelector('input');if(c)c.checked=on;});
+}
+function notifySaveRecipients(){
+  __notifyRecipients=Array.prototype.map.call(document.querySelectorAll('.notify-recipient input:checked'),function(e){return e.value;});
+  var mode=byId('notifyAudience');__notifyMode='selected';if(mode)mode.value='selected';closeModal();notifyAudienceChanged();
+}
+function notifyImagePicked(inp){
+  var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(!f.type||f.type.indexOf('image/')!==0){toast('Выберите файл изображения');return;}
+  fileToDataURL(f,1200,0.78).then(function(data){if(!data){toast('Не удалось обработать фото');return;}__notifyImg=data;__notifyFile=null;notifyMediaDraft();});
+}
+function notifyFilePicked(inp){
+  var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(f.size>MFILE_MAX){toast('Максимальный размер файла или видео — 1,5 МБ');return;}
+  var fr=new FileReader();fr.onload=function(){__notifyFile={name:(f.name||'файл').slice(0,80),size:f.size,type:f.type||'application/octet-stream',data:fixVidData(fr.result,f)};__notifyImg=null;notifyMediaDraft();};
+  fr.onerror=function(){toast('Не удалось прочитать файл');};fr.readAsDataURL(f);
+}
+function notifyMediaDraft(){
+  var e=byId('notifyMediaDraft');if(!e)return;
+  e.innerHTML=__notifyImg?'📷 Фото прикреплено — исчезнет через 48 часов после прочтения':(__notifyFile?'📎 '+esc(__notifyFile.name)+' — файл исчезнет через 30 минут после прочтения':'');
+}
 async function notesSend(){
   if(!modIsOwner())return;
   var textValue=((document.getElementById('notesText')||{}).value||'').trim(),btn=__notesDraftAction;
-  if(!textValue&&!btn){toast('Напишите уведомление или добавьте кнопку');return;}
-  var now=new Date().toISOString();
+  if(!textValue&&!btn&&!__notifyImg&&!__notifyFile){toast('Добавьте текст, фото, видео, файл или кнопку');return;}
+  var mode=(document.getElementById('notifyAudience')||{}).value||'all';
+  var recipients=mode==='all'?Object.keys(DB.users||{}):__notifyRecipients.slice();
+  recipients=recipients.filter(function(n){return !!(DB.users||{})[n];});
+  if(!recipients.length){toast(mode==='all'?'Нет зарегистрированных пользователей':'Выберите хотя бы одного получателя');return;}
+  var now=new Date().toISOString(),img=__notifyImg,file=__notifyFile;
   try{
     await saveDB(function(d){
-      var noteMsg={id:'n'+Date.now()+Math.floor(Math.random()*9999),from:BOT,text:textValue,buttons:btn?[{label:btn.label,type:btn.type,value:btn.value}]:[],created:now};
+      var noteMsg={id:'n'+Date.now()+Math.floor(Math.random()*9999),from:BOT,text:textValue,img:img||null,file:file||null,buttons:btn?[{label:btn.label,type:btn.type,value:btn.value}]:[],created:now};
       d.notes=d.notes||[];d.notes.push(noteMsg);
-      Object.keys(d.users||{}).forEach(function(recipient){
+      recipients.forEach(function(recipient){
         var c=getChat(d,chatKey(BOT,recipient));
         if(c.users.indexOf(BOT)<0)c.users.push(BOT);
         if(c.users.indexOf(recipient)<0)c.users.push(recipient);
-        c.msgs.push(JSON.parse(JSON.stringify(noteMsg)));
+        c.msgs=c.msgs||[];c.msgs.push(JSON.parse(JSON.stringify(noteMsg)));
       });
     });
-    __notesDraftAction=null;viewChat();msgrRenderList();toast('Уведомление опубликовано от имени бота');
+    __notesDraftAction=null;__notifyImg=null;__notifyFile=null;__notifyRecipients=[];__notifyMode='all';
+    viewChat();msgrRenderList();toast('Уведомление отправлено: '+(mode==='all'?'всем пользователям':recipients.length+' получателям'));
   }catch(e){toast('Ошибка публикации: '+e.message);}
 }
 function modIdentityHTML(uname){

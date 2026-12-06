@@ -452,6 +452,10 @@ html,body{overflow-x:hidden;max-width:100%}
 .mttl{font-size:11.5px;opacity:.8;margin-top:4px}
 .mttl b{font-variant-numeric:tabular-nums}
 .mgone{font-size:12.5px;opacity:.75;font-style:italic;padding:6px 10px;margin-top:4px;border-radius:10px;background:rgba(0,0,0,.06)}
+
+/* перетаскивание файлов в чат */
+.chatCol{position:relative}
+.chatCol.dropping::after{content:"📎 Отпустите, чтобы прикрепить файл";position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-weight:800;font-size:17px;color:#2e7d32;background:rgba(255,253,248,.88);border:3px dashed #43a047;border-radius:16px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -3638,6 +3642,10 @@ var MFILE_MAX = 1.5 * 1024 * 1024; /* всё хранится в одном фа
 function mFilePicked(inp){
   var f = inp.files && inp.files[0];
   inp.value = '';
+  if(f) mAttachFile(f);
+}
+/* единая точка прикрепления: кнопка 📎, вставка Ctrl+V и перетаскивание */
+function mAttachFile(f){
   if(!f) return;
   if(f.type && f.type.indexOf('image/') === 0){
     fileToDataURL(f, 1000, 0.72).then(function(d){
@@ -3649,12 +3657,76 @@ function mFilePicked(inp){
   if(f.size > MFILE_MAX){ toast('Файл слишком большой: максимум 1,5 МБ ('+(f.size/1048576).toFixed(1)+' МБ выбрано)'); return; }
   var fr = new FileReader();
   fr.onload = function(){
-    S._mfile = {name:f.name.slice(0,80), size:f.size, type:f.type||'application/octet-stream', data:fr.result};
+    S._mfile = {name:(f.name||'файл').slice(0,80), size:f.size, type:f.type||'application/octet-stream', data:fr.result};
     renderMHint();
   };
   fr.onerror = function(){ toast('Не удалось прочитать файл'); };
   fr.readAsDataURL(f);
 }
+/* из списка файлов берём первое фото и первый обычный файл (в сообщении по одному) */
+function mAttachFiles(list){
+  var arr = Array.prototype.slice.call(list || []);
+  if(!arr.length) return;
+  var img = arr.find(function(f){ return f.type && f.type.indexOf('image/') === 0; });
+  var oth = arr.find(function(f){ return !(f.type && f.type.indexOf('image/') === 0); });
+  if(img) mAttachFile(img);
+  if(oth) mAttachFile(oth);
+  if(arr.length > (img?1:0) + (oth?1:0)) toast('В одно сообщение — одно фото и один файл');
+  var t = byId('mText'); if(t && window.innerWidth >= 1100) t.focus();
+}
+function mChatOpen(){
+  return !!(S.me && S.view === 'msgr' && (S.chat || S.group) && byId('mText'));
+}
+/* Ctrl+V: вставка скриншотов и скопированных файлов в чат */
+document.addEventListener('paste', function(e){
+  if(!mChatOpen()) return;
+  var cd = e.clipboardData; if(!cd) return;
+  var files = [];
+  if(cd.files && cd.files.length){ files = Array.prototype.slice.call(cd.files); }
+  else if(cd.items){
+    Array.prototype.forEach.call(cd.items, function(it){
+      if(it.kind === 'file'){ var f = it.getAsFile(); if(f) files.push(f); }
+    });
+  }
+  if(!files.length) return;
+  /* если вместе с файлом пришёл текст (копирование из Word и т.п.) — вставляем текст как обычно */
+  var txt = ''; try{ txt = cd.getData('text/plain') || ''; }catch(_){}
+  if(txt.trim() && files.every(function(f){ return f.type && f.type.indexOf('image/') === 0; })) return;
+  e.preventDefault();
+  mAttachFiles(files);
+});
+/* перетаскивание файлов в окно чата */
+(function(){
+  var depth = 0;
+  function hasFiles(e){
+    var dt = e.dataTransfer; if(!dt || !dt.types) return false;
+    return Array.prototype.indexOf.call(dt.types, 'Files') >= 0;
+  }
+  function zone(){ return document.querySelector('.chatCol.open') || document.querySelector('.chatCol'); }
+  function clear(){ depth = 0; var z = zone(); if(z) z.classList.remove('dropping'); }
+  document.addEventListener('dragenter', function(e){
+    if(!hasFiles(e) || !mChatOpen()) return;
+    e.preventDefault(); depth++;
+    var z = zone(); if(z) z.classList.add('dropping');
+  });
+  document.addEventListener('dragover', function(e){
+    if(!hasFiles(e) || !mChatOpen()) return;
+    e.preventDefault();
+    if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  document.addEventListener('dragleave', function(e){
+    if(!hasFiles(e)) return;
+    depth = Math.max(0, depth - 1);
+    if(!depth) clear();
+  });
+  document.addEventListener('drop', function(e){
+    if(!hasFiles(e)) return;
+    if(!mChatOpen()){ clear(); return; }
+    e.preventDefault(); clear();
+    mAttachFiles(e.dataTransfer.files);
+  });
+  window.addEventListener('blur', clear);
+})();
 function fileSizeStr(n){ return n > 1048576 ? (n/1048576).toFixed(1)+' МБ' : Math.max(1,Math.round(n/1024))+' КБ'; }
 function sendMsg(){
   if(!S.me) return;

@@ -582,6 +582,55 @@ span[data-feat]{display:contents}
  #app .card .thumb{height:170px}
  #app .bottomnav button{font-size:9px}
 }
+
+/* Финальная компоновка: единая широкая шапка без старой боковой панели */
+#app{display:flex!important;flex-direction:column;min-height:100vh;width:100%;max-width:none}
+#app>header{width:100%;flex:none;position:sticky;top:0;z-index:80}
+#app>header .hwrap{width:100%;max-width:none;box-sizing:border-box;padding:10px clamp(14px,2.2vw,36px);display:grid;grid-template-columns:minmax(190px,1fr) auto auto auto;grid-template-rows:auto auto;gap:10px clamp(10px,1.5vw,22px);align-items:center}
+#app .brand{grid-column:1;grid-row:1}
+#app .coinchip{grid-column:2;grid-row:1}
+#app .userchip{grid-column:3;grid-row:1}
+#app #nyBtn{grid-column:4;grid-row:1}
+#app .topnav{grid-column:1/-1;grid-row:2;display:flex!important;width:100%;min-width:0;margin:0;padding:2px 0 1px;gap:clamp(6px,1vw,14px);overflow:visible;justify-content:stretch}
+#app .topnav button{flex:1 1 0;min-width:0;white-space:nowrap;justify-content:center;text-align:center;padding:10px clamp(8px,1.4vw,20px);font-size:clamp(12px,1vw,15px)}
+#app>aside#sidenav{display:none!important}
+#app main#view{display:block;flex:1 1 auto;grid-column:auto;grid-row:auto;width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:clamp(16px,2vw,30px) clamp(14px,2.6vw,44px) 56px}
+#app .bottomnav{display:none}
+#app .pagehead{width:100%;box-sizing:border-box}
+#app .msgr2{width:100%;max-width:none}
+@media(min-width:1400px){
+ #app>header .hwrap{padding-left:clamp(30px,3vw,64px);padding-right:clamp(30px,3vw,64px)}
+ #app main#view{padding-left:clamp(36px,3.5vw,72px);padding-right:clamp(36px,3.5vw,72px)}
+ #app .topnav{gap:16px}
+ #app .topnav button{padding-top:12px;padding-bottom:12px;font-size:15px}
+}
+@media(max-width:700px){
+ #app{display:block!important;min-height:100vh}
+ #app>header{position:sticky;top:0}
+ #app>header .hwrap{display:flex;flex-wrap:wrap;gap:8px 10px;padding:8px 12px 10px}
+ #app .brand{flex:1 1 150px;min-width:0}
+ #app .brand span{display:inline}
+ #app .brand .verbadge,#app .brand .brandhat{display:none}
+ #app .topnav{display:none!important}
+ #app>aside#sidenav{display:none!important}
+ #app main#view{display:block;width:100%;margin:0;padding:14px 12px calc(88px + env(safe-area-inset-bottom))}
+ #app .bottomnav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;justify-content:stretch;gap:0;width:100%;box-sizing:border-box;overflow:visible;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+ #app .bottomnav button{display:flex;flex:initial;width:100%;min-width:0;min-height:58px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;white-space:normal;overflow:visible;font-size:clamp(9px,2.7vw,11px);line-height:1.1;font-weight:650}
+ #app .bottomnav button svg{display:block;flex:none;width:22px;height:22px}
+ #app .bottomnav button[data-nav="msgr"]{font-size:clamp(9px,2.7vw,11px)}
+ #app .bottomnav button .navbadge{position:absolute;top:2px;right:10%}
+ #app .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #app .card .thumb{height:125px}
+ #app .card-body{padding:10px}
+ #app .card-body h3{font-size:14px}
+ #app .card-foot{padding:8px 10px;flex-wrap:wrap}
+ #app .msgr2{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+ #app .bottomnav button{font-size:9px;min-height:54px}
+ #app .bottomnav button svg{width:20px;height:20px}
+}
+
 </style>
 </head>
 <body>
@@ -642,6 +691,8 @@ span[data-feat]{display:contents}
 <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')">+ Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
+<button data-nav="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeTop"></span></button>
+<button data-nav="mod" id="topModBtn" onclick="navTo('mod')">🛡 Модерация</button>
 </nav>
 <div class="coinchip hidden" id="coinchip" onclick="navTo('coins')" title="Коины"></div>
 <div class="userchip" id="userchip" onclick="navTo('profile', me())"></div>
@@ -649,7 +700,6 @@ span[data-feat]{display:contents}
 </div>
 <div class="garland nydeco" id="garland"></div>
 </header>
-<aside class="sidebarsb" id="sidenav"><div class="nav-section-label">РАЗДЕЛЫ</div><button data-nav="home" data-sb="home" onclick="navTo('home')">🏠 Главная</button><button data-nav="feed" data-sb="feed" onclick="navTo('feed')">📰 Лента постов</button><button data-nav="msgr" data-sb="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeSb"></span></button><button data-nav="coins" data-sb="coins" onclick="navTo('coins')">🪙 Коины</button><button data-feathide="rec_pub" data-nav="create" data-sb="create" onclick="navTo('create')">➕ Добавить рецепт</button><button data-nav="profile" data-sb="profile" onclick="navTo('profile')">👤 Профиль</button><button data-nav="mod" data-sb="mod" id="sbModBtn" onclick="navTo('mod')">🛡 Модерация</button></aside>
 <main id="view"></main>
 <nav class="bottomnav" id="bnav">
 <button data-nav="home" onclick="navTo('home')"><svg viewbox="0 0 24 24"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h5v-6h4v6h5V10"></path></svg>Главная</button>
@@ -2628,10 +2678,12 @@ function liveRefresh(){
 }
 function sbUpdate(){
   var sb = document.getElementById('sidenav');
+  var mb = document.getElementById('sbModBtn');
+  var topMod = document.getElementById('topModBtn');
+  if(mb) mb.style.display = modIsOwner() ? '' : 'none';
+  if(topMod) topMod.style.display = modIsOwner() ? '' : 'none';
   if(!sb) return;
   sb.style.display = S.me ? 'flex' : 'none';
-  var mb = document.getElementById('sbModBtn');
-  if(mb) mb.style.display = modIsOwner() ? '' : 'none';
   sb.querySelectorAll('button[data-sb]').forEach(function(b){
     var k = b.getAttribute('data-sb');
     b.classList.toggle('active', k === S.view || (S.view==='chat' && k==='msgr') || (S.view==='post' && k==='home'));

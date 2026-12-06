@@ -435,6 +435,12 @@ html,body{overflow-x:hidden;max-width:100%}
 .mfile span{display:flex;flex-direction:column;min-width:0}
 .mfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
 .mfile small{opacity:.7;font-size:11.5px}
+.mvid{width:100%;max-width:300px;max-height:340px;border-radius:12px;background:#000;display:block;margin-top:4px}
+.fpvid{width:100%;max-height:480px;border-radius:12px;background:#000;display:block;margin-bottom:10px}
+.fpfile{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.06);border-radius:12px;padding:9px 12px;margin-bottom:10px;text-decoration:none;color:inherit;font-size:14px;border:1px solid var(--line)}
+.fpfile span{display:flex;flex-direction:column;min-width:0}
+.fpfile b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fpfile small{opacity:.7;font-size:11.5px}
 @media(max-width:1099px){
   body.chatopen{overflow:hidden}
   .chatCol.open{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;z-index:130;border-radius:0;border:none;box-shadow:none}
@@ -2737,11 +2743,13 @@ function viewFeed(){
   } else {
     html += '<div class="fcomposer"><div style="display:flex;gap:10px;align-items:flex-start">'+avatarHTML(DB.users[S.me],'')
          + '<textarea id="fText" maxlength="2000" placeholder="Что нового?"></textarea></div>'
-         + '<div class="crow" style="margin-top:8px"><button class="btn outline small" onclick="document.getElementById(\'fPhoto\').click()">📷 Фото</button>'
+         + '<div class="crow" style="margin-top:8px;flex-wrap:wrap;gap:6px"><button class="btn outline small" onclick="document.getElementById(\'fPhoto\').click()">📷 Фото</button>'
          + '<span id="fPhotoName" class="like-hint"></span>'
+         + '<button class="btn outline small" onclick="document.getElementById(\'fVideo\').click()">🎬 Видео</button><span id="fVideoName" class="like-hint"></span>'
+         + '<button class="btn outline small" onclick="document.getElementById(\'fFile\').click()">📎 Файл</button><span id="fFileName" class="like-hint"></span>'
          + (modIsOwner() ? '<select id="fPaidMode" style="max-width:130px"><option value="free">Бесплатно</option><option value="paid">Платно</option></select><input id="fPrice" type="number" min="1" step="1" value="100" style="max-width:100px" title="Цена в коинах">' : '')
          + '<button class="btn primary small" style="margin-left:auto" onclick="feedPublish()">Опубликовать</button></div>'
-         + '<input type="file" id="fPhoto" accept="image/*" style="display:none" onchange="fPhotoPicked(this)"></div>';
+         + '<input type="file" id="fPhoto" accept="image/*" style="display:none" onchange="fPhotoPicked(this)"><input type="file" id="fVideo" accept="video/*" style="display:none" onchange="fVideoPicked(this)"><input type="file" id="fFile" style="display:none" onchange="fFilePicked(this)"></div>';
   }
   S._flsig = feedSig();
   html += '<div id="feedList">' + feedListHTML() + '</div>';
@@ -2770,6 +2778,8 @@ function feedPostHTML(p){
   }
   h += (p.text ? '<div class="ftext">'+esc(p.text)+'</div>' : '')
     + (p.photo ? '<img class="fimg" src="'+p.photo+'" alt="">' : '')
+    + (p.video ? '<video class="fpvid" src="'+(p.video.data||p.video)+'" controls playsinline preload="metadata"></video>' : '')
+    + (p.file ? '<a class="fpfile" href="'+p.file.data+'" download="'+esc(p.file.name)+'">📎 <span><b>'+esc(p.file.name)+'</b><small>'+fileSizeStr(p.file.size||0)+' · скачать</small></span></a>' : '')
     + '<div class="fact"><button class="like-btn'+(liked?' on':'')+'" onclick="feedLike(\''+p.id+'\')">❤ <span>'+likes.length+'</span></button>'
     + '<button class="like-btn" onclick="feedToggle(\''+p.id+'\')">💬 <span>'+cm.length+'</span></button></div>';
   if(modIsOwner() && p.author !== S.me){
@@ -2822,6 +2832,63 @@ function feedRefreshPost(pid){
   var el = document.getElementById('fp_'+pid), p = DB.feed.find(function(x){ return x.id === pid; });
   if(el && p) el.outerHTML = feedPostHTML(p); else render();
 }
+function isVideoF(f){
+  if(!f) return false;
+  return ((f.type||'').indexOf('video/') === 0) || /\.(mp4|webm|mov|m4v|ogv|mkv|3gp)$/i.test(f.name||'');
+}
+function vidMime(name){
+  var e = ((name||'').split('.').pop()||'').toLowerCase();
+  return ({mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime',ogv:'video/ogg',mkv:'video/x-matroska','3gp':'video/3gpp'})[e] || 'video/mp4';
+}
+/* если браузер не назвал тип видео — подставляем его, чтобы ролик проигрывался */
+function fixVidData(d, f){
+  if(typeof d === 'string' && isVideoF(f) && d.indexOf('data:video/') !== 0){
+    var i = d.indexOf(',');
+    if(i > 0) return 'data:' + ((f.type||'').indexOf('video/') === 0 ? f.type : vidMime(f.name)) + ';base64' + d.slice(i);
+  }
+  return d;
+}
+var FEED_VIDEO_MAX = 2 * 1024 * 1024; /* 2 МБ: всё хранится в одном файле базы */
+var FEED_FILE_MAX  = 1.5 * 1024 * 1024;
+function fVideoPicked(inp){
+  S._fvideo = null; S._fvideoBusy = false;
+  var f = inp.files && inp.files[0];
+  var nm = document.getElementById('fVideoName');
+  inp.value = '';
+  if(nm) nm.textContent = '';
+  if(!f) return;
+  if(!isVideoF(f)){ toast('Выберите видеофайл'); return; }
+  if(f.size > FEED_VIDEO_MAX){ toast('Видео слишком большое: максимум 2 МБ ('+(f.size/1048576).toFixed(1)+' МБ выбрано)'); return; }
+  S._fvideoBusy = true;
+  if(nm) nm.textContent = '⏳ загрузка...';
+  var fr = new FileReader();
+  fr.onload = function(){
+    S._fvideo = {name:(f.name||'video').slice(0,80), size:f.size, type:(f.type||vidMime(f.name)), data:fixVidData(fr.result, f)};
+    S._fvideoBusy = false;
+    if(nm) nm.textContent = '✓ ' + S._fvideo.name.slice(0,22);
+  };
+  fr.onerror = function(){ S._fvideoBusy = false; if(nm) nm.textContent = ''; toast('Не удалось прочитать видео'); };
+  fr.readAsDataURL(f);
+}
+function fFilePicked(inp){
+  S._ffile = null; S._ffileBusy = false;
+  var f = inp.files && inp.files[0];
+  var nm = document.getElementById('fFileName');
+  inp.value = '';
+  if(nm) nm.textContent = '';
+  if(!f) return;
+  if(f.size > FEED_FILE_MAX){ toast('Файл слишком большой: максимум 1,5 МБ ('+(f.size/1048576).toFixed(1)+' МБ выбрано)'); return; }
+  S._ffileBusy = true;
+  if(nm) nm.textContent = '⏳ загрузка...';
+  var fr = new FileReader();
+  fr.onload = function(){
+    S._ffile = {name:(f.name||'файл').slice(0,80), size:f.size, type:(f.type||'application/octet-stream'), data:fr.result};
+    S._ffileBusy = false;
+    if(nm) nm.textContent = '✓ ' + S._ffile.name.slice(0,22);
+  };
+  fr.onerror = function(){ S._ffileBusy = false; if(nm) nm.textContent = ''; toast('Не удалось прочитать файл'); };
+  fr.readAsDataURL(f);
+}
 function fPhotoPicked(inp){
   S._fphoto = null;
   var f = inp.files && inp.files[0];
@@ -2836,17 +2903,18 @@ async function feedPublish(){
   if(S.busy) return;
   if(fbanned() || fmuted()){ toast('Публикация недоступна'); return; }
   var t = ((document.getElementById('fText')||{}).value || '').trim();
-  if(!t && !S._fphoto){ toast('Напишите текст или добавьте фото'); return; }
-  var photo = S._fphoto || null, me_ = S.me;
+  if(S._fvideoBusy || S._ffileBusy){ toast('Файл ещё загружается, подождите секунду'); return; }
+  if(!t && !S._fphoto && !S._fvideo && !S._ffile){ toast('Напишите текст или добавьте фото, видео или файл'); return; }
+  var photo = S._fphoto || null, video = S._fvideo || null, pfile = S._ffile || null, me_ = S.me;
   var isPaid = modIsOwner() && (document.getElementById('fPaidMode')||{}).value === 'paid';
   var price = isPaid ? Math.floor(Number((document.getElementById('fPrice')||{}).value)) : 0;
   if(isPaid && (!Number.isSafeInteger(price) || price < 1)){toast('Укажите цену не менее 1 коина');return;}
   setBusy(true);
   try{
     await saveDB(function(d){
-      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[] });
+      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, video:video, file:pfile, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[] });
     });
-    S._fphoto = null;
+    S._fphoto = null; S._fvideo = null; S._ffile = null;
     toast('Пост опубликован 🎉');
     render();
   }catch(e){ toast('Ошибка: '+e.message); }
@@ -3402,9 +3470,10 @@ function viewChat(){
       html += '<div class="composer"><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
         + '<button class="iconbtn" onclick="byId(\'mImg\').click()" title="Фото">📷</button>'
         + '<button class="iconbtn" onclick="byId(\'mFile\').click()" title="Прикрепить файл">📎</button>'
+        + '<button class="iconbtn" onclick="byId(\'mVid\').click()" title="Видео">🎬</button>'
         + '<textarea id="mText" rows="1" maxlength="1000" placeholder="Сообщение..." oninput="mAutoGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendMsg();}"></textarea>'
         + '<button class="sendbtn" onclick="sendMsg()" title="Отправить">➤</button></div>'
-        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)"><input type="file" id="mFile" style="display:none" onchange="mFilePicked(this)"></div>';
+        + '<input type="file" id="mImg" accept="image/*" style="display:none" onchange="mImgPicked(this)"><input type="file" id="mFile" style="display:none" onchange="mFilePicked(this)"><input type="file" id="mVid" accept="video/*" style="display:none" onchange="mFilePicked(this)"></div>';
     }
   }
   var col = byId('chatCol');
@@ -3468,7 +3537,8 @@ function mediaHTML(m, c){
     h += '<div class="mgone">🔥 Фото удалено — '+(m.burnWhy === 'unread' ? 'за 12 ч его прочитали не все' : 'прошло 48 ч после прочтения')+'</div>';
   }
   if(m.file){
-    h += '<a class="mfile" href="'+m.file.data+'" download="'+esc(m.file.name)+'">📎 <span><b>'+esc(m.file.name)+'</b><small>'+fileSizeStr(m.file.size||0)+' · скачать</small></span></a>';
+    if(isVideoF(m.file)) h += '<video class="mvid" src="'+m.file.data+'" controls playsinline preload="metadata"></video>';
+    h += '<a class="mfile" href="'+m.file.data+'" download="'+esc(m.file.name)+'">'+(isVideoF(m.file)?'🎬':'📎')+' <span><b>'+esc(m.file.name)+'</b><small>'+fileSizeStr(m.file.size||0)+' · скачать</small></span></a>';
     h += m.mr ? '<div class="mttl">🔥 Файл сгорит через <b class="mexp" data-exp="'+(m.mr+FILE_TTL)+'">'+fmtLeft(m.mr+FILE_TTL-now)+'</b></div>'
               : '<div class="mttl">🔥 Файл сгорит через 30 мин после '+who+why+'</div>';
   } else if(m.fileGone){
@@ -3509,7 +3579,7 @@ function renderMHint(){
     if(m) h += '↩ Ответ на «'+esc((m.text||'📷 фото').slice(0,50))+'» <button class="mreplybtn" onclick="mCancelReply()">✕</button> ';
   }
   if(S._mimg) h += '📷 Фото — хранится 48 ч после прочтения'+(S.group?' всеми':'')+' <button class="mreplybtn" onclick="S._mimg=null;renderMHint()">✕</button> ';
-  if(S._mfile) h += '📎 '+esc(S._mfile.name)+' — сгорит через 30 мин после прочтения'+(S.group?' всеми (не прочитают за 12 ч — удалится)':'')+' <button class="mreplybtn" onclick="S._mfile=null;renderMHint()">✕</button>';
+  if(S._mfile) h += (isVideoF(S._mfile)?'🎬 ':'📎 ')+esc(S._mfile.name)+' — сгорит через 30 мин после прочтения'+(S.group?' всеми (не прочитают за 12 ч — удалится)':'')+' <button class="mreplybtn" onclick="S._mfile=null;renderMHint()">✕</button>';
   el.innerHTML = h;
 }
 function mReply(mid){
@@ -3657,7 +3727,7 @@ function mAttachFile(f){
   if(f.size > MFILE_MAX){ toast('Файл слишком большой: максимум 1,5 МБ ('+(f.size/1048576).toFixed(1)+' МБ выбрано)'); return; }
   var fr = new FileReader();
   fr.onload = function(){
-    S._mfile = {name:(f.name||'файл').slice(0,80), size:f.size, type:f.type||'application/octet-stream', data:fr.result};
+    S._mfile = {name:(f.name||'файл').slice(0,80), size:f.size, type:(f.type || (isVideoF(f) ? vidMime(f.name) : 'application/octet-stream')), data:fixVidData(fr.result, f)};
     renderMHint();
   };
   fr.onerror = function(){ toast('Не удалось прочитать файл'); };
@@ -3727,6 +3797,10 @@ document.addEventListener('paste', function(e){
   });
   window.addEventListener('blur', clear);
 })();
+document.addEventListener('play', function(e){
+  var v = e.target; if(!v || v.tagName !== 'VIDEO') return;
+  Array.prototype.forEach.call(document.querySelectorAll('video'), function(o){ if(o !== v && !o.paused) o.pause(); });
+}, true);
 function fileSizeStr(n){ return n > 1048576 ? (n/1048576).toFixed(1)+' МБ' : Math.max(1,Math.round(n/1024))+' КБ'; }
 function sendMsg(){
   if(!S.me) return;

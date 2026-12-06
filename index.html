@@ -174,7 +174,12 @@ main{max-width:1020px;margin:0 auto;padding:18px 16px 90px}
 
 /* ─── модалка, тост ─── */
 .modal{position:fixed;inset:0;z-index:150;background:rgba(34,51,59,.5);display:flex;align-items:center;justify-content:center;padding:18px}
-.modal-card{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;animation:pop .3s ease}
+.modal-card{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;max-height:90vh;overflow-y:auto;animation:pop .3s ease}
+.limsec{margin-top:16px;padding-top:12px;border-top:2px solid #eee}
+.limsec h4{margin:0 0 6px;color:#2e7d32;font-size:15px}
+.limrow{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #eee;border-radius:10px;padding:7px 10px;margin-top:6px}
+.limchk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:7px 0;cursor:pointer}
+.limchk input{margin-top:3px}
 .modal-card h3{margin-bottom:14px;color:var(--green)}
 .modal-actions{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:220;background:#2c3e35;color:#fff;padding:11px 20px;border-radius:30px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90vw;text-align:center;animation:pop .25s ease}
@@ -671,6 +676,7 @@ function dbMigrate(d){
   d.chats = d.chats || {};
   d.msgpun = d.msgpun || {};
   d.restrict = d.restrict || {};
+  d.lim = d.lim || {};
   d.calls = d.calls || {};
   d.feed = d.feed || [];
   d.ads = d.ads || [];
@@ -765,7 +771,7 @@ function sysNotify(to, text){
 }
 
 function emptyDB(){
-  return {users:{}, posts:[], reviews:{}, chats:{}, msgpun:{}, restrict:{}, calls:{}, meta:{created:new Date().toISOString()}};
+  return {users:{}, posts:[], reviews:{}, chats:{}, msgpun:{}, restrict:{}, lim:{}, calls:{}, meta:{created:new Date().toISOString()}};
 }
 var BASE = null;            /* последняя известная копия базы на сервере: {text, sha, stamp} */
 var PEND = [];              /* изменения, показанные сразу, но ещё не сохранённые на сервере */
@@ -3427,7 +3433,7 @@ function unreadTotal(){
   var gs = (DB && DB.groups) || {};
   for(var gk in gs){
     var g = gs[gk];
-    if(g && g.members && g.members.indexOf(S.me) >= 0 && isUnread(g)) n++;
+    if(g && g.members && g.members.indexOf(S.me) >= 0 && !limGroupNoRead(S.me, gk) && isUnread(g)) n++;
   }
   return n;
 }
@@ -3457,7 +3463,7 @@ function msgRefreshBadge(){
 }
 function msgBanOverlay(){
   var b = msgPunActive(S.me, 'mban');
-  if(!b) return '';
+  if(!b || msgBlockExempt()) return '';
   return '<div class="post-full" style="text-align:center;border:2px solid #e53935;margin:10px 12px">'
     + '<div style="font-size:40px">🔇</div>'
     + '<h2>Доступ к сообщениям закрыт</h2>'
@@ -3472,10 +3478,48 @@ function msgPunErr(){
   if(p) return 'Вы в муте сообщений. Причина: ' + (p.reason||'—') + '. ' + (p.until ? 'Осталось ' + modHuman(p.until-Date.now()) : 'Навсегда');
   return null;
 }
+function limOf(un){ var l = (DB && DB.lim && DB.lim[un]) || {}; return l; }
+function limWlUsers(un){ var l = limOf(un); return (l.wlOn && l.wl && l.wl.length) ? l.wl : null; }
+function limWlGroups(un){ var l = limOf(un); return (l.gwlOn && l.gwl && l.gwl.length) ? l.gwl : null; }
+function limCanWrite(un, to){
+  var wl = limWlUsers(un); return !!(wl && limOf(un).wlKeep && wl.indexOf(to) >= 0);
+}
+function limGroupKept(un, gid){
+  var wl = limWlGroups(un); return !!(wl && limOf(un).gwlKeep && wl.indexOf(gid) >= 0);
+}
+function limGroupNoRead(un, gid){ return (limOf(un).gNoRead||[]).indexOf(gid) >= 0; }
+/* ЛС/группа исключены из блокировки (мут/бан) благодаря белому списку с галочкой «оставлять при блокировке» */
+function msgBlockExempt(){
+  if(S.group) return limGroupKept(S.me, S.group);
+  return !!S.chat && limCanWrite(S.me, S.chat);
+}
 function msgCanSendTo(to){
-  var e = msgPunErr(); if(e) return e;
+  var e = msgPunErr();
+  if(e && !limCanWrite(S.me, to)) return e;
   if((DB.restrict[S.me]||[]).indexOf(to) >= 0) return 'Модератор запретил вам писать @' + to;
   if((DB.restrict[to]||[]).indexOf(S.me) >= 0) return 'Отправка @' + to + ' ограничена модератором';
+  var wl = limWlUsers(S.me);
+  if(wl && wl.indexOf(to) < 0) return 'Белый список: вам разрешено писать только выбранным людям';
+  return null;
+}
+function msgCanSendGroup(gid){
+  var e = msgPunErr();
+  if(e && !limGroupKept(S.me, gid)) return e;
+  var l = limOf(S.me);
+  if((l.gNoRead||[]).indexOf(gid) >= 0) return 'Модератор запретил вам читать эту группу';
+  if((l.gNoWrite||[]).indexOf(gid) >= 0) return 'Модератор запретил вам писать в этой группе';
+  var wl = limWlGroups(S.me);
+  if(wl && wl.indexOf(gid) < 0) return 'Белый список групп: писать можно только в выбранных группах';
+  return null;
+}
+function msgCanCreateGroup(){
+  var e = msgPunErr(); if(e) return e;
+  if(limOf(S.me).gNoCreate) return 'Модератор запретил вам создавать группы';
+  return null;
+}
+function msgCanAddToGroup(un){
+  var e = msgPunErr(); if(e) return e;
+  if(limOf(un).gNoJoin) return 'Модератор запретил @'+un+' вступать в группы';
   return null;
 }
 function groupAvatar(g, cls){
@@ -3541,12 +3585,13 @@ function msgrRenderList(){
     });
   }
   var shownDm = {};
-  if(!banned){
+  if(true){
     Object.keys(chs).forEach(function(k){
       var ch = chs[k];
       if(!ch || !ch.users || ch.users.indexOf(S.me) < 0 || ch.users.indexOf(BOT) >= 0) return;
       var other = ch.users.find(function(u){ return u !== S.me; });
       if(!other) return;
+      if(banned && !limCanWrite(S.me, other)) return;
       var last = lastOf(ch);
       if(!last && S.chat !== other) return;
       var u = DB.users[other];
@@ -3564,11 +3609,13 @@ function msgrRenderList(){
       var g = gs[gid];
       if(!g || !g.members || g.members.indexOf(S.me) < 0) return;
       if(q && (g.name||'').toLowerCase().indexOf(q) < 0) return;
+      if(banned && !limGroupKept(S.me, gid)) return;
+      var nr = limGroupNoRead(S.me, gid);
       var last = lastOf(g);
       items.push({t: last ? last.created : (g.created||''), html: dlgHTML({
         onclick:"navTo('group','"+esc(gid)+"')", avatar:groupAvatar(g,''),
-        title:'👥 '+esc(g.name), time:last ? shortTime(last.created) : '',
-        sub:previewOf(g,true) || (g.members.length+' участн.'), unread:unreadCount(g), on:S.group === gid
+        title:(nr?'🔒 ':'👥 ')+esc(g.name), time:(!nr && last) ? shortTime(last.created) : '',
+        sub:nr ? 'Чтение запрещено модератором' : (previewOf(g,true) || (g.members.length+' участн.')), unread:nr ? 0 : unreadCount(g), on:S.group === gid
       })});
     });
   }
@@ -3605,11 +3652,13 @@ function viewChat(){
     if(c.users.indexOf(S.chat) < 0) c.users.push(S.chat);
   }
   var ban = isBotChat ? '' : msgBanOverlay();
+  var noRead = isG && limGroupNoRead(S.me, S.group);
+  if(noRead) ban = '<div class="post-full" style="text-align:center;border:2px solid #e53935;margin:10px 12px"><div style="font-size:40px">🔒</div><h2>Чтение группы запрещено</h2><div class="like-hint">Модератор запретил вам читать эту группу.</div></div>';
   var head = '<div class="chathead"><button class="btn outline small chatBack" onclick="navTo(\'msgr\')">←</button>';
   if(isG){
     head += groupAvatar(g,'')
-      + '<div class="chtitle" onclick="groupInfo()"><div class="chname">👥 '+esc(g.name)+'</div><div class="chsub">'+g.members.length+' '+plMembers(g.members.length)+'</div></div>'
-      + '<button class="btn outline small" onclick="groupInfo()">👥<span class="hideM"> Участники</span></button>';
+      + '<div class="chtitle" '+(noRead?'':'onclick="groupInfo()"')+'><div class="chname">'+(noRead?'🔒 ':'👥 ')+esc(g.name)+'</div><div class="chsub">'+(noRead?'чтение запрещено':g.members.length+' '+plMembers(g.members.length))+'</div></div>'
+      + (noRead ? '' : '<button class="btn outline small" onclick="groupInfo()">👥<span class="hideM"> Участники</span></button>');
   } else if(isBotChat){
     head += avatarHTML(BOT_USER,'')
       + '<div class="chtitle"><div class="chname">Уведомления <span class="botchip">БОТ</span></div><div class="chsub">Служебные сообщения от модерации · отвечать нельзя</div></div>';
@@ -3966,7 +4015,7 @@ function sendMsg(){
   if(!S.me) return;
   var isG = !!S.group;
   if(!isG && S.chat === BOT) return;
-  var err = isG ? msgPunErr() : msgCanSendTo(S.chat);
+  var err = isG ? msgCanSendGroup(S.group) : msgCanSendTo(S.chat);
   if(err){ toast(err); return; }
   if(S._mimg && !featOk('ph_chat')){ S._mimg = null; renderMHint(); return; }
   if(S._mfile && !featOk(isVideoF(S._mfile) ? 'vd_chat' : 'fl_chat')){ S._mfile = null; renderMHint(); return; }
@@ -4017,7 +4066,7 @@ function contactsOf(me_){
   return arr.map(function(x){ return x.un; });
 }
 function groupModal(){
-  var err = msgPunErr(); if(err){ toast(err); return; }
+  var err = msgCanCreateGroup(); if(err){ toast(err); return; }
   S._gSel = [];
   byId('modalCard').innerHTML = '<h3>👥 Новая группа</h3>'
     + '<input id="gName" maxlength="40" placeholder="Название группы" style="margin-bottom:6px">'
@@ -4045,6 +4094,7 @@ function gToggle(un){
   var i = S._gSel.indexOf(un);
   if(i >= 0) S._gSel.splice(i,1);
   else if(S._gSel.length + 1 >= GROUP_MAX) toast('Максимум '+GROUP_MAX+' участников');
+  else if(limOf(un).gNoJoin) toast('Модератор запретил @'+un+' вступать в группы');
   else S._gSel.push(un);
   gRender();
 }
@@ -4053,6 +4103,7 @@ function gAddUser(){
   if(!parseUn(inp && inp.value)) return;
   if(!un){ toast('Пользователь @'+parseUn(inp.value)+' не найден'); return; }
   if(un === S.me){ toast('Вы уже в группе'); return; }
+  if(limOf(un).gNoJoin){ toast('Модератор запретил @'+un+' вступать в группы'); return; }
   if(S._gSel.indexOf(un) < 0){
     if(S._gSel.length + 1 >= GROUP_MAX){ toast('Максимум '+GROUP_MAX+' участников'); return; }
     S._gSel.push(un);
@@ -4064,7 +4115,8 @@ function gCreate(){
   var name = ((byId('gName')||{}).value || '').trim();
   if(name.length < 2){ toast('Введите название группы (от 2 символов)'); return; }
   if(!S._gSel.length){ toast('Добавьте хотя бы одного участника'); return; }
-  var err = msgPunErr(); if(err){ toast(err); return; }
+  var err = msgCanCreateGroup(); if(err){ toast(err); return; }
+  for(var qi=0; qi<S._gSel.length; qi++){ var je = msgCanAddToGroup(S._gSel[qi]); if(je){ toast(je); return; } }
   var me_ = S.me, now = new Date().toISOString();
   var g = { id:'g'+Date.now()+Math.floor(Math.random()*9999), name:name, owner:me_, members:[me_].concat(S._gSel), created:now, read:{},
     msgs:[{ id:'m'+Date.now()+Math.floor(Math.random()*999), from:me_, info:true, sys:true, text:'@'+me_+' создал(а) группу «'+name+'»', created:now }] };
@@ -4117,7 +4169,7 @@ function gmInfoMsg(g, iid, text, now){
 function gmAfter(){ groupInfo(); refreshChatBox(true); msgrRenderList(); }
 function gmAddUser(un){
   var g = DB.groups && DB.groups[S.group]; if(!g) return;
-  var err = msgPunErr(); if(err){ toast(err); return; }
+  var err = msgCanAddToGroup(un); if(err){ toast(err); return; }
   if(g.members.indexOf(un) >= 0){ toast('Уже в группе'); return; }
   if(g.members.length >= GROUP_MAX){ toast('Максимум '+GROUP_MAX+' участников'); return; }
   var me_ = S.me, iid = 'm'+Date.now()+Math.floor(Math.random()*999), now = new Date().toISOString();
@@ -4195,19 +4247,22 @@ function msgModSection(){
     if(!u) return;
     var mb = msgPunActive(uname, 'mban'), mm = msgPunActive(uname, 'mmute');
     var rst = (DB.restrict[uname]||[]);
+    var lm = limOf(uname), lmN = limCount(uname);
     html += '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;border:1px solid #e3e8e4;border-radius:12px;padding:10px">'
       + avatarHTML(u,'sm')
       + '<div style="flex:1;min-width:160px"><b>'+esc(u.name||uname)+verBadge(uname)+'</b> <span style="opacity:.6;font-size:13px">@'+esc(uname)+'</span>'
       + (mb ? '<div style="font-size:12.5px;color:#e53935"><b>Бан сообщений</b> до '+modUntilStr(mb)+' · '+esc(mb.reason||'—')+'</div>' : '')
       + (mm ? '<div style="font-size:12.5px;color:#fb8c00"><b>Мут в ЛС</b> до '+modUntilStr(mm)+' · '+esc(mm.reason||'—')+'</div>' : '')
       + (rst.length ? '<div style="font-size:12.5px;color:#8e24aa">Запрещено писать: @'+rst.map(esc).join(', @')+'</div>' : '')
+      + (limWlUsers(uname) ? '<div style="font-size:12.5px;color:#00897b">Белый список ЛС: '+lm.wl.length+'</div>' : '')
+      + (lm.gNoCreate||lm.gNoJoin||(lm.gNoWrite||[]).length||(lm.gNoRead||[]).length||limWlGroups(uname) ? '<div style="font-size:12.5px;color:#8e24aa">Есть ограничения групп</div>' : '')
       + '</div>'
       + (uname === S.me ? '<span style="opacity:.6;font-size:12px">это вы</span>' :
           (mb ? '<button class="btn outline small" onclick="removeMsgMod(\''+uname+'\',\'mban\')">Снять бан</button>'
               : '<button class="btn danger small" onclick="modMsgModal(\''+uname+'\',\'mban\')">Бан сообщ.</button>')
         + (mm ? '<button class="btn outline small" onclick="removeMsgMod(\''+uname+'\',\'mmute\')">Снять мут</button>'
               : '<button class="btn small" style="background:#fb8c00;color:#fff" onclick="modMsgModal(\''+uname+'\',\'mmute\')">Мут в ЛС</button>')
-        + '<button class="btn outline small" onclick="restrictModal(\''+uname+'\')">✋ Ограничения'+(rst.length?' ('+rst.length+')':'')+'</button>')
+        + '<button class="btn outline small" onclick="restrictModal(\''+uname+'\')">✋ Ограничения'+(rst.length+lmN?' ('+(rst.length+lmN)+')':'')+'</button>')
       + '</div>';
   });
   html += '</div></div>';
@@ -4260,10 +4315,30 @@ async function removeMsgMod(uname, type){
     render();
   }catch(e){ toast('Ошибка: '+e.message); }
 }
+function limCount(uname){
+  var l = limOf(uname), n = 0;
+  if(limWlUsers(uname)) n++;
+  if(limWlGroups(uname)) n++;
+  if(l.gNoCreate) n++;
+  if(l.gNoJoin) n++;
+  n += (l.gNoWrite||[]).length + (l.gNoRead||[]).length;
+  return n;
+}
+function limRows(uname, arr, kind, nameFn){
+  if(!arr || !arr.length) return '';
+  return arr.map(function(t){
+    return '<div class="limrow"><span>'+nameFn(t)+'</span><button class="btn danger small" onclick="limListDel(\''+uname+'\',\''+kind+'\',\''+esc(t)+'\')">Убрать</button></div>';
+  }).join('');
+}
+function limSelect(id, items){
+  return '<select id="'+id+'" style="flex:1;min-width:0;padding:10px;border:1px solid #ddd;border-radius:10px">'+(items.length ? items.join('') : '<option value="">— нет вариантов —</option>')+'</select>';
+}
 function restrictModal(uname){
   if(!modIsOwner()) return;
   if(uname === S.me){ toast('Нельзя ограничить владельца'); return; }
+  var prev = byId('modalCard') ? byId('modalCard').scrollTop : 0;
   var rst = (DB.restrict[uname]||[]).slice();
+  var l = limOf(uname);
   var list = '';
   if(rst.length){
     list = '<div style="display:grid;gap:6px;margin-top:8px">';
@@ -4277,15 +4352,94 @@ function restrictModal(uname){
   var names = Object.keys(DB.users).filter(function(u){ return u !== uname && rst.indexOf(u) < 0; });
   var opts = '';
   names.forEach(function(u){ opts += '<option value="'+esc(u)+'">@'+esc(u)+'</option>'; });
+  /* белый список ЛС */
+  var wl = l.wl || [];
+  var wlOpts = Object.keys(DB.users).filter(function(u){ return u !== uname && wl.indexOf(u) < 0; }).map(function(u){ return '<option value="'+esc(u)+'">@'+esc(u)+'</option>'; });
+  var wlHtml = '<div class="limsec"><h4>✅ Белый список ЛС</h4>'
+    + '<div style="font-size:13px;opacity:.75">Если включить и добавить хотя бы одного человека — @'+esc(uname)+' сможет писать в ЛС только тем, кто в этом списке.</div>'
+    + '<label class="limchk"><input type="checkbox" '+(l.wlOn?'checked':'')+' onchange="limToggle(\''+uname+'\',\'wlOn\',this.checked)"><span>Включить белый список'+(l.wlOn && !wl.length ? ' <small style="color:#fb8c00">(список пуст — пока не действует)</small>' : '')+'</span></label>'
+    + limRows(uname, wl, 'wl', function(t){ return '@'+esc(t); })
+    + '<div style="display:flex;gap:8px;margin-top:8px">'+limSelect('wlTarget', wlOpts)+'<button class="btn primary small" onclick="limListAdd(\''+uname+'\',\'wl\',\'wlTarget\')">Добавить</button></div>'
+    + '<label class="limchk"><input type="checkbox" '+(l.wlKeep?'checked':'')+' onchange="limToggle(\''+uname+'\',\'wlKeep\',this.checked)"><span>Оставлять при блокировке<br><small style="opacity:.7">Без галочки при муте/бане сообщений белый список не действует — писать нельзя никому. С галочкой людям из списка писать можно даже при блокировке.</small></span></label>'
+    + '</div>';
+  /* ограничения групп */
+  var gs = DB.groups || {};
+  var gname = function(t){ var g = gs[t]; return g ? '👥 '+esc(g.name) : '👥 (группа удалена)'; };
+  var gOptsFor = function(arr){ return Object.keys(gs).filter(function(k){ return gs[k] && arr.indexOf(k) < 0; }).map(function(k){ return '<option value="'+esc(k)+'">'+esc(gs[k].name)+' ('+gs[k].members.length+')</option>'; }); };
+  var gw = l.gNoWrite || [], gr = l.gNoRead || [], gwl = l.gwl || [];
+  var gHtml = '<div class="limsec"><h4>👥 Ограничения групп</h4>'
+    + '<div style="font-size:13px;opacity:.75">Что запрещено @'+esc(uname)+' в группах.</div>'
+    + '<label class="limchk"><input type="checkbox" '+(l.gNoCreate?'checked':'')+' onchange="limToggle(\''+uname+'\',\'gNoCreate\',this.checked)"><span>Запретить создавать группы</span></label>'
+    + '<label class="limchk"><input type="checkbox" '+(l.gNoJoin?'checked':'')+' onchange="limToggle(\''+uname+'\',\'gNoJoin\',this.checked)"><span>Запретить вступать в группы<br><small style="opacity:.7">Его нельзя будет добавить в группу.</small></span></label>'
+    + '<div style="font-weight:700;font-size:13.5px;margin-top:10px">✍️ Запретить писать в определённых группах</div>'
+    + limRows(uname, gw, 'gNoWrite', gname)
+    + '<div style="display:flex;gap:8px;margin-top:8px">'+limSelect('gwTarget', gOptsFor(gw))+'<button class="btn primary small" onclick="limListAdd(\''+uname+'\',\'gNoWrite\',\'gwTarget\')">Запретить</button></div>'
+    + '<div style="font-weight:700;font-size:13.5px;margin-top:12px">👁 Запретить читать определённые группы</div>'
+    + limRows(uname, gr, 'gNoRead', gname)
+    + '<div style="display:flex;gap:8px;margin-top:8px">'+limSelect('grTarget', gOptsFor(gr))+'<button class="btn primary small" onclick="limListAdd(\''+uname+'\',\'gNoRead\',\'grTarget\')">Запретить</button></div>'
+    + '<div style="font-weight:700;font-size:13.5px;margin-top:12px">✅ Белый список групп</div>'
+    + '<div style="font-size:13px;opacity:.75">Если включить и добавить хотя бы одну группу — писать можно будет только в них.</div>'
+    + '<label class="limchk"><input type="checkbox" '+(l.gwlOn?'checked':'')+' onchange="limToggle(\''+uname+'\',\'gwlOn\',this.checked)"><span>Включить белый список групп'+(l.gwlOn && !gwl.length ? ' <small style="color:#fb8c00">(список пуст — пока не действует)</small>' : '')+'</span></label>'
+    + limRows(uname, gwl, 'gwl', gname)
+    + '<div style="display:flex;gap:8px;margin-top:8px">'+limSelect('gwlTarget', gOptsFor(gwl))+'<button class="btn primary small" onclick="limListAdd(\''+uname+'\',\'gwl\',\'gwlTarget\')">Добавить</button></div>'
+    + '<label class="limchk"><input type="checkbox" '+(l.gwlKeep?'checked':'')+' onchange="limToggle(\''+uname+'\',\'gwlKeep\',this.checked)"><span>Оставлять при блокировке<br><small style="opacity:.7">Без галочки при муте/бане сообщений белый список групп не действует. С галочкой в группах из списка можно писать даже при блокировке.</small></span></label>'
+    + '</div>';
   document.getElementById('modalCard').innerHTML =
     '<h3>✋ Ограничения переписки @'+esc(uname)+'</h3>'
     + '<div style="font-size:13.5px;opacity:.75">Этому пользователю запрещено писать выбранным людям.</div>'
     + list
     + '<div style="display:flex;gap:8px;margin-top:12px">'
-    + '<select id="rstTarget" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:10px">'+opts+'</select>'
+    + '<select id="rstTarget" style="flex:1;min-width:0;padding:10px;border:1px solid #ddd;border-radius:10px">'+opts+'</select>'
     + '<button class="btn primary" onclick="restrictAdd(\''+uname+'\')">Запретить</button></div>'
+    + wlHtml
+    + gHtml
     + '<div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn outline" onclick="closeModal()">Готово</button></div>';
   document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('modalCard').scrollTop = prev;
+}
+function limMut(uname, fn, note){
+  if(!modIsOwner()) return;
+  saveDB(function(data){
+    data.lim = data.lim || {};
+    var l = data.lim[uname] = data.lim[uname] || {};
+    fn(l);
+    ['wl','gNoWrite','gNoRead','gwl'].forEach(function(k){ if(l[k] && !l[k].length) delete l[k]; });
+    var any = false; for(var k in l){ if(l[k]) any = true; }
+    if(!any) delete data.lim[uname];
+  }).then(function(){
+    if(note) sysNotify(uname, note);
+    restrictModal(uname);
+    render();
+  }).catch(function(e){ toast('Ошибка: '+e.message); });
+}
+function limToggle(uname, key, val){
+  var notes = {
+    gNoCreate: val ? 'Модератор запретил вам создавать группы.' : 'Модератор разрешил вам создавать группы.',
+    gNoJoin: val ? 'Модератор запретил вам вступать в группы.' : 'Модератор разрешил вам вступать в группы.',
+    wlOn: val ? 'Модератор включил белый список: вы можете писать в ЛС только выбранным людям.' : 'Модератор выключил белый список ЛС.',
+    gwlOn: val ? 'Модератор включил белый список групп: писать можно только в выбранных группах.' : 'Модератор выключил белый список групп.'
+  };
+  limMut(uname, function(l){ if(val) l[key] = true; else delete l[key]; }, notes[key] || '');
+}
+function limListAdd(uname, kind, selId){
+  var t = (byId(selId)||{}).value;
+  if(!t){ toast('Выберите из списка'); return; }
+  var notes = {
+    wl: 'Модератор добавил @'+t+' в ваш белый список ЛС.',
+    gNoWrite: 'Модератор запретил вам писать в одной из групп.',
+    gNoRead: 'Модератор запретил вам читать одну из групп.',
+    gwl: 'Модератор добавил группу в ваш белый список групп.'
+  };
+  limMut(uname, function(l){ l[kind] = l[kind] || []; if(l[kind].indexOf(t) < 0) l[kind].push(t); if(kind === 'wl' || kind === 'gwl'){ l[kind === 'wl' ? 'wlOn' : 'gwlOn'] = true; } }, notes[kind]);
+}
+function limListDel(uname, kind, t){
+  var notes = {
+    wl: 'Модератор убрал @'+t+' из вашего белого списка ЛС.',
+    gNoWrite: 'Модератор разрешил вам писать в одной из групп.',
+    gNoRead: 'Модератор разрешил вам читать одну из групп.',
+    gwl: 'Модератор убрал группу из вашего белого списка групп.'
+  };
+  limMut(uname, function(l){ if(l[kind]){ var i = l[kind].indexOf(t); if(i >= 0) l[kind].splice(i,1); } }, notes[kind]);
 }
 async function restrictAdd(uname){
   if(!modIsOwner()) return;

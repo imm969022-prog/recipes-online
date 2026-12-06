@@ -364,6 +364,7 @@ input,textarea,select{border-radius:14px;background:#fffdf8}
 .dlgtop,.dlgbot{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .dlgname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dlgsub{opacity:.65;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.botchip.namelabel{background:#ffe9b8;color:#8a5a00}
 .botchip{display:inline-block;background:#fff3d6;color:#a86a00;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;vertical-align:2px;margin-left:4px}
 .avatar.botav{background:linear-gradient(135deg,#ffd166,#f4a259);color:#fff;font-size:20px}
 .avatar.gav{color:#fff;font-weight:800}
@@ -744,6 +745,14 @@ function dbMigrate(d){
   Object.keys(d.groups).forEach(function(gk){ purgeMsgs(d.groups[gk] && d.groups[gk].msgs, d.groups[gk]); });
   return d;
 }
+function identChips(un){
+  var uu = (typeof DB !== 'undefined' && DB && DB.users) ? DB.users[un] : null;
+  if(!uu) return '';
+  var c = '';
+  if(uu.domain) c += '<span class="botchip" title="Домен">'+esc(uu.domain)+'</span>';
+  if(uu.nameLabel) c += '<span class="botchip namelabel" title="Метка">🏷 '+esc(uu.nameLabel)+'</span>';
+  return c;
+}
 function verBadge(un){
   var h = un === MOD_OWNER ? '<span class="vbadge" title="Официальный аккаунт">✔</span>' : '';
   if(hasPerk(un,'vip')) h += '<span class="pbadge" title="VIP">👑</span>';
@@ -752,7 +761,7 @@ function verBadge(un){
   for(var bi=0; bi<BADGE_PERKS.length; bi++){
     if(hasPerk(un, BADGE_PERKS[bi][0])) h += '<span class="pbadge" title="'+BADGE_PERKS[bi][2]+'">'+BADGE_PERKS[bi][1]+'</span>';
   }
-  return h;
+  return h + identChips(un);
 }
 function verName(u, un){
   var n = u && u.name ? u.name : (un || '?');
@@ -1764,8 +1773,7 @@ function viewProfile(){
   html += '<div class="pcard center'+pbgClass(uname)+'">';
   html += '<div style="display:flex;justify-content:center">'+avatarHTML(u,'lg')+'</div>';
   html += '<div class="pname">'+esc(u.name)+'</div>';
-  html += '<div class="puser">@'+esc(uname)+verBadge(uname)+(u.domain ? ' <span class="botchip">'+esc(u.domain)+'</span>' : '')+'</div>';
-  if(u.nameLabel) html += '<div class="pmeta" style="font-weight:700;color:#a86a00">🏷 '+esc(u.nameLabel)+'</div>';
+  html += '<div class="puser">@'+esc(uname)+verBadge(uname)+'</div>';
   html += '<div class="pmeta">На «РецептыOnline» с '+timeStr(u.created)+' · Рецептов: '+posts.length+'</div>';
   if(mine) html += '<div class="pmeta" id="deviceInfo"></div>';
   if(mine) html += '<div class="pmeta" style="margin-top:8px"><span class="coinchip" style="margin:0;display:inline-block" onclick="navTo(\'coins\')">🪙 '+coinFmt(coinsOf(uname))+' · магазин</span></div>';
@@ -2315,8 +2323,7 @@ function viewMod(){
       + avatarHTML(u,'')
       + '<div style="flex:1;min-width:170px">'
       + '<div style="font-weight:700">'+esc(u.name||uname)+'</div>'
-      + '<div style="opacity:.7;font-size:13.5px">@'+esc(uname)+verBadge(uname)+(u.domain ? ' <span class="botchip">'+esc(u.domain)+'</span>' : '')+'</div>'
-      + (u.nameLabel ? '<div style="font-size:12px;color:#a86a00;font-weight:700">🏷 '+esc(u.nameLabel)+'</div>' : '')
+      + '<div style="opacity:.7;font-size:13.5px">@'+esc(uname)+verBadge(uname)+'</div>'
       + '<div style="font-size:13px;opacity:.7">Рецептов: '+posts+' · на сайте с '+timeStr(u.created)+'</div>'
       + (b ? '<div style="margin-top:6px;font-size:13px;color:#e53935"><b>⛔ Бан</b> до '+modUntilStr(b)+' · '+esc(b.reason||'—')+'</div>' : '')
       + (m ? '<div style="margin-top:6px;font-size:13px;color:#fb8c00"><b>🔇 Мут</b> до '+modUntilStr(m)+' · '+esc(m.reason||'—')+'</div>' : '')
@@ -2334,7 +2341,7 @@ function viewMod(){
     }
     html += '</div>';
     if(!isSelf) html += '<div style="flex-basis:100%">'+modExtraHTML(uname)+modIdentityHTML(uname)+modAuthProtectionHTML(uname)+'</div>';
-    else html += '<div style="flex-basis:100%">'+modAuthProtectionHTML(uname)+'</div>';
+    else html += '<div style="flex-basis:100%">'+modIdentityHTML(uname)+modAuthProtectionHTML(uname)+'</div>';
     html += '</div>';
   });
   html += '</div>';
@@ -4862,7 +4869,7 @@ function notesActionsHTML(m){
   if(!m || !Array.isArray(m.buttons) || !m.buttons.length) return '';
   var h='<div style="display:grid;gap:7px;margin-top:9px">';
   m.buttons.forEach(function(b,i){
-    h+='<button class="btn outline small" style="width:100%;justify-content:flex-start" onclick="notesDoAction('+JSON.stringify(m.id)+','+i+')">'+esc(b.label||'Открыть')+'</button>';
+    h+='<button class="btn outline small" style="width:100%;justify-content:flex-start" onclick="notesDoAction('+jsq(m.id)+','+i+')">'+esc(b.label||'Открыть')+'</button>';
   });
   return h+'</div>';
 }
@@ -5004,7 +5011,7 @@ function modAuthProtectionHTML(uname){
     +'<label style="display:flex;gap:7px;align-items:center;margin-top:5px"><input type="checkbox" id="auth_on_'+esc(uname)+'" '+(enabled?'checked':'')+'> Включить защиту</label></div>'
     +'<div style="flex:1;min-width:210px"><label style="font-size:12px;color:var(--muted)">Запрашивать пароль после бездействия</label><select id="auth_idle_'+esc(uname)+'" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:9px">'+opts+'</select></div>'
     +'<div style="flex:1;min-width:180px"><label style="font-size:12px;color:var(--muted)">Своё время ('+(isOwner?'минимум 5 минут':'минимум 3 секунды')+')</label><div style="display:flex;gap:5px"><input id="auth_custom_'+esc(uname)+'" type="number" min="'+(isOwner?5:3)+'" step="1" placeholder="Число" style="width:90px"><select id="auth_unit_'+esc(uname)+'" style="flex:1;padding:9px;border:1px solid var(--line);border-radius:9px"><option value="1000">секунд</option><option value="60000">минут</option><option value="3600000">часов</option><option value="86400000">дней</option></select></div></div>'
-    +'<button class="btn primary small" onclick="saveAuthProtection('+JSON.stringify(uname)+')">Сохранить защиту</button>'
+    +'<button class="btn primary small" onclick="saveAuthProtection('+jsq(uname)+')">Сохранить защиту</button>'
     +'<div style="flex-basis:100%;font-size:11.5px;color:var(--muted)">Таймер сбрасывается при активности. После выбранного времени бездействия потребуется снова войти по паролю. Для владельца минимум 5 минут; для других пользователей — 3 секунды. «Без ограничения» отключает тайм-аут бездействия.</div></div>';
 }
 async function saveAuthProtection(uname){
@@ -5026,19 +5033,30 @@ async function saveAuthProtection(uname){
     render();
   }catch(e){toast('Ошибка сохранения защиты: '+e.message);}
 }
+function jsq(x){ return JSON.stringify(String(x)).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'\\u003c'); }
+function identDraft(uname,key,val){ S._idDraft = S._idDraft || {}; (S._idDraft[uname] = S._idDraft[uname] || {})[key] = val; }
 function modIdentityHTML(uname){
   if(!modIsOwner())return '';
-  var u=DB.users[uname]||{};
+  var u=DB.users[uname]||{}, dr=(S._idDraft&&S._idDraft[uname])||{};
+  var dv=dr.domain!==undefined?dr.domain:(u.domain||''), nv=dr.nameLabel!==undefined?dr.nameLabel:(u.nameLabel||'');
   return '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;align-items:end">'+
-    '<div><label style="font-size:12px;color:var(--muted)">Домен / метка у юзернейма</label><input id="dom_'+esc(uname)+'" maxlength="30" value="'+esc(u.domain||'')+'" placeholder="Например: ИИ"></div>'+
-    '<div><label style="font-size:12px;color:var(--muted)">Метка рядом с именем</label><input id="nlab_'+esc(uname)+'" maxlength="40" value="'+esc(u.nameLabel||'')+'" placeholder="Например: Лучший"></div>'+
-    '<button class="btn primary small" onclick="saveUserIdentity('+JSON.stringify(uname)+')">Сохранить метки</button></div>';
+    '<div><label style="font-size:12px;color:var(--muted)">Домен / метка у юзернейма</label><input id="dom_'+esc(uname)+'" maxlength="30" value="'+esc(dv)+'" placeholder="Например: ИИ" oninput="identDraft('+jsq(uname)+',\'domain\',this.value)"></div>'+
+    '<div><label style="font-size:12px;color:var(--muted)">Метка рядом с именем</label><input id="nlab_'+esc(uname)+'" maxlength="40" value="'+esc(nv)+'" placeholder="Например: Лучший" oninput="identDraft('+jsq(uname)+',\'nameLabel\',this.value)"></div>'+
+    '<button class="btn primary small" onclick="saveUserIdentity('+jsq(uname)+')">Сохранить метки</button></div>';
 }
 async function saveUserIdentity(uname){
   if(!modIsOwner())return;
-  var domain=((document.getElementById('dom_'+uname)||{}).value||'').trim().replace(/^@/,'');
-  var nameLabel=((document.getElementById('nlab_'+uname)||{}).value||'').trim();
-  try{await saveDB(function(d){if(d.users[uname]){d.users[uname].domain=domain;d.users[uname].nameLabel=nameLabel;}});
+  var de=document.getElementById('dom_'+uname), ne=document.getElementById('nlab_'+uname);
+  var dr=(S._idDraft&&S._idDraft[uname])||{};
+  var domain=String(de?de.value:(dr.domain!==undefined?dr.domain:((DB.users[uname]||{}).domain||''))).trim().replace(/^@/,'');
+  var nameLabel=String(ne?ne.value:(dr.nameLabel!==undefined?dr.nameLabel:((DB.users[uname]||{}).nameLabel||''))).trim();
+  try{
+    await saveDB(function(d){
+      var uu=d.users[uname]; if(!uu) return;
+      if(domain) uu.domain=domain; else delete uu.domain;
+      if(nameLabel) uu.nameLabel=nameLabel; else delete uu.nameLabel;
+    });
+    if(S._idDraft) delete S._idDraft[uname];
     toast('Метки пользователя обновлены');render();
   }catch(e){toast('Ошибка сохранения: '+e.message);}
 }

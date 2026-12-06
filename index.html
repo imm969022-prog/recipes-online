@@ -1695,7 +1695,7 @@ function viewHome(){
   var sort = S.sort || 'new', sc = function(p){ return ((p.likes&&p.likes.up)||[]).length - ((p.likes&&p.likes.down)||[]).length; };
   if(sort === 'top') posts.sort(function(x,y){ return sc(y) - sc(x); });
   if(sort === 'mine') posts = posts.filter(function(p){ return p.author === S.me; });
-  var html = nyBanner() + '<div class="pagehead"><h2>Лента рецептов</h2><span class="hcount">'+posts.length+' из '+DB.posts.length+'</span></div>' + recipeAdFormHTML();
+  var html = nyBanner() + '<div class="pagehead"><h2>Лента рецептов</h2><span class="hcount">'+posts.length+' из '+DB.posts.length+'</span></div>';
   html += '<div class="fhero"><span>🔍</span><input id="searchInp" placeholder="Найти рецепт, продукт или автора..." value="'+esc(S.q)+'" oninput="onSearch(this.value)"></div>';
   html += '<div class="ftools"><div class="ftabs">';
   [['new','🆕 Новые'],['top','🔥 Популярные'],['mine','👤 Мои']].forEach(function(t){ html += '<span class="ftab'+(sort===t[0]?' on':'')+'" onclick="onSort(\''+t[0]+'\')">'+t[1]+'</span>'; });
@@ -3146,6 +3146,7 @@ function viewCoins(){
   html += '<div class="post-full coinhero"><div class="cbig">🪙 '+coinFmt(bal)+'</div><div class="like-hint">'
        + (own ? 'Вы владелец: коины безлимитны, покупки бесплатны. Выдавать и отнимать коины можно в «Модерации» и в профиле пользователя.'
               : 'Ваш баланс. Коины выдаёт владелец @'+MOD_OWNER+'.') + '</div></div>';
+  html += '<h3 class="sech">📣 Реклама в ленте рецептов</h3>' + recipeAdFormHTML();
   html += '<h3 class="sech">🛍 Улучшения профиля</h3><div class="shopgrid">';
   PERKS.slice().sort(function(a,b){ return a.price - b.price; }).forEach(function(p){
     var owned = u.perks && u.perks[p.id];

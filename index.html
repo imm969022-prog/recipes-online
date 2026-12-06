@@ -1410,6 +1410,9 @@ function cImgPicked(inp){
 function addComment(pid){
   if(!S.me){ toast('Войдите, чтобы оставить комментарий'); return; }
   if(S.me !== MOD_OWNER && msgPunActive(S.me, 'ban')){ toast('Вам запрещено комментировать'); return; }
+  var _pc = DB.posts.find(function(x){ return x.id === pid; });
+  var _ce = limNoComment(S.me, _pc && _pc.author);
+  if(_ce){ toast(_ce); return; }
   var box = byId('cText');
   var t = box ? (box.value || '').trim() : '';
   if(!t && !S._cimg){ toast('Напишите текст или прикрепите фото'); return; }
@@ -3100,6 +3103,9 @@ function feedListHTML(){
 }
 async function feedComment(pid){
   if(fbanned() || fmuted()){ toast('Комментарии недоступны'); return; }
+  var _fp = DB.feed.find(function(x){ return x.id === pid; });
+  var _fe = limNoComment(S.me, _fp && _fp.author);
+  if(_fe){ toast(_fe); return; }
   var ta = byId('fc_'+pid);
   var t = ((ta||{}).value || '').trim();
   if(!t){ toast('Напишите комментарий'); return; }
@@ -3484,6 +3490,20 @@ function limWlGroups(un){ var l = limOf(un); return (l.gwlOn && l.gwl && l.gwl.l
 function limCanWrite(un, to){
   var wl = limWlUsers(un); return !!(wl && limOf(un).wlKeep && wl.indexOf(to) >= 0);
 }
+function limHasDialog(un, to){
+  var chs = (DB && DB.chats) || {};
+  for(var k in chs){
+    var ch = chs[k];
+    if(ch && ch.users && ch.users.indexOf(un) >= 0 && ch.users.indexOf(to) >= 0 && ch.msgs && ch.msgs.length) return true;
+  }
+  return false;
+}
+function limNoComment(un, author){
+  var l = limOf(un);
+  if(l.cNoAll) return 'Модератор запретил вам комментировать';
+  if(author && (l.cNoUsers||[]).indexOf(author) >= 0) return 'Модератор запретил вам комментировать записи @'+author;
+  return null;
+}
 function limGroupKept(un, gid){
   var wl = limWlGroups(un); return !!(wl && limOf(un).gwlKeep && wl.indexOf(gid) >= 0);
 }
@@ -3500,6 +3520,8 @@ function msgCanSendTo(to){
   if((DB.restrict[to]||[]).indexOf(S.me) >= 0) return 'Отправка @' + to + ' ограничена модератором';
   var wl = limWlUsers(S.me);
   if(wl && wl.indexOf(to) < 0) return 'Белый список: вам разрешено писать только выбранным людям';
+  var lm0 = limOf(S.me);
+  if(lm0.noStart && (lm0.wl||[]).indexOf(to) < 0 && !limHasDialog(S.me, to)) return 'Модератор запретил вам начинать диалог — писать можно только тем, с кем уже есть переписка, и людям из белого списка';
   return null;
 }
 function msgCanSendGroup(gid){
@@ -3507,6 +3529,7 @@ function msgCanSendGroup(gid){
   if(e && !limGroupKept(S.me, gid)) return e;
   var l = limOf(S.me);
   if((l.gNoRead||[]).indexOf(gid) >= 0) return 'Модератор запретил вам читать эту группу';
+  if(l.gNoWriteAll) return 'Модератор запретил вам писать в группах';
   if((l.gNoWrite||[]).indexOf(gid) >= 0) return 'Модератор запретил вам писать в этой группе';
   var wl = limWlGroups(S.me);
   if(wl && wl.indexOf(gid) < 0) return 'Белый список групп: писать можно только в выбранных группах';
@@ -4255,6 +4278,9 @@ function msgModSection(){
       + (mm ? '<div style="font-size:12.5px;color:#fb8c00"><b>Мут в ЛС</b> до '+modUntilStr(mm)+' · '+esc(mm.reason||'—')+'</div>' : '')
       + (rst.length ? '<div style="font-size:12.5px;color:#8e24aa">Запрещено писать: @'+rst.map(esc).join(', @')+'</div>' : '')
       + (limWlUsers(uname) ? '<div style="font-size:12.5px;color:#00897b">Белый список ЛС: '+lm.wl.length+'</div>' : '')
+      + (lm.noStart ? '<div style="font-size:12.5px;color:#00897b">Нельзя начинать диалог (кроме белого списка)</div>' : '')
+      + (lm.cNoAll ? '<div style="font-size:12.5px;color:#e53935">Запрет комментариев везде</div>' : ((lm.cNoUsers||[]).length ? '<div style="font-size:12.5px;color:#e53935">Запрет комментировать: @'+lm.cNoUsers.map(esc).join(', @')+'</div>' : ''))
+      + (lm.gNoWriteAll ? '<div style="font-size:12.5px;color:#8e24aa">Запрет писать в группах</div>' : '')
       + (lm.gNoCreate||lm.gNoJoin||(lm.gNoWrite||[]).length||(lm.gNoRead||[]).length||limWlGroups(uname) ? '<div style="font-size:12.5px;color:#8e24aa">Есть ограничения групп</div>' : '')
       + '</div>'
       + (uname === S.me ? '<span style="opacity:.6;font-size:12px">это вы</span>' :
@@ -4321,6 +4347,10 @@ function limCount(uname){
   if(limWlGroups(uname)) n++;
   if(l.gNoCreate) n++;
   if(l.gNoJoin) n++;
+  if(l.noStart) n++;
+  if(l.cNoAll) n++;
+  if(l.gNoWriteAll) n++;
+  n += (l.cNoUsers||[]).length;
   n += (l.gNoWrite||[]).length + (l.gNoRead||[]).length;
   return n;
 }
@@ -4356,6 +4386,7 @@ function restrictModal(uname){
   var wl = l.wl || [];
   var wlOpts = Object.keys(DB.users).filter(function(u){ return u !== uname && wl.indexOf(u) < 0; }).map(function(u){ return '<option value="'+esc(u)+'">@'+esc(u)+'</option>'; });
   var wlHtml = '<div class="limsec"><h4>✅ Белый список ЛС</h4>'
+    + '<label class="limchk"><input type="checkbox" '+(l.noStart?'checked':'')+' onchange="limToggle(\''+uname+'\',\'noStart\',this.checked)"><span><b>🚫 Запрещено начинать диалог, кроме белого списка</b><br><small style="opacity:.7">@'+esc(uname)+' не сможет написать первым никому, кроме людей из белого списка. С кем переписка уже есть — писать можно.</small></span></label>'
     + '<div style="font-size:13px;opacity:.75">Если включить и добавить хотя бы одного человека — @'+esc(uname)+' сможет писать в ЛС только тем, кто в этом списке.</div>'
     + '<label class="limchk"><input type="checkbox" '+(l.wlOn?'checked':'')+' onchange="limToggle(\''+uname+'\',\'wlOn\',this.checked)"><span>Включить белый список'+(l.wlOn && !wl.length ? ' <small style="color:#fb8c00">(список пуст — пока не действует)</small>' : '')+'</span></label>'
     + limRows(uname, wl, 'wl', function(t){ return '@'+esc(t); })
@@ -4367,8 +4398,18 @@ function restrictModal(uname){
   var gname = function(t){ var g = gs[t]; return g ? '👥 '+esc(g.name) : '👥 (группа удалена)'; };
   var gOptsFor = function(arr){ return Object.keys(gs).filter(function(k){ return gs[k] && arr.indexOf(k) < 0; }).map(function(k){ return '<option value="'+esc(k)+'">'+esc(gs[k].name)+' ('+gs[k].members.length+')</option>'; }); };
   var gw = l.gNoWrite || [], gr = l.gNoRead || [], gwl = l.gwl || [];
+  var cu_ = l.cNoUsers || [];
+  var cOpts = Object.keys(DB.users).filter(function(u){ return u !== uname && cu_.indexOf(u) < 0; }).map(function(u){ return '<option value="'+esc(u)+'">@'+esc(u)+'</option>'; });
+  var cHtml = '<div class="limsec"><h4>💬 Запрет комментариев</h4>'
+    + '<div style="font-size:13px;opacity:.75">Запрет комментировать рецепты и посты отдельного пользователя или вообще всё.</div>'
+    + '<label class="limchk"><input type="checkbox" '+(l.cNoAll?'checked':'')+' onchange="limToggle(\''+uname+'\',\'cNoAll\',this.checked)"><span>Запретить комментировать везде</span></label>'
+    + '<div style="font-weight:700;font-size:13.5px;margin-top:10px">🙅 Запретить комментировать записи этого пользователя</div>'
+    + limRows(uname, cu_, 'cNoUsers', function(t){ return '@'+esc(t); })
+    + '<div style="display:flex;gap:8px;margin-top:8px">'+limSelect('cuTarget', cOpts)+'<button class="btn primary small" onclick="limListAdd(\''+uname+'\',\'cNoUsers\',\'cuTarget\')">Запретить</button></div>'
+    + '</div>';
   var gHtml = '<div class="limsec"><h4>👥 Ограничения групп</h4>'
     + '<div style="font-size:13px;opacity:.75">Что запрещено @'+esc(uname)+' в группах.</div>'
+    + '<label class="limchk"><input type="checkbox" '+(l.gNoWriteAll?'checked':'')+' onchange="limToggle(\''+uname+'\',\'gNoWriteAll\',this.checked)"><span>Запретить писать во всех группах<br><small style="opacity:.7">Читать группы он сможет, писать — нет.</small></span></label>'
     + '<label class="limchk"><input type="checkbox" '+(l.gNoCreate?'checked':'')+' onchange="limToggle(\''+uname+'\',\'gNoCreate\',this.checked)"><span>Запретить создавать группы</span></label>'
     + '<label class="limchk"><input type="checkbox" '+(l.gNoJoin?'checked':'')+' onchange="limToggle(\''+uname+'\',\'gNoJoin\',this.checked)"><span>Запретить вступать в группы<br><small style="opacity:.7">Его нельзя будет добавить в группу.</small></span></label>'
     + '<div style="font-weight:700;font-size:13.5px;margin-top:10px">✍️ Запретить писать в определённых группах</div>'
@@ -4392,6 +4433,7 @@ function restrictModal(uname){
     + '<select id="rstTarget" style="flex:1;min-width:0;padding:10px;border:1px solid #ddd;border-radius:10px">'+opts+'</select>'
     + '<button class="btn primary" onclick="restrictAdd(\''+uname+'\')">Запретить</button></div>'
     + wlHtml
+    + cHtml
     + gHtml
     + '<div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn outline" onclick="closeModal()">Готово</button></div>';
   document.getElementById('modal').classList.remove('hidden');
@@ -4403,7 +4445,7 @@ function limMut(uname, fn, note){
     data.lim = data.lim || {};
     var l = data.lim[uname] = data.lim[uname] || {};
     fn(l);
-    ['wl','gNoWrite','gNoRead','gwl'].forEach(function(k){ if(l[k] && !l[k].length) delete l[k]; });
+    ['wl','gNoWrite','gNoRead','gwl','cNoUsers'].forEach(function(k){ if(l[k] && !l[k].length) delete l[k]; });
     var any = false; for(var k in l){ if(l[k]) any = true; }
     if(!any) delete data.lim[uname];
   }).then(function(){
@@ -4417,7 +4459,10 @@ function limToggle(uname, key, val){
     gNoCreate: val ? 'Модератор запретил вам создавать группы.' : 'Модератор разрешил вам создавать группы.',
     gNoJoin: val ? 'Модератор запретил вам вступать в группы.' : 'Модератор разрешил вам вступать в группы.',
     wlOn: val ? 'Модератор включил белый список: вы можете писать в ЛС только выбранным людям.' : 'Модератор выключил белый список ЛС.',
-    gwlOn: val ? 'Модератор включил белый список групп: писать можно только в выбранных группах.' : 'Модератор выключил белый список групп.'
+    gwlOn: val ? 'Модератор включил белый список групп: писать можно только в выбранных группах.' : 'Модератор выключил белый список групп.',
+    noStart: val ? 'Модератор запретил вам начинать диалоги: писать можно только тем, с кем уже есть переписка, и людям из белого списка.' : 'Модератор разрешил вам начинать диалоги.',
+    cNoAll: val ? 'Модератор запретил вам комментировать.' : 'Модератор разрешил вам комментировать.',
+    gNoWriteAll: val ? 'Модератор запретил вам писать в группах.' : 'Модератор разрешил вам писать в группах.'
   };
   limMut(uname, function(l){ if(val) l[key] = true; else delete l[key]; }, notes[key] || '');
 }
@@ -4428,7 +4473,8 @@ function limListAdd(uname, kind, selId){
     wl: 'Модератор добавил @'+t+' в ваш белый список ЛС.',
     gNoWrite: 'Модератор запретил вам писать в одной из групп.',
     gNoRead: 'Модератор запретил вам читать одну из групп.',
-    gwl: 'Модератор добавил группу в ваш белый список групп.'
+    gwl: 'Модератор добавил группу в ваш белый список групп.',
+    cNoUsers: 'Модератор запретил вам комментировать записи @'+t+'.'
   };
   limMut(uname, function(l){ l[kind] = l[kind] || []; if(l[kind].indexOf(t) < 0) l[kind].push(t); if(kind === 'wl' || kind === 'gwl'){ l[kind === 'wl' ? 'wlOn' : 'gwlOn'] = true; } }, notes[kind]);
 }
@@ -4437,7 +4483,8 @@ function limListDel(uname, kind, t){
     wl: 'Модератор убрал @'+t+' из вашего белого списка ЛС.',
     gNoWrite: 'Модератор разрешил вам писать в одной из групп.',
     gNoRead: 'Модератор разрешил вам читать одну из групп.',
-    gwl: 'Модератор убрал группу из вашего белого списка групп.'
+    gwl: 'Модератор убрал группу из вашего белого списка групп.',
+    cNoUsers: 'Модератор разрешил вам комментировать записи @'+t+'.'
   };
   limMut(uname, function(l){ if(l[kind]){ var i = l[kind].indexOf(t); if(i >= 0) l[kind].splice(i,1); } }, notes[kind]);
 }

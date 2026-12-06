@@ -614,7 +614,7 @@ span[data-feat]{display:contents}
  #app .topnav{display:none!important}
  #app>aside#sidenav{display:none!important}
  #app main#view{display:block;width:100%;margin:0;padding:14px 12px calc(88px + env(safe-area-inset-bottom))}
- #app .bottomnav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;justify-content:stretch;gap:0;width:100%;box-sizing:border-box;overflow:visible;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+ #app .bottomnav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;justify-content:stretch;gap:0;width:100%;box-sizing:border-box;overflow:visible;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
  #app .bottomnav button{display:flex;flex:initial;width:100%;min-width:0;min-height:58px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;white-space:normal;overflow:visible;font-size:clamp(9px,2.7vw,11px);line-height:1.1;font-weight:650}
  #app .bottomnav button svg{display:block;flex:none;width:22px;height:22px}
  #app .bottomnav button[data-nav="msgr"]{font-size:clamp(9px,2.7vw,11px)}
@@ -957,6 +957,7 @@ body{filter:brightness(var(--ui-brightness));}
 <div class="brand" onclick="navTo('home')"><svg aria-hidden="true" height="34" style="flex:none;border-radius:8px;display:block" viewbox="0 0 34 34" width="34"><rect fill="#2e9e4f" height="34" rx="8" width="34"></rect><path d="M9 15h16v2.2a5.3 5.3 0 0 1-5.3 5.3h-5.4A5.3 5.3 0 0 1 9 17.2z" fill="#fff"></path><path d="M12.5 12.2h9M11.5 12.2c0-1.1.9-2 2-2h7c1.1 0 2 .9 2 2" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="1.7"></path></svg><span>РецептыOnline</span><span class="verbadge">v10</span><span class="brandhat nydeco">🎅</span></div>
 <nav class="topnav" id="topnav">
 <button data-nav="home" onclick="navTo('home')">Главная</button>
+<button data-nav="bookmarks" onclick="navTo('bookmarks')">🔖 Закладки</button>
 <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
 <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')">+ Рецепт</button>
@@ -973,6 +974,7 @@ body{filter:brightness(var(--ui-brightness));}
 <main id="view"></main>
 <nav class="bottomnav" id="bnav">
 <button data-nav="home" onclick="navTo('home')"><svg viewbox="0 0 24 24"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h5v-6h4v6h5V10"></path></svg>Главная</button>
+<button data-nav="bookmarks" onclick="navTo('bookmarks')"><svg viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>Закладки</button>
 <button data-nav="feed" onclick="navTo('feed')"><svg viewbox="0 0 24 24"><rect height="16" rx="3" width="16" x="4" y="4"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg>Лента</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"></path></svg>Профиль</button>
@@ -1857,6 +1859,7 @@ function render(){
   var v = document.getElementById('view');
   try{
     if(S.view === 'home') v.innerHTML = viewHome();
+    else if(S.view === 'bookmarks') v.innerHTML = viewBookmarks();
     else if(S.view === 'post') viewPost();
     else if(S.view === 'create') v.innerHTML = viewCreate();
     else if(S.view === 'profile') v.innerHTML = viewProfile();
@@ -1953,6 +1956,53 @@ function onCat(v){ S.cat = v; render(); }
 function onSort(v){ S.sort = v; render(); }
 
 /* ══════════ ПОСТ ══════════ */
+
+/* ══════════ ЗАКЛАДКИ РЕЦЕПТОВ (локально на устройстве) ══════════ */
+var RECIPE_BOOKMARKS_KEY = 'recipesOnlineRecipeBookmarks_v1';
+function getRecipeBookmarks(){
+  try{
+    var a = JSON.parse(localStorage.getItem(RECIPE_BOOKMARKS_KEY) || '[]');
+    return Array.isArray(a) ? a.map(String) : [];
+  }catch(e){ return []; }
+}
+function isRecipeBookmarked(id){ return getRecipeBookmarks().indexOf(String(id)) >= 0; }
+function toggleRecipeBookmark(id){
+  var a = getRecipeBookmarks(), key = String(id), i = a.indexOf(key);
+  if(i >= 0){ a.splice(i,1); toast('Рецепт удалён из закладок'); }
+  else { a.unshift(key); toast('Рецепт сохранён в закладки'); }
+  try{ localStorage.setItem(RECIPE_BOOKMARKS_KEY, JSON.stringify(a)); }
+  catch(e){ toast('Не удалось сохранить закладку: память браузера недоступна'); }
+  if(S.view === 'post') viewPost();
+  else if(S.view === 'bookmarks') render();
+}
+function openBookmarkedRecipe(el){ var id=el && el.getAttribute('data-bookmark-id'); if(id) navTo('post',id); }
+function removeRecipeBookmark(id){
+  var a = getRecipeBookmarks().filter(function(x){ return x !== String(id); });
+  try{ localStorage.setItem(RECIPE_BOOKMARKS_KEY, JSON.stringify(a)); }
+  catch(e){ toast('Не удалось обновить закладки'); return; }
+  render();
+  toast('Удалено из закладок');
+}
+function viewBookmarks(){
+  var ids = getRecipeBookmarks();
+  var posts = ids.map(function(id){ return DB.posts.find(function(p){ return String(p.id) === id; }); }).filter(Boolean);
+  var html = '<div class="pagehead"><h2>🔖 Закладки</h2><span class="hcount">'+posts.length+' сохранено</span></div>';
+  html += '<p class="like-hint" style="margin:-8px 0 16px">Ваши сохранённые рецепты. Нажмите на карточку, чтобы открыть рецепт.</p>';
+  if(!posts.length){
+    html += '<div class="empty-state"><div class="big">🔖</div><b>Пока нет сохранённых рецептов</b><p style="margin-top:8px">Откройте любой рецепт и нажмите «Сохранить в закладки» — он появится здесь.</p><button class="btn primary" style="margin-top:14px" onclick="navTo(\'home\')">Найти рецепты</button></div>';
+    return html;
+  }
+  html += '<div class="rgrid">';
+  posts.forEach(function(p){
+    html += '<article class="rcard" data-bookmark-id="'+esc(String(p.id))+'" onclick="openBookmarkedRecipe(this)">';
+    html += '<div class="rph">'+(p.photo ? '<img src="'+p.photo+'" alt="">' : '<div class="rno">🍲</div>')+'<span class="rcat">'+esc(p.category||'Рецепт')+'</span></div>';
+    html += '<div class="rb"><h3>'+esc(p.title||'Без названия')+'</h3><p>'+esc(p.desc||'')+'</p><div class="rmeta"><span>👤 '+esc(p.author||'Автор')+'</span></div></div>';
+    html += '<div class="rfoot"><span>🔖 В закладках</span><button class="btn outline small" style="margin-left:auto" onclick="event.stopPropagation();removeRecipeBookmark(\''+esc(String(p.id))+ '\')">Убрать</button></div></article>';
+  });
+  html += '</div>';
+  return html;
+}
+
 function viewPost(){
   var v = document.getElementById('view');
   if(S._cimgPost !== S.post){ S._cimg = null; S._cimgPost = S.post; }
@@ -1970,6 +2020,7 @@ function viewPost(){
   var html = '<div class="post-full">';
   if(p.photo) html += '<div class="recipe-stamped-photo recipe-cover-photo"><img class="post-photo" src="'+p.photo+'" alt="Обложка рецепта"><img class="recipe-stamp-logo" src="'+RECIPE_STAMP_LOGO+'" alt="РецептыOnline"></div>';
   html += '<div class="recipe-heading-row"><span class="chip">'+esc(p.category||'—')+'</span>'
+       + '<button class="btn outline small" onclick="toggleRecipeBookmark(\''+p.id+'\')">'+(isRecipeBookmarked(p.id)?'🔖 В закладках':'🔖 Сохранить в закладки')+'</button>'
        + ((S.me && (S.me === p.author || modIsOwner())) ? '<button class="btn outline small" onclick="editRecipe(\''+p.id+'\')">✏️ Редактировать</button>' : '')
        + '</div>';
   if(p.format === 'quick') html += '<div class="recipe-format-note">⚡ Краткая карточка · самое важное в одном месте</div>';

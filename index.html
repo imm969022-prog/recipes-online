@@ -671,6 +671,8 @@ span[data-feat]{display:contents}
  .recipe-stamped-photo .recipe-stamp-logo{right:9px;bottom:9px;width:clamp(48px,14vw,76px)}
  .recipe-step-stamped .recipe-stamp-logo{width:52px}
 }
+
+.recipe-ad-create{background:#fffaf0;border:1px solid #e8d7ae;border-radius:16px;padding:14px;margin:0 0 16px;display:grid;gap:9px}.recipe-ad-create> b{font-size:16px;color:#805b16}.recipe-ad-create #recipeAdPreview img{max-width:220px;max-height:130px;object-fit:cover;border-radius:10px}.recipe-ad-card{display:block;text-decoration:none;color:inherit;position:relative}.recipe-ad-label{position:absolute;right:9px;top:9px;background:#202820d9;color:#fff;border-radius:20px;padding:5px 11px;font-size:12px;font-weight:800;letter-spacing:.2px}.step-bulk-menu{margin:14px 0;padding:13px;border:1px dashed var(--green2);border-radius:13px;background:#f7faf5;display:grid;gap:8px}.step-bulk-menu small{color:var(--green);font-weight:700}.recipe-step-textarea{min-height:76px}
 </style>
 </head>
 <body>
@@ -881,6 +883,7 @@ function dbMigrate(d){
   d.calls = d.calls || {};
   d.feed = d.feed || [];
   d.ads = d.ads || [];
+  d.recipeAds = d.recipeAds || [];
   d.feat = d.feat || {};
   d.marketAds = d.marketAds || [];
   d.tasks = d.tasks || {};
@@ -1303,7 +1306,7 @@ function stepEditorHTML(prefix,steps,photos){
     out+='<div class="recipe-step-row" data-step-index="'+i+'">'
       +'<div class="recipe-step-head"><b>Шаг '+(i+1)+'</b>'
       +(count>1?'<button type="button" class="step-remove" onclick="removeRecipeStep(this)">Убрать</button>':'')
-      +'</div><textarea class="recipe-step-textarea" rows="3" placeholder="Опишите действие для шага '+(i+1)+'...">'+esc(steps[i]||'')+'</textarea>'
+      +'</div><textarea class="recipe-step-textarea" rows="3" placeholder="Опишите действие для шага '+(i+1)+'..." onkeydown="recipeStepEnter(event,\''+prefix+'\')">'+esc(steps[i]||'')+'</textarea>'
       +'<label class="step-photo-pick">📷 Фото к шагу (необязательно)<input type="file" accept="image/*" class="step-photo-input" onchange="stepPhotoPreview(this)"></label>'
       +'<div class="step-photo-preview">'+(ph?'<img src="'+ph+'" alt="Фото шага">':'')+'</div>'
       +'<input type="hidden" class="step-existing-photo" value="'+(ph||'')+'"></div>';
@@ -1315,10 +1318,33 @@ function addRecipeStep(prefix){
   var rows=root.querySelectorAll('.recipe-step-row'),n=rows.length+1;
   var row=document.createElement('div');row.className='recipe-step-row';row.setAttribute('data-step-index',n-1);
   row.innerHTML='<div class="recipe-step-head"><b>Шаг '+n+'</b><button type="button" class="step-remove" onclick="removeRecipeStep(this)">Убрать</button></div>'
-    +'<textarea class="recipe-step-textarea" rows="3" placeholder="Опишите действие для шага '+n+'..."></textarea>'
+    +'<textarea class="recipe-step-textarea" rows="3" placeholder="Опишите действие для шага '+n+'..." onkeydown="recipeStepEnter(event,\''+prefix+'\')"></textarea>'
     +'<label class="step-photo-pick">📷 Фото к шагу (необязательно)<input type="file" accept="image/*" class="step-photo-input" onchange="stepPhotoPreview(this)"></label>'
     +'<div class="step-photo-preview"></div><input type="hidden" class="step-existing-photo" value="">';
   root.appendChild(row);renumberRecipeSteps(root);
+}
+function recipeStepEnter(ev,prefix){
+  if(ev.key!=='Enter'||ev.shiftKey||ev.isComposing)return;
+  ev.preventDefault();
+  var ta=ev.target, row=ta.closest('.recipe-step-row'), root=row&&row.parentNode;
+  if(!root)return;
+  var tail=ta.value.slice(ta.selectionStart),head=ta.value.slice(0,ta.selectionStart);ta.value=head;
+  addRecipeStep(prefix);var next=root.lastElementChild,nt=next&&next.querySelector('textarea');if(nt){nt.value=tail;nt.focus();nt.setSelectionRange(0,0);}
+}
+function recipeStepCount(prefix){
+  var el=byId(prefix==='p'?'pStepBulk':'erStepBulk'),out=byId(prefix==='p'?'pStepBulkCount':'erStepBulkCount');
+  if(!el||!out)return;
+  var n=el.value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).length;
+  out.textContent=n+' шаг(ов) обнаружено · для каждого будет доступно отдельное фото';
+}
+function applyRecipeStepBulk(prefix){
+  var bulk=byId(prefix==='p'?'pStepBulk':'erStepBulk'),root=byId(prefix==='p'?'pStepEditor':'erStepEditor');if(!bulk||!root)return;
+  var vals=bulk.value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!vals.length){toast('Введите шаги: каждый Enter — новый шаг');return;}
+  var old=Array.prototype.slice.call(root.querySelectorAll('.recipe-step-row'));
+  var saved=old.map(function(r){return (r.querySelector('.step-existing-photo')||{}).value||'';});
+  root.innerHTML=stepEditorHTML(prefix,vals,vals.map(function(_,i){return saved[i]||'';}));
+  toast('Создано шагов: '+vals.length+' · добавьте фото к нужным шагам');
 }
 function removeRecipeStep(btn){
   var root=btn.closest('.recipe-step-row').parentNode;
@@ -1639,6 +1665,25 @@ function catOptions(selected){
   }
   return out;
 }
+function recipeAdCost(planId){var plan=AD_PLANS.find(function(x){return x.id===planId;});return plan?plan.price*5:250;}
+function recipeAdPhoto(input){var f=input.files&&input.files[0];if(!f)return;if(f.size>5*1024*1024){toast('Фото рекламы должно быть не больше 5 МБ');input.value='';return;}fileToDataURL(f,1200,0.82).then(function(data){S._recipeAdPhoto=data;var box=byId('recipeAdPreview');if(box)box.innerHTML='<img src="'+data+'" alt="Предпросмотр рекламы">';}).catch(function(){toast('Не удалось обработать изображение');});}
+function recipeAdFormHTML(){
+ if(!S.me||S.guest)return '';
+ var options=AD_PLANS.map(function(x){return '<option value="'+x.id+'">'+x.label+' — '+coinFmt(x.price*5)+' 🪙 (×5)</option>';}).join('');
+ return '<div class="recipe-ad-create"><b>📣 Реклама в ленте рецептов</b><div class="pubhint">Рекламная карточка будет такого же размера, как рецепт, и откроет вашу ссылку при нажатии. Стоимость размещения в 5 раз выше обычного тарифа.</div><input type="file" accept="image/*" onchange="recipeAdPhoto(this)"><div id="recipeAdPreview"></div><input id="recipeAdUrl" type="url" placeholder="Ссылка https://..." style="margin-top:8px"><select id="recipeAdDuration" style="margin-top:8px">'+options+'</select><div class="like-hint" id="recipeAdPrice">Стоимость: '+coinFmt(250)+' 🪙 · ×5</div><button type="button" class="btn primary small" onclick="publishRecipeAd()">Оплатить и разместить</button></div>';
+}
+async function publishRecipeAd(){
+ if(!S.me||S.guest){openGuestAuth('create');return;}
+ var url=(byId('recipeAdUrl')||{}).value||'',plan=(byId('recipeAdDuration')||{}).value||'5m',price=recipeAdCost(plan),photo=S._recipeAdPhoto;
+ if(!photo){toast('Загрузите изображение рекламы');return;}
+ try{var u=new URL(url);if(!/^https?:$/.test(u.protocol))throw 0;}catch(e){toast('Введите корректную ссылку с https://');return;}
+ if((DB.users[S.me].coins||0)<price){toast('Недостаточно коинов. Нужно '+coinFmt(price)+' 🪙');return;}
+ setBusy(true);
+ try{await saveDB(function(d){var user=d.users[S.me];if(!user||user.coins<price)throw new Error('Недостаточно коинов');user.coins-=price;var pl=AD_PLANS.find(function(x){return x.id===plan;});d.recipeAds=d.recipeAds||[];d.recipeAds.push({id:'ra'+Date.now()+Math.floor(Math.random()*999),author:S.me,photo:photo,url:url,created:new Date().toISOString(),until:Date.now()+pl.ms,plan:plan,price:price});});
+ S._recipeAdPhoto=null;toast('Реклама размещена в ленте рецептов!');renderUserchip();render();
+ }catch(e){toast('Не удалось разместить рекламу: '+e.message);}finally{setBusy(false);}
+}
+function recipeAdCardHTML(a){return '<a class="rcard recipe-ad-card" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><div class="rph"><img src="'+a.photo+'" alt="Реклама" loading="lazy"><span class="recipe-ad-label">Реклама</span></div><div class="rb"><h3>Реклама</h3><p>Нажмите, чтобы перейти на сайт рекламодателя</p><div class="rmeta"><span>📣 Рекламное предложение</span></div></div><div class="rfoot"><span>Рекламная публикация</span><span style="margin-left:auto">Открыть ↗</span></div></a>';}
 function viewHome(){
   var q = S.q.trim().toLowerCase();
   var posts = DB.posts.slice().sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
@@ -1650,7 +1695,7 @@ function viewHome(){
   var sort = S.sort || 'new', sc = function(p){ return ((p.likes&&p.likes.up)||[]).length - ((p.likes&&p.likes.down)||[]).length; };
   if(sort === 'top') posts.sort(function(x,y){ return sc(y) - sc(x); });
   if(sort === 'mine') posts = posts.filter(function(p){ return p.author === S.me; });
-  var html = nyBanner() + '<div class="pagehead"><h2>Лента рецептов</h2><span class="hcount">'+posts.length+' из '+DB.posts.length+'</span></div>';
+  var html = nyBanner() + '<div class="pagehead"><h2>Лента рецептов</h2><span class="hcount">'+posts.length+' из '+DB.posts.length+'</span></div>' + recipeAdFormHTML();
   html += '<div class="fhero"><span>🔍</span><input id="searchInp" placeholder="Найти рецепт, продукт или автора..." value="'+esc(S.q)+'" oninput="onSearch(this.value)"></div>';
   html += '<div class="ftools"><div class="ftabs">';
   [['new','🆕 Новые'],['top','🔥 Популярные'],['mine','👤 Мои']].forEach(function(t){ html += '<span class="ftab'+(sort===t[0]?' on':'')+'" onclick="onSort(\''+t[0]+'\')">'+t[1]+'</span>'; });
@@ -1664,12 +1709,15 @@ function viewHome(){
     html += '<div class="empty-state"><div class="big">🍲</div><div>Ничего не найдено.<br>Станьте первым — нажмите «+ Рецепт»!</div></div>';
   } else {
     html += '<div class="rgrid">';
-    posts.forEach(function(p){
+    var activeAds=(DB.recipeAds||[]).filter(function(a){return a.until>Date.now();}).sort(function(a,b){return (b.created||'').localeCompare(a.created||'');});
+    var adIndex=0;
+    posts.forEach(function(p,postIndex){
       var a = DB.users[p.author], n = String(p.ing||'').split('\n').map(ingParse).filter(function(x){ return x && !x.h; }).length, pr = portClamp(p.portions||1);
       html += '<div class="rcard" onclick="navTo(\'post\',\''+p.id+'\')"><div class="rph">'+(p.photo ? '<img src="'+p.photo+'" alt="" loading="lazy">' : '<div class="rno">🥗</div>')
         + '<span class="rcat">'+esc(p.category||'—')+'</span>'+(p.paid ? '<span class="rpaid">🪙 '+coinFmt(p.price||0)+'</span>' : '')+'</div>'
         + '<div class="rb"><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p><div class="rmeta"><span>🍽 '+pr+' '+portWord(pr)+'</span>'+(n?'<span>🧂 '+n+'</span>':'')+'<span>👍 '+Math.max(0,sc(p))+'</span></div></div>'
         + '<div class="rfoot">'+avatarHTML(a,'sm')+'<span>@'+esc(p.author)+verBadge(p.author)+'</span><span style="margin-left:auto">'+timeStr(p.created)+'</span></div></div>';
+      if(activeAds.length && (postIndex+1)%4===0){html+=recipeAdCardHTML(activeAds[adIndex%activeAds.length]);adIndex++;}
     });
     html += '</div>';
   }
@@ -1990,7 +2038,7 @@ function viewCreate(){
     + '<div class="pchips"><span class="pchip" onclick="pubPortSet(1)">1</span><span class="pchip" onclick="pubPortSet(2)">2</span><span class="pchip" onclick="pubPortSet(4)">4</span><span class="pchip" onclick="pubPortSet(6)">6</span><span class="pchip" onclick="pubPortSet(8)">8</span><span class="pchip" onclick="pubPortSet(10)">10</span><span class="pchip" onclick="pubPortSet(20)">20</span><span class="pchip" onclick="pubPortSet(50)">50</span></div>'
     + '<div class="editline" style="margin-top:12px"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" rows="6" oninput="pubPrev()" placeholder="Мука — 200 г&#10;Яйца 3 шт&#10;2 ст.л. сахара&#10;Молоко пол стакана&#10;Соль щепотка"></textarea></div>'
     + '<div id="ingPrev"></div></div>'
-    + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="pubhint">Добавляйте шаги по отдельности. К каждому шагу можно прикрепить одно фото.</div><div id="pStepEditor">'+stepEditorHTML("p",[],[])+'</div><textarea id="pSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea><button type="button" class="btn outline small" onclick="addRecipeStep(\'p\')">＋ Добавить шаг</button></div>'
+    + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="pubhint">Добавляйте шаги по отдельности. К каждому шагу можно прикрепить одно фото.</div><div id="pStepEditor">'+stepEditorHTML("p",[],[])+'</div><div class="step-bulk-menu"><b>🧮 Меню шагов</b><div class="pubhint">Каждый Enter — новый абзац и отдельный шаг. Счётчик покажет число шагов; после разбивки добавьте фото к каждому.</div><textarea id="pStepBulk" rows="4" oninput="recipeStepCount(\'p\')" placeholder="Шаг 1&#10;Шаг 2&#10;Шаг 3"></textarea><small id="pStepBulkCount">0 шагов обнаружено</small><button type="button" class="btn outline small" onclick="applyRecipeStepBulk(\'p\')">Разбить на шаги и настроить фото</button></div><textarea id="pSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea><button type="button" class="btn outline small" onclick="addRecipeStep(\'p\')">＋ Добавить шаг</button></div>'
     + '<div class="pubs"><div class="pubh"><i>4</i>Фото</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div></div></div>'
     + (modIsOwner() ? '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
     + '<button class="btn primary pubsend" type="submit">🍽 Опубликовать рецепт</button></form>';
@@ -2292,7 +2340,7 @@ function editRecipe(pid){
     +'<div class="editline"><label>Описание</label><textarea id="erDesc" maxlength="1200">'+esc(recipe.desc||'')+'</textarea></div>'
     +'<div class="editline"><label>Ингредиенты</label><textarea id="erIng" rows="5">'+esc(recipe.ing||'')+'</textarea></div>'
     +'<div class="editline"><label>Количество порций</label><input id="erPort" type="number" min="1" max="50" value="'+portClamp(recipe.portions||1)+'"></div>'
-    +'<div class="editline"><label>Шаги приготовления</label><div class="pubhint">У каждого шага может быть одно фото. Старые фотографии сохраняются, если их не менять.</div><div id="erStepEditor">'+stepEditorHTML("er",linesOf(recipe.steps),recipe.stepPhotos||[])+'</div><button type="button" class="btn outline small" onclick="addRecipeStep(\'er\')">＋ Добавить шаг</button><textarea id="erSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea></div>'
+    +'<div class="editline"><label>Шаги приготовления</label><div class="pubhint">У каждого шага может быть одно фото. Старые фотографии сохраняются, если их не менять.</div><div id="erStepEditor">'+stepEditorHTML("er",linesOf(recipe.steps),recipe.stepPhotos||[])+'</div><div class="step-bulk-menu"><b>🧮 Меню шагов</b><div class="pubhint">Каждый Enter — новый абзац и отдельный шаг. Счётчик покажет число шагов; после разбивки добавьте фото к каждому.</div><textarea id="erStepBulk" rows="4" oninput="recipeStepCount(\'er\')" placeholder="Шаг 1&#10;Шаг 2"></textarea><small id="erStepBulkCount">0 шагов обнаружено</small><button type="button" class="btn outline small" onclick="applyRecipeStepBulk(\'er\')">Разбить на шаги и настроить фото</button></div><button type="button" class="btn outline small" onclick="addRecipeStep(\'er\')">＋ Добавить шаг</button><textarea id="erSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea></div>'
     +'<div class="editline"><label>Заменить фото (необязательно)</label><input id="erPhoto" type="file" accept="image/*"></div>'
     +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveRecipeEdit(\''+recipe.id+'\')">Сохранить изменения</button></div>';
   document.getElementById('modal').classList.remove('hidden');

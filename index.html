@@ -470,6 +470,17 @@ span[data-feat]{display:contents}
 /* перетаскивание файлов в чат */
 .chatCol{position:relative}
 .chatCol.dropping::after{content:"📎 Отпустите, чтобы прикрепить файл";position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-weight:800;font-size:17px;color:#2e7d32;background:rgba(255,253,248,.88);border:3px dashed #43a047;border-radius:16px;pointer-events:none}
+
+/* Исправление панели публикации уведомлений: кнопки не выходят за нижнюю границу */
+.notify-composer{min-width:0;max-width:100%;min-height:0;max-height:420px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;flex:0 1 auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.notify-composer textarea{display:block;width:100%;min-height:64px;max-height:180px;resize:vertical;box-sizing:border-box}
+.notify-composer .notify-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+.notify-composer .notify-actions .btn{width:100%;min-width:0;min-height:40px;padding:8px 6px;white-space:normal;line-height:1.2;text-align:center}
+.notify-composer select{display:block;max-width:100%;min-width:0}
+@media(max-width:1099px){
+  .chatCol.open .notify-composer{max-height:52vh;max-height:52dvh;flex:0 1 auto;scrollbar-gutter:stable}
+  .chatCol.open .notify-composer .notify-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -3718,11 +3729,11 @@ function viewChat(){
         + '<button class="sendbtn" onclick="sendMsg()" title="Сохранить заметку">➤</button></div></div>';
     } else if(isBotChat){
       html += '<div class="botnote">🔔 Здесь публикуются уведомления и объявления от владельца. Нажмите кнопку в сообщении, чтобы выполнить действие.</div>';
-      if(modIsOwner()) html += '<div class="composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div>'
+      if(modIsOwner()) html += '<div class="composer notify-composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div>'
         + '<label style="display:block;font-size:12px;color:var(--muted);margin:6px 0 4px">Кому отправить</label><select id="notifyAudience" onchange="notifyAudienceChanged()" style="width:100%"><option value="all" '+(__notifyMode==='all'?'selected':'')+'>🌍 Всем пользователям</option><option value="selected" '+(__notifyMode==='selected'?'selected':'')+'>👥 Выбранным пользователям</option></select>'
         + '<div id="notifySelectedInfo" class="like-hint" style="margin-top:5px">Получатели: все зарегистрированные пользователи</div><button class="btn outline small" style="margin-top:6px" onclick="notifyRecipientsModal()">🔎 Найти и выбрать пользователей</button>'
         + '<textarea id="notesText" placeholder="Текст уведомления..." style="width:100%;min-height:58px;margin-top:8px"></textarea>'
-        + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px"><button class="btn outline small" onclick="byId(&quot;notifyImg&quot;).click()">📷 Фото</button><button class="btn outline small" onclick="byId(&quot;notifyFile&quot;).click()">📎 Файл / видео</button><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div>'
+        + '<div class="notify-actions" style="margin-top:8px"><button class="btn outline small" onclick="byId(&quot;notifyImg&quot;).click()">📷 Фото</button><button class="btn outline small" onclick="byId(&quot;notifyFile&quot;).click()">📎 Файл / видео</button><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div>'
         + '<input type="file" id="notifyImg" accept="image/*" style="display:none" onchange="notifyImagePicked(this)"><input type="file" id="notifyFile" style="display:none" onchange="notifyFilePicked(this)">'
         + '<div id="notifyMediaDraft" class="like-hint" style="margin-top:6px"></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div>';
     } else {

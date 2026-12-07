@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
 
 <html lang="ru">
 <head>
@@ -676,7 +675,7 @@ span[data-feat]{display:contents}
 
 /* Настраиваемый интерфейс и варианты рецептов */
 :root{--ui-brightness:100%;--ui-bg:;}
-body{filter:brightness(var(--ui-brightness));}
+body{filter:none!important;}
 
 .recipe-variant-picker{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
 .recipe-variant-picker>b{display:block;margin-bottom:10px}
@@ -897,6 +896,26 @@ body{filter:brightness(var(--ui-brightness));}
 .variant-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
 .variant-card-head .btn{width:auto;flex:0 0 auto}
 
+
+/* FIX 2026-12-07: fixed navigation/overlays must stay viewport-attached on mobile. */
+html,body{max-width:100%;overflow-x:hidden}
+body{filter:none!important;zoom:1!important}
+body::after{content:"";position:fixed;inset:0;z-index:99998;pointer-events:none;background:var(--ui-overlay-color,transparent);opacity:var(--ui-overlay-opacity,0)}
+#app>.bottomnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:900!important;width:100%!important;max-width:100vw!important}
+@media(max-width:700px){
+  #app main#view{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  #app>.bottomnav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:stretch;gap:0;padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important;min-height:64px}
+  #app>.bottomnav button{min-width:0!important;width:100%;padding:5px 0!important;font-size:clamp(8px,2.6vw,10px)!important;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+  #app>.bottomnav button svg{width:20px;height:20px}
+  #authScreen.screen{min-height:100vh;min-height:100svh;min-height:100dvh;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));}
+  #authScreen .auth-card{width:100%;max-width:440px;padding:20px 17px;border-radius:18px}
+  #authScreen .auth-logo{height:82px;max-width:100%;object-fit:contain}
+  #authScreen input{min-height:44px;font-size:16px}
+  #authScreen .tabs .tab{min-height:42px;padding:9px 5px}
+}
+html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important}
+#banOverlay{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;z-index:99999!important}
+
 </style>
 </head>
 <body>
@@ -936,12 +955,12 @@ body{filter:brightness(var(--ui-brightness));}
 <div class="fgroup"><input id="regPhone" maxlength="20" placeholder="введите, если хотите — любой, он не проверяется"/></div>
 <div class="fgroup"><input id="regPass" minlength="4" placeholder="Пароль" required="" type="password"/></div>
 <div class="fgroup"><input id="regPass2" placeholder="Повторите пароль" required="" type="password"/></div>
-<button class="btn primary" style="width:100%">Создать аккаунт</button>
+<button type="submit" class="btn primary" style="width:100%">Создать аккаунт</button>
 </form>
 <form class="hidden" id="logForm" onsubmit="return doLogin(event)">
 <div class="fgroup"><input id="logPhone" placeholder="Юзернейм или номер телефона" required=""/></div>
 <div class="fgroup"><input id="logPass" placeholder="Пароль" required="" type="password"/></div>
-<button class="btn primary" style="width:100%">Войти</button>
+<button type="submit" class="btn primary" style="width:100%">Войти</button>
 </form>
 <div class="msg" id="authMsg"></div>
 <div class="guest-auth-actions">
@@ -1661,12 +1680,18 @@ function showFatal(msg){
 async function init(){
   detectDeviceClass();
   if(!CONFIG.owner || CONFIG.owner.indexOf('ВАШ_ЛОГИН') !== -1 || !CONFIG.repo){ showSetup(); return; }
+  /* Показываем форму сразу: ожидание GitHub API больше не оставляет телефон с пустым экраном. */
+  showAuth();
+  document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=true;});
+  authMsg('Подключаем базу рецептов…');
   try{
     var __g0 = await loadDB();
     DB = __g0.data;
     if(__g0.etag) S._etag = __g0.etag;
     dbMigrate(DB);
+    document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=false;});
   }catch(e){
+    document.getElementById('authScreen').classList.add('hidden');
     showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + e.message);
     return;
   }
@@ -1800,6 +1825,7 @@ function logout(){
   try{ localStorage.removeItem('ro_session'); }catch(e){}
   if(window.__banTimer){ clearInterval(window.__banTimer); window.__banTimer = null; }
   var bo = document.getElementById('banOverlay'); if(bo) bo.remove();
+  unlockBanScreen();
   showAuth();
 }
 function showApp(){
@@ -2457,7 +2483,12 @@ function applyUiSettings(){
   var q=readUiSettings(),root=document.documentElement;
   root.style.setProperty('--ui-brightness',String(q.brightness||100)+'%');
   document.body.style.backgroundColor=q.background==='warm'?'#f5efe3':q.background==='white'?'#ffffff':q.background==='sage'?'#edf3ec':q.background==='night'?'#202923':'';
-  document.body.style.zoom=(Number(q.zoom)||100)+'%';
+  document.body.style.zoom='';
+  var zoomPct=Math.max(75,Math.min(150,Number(q.zoom)||100));
+  root.style.fontSize=(16*zoomPct/100)+'px';
+  var bright=Math.max(50,Math.min(150,Number(q.brightness)||100));
+  root.style.setProperty('--ui-overlay-color',bright<100?'#000':'#fff');
+  root.style.setProperty('--ui-overlay-opacity',String(Math.min(.35,Math.abs(bright-100)/100)));
   root.classList.toggle('wide-calc-list',q.calc==='list');
   var b=byId('uiBright'),bg=byId('uiBg'),z=byId('uiZoom'),c=byId('uiCalc');
   if(b)b.value=q.brightness||100;if(bg)bg.value=q.background||'default';if(z)z.value=q.zoom||100;if(c)c.value=q.calc||'auto';
@@ -3219,19 +3250,41 @@ async function deleteUserAcc(uname){
     navTo('mod');
   }catch(e){ toast('Ошибка: '+e.message); }
 }
+function unlockBanScreen(){
+  var wasLocked=document.body.classList.contains('ban-active');
+  document.documentElement.classList.remove('ban-active');
+  document.body.classList.remove('ban-active');
+  if(wasLocked){
+    var y=Number(window.__banScrollY)||0;
+    document.body.style.position='';document.body.style.top='';document.body.style.width='';document.body.style.overflow='';
+    document.documentElement.style.overflow='';
+    window.scrollTo(0,y);
+  }
+}
 function modBanCheck(){
   var old = document.getElementById('banOverlay');
   var u = S.me ? DB.users[S.me] : null;
   var b = modActive(u, 'ban');
   if(!b){
     if(old) old.remove();
+    unlockBanScreen();
     if(window.__banTimer){ clearInterval(window.__banTimer); window.__banTimer = null; }
     return;
+  }
+  if(!document.body.classList.contains('ban-active')){
+    window.__banScrollY=window.scrollY||0;
+    document.documentElement.classList.add('ban-active');
+    document.body.classList.add('ban-active');
+    document.documentElement.style.overflow='hidden';
+    document.body.style.position='fixed';
+    document.body.style.top=(-window.__banScrollY)+'px';
+    document.body.style.width='100%';
+    document.body.style.overflow='hidden';
   }
   if(old) old.remove();
   var d = document.createElement('div');
   d.id = 'banOverlay';
-  d.style.cssText = 'position:fixed;inset:0;background:#141a17;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
+  d.style.cssText = 'position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#141a17;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
   d.innerHTML = '<div style="max-width:420px;width:100%;background:#1e2621;border:2px solid #e53935;border-radius:18px;padding:28px;color:#fff;text-align:center">'
     + '<div style="font-size:44px">⛔</div>'
     + '<h2 style="margin:10px 0 6px">Аккаунт заблокирован</h2>'
@@ -5970,7 +6023,12 @@ function applyUiSettings(){
   var q=readUiSettings(),root=document.documentElement;
   root.style.setProperty('--ui-brightness',String(q.brightness||100)+'%');
   document.body.style.backgroundColor=q.background==='warm'?'#f5efe3':q.background==='white'?'#ffffff':q.background==='sage'?'#edf3ec':q.background==='night'?'#202923':'';
-  document.body.style.zoom=(Number(q.zoom)||100)+'%';
+  document.body.style.zoom='';
+  var zoomPct=Math.max(75,Math.min(150,Number(q.zoom)||100));
+  root.style.fontSize=(16*zoomPct/100)+'px';
+  var bright=Math.max(50,Math.min(150,Number(q.brightness)||100));
+  root.style.setProperty('--ui-overlay-color',bright<100?'#000':'#fff');
+  root.style.setProperty('--ui-overlay-opacity',String(Math.min(.35,Math.abs(bright-100)/100)));
   document.body.classList.toggle('wide-calc-list',q.calc==='list');
   document.body.classList.toggle('wide-calc-compact',q.calc!=='list');
   var b=byId('uiBright'),bg=byId('uiBg'),z=byId('uiZoom'),c=byId('uiCalc');

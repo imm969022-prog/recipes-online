@@ -976,6 +976,7 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
     <div id="dbLoadingStatus" style="font-weight:750;color:#a9343d">Подключаемся к базе рецептов…</div>
     <div class="db-loading-line"><div class="db-loading-fill" id="dbLoadingFill"></div></div>
     <div class="db-loading-caption" id="dbLoadingCaption">Проверяем соединение · 15 секунд</div>
+    <pre id="dbLoadingDebug" style="font-size:11px;line-height:1.35;color:#6b7a70;text-align:left;white-space:pre-wrap;word-break:break-all;margin:8px 0 0;max-height:150px;overflow:auto"></pre>
     <div id="dbLoadingError" class="hidden">
       <p class="db-error-title">Пока нет ответа от сервера</p>
       <p class="db-error-text">Снеговики загрустили 😔 Проверьте интернет и попробуйте подключиться ещё раз.</p>
@@ -1134,6 +1135,7 @@ var BOT_USER = {username:BOT, name:'Уведомления', bot:true, avatar:nu
 var FILE_TTL = 30*60*1000;          /* файлы — 30 минут */
 var IMG_TTL = 3600*1000;            /* фото — 1 час после прочтения */
 var VID_TTL = 3*60*1000;            /* видео — 3 минуты после просмотра */
+var BUILD_ID = 'fix2';
 var __purgeCount = 0, __purgeNeeded = false;
 var UNREAD_TTL = 12*3600*1000;      /* в группе: не прочитали все за 12 ч — вложение сгорает */
 function groupNeed(m, grp){
@@ -1283,10 +1285,43 @@ var BASE = null;            /* последняя известная копия 
 var PEND = [];              /* изменения, показанные сразу, но ещё не сохранённые на сервере */
 var __saveQueue = [], __saveRunning = false;
 function dbStamp(d){ return (d && d.meta && d.meta.updated) || ''; }
+var __dbLastActivity = Date.now();
+var __dbLog = [];
+function dbgLog(msg){
+  __dbLastActivity = Date.now();
+  __dbLog.push(msg);
+  if(__dbLog.length > 14) __dbLog.shift();
+  var el = document.getElementById('dbLoadingDebug');
+  if(el) el.textContent = __dbLog.join('\n');
+}
+function fmtMB(n){ return (n/1048576).toFixed(2)+' МБ'; }
+/* скачивание тела ответа с показом прогресса; обновляет «активность», чтобы медленная, но живая загрузка не обрывалась */
+async function readBodyProgress(res, label){
+  var total = parseInt(res.headers.get('content-length')||'0',10) || 0;
+  if(!res.body || !res.body.getReader){ var t0 = await res.text(); dbgLog(label+': получено '+fmtMB(t0.length)); return t0; }
+  var reader = res.body.getReader(), chunks = [], got = 0, lastShow = 0;
+  while(true){
+    var r = await reader.read();
+    if(r.done) break;
+    chunks.push(r.value); got += r.value.length; __dbLastActivity = Date.now();
+    if(Date.now() - lastShow > 400){
+      lastShow = Date.now();
+      var cap = document.getElementById('dbLoadingCaption');
+      if(cap) cap.textContent = 'Загружено '+fmtMB(got)+(total ? ' из '+fmtMB(total) : '');
+    }
+  }
+  var all = new Uint8Array(got), pos = 0;
+  for(var i=0;i<chunks.length;i++){ all.set(chunks[i], pos); pos += chunks[i].length; }
+  dbgLog(label+': получено '+fmtMB(got));
+  return tdDecode(all);
+}
 async function fetchRemote(cond, signal){
   var h = ghHeaders();
   if(cond && S._etag) h['If-None-Match'] = S._etag;
+  var t0 = Date.now();
+  if(!cond) dbgLog('['+BUILD_ID+'] запрос к api.github.com…');
   var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), {headers:h, cache:'no-store', signal:signal});
+  if(!cond) dbgLog('api.github.com: HTTP '+res.status+' за '+(Date.now()-t0)+' мс');
   if(res.status === 304) return null;
   if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null, text:null, etag:null};
   if(!res.ok){
@@ -1303,10 +1338,11 @@ async function fetchRemote(cond, signal){
     for(var bi2=0; bi2<bin.length; bi2++) bytes[bi2] = bin.charCodeAt(bi2);
     text = tdDecode(bytes);
   } else {
+    if(!cond) dbgLog('база '+(j.size ? fmtMB(j.size) : '?')+', качаю полным файлом…');
     var h2 = ghHeaders(); h2['Accept'] = 'application/vnd.github.v3.raw';
     var r2 = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:h2, cache:'no-store', signal:signal});
     if(!r2.ok) throw new Error('GitHub API: HTTP '+r2.status);
-    text = await r2.text();
+    text = await readBodyProgress(r2, 'data.json');
   }
   var __pc0 = __purgeCount;
   var __dd = dbMigrate(JSON.parse(text));
@@ -1775,18 +1811,23 @@ async function init(){
   var __status = document.getElementById('dbLoadingStatus');
   for(var __try=0; __try<3 && !__g0; __try++){
     var __ac = (typeof AbortController!=='undefined') ? new AbortController() : null;
-    var __to = setTimeout(function(){ if(__ac) __ac.abort(); }, 50000);
+    __dbLastActivity = Date.now();
+    var __t0 = Date.now();
+    var __to = setInterval(function(){
+      if(Date.now()-__dbLastActivity > 30000 || Date.now()-__t0 > 240000){ if(__ac) __ac.abort(); }
+    }, 1000);
     try{
       __g0 = await loadDB(__ac ? __ac.signal : undefined);
     }catch(e){
       __lastErr = e;
-      if(e && (e.status===401 || e.status===403 || e.status===404)) { clearTimeout(__to); break; }
+      dbgLog('попытка '+(__try+1)+': '+(e && e.name==='AbortError' ? 'нет данных 30 с' : (e && e.message || e)));
+      if(e && (e.status===401 || e.status===403 || e.status===404)) { clearInterval(__to); break; }
       if(__try<2){
         if(__status) __status.textContent='Повторяем попытку ('+(__try+2)+'/3)…';
         await new Promise(function(r){setTimeout(r,1500*(__try+1));});
       }
     }
-    clearTimeout(__to);
+    clearInterval(__to);
   }
   if(!__g0){
     var __st = __lastErr && __lastErr.status;
@@ -1796,7 +1837,7 @@ async function init(){
       showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + __lastErr.message);
       return;
     }
-    var __why = __lastErr ? (__lastErr.name==='AbortError' ? 'таймаут 50 с' : (__lastErr.message||'')) : '';
+    var __why = __lastErr ? (__lastErr.name==='AbortError' ? 'нет данных 30 с' : (__lastErr.message||'')) : '';
     showDBLoadFail('Не удалось получить ответ', __why ? 'Причина: '+__why : '');
     return;
   }

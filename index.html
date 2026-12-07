@@ -1933,6 +1933,7 @@ async function doLogin(e){
 function logout(){
   window.__securityGateActive=false;window.__securityGateChecking=false;window.__securityChallenge=null;window.__securitySaving=false;
   if(window.__securityTimer){clearInterval(window.__securityTimer);window.__securityTimer=null;}
+  securityStopPolling();
   var oldSession=null;try{oldSession=localStorage.getItem('ro_session');}catch(e){}
   var oldUser=S.me;
   S.me = null;
@@ -1954,7 +1955,12 @@ function showApp(){
   modSetupNav();
   modBanCheck();
   if(modIsOwner()) setTimeout(checkAutoReset, 1200);
-  if(S.me && !S.guest) runSecurityGate();
+  if(S.me && !S.guest) {
+    runSecurityGate();
+    securityStartPolling();
+  } else {
+    securityStopPolling();
+  }
 }
 function renderUserchip(){
   var u = S.me ? userByUsername(S.me) : null;
@@ -1967,6 +1973,10 @@ function renderUserchip(){
 
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
+  if(window.__securityGateActive && S.me && !S.guest && !modIsOwner()){
+    toast('Сначала завершите проверку безопасности');
+    return;
+  }
   if(v === 'create' && S.view !== 'create' && !S._pendingRecipeDraft){ S._editingRecipeDraftId=null; S._publishDraftAfterRestore=false; }
   if(S.guest && v === 'create'){ openGuestAuth('create'); return; }
   if(S.guest && (v === 'msgr' || v === 'chat' || v === 'group')){ openGuestAuth('msgr'); return; }
@@ -3362,6 +3372,87 @@ async function securityFail(reason){
   document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(reason)+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" style="margin-top:14px" onclick="logout()">Выйти</button></div>';
   document.getElementById('modal').classList.remove('hidden');
 }
+
+/* IP-контроль в фоне: проверка каждые 3 секунды без перезагрузки страницы. */
+function securityStopPolling(){
+  if(window.__securityPollTimer){clearInterval(window.__securityPollTimer);window.__securityPollTimer=null;}
+  window.__securityPollBusy=false;
+  window.__securityPollCache={};
+  window.__securityLookupError=false;
+}
+function securityStartPolling(){
+  securityStopPolling();
+  if(!S.me||S.guest||S.me.toLowerCase()===MOD_OWNER)return;
+  window.__securityPollCache={};
+  window.__securityPollTimer=setInterval(function(){
+    if(window.__securityLookupError){securityRetryLookup();return;}
+    securityPollIP();
+  },3000);
+}
+async function securityPollIP(){
+  var uname=S.me;
+  if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER||window.__securityGateActive||window.__securityGateChecking||window.__securityPollBusy)return;
+  var sec=securitySettings();
+  if(sec.auto===false)return;
+  var types=[];
+  if(sec.ip4)types.push('ip4');
+  if(sec.ip6)types.push('ip6');
+  if(!types.length)return;
+  window.__securityPollBusy=true;
+  try{
+    for(var i=0;i<types.length;i++){
+      var type=types[i],ip='';
+      try{
+        ip=await Promise.race([
+          securityGetIP(type),
+          new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})
+        ]);
+      }catch(e){continue;}
+      if(!ip)continue;
+      var cached=window.__securityPollCache[type];
+      if(cached&&cached.ip===ip)continue;
+      var country='';
+      try{
+        country=await Promise.race([
+          securityCountryForIP(ip),
+          new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})
+        ]);
+      }catch(e){continue;}
+      if(!country)continue;
+      window.__securityPollCache[type]={ip:ip,country:country};
+      if(sec.countries.indexOf(country)<0){
+        securityShowChecking();
+        try{
+          await saveDB(function(d){
+            d.users=d.users||{};
+            if(d.users[uname])d.users[uname].securityForce=true;
+          });
+        }catch(e){}
+        if(S.me===uname)securityShowChallenge('Обнаружена смена IP на страну, не входящую в разрешённый список',[{type:type,ip:ip,country:country}]);
+        break;
+      }
+    }
+  }finally{
+    window.__securityPollBusy=false;
+  }
+}
+function securityShowLookupError(){
+  window.__securityLookupError=true;
+  window.__securityGateActive=true;
+  window.__securityGateChecking=false;
+  var card=document.getElementById('modalCard');
+  if(card)card.innerHTML='<div style="text-align:center"><div style="font-size:36px">🌐</div><h3>Не удалось проверить IP</h3><p style="margin:10px 0">Сайт не получил достоверный ответ от сервиса определения страны. Доступ временно приостановлен, проверка повторяется автоматически каждые 3 секунды.</p><button class="btn primary" onclick="securityRetryLookup()">Повторить сейчас</button><button class="btn outline" style="margin-left:8px" onclick="logout()">Выйти</button></div>';
+  var modal=document.getElementById('modal');if(modal)modal.classList.remove('hidden');
+}
+function securityRetryLookup(){
+  if(!S.me||S.guest)return;
+  window.__securityLookupError=false;
+  window.__securityGateActive=false;
+  window.__securityGateChecking=false;
+  window.__securityChallenge=null;
+  runSecurityGate();
+}
+
 async function runSecurityGate(){
   var uname=S.me;
   if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER)return;
@@ -3396,9 +3487,14 @@ async function runSecurityGate(){
       }catch(e){return null;}
     }));
     results.filter(Boolean).forEach(function(x){
+      if(!x.country)return;
       ipInfo.push(x);
-      if(x.country&&sec.countries.indexOf(x.country)<0)countryMismatch=true;
+      if(sec.countries.indexOf(x.country)<0)countryMismatch=true;
     });
+    if(!ipInfo.length){
+      securityShowLookupError();
+      return;
+    }
   }
   if(!user.securitySeenAt){
     try{await saveDB(function(d){if(d.users&&d.users[uname]&&!d.users[uname].securitySeenAt)d.users[uname].securitySeenAt=Date.now();});}

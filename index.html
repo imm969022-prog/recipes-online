@@ -4730,10 +4730,12 @@ function groupAvatar(g, cls){
   return '<div class="avatar '+(cls||'')+' avtext gav" style="background:linear-gradient(135deg,hsl('+hue+',58%,58%),hsl('+((hue+40)%360)+',58%,44%))">'+esc(ch)+'</div>';
 }
 function mentionize(t){
-  return esc(t).replace(/@([a-zA-Z0-9_]{3,20})/g, function(all, un){
-    var k = findUser(un.toLowerCase());
-    return k ? '<span class="mention" onclick="navTo(\'profile\',\''+esc(k)+'\')">@'+un+'</span>' : all;
-  }).replace(/\n/g,'<br>');
+  /* Безопасное форматирование: **текст** становится жирным, а не показывает звёздочки. */
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/@([a-zA-Z0-9_]{3,20})/g, function(all, un){
+      var k = findUser(un.toLowerCase());
+      return k ? '<span class="mention" onclick="navTo(\'profile\',\''+esc(k)+'\')">@'+un+'</span>' : all;
+    }).replace(/\n/g,'<br>');
 }
 
 /* ─── экран «Сообщения» ─── */
@@ -4895,7 +4897,7 @@ function viewChat(){
       if(modIsOwner()) html += '<div class="composer notify-composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div>'
         + '<label style="display:block;font-size:12px;color:var(--muted);margin:6px 0 4px">Кому отправить</label><select id="notifyAudience" onchange="notifyAudienceChanged()" style="width:100%"><option value="all" '+(__notifyMode==='all'?'selected':'')+'>🌍 Всем пользователям</option><option value="selected" '+(__notifyMode==='selected'?'selected':'')+'>👥 Выбранным пользователям</option></select>'
         + '<div id="notifySelectedInfo" class="like-hint" style="margin-top:5px">Получатели: все зарегистрированные пользователи</div><button class="btn outline small" style="margin-top:6px" onclick="notifyRecipientsModal()">🔎 Найти и выбрать пользователей</button>'
-        + '<textarea id="notesText" placeholder="Текст уведомления..." style="width:100%;min-height:58px;margin-top:8px"></textarea>'
+        + '<textarea id="notesText" placeholder="Текст уведомления... Используйте **текст** для жирного" style="width:100%;min-height:58px;margin-top:8px"></textarea>'
         + '<div class="notify-actions" style="margin-top:8px"><button class="btn outline small" onclick="byId(&quot;notifyImg&quot;).click()">📷 Фото</button><button class="btn outline small" onclick="byId(&quot;notifyFile&quot;).click()">📎 Файл / видео</button><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div>'
         + '<input type="file" id="notifyImg" accept="image/*" style="display:none" onchange="notifyImagePicked(this)"><input type="file" id="notifyFile" style="display:none" onchange="notifyFilePicked(this)">'
         + '<div id="notifyMediaDraft" class="like-hint" style="margin-top:6px"></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div>';
@@ -5942,28 +5944,57 @@ if(S.me) pollCalls();
 var __notesDraftAction = null;
 function notesActionsHTML(m){
   if(!m || !Array.isArray(m.buttons) || !m.buttons.length) return '';
-  var h='<div style="display:grid;gap:7px;margin-top:9px">';
+  var h='<div class="notes-action-list" style="display:grid;gap:7px;margin-top:9px">';
   m.buttons.forEach(function(b,i){
-    h+='<button class="btn outline small" style="width:100%;justify-content:flex-start" onclick="notesDoAction('+jsq(m.id)+','+i+')">'+esc(b.label||'Открыть')+'</button>';
+    h+='<button type="button" class="btn outline small notes-action-btn" style="width:100%;justify-content:flex-start" data-note-mid="'+esc(m.id)+'" data-note-index="'+i+'">'+esc(b.label||'Открыть')+'</button>';
   });
   return h+'</div>';
 }
+/* Обработчик через делегирование: кнопки работают и после перерисовки чата. */
+if(!window.__notesActionDelegationInstalled){
+  window.__notesActionDelegationInstalled=true;
+  document.addEventListener('click',function(ev){
+    var el=ev.target&&ev.target.closest?ev.target.closest('.notes-action-btn'):null;
+    if(!el)return;
+    ev.preventDefault();ev.stopPropagation();
+    notesDoAction(el.getAttribute('data-note-mid'),Number(el.getAttribute('data-note-index')));
+  },true);
+}
 function notesDoAction(mid,index){
-  var c=getChat(DB,chatKey(BOT,S.me));
-  var m=c&&(c.msgs||[]).find(function(x){return x.id===mid;});
-  var b=m&&m.buttons&&m.buttons[index]; if(!b)return;
-  if(b.type==='copy'){
-    var ta=document.createElement('textarea');ta.value=b.value||'';document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');toast('Текст скопирован');}catch(e){toast('Не удалось скопировать');}ta.remove();
-  }else if(b.type==='profile'){
-    if(DB.users[b.value])navTo('profile',b.value);else toast('Профиль не найден');
-  }else if(b.type==='group'){
-    if(DB.groups&&DB.groups[b.value]&&DB.groups[b.value].members.indexOf(S.me)>=0)navTo('group',b.value);else toast('Группа не найдена или вы не состоите в ней');
-  }else if(b.type==='post'||b.type==='recipe'){
-    if(DB.posts.some(function(p){return p.id===b.value;}))navTo('post',b.value);else toast('Публикация не найдена');
-  }else if(b.type==='link'){
-    if(/^https?:\/\//i.test(b.value||''))window.open(b.value,'_blank','noopener');else toast('Некорректная ссылка');
-  }
+  try{
+    var m=null, c=null;
+    if(typeof convo==='function') c=convo(DB);
+    if(c&&Array.isArray(c.msgs))m=c.msgs.find(function(x){return String(x.id)===String(mid);})||null;
+    if(!m && S.me && DB && DB.chats){
+      var botChat=DB.chats[chatKey(BOT,S.me)];
+      if(botChat&&Array.isArray(botChat.msgs))m=botChat.msgs.find(function(x){return String(x.id)===String(mid);})||null;
+    }
+    if(!m && DB && Array.isArray(DB.notes))m=DB.notes.find(function(x){return String(x.id)===String(mid);})||null;
+    var b=m&&Array.isArray(m.buttons)&&m.buttons[index];
+    if(!b){toast('Не удалось найти действие кнопки. Обновите уведомления.');return;}
+    var value=String(b.value||'').trim();
+    if(b.type==='copy'){
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(value).then(function(){toast('Текст скопирован');}).catch(function(){notesCopyFallback(value);});
+      }else notesCopyFallback(value);
+    }else if(b.type==='profile'){
+      var un=value.replace(/^@/,'').toLowerCase();
+      if(DB.users&&DB.users[un])navTo('profile',un);else toast('Профиль не найден: '+value);
+    }else if(b.type==='group'){
+      if(DB.groups&&DB.groups[value])navTo('group',value);else toast('Группа не найдена');
+    }else if(b.type==='post'||b.type==='recipe'){
+      var post=(DB.posts||[]).find(function(p){return String(p.id)===value;});
+      if(post)navTo('post',post.id);else toast('Публикация не найдена');
+    }else if(b.type==='link'){
+      if(/^https?:\/\//i.test(value))window.location.href=value;else toast('Некорректная ссылка');
+    }else toast('Неизвестное действие кнопки');
+  }catch(err){toast('Ошибка кнопки: '+(err&&err.message?err.message:'не удалось выполнить действие'));}
+}
+function notesCopyFallback(value){
+  var ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');
+  ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  ta.remove();toast(ok?'Текст скопирован':'Не удалось скопировать текст');
 }
 function notesButtonModal(){
   if(!modIsOwner())return;

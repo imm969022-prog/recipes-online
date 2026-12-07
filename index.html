@@ -1931,6 +1931,8 @@ async function doLogin(e){
   return false;
 }
 function logout(){
+  window.__securityGateActive=false;window.__securityGateChecking=false;window.__securityChallenge=null;window.__securitySaving=false;
+  if(window.__securityTimer){clearInterval(window.__securityTimer);window.__securityTimer=null;}
   var oldSession=null;try{oldSession=localStorage.getItem('ro_session');}catch(e){}
   var oldUser=S.me;
   S.me = null;
@@ -1952,7 +1954,7 @@ function showApp(){
   modSetupNav();
   modBanCheck();
   if(modIsOwner()) setTimeout(checkAutoReset, 1200);
-  if(S.me && !S.guest) setTimeout(function(){ runSecurityGate(); }, 500);
+  if(S.me && !S.guest) runSecurityGate();
 }
 function renderUserchip(){
   var u = S.me ? userByUsername(S.me) : null;
@@ -3177,6 +3179,43 @@ function securitySettingsHTML(){
     +'<button class="btn primary small" onclick="securitySaveCountries()">Сохранить страны</button>'
     +'<div style="font-size:12px;opacity:.7;margin-top:8px">Случайная проверка старых аккаунтов — 5%; повторная — раз в 30 дней. Новые аккаунты проверяются при первом входе.</div></div>';
 }
+
+function modShowTab(tab){
+  if(!modIsOwner())return;
+  window.__modTab=tab==='security'?'security':'main';
+  render();
+}
+function securityPanelHTML(){
+  var c=securitySettings(), users=Object.keys(DB.users||{}).sort(function(a,b){return a.localeCompare(b);});
+  var h='<div style="max-width:900px;margin:0 auto 30px">'
+    +'<div class="post-full" style="border:2px solid var(--line);margin-bottom:14px">'
+    +'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-size:28px">🌍</div><div style="flex:1"><h3 style="margin:0">IP-защита и проверка страны</h3><div style="font-size:12px;opacity:.7">Отдельная панель управления проверками аккаунтов</div></div>'
+    +'<span class="badge" style="background:'+(c.auto?'#2e9d55':'#888')+';color:white;padding:5px 9px;border-radius:20px">'+(c.auto?'Автопроверка включена':'Автопроверка выключена')+'</span></div>'
+    +'<div style="padding:10px 0;font-size:13px;opacity:.8">Автоматические проверки можно отключить. Назначенные владельцем проверки и действующие блокировки при этом сохраняются. Проверка страны выполняется только по доступным публичным IPv4/IPv6.</div>'
+    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><b style="flex:1">Автоматические проверки</b><button class="btn '+(c.auto?'danger':'primary')+'" onclick="securityToggleAuto()">'+(c.auto?'Отключить':'Включить')+'</button></div>'
+    +'<div style="display:flex;gap:18px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)">'
+    +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" '+(c.ip4?'checked':'')+' onchange="securityToggleIP(\'ip4\',this.checked)" style="width:auto"> IPv4</label>'
+    +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" '+(c.ip6?'checked':'')+' onchange="securityToggleIP(\'ip6\',this.checked)" style="width:auto"> IPv6</label></div>'
+    +'<label style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px">Разрешённые страны (коды через запятую)</label>'
+    +'<input id="securityCountries" value="'+esc(c.countries.join(', '))+'" maxlength="120" style="width:100%;margin-bottom:8px">'
+    +'<button class="btn primary small" onclick="securitySaveCountries()">Сохранить страны</button>'
+    +'<div style="font-size:12px;opacity:.7;margin-top:10px">Новые аккаунты — проверка при первом входе; старые — случайная проверка 5%; повторная — раз в 30 дней.</div></div>'
+    +'<div class="post-full"><h3 style="margin:0 0 10px">👥 Состояние проверок пользователей</h3>'
+    +'<div style="font-size:12px;opacity:.7;margin-bottom:10px">Назначенная проверка появится при следующем входе пользователя. Блокировку может снять только владелец.</div>';
+  users.forEach(function(uname){
+    if(uname.toLowerCase()===MOD_OWNER)return;
+    var u=DB.users[uname]||{}, blocked=!!(DB.security&&DB.security.blocks&&DB.security.blocks[uname]);
+    var status=blocked?'⛔ Заблокирован':(u.securityForce||u.securityPending?'⏳ Ожидает проверки':(u.securityLastAt?'✅ Проверен':'— Не проверялся'));
+    h+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)">'
+      +'<div style="flex:1;min-width:170px"><b>@'+esc(uname)+'</b><div style="font-size:12px;opacity:.75">'+status
+      +(u.securityCountry?' · страна: '+esc(u.securityCountry):'')
+      +(u.securityLastAt?' · '+new Date(u.securityLastAt).toLocaleDateString('ru-RU'):'')+'</div></div>'
+      +'<button class="btn danger small" onclick="securityForceUser(\''+uname+'\')">Назначить проверку</button>'
+      +(blocked?'<button class="btn outline small" onclick="securityUnblockUser(\''+uname+'\')">Снять блок</button>':'')
+      +'</div>';
+  });
+  return h+'</div></div>';
+}
 async function securityToggleAuto(){
   if(!modIsOwner())return;
   try{await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings.auto=!((d.security.settings.auto!==false));});render();toast('Настройка автопроверки сохранена');}catch(e){toast('Ошибка: '+e.message);}
@@ -3237,7 +3276,7 @@ async function securityWriteIPRecord(hash,record){
 }
 function securityChallenge(){
   var questions=[
-    {q:'Сколько будет 2 + 3?',a:['4','5','6'],ok:1},
+    {q:'Сколько будет 2 + 3?',a:['5','6','21'],ok:0},
     {q:'Выберите слово без ошибки:',a:['малако','молоко','молако'],ok:1},
     {q:'Продолжите ряд: 2, 4, 6, …',a:['7','8','10'],ok:1},
     {q:'Что обычно нужно сделать перед публикацией рецепта?',a:['Проверить текст','Выключить интернет','Удалить ингредиенты'],ok:0}
@@ -3245,9 +3284,21 @@ function securityChallenge(){
   return questions;
 }
 function securityShowChallenge(reason,ipInfo){
-  if(window.__securityGateActive)return;
-  window.__securityGateActive=true;window.__securityChallenge={idx:0,started:Date.now(),questions:securityChallenge(),reason:reason,ipInfo:ipInfo||[]};
+  if(window.__securityGateActive&&!window.__securityGateChecking)return;
+  window.__securityGateActive=true;window.__securityGateChecking=false;
+  window.__securityChallenge={idx:0,started:Date.now(),questions:securityChallenge(),reason:reason,ipInfo:ipInfo||[],error:''};
   securityRenderChallenge();
+}
+function securityShowChecking(){
+  window.__securityGateActive=true;window.__securityGateChecking=true;
+  var card=document.getElementById('modalCard');
+  if(card)card.innerHTML='<div style="text-align:center;padding:18px"><div style="font-size:34px">🛡️</div><h3>Проверка безопасности</h3><p>Проверяем IP и доступ к аккаунту. Пожалуйста, подождите…</p><div class="spinner" style="margin:18px auto"></div></div>';
+  var modal=document.getElementById('modal');if(modal)modal.classList.remove('hidden');
+}
+function securityCloseChecking(){
+  if(!window.__securityGateChecking)return;
+  window.__securityGateChecking=false;window.__securityGateActive=false;
+  var modal=document.getElementById('modal');if(modal)modal.classList.add('hidden');
 }
 function securityRenderChallenge(){
   var st=window.__securityChallenge;if(!st)return;
@@ -3255,28 +3306,53 @@ function securityRenderChallenge(){
   var remain=Math.max(0,120000-(Date.now()-st.started));
   if(remain<=0){securityFail('Время проверки истекло');return;}
   var opts=q.a.map(function(a,i){return '<button class="btn outline" style="display:block;width:100%;margin:7px 0;text-align:left" onclick="securityAnswer('+i+')">'+esc(a)+'</button>';}).join('');
-  document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:34px">🛡️</div><h3>Проверка безопасности</h3><p style="margin:8px 0;color:var(--muted)">Ответьте на 4 коротких вопроса. Осталось: '+Math.ceil(remain/1000)+' сек.</p><div style="height:6px;background:var(--line);border-radius:8px;margin:12px 0"><div style="height:6px;width:'+((st.idx+1)/4*100)+'%;background:var(--green2);border-radius:8px"></div></div><b>Вопрос '+(st.idx+1)+' из 4</b><p style="font-size:17px;font-weight:700;margin:14px 0">'+esc(q.q)+'</p>'+opts+'<div style="font-size:11px;opacity:.6;margin-top:12px">Окно нельзя закрыть до завершения проверки</div></div>';
+  document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:34px">🛡️</div><h3>Проверка безопасности</h3><p style="margin:8px 0;color:var(--muted)">Ответьте на 4 коротких вопроса. Осталось: '+Math.ceil(remain/1000)+' сек.</p><div style="height:6px;background:var(--line);border-radius:8px;margin:12px 0"><div style="height:6px;width:'+((st.idx+1)/4*100)+'%;background:var(--green2);border-radius:8px"></div></div><b>Вопрос '+(st.idx+1)+' из 4</b><p style="font-size:17px;font-weight:700;margin:14px 0">'+esc(q.q)+'</p>'+(st.error?'<div style="padding:8px;background:#fff3cd;color:#805b00;border-radius:8px;margin-bottom:8px">'+esc(st.error)+'</div>':'')+opts+'<div style="font-size:11px;opacity:.6;margin-top:12px">Окно нельзя закрыть до завершения проверки</div></div>';
   document.getElementById('modal').classList.remove('hidden');
   if(window.__securityTimer)clearInterval(window.__securityTimer);
   window.__securityTimer=setInterval(function(){if(!window.__securityGateActive){clearInterval(window.__securityTimer);return;}var left=120000-(Date.now()-st.started);if(left<=0)securityFail('Время проверки истекло');else{var p=document.querySelector('#modalCard p');if(p&&p.textContent.indexOf('Осталось:')===0)p.textContent='Ответьте на 4 коротких вопроса. Осталось: '+Math.ceil(left/1000)+' сек.';}},1000);
 }
 function securityAnswer(n){
-  var st=window.__securityChallenge;if(!st)return;
+  var st=window.__securityChallenge;if(!st||window.__securitySaving)return;
   if(Date.now()-st.started>120000){securityFail('Время проверки истекло');return;}
-  if(n!==st.questions[st.idx].ok){securityFail('Неверный ответ. Доступ временно заблокирован до решения владельца.');return;}
-  st.idx++;if(st.idx>=st.questions.length)securityPass();else securityRenderChallenge();
+  if(n!==st.questions[st.idx].ok){
+    st.error='Неверный ответ. Попробуйте ещё раз — блокировка за одну ошибку не устанавливается.';
+    securityRenderChallenge();
+    return;
+  }
+  st.error='';
+  st.idx++;
+  if(st.idx>=st.questions.length)securityPass();
+  else securityRenderChallenge();
 }
 async function securityPass(){
-  var st=window.__securityChallenge,uname=S.me;if(!st||!uname)return;
+  var st=window.__securityChallenge,uname=S.me;if(!st||!uname||window.__securitySaving)return;
+  window.__securitySaving=true;
   if(window.__securityTimer)clearInterval(window.__securityTimer);
   try{
     var now=Date.now(),hashes=[];
-    for(var i=0;i<st.ipInfo.length;i++){var item=st.ipInfo[i];if(item.ip){var h=await securityHash(item.ip);hashes.push(h);await securityWriteIPRecord(h,{ipHash:h,country:item.country||'',username:uname,verifiedAt:now,status:'verified'});}}
-    await saveDB(function(d){d.users=d.users||{};var u=d.users[uname];if(u){u.securityPending=false;u.securityForce=false;u.securityLastAt=now;u.securityIPHashes=hashes;u.securityCountry=(st.ipInfo[0]||{}).country||'';}d.security=d.security||{};d.security.blocks=d.security.blocks||{};delete d.security.blocks[uname];});
-    window.__securityGateActive=false;window.__securityChallenge=null;document.getElementById('modal').classList.add('hidden');
-    toast('Проверка пройдена. Обновите страницу для продолжения.');
-    setTimeout(function(){location.reload();},1200);
-  }catch(e){securityFail('Не удалось сохранить результат проверки. Проверьте подключение и обратитесь к владельцу.');}
+    for(var i=0;i<st.ipInfo.length;i++){
+      var item=st.ipInfo[i];
+      if(item.ip){
+        var h=await securityHash(item.ip);hashes.push(h);
+        await securityWriteIPRecord(h,{ipHash:h,country:item.country||'',username:uname,verifiedAt:now,status:'verified'});
+      }
+    }
+    await saveDB(function(d){
+      d.users=d.users||{};var u=d.users[uname];
+      if(u){u.securityPending=false;u.securityForce=false;u.securityLastAt=now;u.securityIPHashes=hashes;u.securityCountry=(st.ipInfo[0]||{}).country||'';u.securitySeenAt=u.securitySeenAt||now;}
+      d.security=d.security||{};d.security.blocks=d.security.blocks||{};delete d.security.blocks[uname];
+    });
+    window.__securityGateActive=false;window.__securityGateChecking=false;window.__securityChallenge=null;
+    document.getElementById('modal').classList.add('hidden');
+    window.__securitySaving=false;
+    toast('Проверка пройдена. Можно продолжать работу.');
+    if(typeof render==='function')render();
+  }catch(e){
+    window.__securitySaving=false;
+    st.idx=st.questions.length-1;
+    st.error='Ответы верны, но не удалось сохранить проверку. Проверьте интернет и нажмите правильный ответ ещё раз.';
+    securityRenderChallenge();
+  }
 }
 async function securityFail(reason){
   var uname=S.me,failedChallenge=window.__securityChallenge;if(window.__securityTimer)clearInterval(window.__securityTimer);
@@ -3287,24 +3363,55 @@ async function securityFail(reason){
   document.getElementById('modal').classList.remove('hidden');
 }
 async function runSecurityGate(){
-  var uname=S.me;if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER)return;
+  var uname=S.me;
+  if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER)return;
+  if(window.__securityGateActive||window.__securityGateChecking)return;
   var sec=securitySettings(),user=DB.users&&DB.users[uname];if(!user)return;
-  if(DB.security.blocks&&DB.security.blocks[uname]){window.__securityGateActive=true;var b=DB.security.blocks[uname];document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(b.reason||'Проверка не пройдена')+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" onclick="logout()">Выйти</button></div>';document.getElementById('modal').classList.remove('hidden');return;}
-  var forced=!!user.securityForce||!!user.securityPending;
+  if(DB.security.blocks&&DB.security.blocks[uname]){
+    window.__securityGateActive=true;
+    var b=DB.security.blocks[uname];
+    document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(b.reason||'Проверка не пройдена')+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" onclick="logout()">Выйти</button></div>';
+    document.getElementById('modal').classList.remove('hidden');return;
+  }
   var now=Date.now(),last=Number(user.securityLastAt)||0;
   var automatic=sec.auto!==false;
-  var randomDue=automatic&&!last&&!user.securitySeenAt&&Math.random()<0.05;
+  var ownerForced=!!user.securityForce;
+  var newAccountDue=automatic&&!!user.securityPending;
+  var randomDue=automatic&&!user.securitySeenAt&&!newAccountDue&&Math.random()<0.05;
   var monthlyDue=automatic&&last>0&&now-last>=30*86400000;
+  var types=[];
+  if(automatic&&sec.ip4)types.push('ip4');
+  if(automatic&&sec.ip6)types.push('ip6');
+  var shouldLookup=automatic&&types.length>0;
+  var shouldCheck=ownerForced||newAccountDue||randomDue||monthlyDue;
+  if(!shouldCheck&&!shouldLookup)return;
+
+  securityShowChecking();
   var ipInfo=[],countryMismatch=false;
-  if(automatic&&(sec.ip4||sec.ip6)){
-    var types=[];if(sec.ip4)types.push('ip4');if(sec.ip6)types.push('ip6');
-    var results=await Promise.all(types.map(async function(t){try{var ip=await securityGetIP(t),country=await securityCountryForIP(ip);return {type:t,ip:ip,country:country};}catch(e){return null;}}));
-    results.filter(Boolean).forEach(function(x){ipInfo.push(x);if(x.country&&sec.countries.indexOf(x.country)<0)countryMismatch=true;});
+  if(shouldLookup){
+    var results=await Promise.all(types.map(async function(t){
+      try{
+        var timeout=new Promise(function(_,reject){setTimeout(function(){reject(new Error('IP lookup timeout'));},6500);});
+        return await Promise.race([securityGetIP(t).then(async function(ip){return {type:t,ip:ip,country:await securityCountryForIP(ip)};}),timeout]);
+      }catch(e){return null;}
+    }));
+    results.filter(Boolean).forEach(function(x){
+      ipInfo.push(x);
+      if(x.country&&sec.countries.indexOf(x.country)<0)countryMismatch=true;
+    });
   }
-  if(!user.securitySeenAt){try{await saveDB(function(d){if(d.users&&d.users[uname]){if(!d.users[uname].securitySeenAt)d.users[uname].securitySeenAt=Date.now();if(!d.users[uname].securityLastAt)d.users[uname].securityLastAt=Date.now();}});}catch(e){}}
-  if(forced||randomDue||monthlyDue||countryMismatch){
-    if(!forced){try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});}catch(e){}}
-    securityShowChallenge(forced?'Проверка назначена владельцем или требуется для нового аккаунта':countryMismatch?'Обнаружена страна IP, не входящая в разрешённый список':'Плановая проверка',ipInfo);
+  if(!user.securitySeenAt){
+    try{await saveDB(function(d){if(d.users&&d.users[uname]&&!d.users[uname].securitySeenAt)d.users[uname].securitySeenAt=Date.now();});}
+    catch(e){}
+  }
+  if(ownerForced||newAccountDue||randomDue||monthlyDue||countryMismatch){
+    if(!ownerForced){
+      try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});}
+      catch(e){}
+    }
+    securityShowChallenge(ownerForced?'Проверка назначена владельцем':newAccountDue?'Обязательная проверка нового аккаунта':countryMismatch?'Страна IP не входит в разрешённый список':'Плановая проверка',ipInfo);
+  }else{
+    securityCloseChecking();
   }
 }
 
@@ -3502,8 +3609,11 @@ async function checkAutoReset(){
 }
 function viewMod(){
   var html = '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users).length+'</div></div>';
+  html += '<div style="max-width:760px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">'
+    + '<button class="btn '+((window.__modTab||'main')==='main'?'primary':'outline')+'" onclick="modShowTab(\'main\')">Основная модерация</button>'
+    + '<button class="btn '+((window.__modTab||'main')==='security'?'primary':'outline')+'" onclick="modShowTab(\'security\')">🌍 IP-защита</button></div>';
+  if(window.__modTab==='security') return html + securityPanelHTML();
   html += modFeatHTML();
-  html += securitySettingsHTML();
   html += modResetPanelHTML();
   html += modAdsHTML();
   var names = Object.keys(DB.users).sort(function(a,b){
@@ -3527,11 +3637,6 @@ function viewMod(){
       + '</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
       + '<button class="btn outline small" onclick="navTo(\'profile\',\''+uname+'\')">Профиль</button>';
-    var __secBlocked = !!(DB.security && DB.security.blocks && DB.security.blocks[uname]);
-    var __secUser = DB.users[uname] || {};
-    html += '<button class="btn small '+(__secBlocked?'outline':'danger')+'" onclick="securityForceUser(\''+uname+'\')">🛡 Проверка</button>'
-      + (__secBlocked ? '<button class="btn outline small" onclick="securityUnblockUser(\''+uname+'\')">Снять блок защиты</button>' : '')
-      + (__secUser.securityForce ? '<span style="font-size:12px;color:#e53935">Проверка при входе</span>' : '');
     if(!isSelf){
       html += (b ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'ban\')">Снять бан</button>'
                  : '<button class="btn danger small" onclick="modModal(\''+uname+'\',\'ban\')">Бан</button>')

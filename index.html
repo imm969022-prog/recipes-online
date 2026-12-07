@@ -924,27 +924,16 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
 #banOverlay{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;z-index:99999!important}
 
 
-/* Новогодний экран подключения к базе */
-#dbLoadingScreen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;background:radial-gradient(circle at 15% 15%,#fff 0 2px,transparent 3px),radial-gradient(circle at 80% 22%,#d9f2ff 0 3px,transparent 4px),linear-gradient(145deg,#fffaf2 0%,#eef8ff 52%,#fff1f2 100%);background-size:110px 110px,150px 150px,auto}
+/* Экран подключения к базе */
+#dbLoadingScreen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:var(--bg)}
 #dbLoadingScreen.hidden{display:none!important}
-.db-holiday-card{position:relative;width:min(100%,440px);padding:34px 26px 28px;border:1px solid rgba(255,255,255,.9);border-radius:30px;background:rgba(255,255,255,.88);box-shadow:0 22px 70px rgba(91,113,139,.18);text-align:center;backdrop-filter:blur(12px);overflow:hidden}
-.db-holiday-card:before{content:"❄  ✦  ❄  ✧  ❄";display:block;color:#b7dced;letter-spacing:14px;font-size:19px;margin-bottom:13px}
-.db-holiday-title{margin:0;color:#bd3038;font-size:clamp(25px,6vw,34px);font-weight:900;letter-spacing:-.7px}
-.db-holiday-sub{margin:9px 0 20px;color:#657482;font-size:15px;line-height:1.5}
-.db-snowmen{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:10px 0 18px;font-size:clamp(54px,13vw,76px);filter:drop-shadow(0 7px 5px rgba(80,100,120,.12))}
-.db-snowman{display:inline-block;animation:dbSnowBob 2.2s ease-in-out infinite}
-.db-snowman:nth-child(2){animation-delay:.35s;font-size:1.12em}
-.db-snowman:nth-child(3){animation-delay:.7s}
-@keyframes dbSnowBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
-.db-loading-line{height:11px;border-radius:20px;background:#f0e8e7;overflow:hidden;margin:20px 2px 10px;box-shadow:inset 0 1px 3px #d9d2d2}
-.db-loading-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#ef9b9d,#c92f3b,#efb2a5);transition:width .2s linear}
-.db-loading-caption{font-size:13px;color:#77818b;min-height:20px}
-.db-retry{margin-top:17px;width:100%;border:0;border-radius:16px;padding:14px 20px;background:linear-gradient(100deg,#c92f3b,#e77e83);color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 18px rgba(201,47,59,.2);cursor:pointer}
-.db-retry:active{transform:scale(.98)}
-.db-error-title{color:#c52f3a;font-size:19px;font-weight:850;margin:0 0 6px}
-.db-error-text{font-size:14px;color:#6e7780;line-height:1.5;margin:0}
-.db-holiday-footer{font-size:12px;color:#9aa5ad;margin-top:17px}
-@media(max-width:520px){#dbLoadingScreen{padding:16px}.db-holiday-card{padding:28px 20px 23px;border-radius:25px}.db-snowmen{gap:14px}}
+.db-box{width:min(100%,360px);text-align:center}
+.db-spin{width:38px;height:38px;margin:0 auto 14px;border:4px solid var(--green3);border-top-color:var(--green);border-radius:50%;animation:dbSpin .8s linear infinite}
+@keyframes dbSpin{to{transform:rotate(360deg)}}
+.db-loading-caption{font-size:13px;color:var(--muted);min-height:20px;margin-top:4px}
+.db-retry{margin-top:14px;width:100%;border:0;border-radius:12px;padding:12px 18px;background:var(--green);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.db-error-title{color:var(--red);font-size:17px;font-weight:800;margin:0 0 6px}
+.db-error-text{font-size:13px;color:var(--muted);line-height:1.5;margin:0;word-break:break-word}
 </style>
 </head>
 <body>
@@ -969,20 +958,15 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
 </div>
 
 <div class="screen hidden" id="dbLoadingScreen" aria-live="polite">
-  <div class="db-holiday-card">
-    <h1 class="db-holiday-title">С наступающим!</h1>
-    <p class="db-holiday-sub">Пусть новый год принесёт тепло,<br>радость и самые вкусные рецепты!</p>
-    <div class="db-snowmen" id="dbSnowmen" aria-hidden="true"><span class="db-snowman">⛄</span><span class="db-snowman">☃️</span><span class="db-snowman">⛄</span></div>
-    <div id="dbLoadingStatus" style="font-weight:750;color:#a9343d">Подключаемся к базе рецептов…</div>
-    <div class="db-loading-line"><div class="db-loading-fill" id="dbLoadingFill"></div></div>
-    <div class="db-loading-caption" id="dbLoadingCaption">Проверяем соединение · 15 секунд</div>
-    <pre id="dbLoadingDebug" style="font-size:11px;line-height:1.35;color:#6b7a70;text-align:left;white-space:pre-wrap;word-break:break-all;margin:8px 0 0;max-height:150px;overflow:auto"></pre>
+  <div class="db-box">
+    <div class="db-spin" id="dbSpin"></div>
+    <div id="dbLoadingStatus" style="font-weight:700;color:var(--ink)">Загрузка…</div>
+    <div class="db-loading-caption" id="dbLoadingCaption"></div>
     <div id="dbLoadingError" class="hidden">
-      <p class="db-error-title">Пока нет ответа от сервера</p>
-      <p class="db-error-text">Снеговики загрустили 😔 Проверьте интернет и попробуйте подключиться ещё раз.</p>
-      <button class="db-retry" type="button" onclick="retryDBConnection()">↻ Повторить подключение</button>
+      <p class="db-error-title">Не удалось загрузить данные</p>
+      <p class="db-error-text" id="dbLoadingErrText"></p>
+      <button class="db-retry" type="button" onclick="retryDBConnection()">↻ Повторить</button>
     </div>
-    <div class="db-holiday-footer">РецептыOnline · зимнее настроение ❄</div>
   </div>
 </div>
 <!-- Авторизация -->
@@ -1135,7 +1119,6 @@ var BOT_USER = {username:BOT, name:'Уведомления', bot:true, avatar:nu
 var FILE_TTL = 30*60*1000;          /* файлы — 30 минут */
 var IMG_TTL = 3600*1000;            /* фото — 1 час после прочтения */
 var VID_TTL = 3*60*1000;            /* видео — 3 минуты после просмотра */
-var BUILD_ID = 'fix2';
 var __purgeCount = 0, __purgeNeeded = false;
 var UNREAD_TTL = 12*3600*1000;      /* в группе: не прочитали все за 12 ч — вложение сгорает */
 function groupNeed(m, grp){
@@ -1285,43 +1268,29 @@ var BASE = null;            /* последняя известная копия 
 var PEND = [];              /* изменения, показанные сразу, но ещё не сохранённые на сервере */
 var __saveQueue = [], __saveRunning = false;
 function dbStamp(d){ return (d && d.meta && d.meta.updated) || ''; }
-var __dbLastActivity = Date.now();
-var __dbLog = [];
-function dbgLog(msg){
-  __dbLastActivity = Date.now();
-  __dbLog.push(msg);
-  if(__dbLog.length > 14) __dbLog.shift();
-  var el = document.getElementById('dbLoadingDebug');
-  if(el) el.textContent = __dbLog.join('\n');
-}
-function fmtMB(n){ return (n/1048576).toFixed(2)+' МБ'; }
-/* скачивание тела ответа с показом прогресса; обновляет «активность», чтобы медленная, но живая загрузка не обрывалась */
-async function readBodyProgress(res, label){
+async function readBodyProgress(res){
+  if(!res.body || !res.body.getReader) return await res.text();
   var total = parseInt(res.headers.get('content-length')||'0',10) || 0;
-  if(!res.body || !res.body.getReader){ var t0 = await res.text(); dbgLog(label+': получено '+fmtMB(t0.length)); return t0; }
-  var reader = res.body.getReader(), chunks = [], got = 0, lastShow = 0;
+  var reader = res.body.getReader(), chunks = [], got = 0, last = 0;
   while(true){
     var r = await reader.read();
     if(r.done) break;
-    chunks.push(r.value); got += r.value.length; __dbLastActivity = Date.now();
-    if(Date.now() - lastShow > 400){
-      lastShow = Date.now();
+    chunks.push(r.value); got += r.value.length;
+    var now = Date.now();
+    if(now - last > 400){
+      last = now;
       var cap = document.getElementById('dbLoadingCaption');
-      if(cap) cap.textContent = 'Загружено '+fmtMB(got)+(total ? ' из '+fmtMB(total) : '');
+      if(cap) cap.textContent = (got/1048576).toFixed(1)+' МБ'+(total ? ' из '+(total/1048576).toFixed(1) : '');
     }
   }
   var all = new Uint8Array(got), pos = 0;
   for(var i=0;i<chunks.length;i++){ all.set(chunks[i], pos); pos += chunks[i].length; }
-  dbgLog(label+': получено '+fmtMB(got));
   return tdDecode(all);
 }
-async function fetchRemote(cond, signal){
+async function fetchRemote(cond){
   var h = ghHeaders();
   if(cond && S._etag) h['If-None-Match'] = S._etag;
-  var t0 = Date.now();
-  if(!cond) dbgLog('['+BUILD_ID+'] запрос к api.github.com…');
-  var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), {headers:h, cache:'no-store', signal:signal});
-  if(!cond) dbgLog('api.github.com: HTTP '+res.status+' за '+(Date.now()-t0)+' мс');
+  var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), {headers:h, cache:'no-store'});
   if(res.status === 304) return null;
   if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null, text:null, etag:null};
   if(!res.ok){
@@ -1338,11 +1307,10 @@ async function fetchRemote(cond, signal){
     for(var bi2=0; bi2<bin.length; bi2++) bytes[bi2] = bin.charCodeAt(bi2);
     text = tdDecode(bytes);
   } else {
-    if(!cond) dbgLog('база '+(j.size ? fmtMB(j.size) : '?')+', качаю полным файлом…');
     var h2 = ghHeaders(); h2['Accept'] = 'application/vnd.github.v3.raw';
-    var r2 = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:h2, cache:'no-store', signal:signal});
+    var r2 = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:h2, cache:'no-store'});
     if(!r2.ok) throw new Error('GitHub API: HTTP '+r2.status);
-    text = await readBodyProgress(r2, 'data.json');
+    text = await readBodyProgress(r2);
   }
   var __pc0 = __purgeCount;
   var __dd = dbMigrate(JSON.parse(text));
@@ -1355,8 +1323,8 @@ function noteRemote(g, withEtag){
   if(!BASE || st >= BASE.stamp) BASE = {text:g.text, sha:g.sha, stamp:st};
   if(withEtag && g.etag) S._etag = g.etag;
 }
-async function loadDB(signal){
-  var g = await fetchRemote(false, signal);
+async function loadDB(){
+  var g = await fetchRemote(false);
   noteRemote(g, false);
   return g;
 }
@@ -1760,46 +1728,23 @@ function showFatal(msg){
   document.getElementById('fatalScreen').classList.remove('hidden');
   document.getElementById('fatalMsg').textContent = msg;
 }
-var __dbLoadTimer = null;
-var __dbLoadStarted = 0;
 function showDBLoading(){
-  var screen=document.getElementById('dbLoadingScreen');
-  var error=document.getElementById('dbLoadingError');
-  var fill=document.getElementById('dbLoadingFill');
-  var status=document.getElementById('dbLoadingStatus');
-  var caption=document.getElementById('dbLoadingCaption');
-  var snow=document.getElementById('dbSnowmen');
-  screen.classList.remove('hidden');
-  error.classList.add('hidden');
-  snow.innerHTML='<span class="db-snowman">⛄</span><span class="db-snowman">☃️</span><span class="db-snowman">⛄</span>';
-  status.textContent='Подключаемся к базе рецептов…';
-  caption.textContent='Проверяем соединение · 15 секунд';
-  fill.style.transition='none';fill.style.width='0%';
-  requestAnimationFrame(function(){fill.style.transition='width 15s linear';fill.style.width='100%';});
-  __dbLoadStarted=Date.now();
-  clearTimeout(__dbLoadTimer);
-  __dbLoadTimer=setTimeout(function(){
-    status.textContent='Медленное соединение, продолжаем загрузку…';
-    caption.textContent='Это может занять до минуты — не закрывайте страницу';
-  },15000);
-}
-function showDBLoadFail(title, cap){
-  clearTimeout(__dbLoadTimer);
-  var screen=document.getElementById('dbLoadingScreen');
-  var error=document.getElementById('dbLoadingError');
-  var status=document.getElementById('dbLoadingStatus');
-  var caption=document.getElementById('dbLoadingCaption');
-  var snow=document.getElementById('dbSnowmen');
-  screen.classList.remove('hidden');
-  status.textContent=title;
-  caption.textContent=cap||'';
-  snow.innerHTML='<span class="db-snowman">☃️</span><span class="db-snowman">☃️</span><span class="db-snowman">☃️</span>';
-  snow.querySelectorAll('.db-snowman').forEach(function(x){x.style.animation='none';});
-  error.classList.remove('hidden');
+  var sc=document.getElementById('dbLoadingScreen');
+  sc.classList.remove('hidden');
+  document.getElementById('dbLoadingError').classList.add('hidden');
+  document.getElementById('dbSpin').classList.remove('hidden');
+  document.getElementById('dbLoadingStatus').textContent='Загрузка…';
+  document.getElementById('dbLoadingCaption').textContent='';
 }
 function hideDBLoading(){
-  clearTimeout(__dbLoadTimer);
   var el=document.getElementById('dbLoadingScreen');if(el)el.classList.add('hidden');
+}
+function showDBLoadFail(msg){
+  document.getElementById('dbSpin').classList.add('hidden');
+  document.getElementById('dbLoadingStatus').textContent='';
+  document.getElementById('dbLoadingCaption').textContent='';
+  document.getElementById('dbLoadingErrText').textContent=msg||'';
+  document.getElementById('dbLoadingError').classList.remove('hidden');
 }
 async function retryDBConnection(){ hideDBLoading(); await init(); }
 async function init(){
@@ -1807,50 +1752,21 @@ async function init(){
   if(!CONFIG.owner || CONFIG.owner.indexOf('ВАШ_ЛОГИН') !== -1 || !CONFIG.repo){ showSetup(); return; }
   showDBLoading();
   document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=true;});
-  var __g0 = null, __lastErr = null;
-  var __status = document.getElementById('dbLoadingStatus');
-  for(var __try=0; __try<3 && !__g0; __try++){
-    var __ac = (typeof AbortController!=='undefined') ? new AbortController() : null;
-    __dbLastActivity = Date.now();
-    var __t0 = Date.now();
-    var __to = setInterval(function(){
-      if(Date.now()-__dbLastActivity > 30000 || Date.now()-__t0 > 240000){ if(__ac) __ac.abort(); }
-    }, 1000);
-    try{
-      __g0 = await loadDB(__ac ? __ac.signal : undefined);
-    }catch(e){
-      __lastErr = e;
-      dbgLog('попытка '+(__try+1)+': '+(e && e.name==='AbortError' ? 'нет данных 30 с' : (e && e.message || e)));
-      if(e && (e.status===401 || e.status===403 || e.status===404)) { clearInterval(__to); break; }
-      if(__try<2){
-        if(__status) __status.textContent='Повторяем попытку ('+(__try+2)+'/3)…';
-        await new Promise(function(r){setTimeout(r,1500*(__try+1));});
-      }
-    }
-    clearInterval(__to);
-  }
-  if(!__g0){
-    var __st = __lastErr && __lastErr.status;
-    if(__st===401 || __st===403 || __st===404){
-      hideDBLoading();
-      document.getElementById('authScreen').classList.add('hidden');
-      showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + __lastErr.message);
-      return;
-    }
-    var __why = __lastErr ? (__lastErr.name==='AbortError' ? 'нет данных 30 с' : (__lastErr.message||'')) : '';
-    showDBLoadFail('Не удалось получить ответ', __why ? 'Причина: '+__why : '');
-    return;
-  }
   try{
+    var __g0 = await loadDB();
     DB = __g0.data;
     if(__g0.etag) S._etag = __g0.etag;
     dbMigrate(DB);
     hideDBLoading();
     document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=false;});
   }catch(e){
-    hideDBLoading();
-    document.getElementById('authScreen').classList.add('hidden');
-    showFatal('Ошибка обработки данных: ' + e.message);
+    if(e && (e.status===401 || e.status===403)){
+      hideDBLoading();
+      document.getElementById('authScreen').classList.add('hidden');
+      showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + e.message);
+    } else {
+      showDBLoadFail((e && e.message) || 'Нет соединения');
+    }
     return;
   }
   var sess = null;

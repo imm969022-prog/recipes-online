@@ -460,7 +460,9 @@ span[data-feat]{display:contents}
 .fpfile small{opacity:.7;font-size:11.5px}
 @media(max-width:1099px){
   body.chatopen{overflow:hidden}
-  .chatCol.open{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;z-index:130;border-radius:0;border:none;box-shadow:none}
+  /* Открытый чат должен быть выше нижней навигации: иначе она перекрывает поле ввода. */
+  body.chatopen #app>.bottomnav{display:none!important;pointer-events:none!important}
+  .chatCol.open{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;z-index:1200;border-radius:0;border:none;box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}
   .chatCol.open .chatbox{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
   .chathead{padding:8px;gap:8px;flex:none}
   .chathead .btn.small{padding:8px 11px}
@@ -950,10 +952,10 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
 .notify-mobile-wrap{min-width:0}
 .notify-mobile-toggle{display:none}
 @media(max-width:1099px){
-  .notify-mobile-wrap{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--cozy-line);background:#fffdf8}
-  .notify-mobile-toggle{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid #b9d8bc;border-radius:13px;background:#edf7ee;color:var(--green);font-size:14px;font-weight:800;text-align:left;cursor:pointer}
+  .notify-mobile-wrap{flex:0 1 auto;min-width:0;max-width:100%;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--cozy-line);background:#fffdf8}
+  .notify-mobile-toggle{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid #b9d8bc;border-radius:13px;background:#edf7ee;color:var(--green);font-size:14px;font-weight:800;text-align:left;cursor:pointer;touch-action:manipulation}
   .notify-mobile-chevron{font-size:21px;line-height:1}
-  .notify-mobile-wrap .notify-composer{display:none;border:1px solid var(--cozy-line);border-top:0;border-radius:0 0 13px 13px;padding:12px 10px calc(14px + env(safe-area-inset-bottom));max-height:54vh;max-height:54dvh;overflow-y:auto}
+  .notify-mobile-wrap .notify-composer{display:none;border:1px solid var(--cozy-line);border-top:0;border-radius:0 0 13px 13px;padding:12px 10px calc(14px + env(safe-area-inset-bottom));max-height:min(54vh,calc(100dvh - 230px));max-height:min(54dvh,calc(100dvh - 230px));min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .notify-mobile-wrap.expanded .notify-composer{display:flex;flex-direction:column}
   .notify-mobile-wrap.expanded .notify-mobile-toggle{border-radius:13px 13px 0 0}
   .notify-mobile-wrap .notify-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1959,6 +1961,7 @@ function renderUserchip(){
 
 /* ══════════ НАВИГАЦИЯ ══════════ */
 function navTo(v, param){
+  if(v === 'create' && S.view !== 'create' && !S._pendingRecipeDraft){ S._editingRecipeDraftId=null; S._publishDraftAfterRestore=false; }
   if(S.guest && v === 'create'){ openGuestAuth('create'); return; }
   if(S.guest && (v === 'msgr' || v === 'chat' || v === 'group')){ openGuestAuth('msgr'); return; }
   if(S.guest && v === 'profile' && !param){ openGuestAuth('profile'); return; }
@@ -2068,6 +2071,7 @@ function viewHome(){
     html += '<span class="catchip'+(S.cat===c?' active':'')+'" onclick="onCat(\''+esc(c)+'\')">'+esc(c)+'</span>';
   });
   html += '</div>';
+  if(sort === 'mine' && S.me){ html += recipeDraftsHTML(); }
   if(!posts.length){
     html += '<div class="empty-state"><div class="big">🍲</div><div>Ничего не найдено.<br>Станьте первым — нажмите «+ Рецепт»!</div></div>';
   } else {
@@ -2505,12 +2509,67 @@ function viewCreate(){
     + '<div id="pVar3Card" class="variant-card hidden"><div class="variant-card-head"><b>Вариант 3</b><button type="button" class="btn outline small" onclick="recipeVariantRemove(3)">Удалить вариант</button></div><div class="editline"><label>Название варианта 3</label><input id="pVar3Name" maxlength="70" placeholder="Например: Постный вариант"></div>'
     + '<div id="pVar3Fields" class="variant-fields"><div class="editline"><label>Порции варианта 3</label><input id="pVar3Port" type="number" min="1" max="50" value="4"></div><div class="editline"><label>Ингредиенты варианта 3</label><textarea id="pVar3Ing" rows="4" placeholder="Нут — 250 г&#10;Картофель — 5 шт."></textarea></div><div class="editline"><label>Шаги варианта 3 (каждый с новой строки)</label><textarea id="pVar3Steps" rows="4" placeholder="Замочите нут&#10;Подготовьте овощи&#10;Тушите до готовности"></textarea></div><div class="editline"><label>Фото варианта 3</label><input type="file" id="pVar3Photo" accept="image/*" class="filepick"></div></div></div>'
     + '<button id="pAddVariantBtn" type="button" class="btn outline small" onclick="recipeVariantAdd()">＋ Добавить вариант</button></div>'
-    + '<div class="pubs"><div class="pubh"><i>5</i>Фото</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div></div></div>'
+    + '<div class="pubs"><div class="pubh"><i>5</i>Фото рецепта</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><input type="file" id="pPhoto" accept="image/*" class="filepick" style="display:none" onchange="pubPhoto(this)"><button type="button" class="btn outline" onclick="document.getElementById(\'pPhoto\').click()">📷 Прикрепить фото рецепта</button><div id="pPhotoPrev" class="pphoto"></div><small class="like-hint">Выберите фото из галереи или файлов устройства. Фото появится в карточке рецепта.</small></div></div>'
     + (modIsOwner() ? '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
-    + '<button class="btn primary pubsend" type="submit">🍽 Опубликовать рецепт</button></form>';
-  setTimeout(pubPrev,0);
+    + '<div class="draft-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn outline pubsend" type="button" onclick="saveRecipeDraft()">💾 Сохранить в черновик</button><button class="btn primary pubsend" type="submit">🍽 Опубликовать рецепт</button></div></form>';
+  setTimeout(function(){ pubPrev(); if(S._pendingRecipeDraft){ var d=S._pendingRecipeDraft; S._pendingRecipeDraft=null; restoreRecipeDraftData(d); } },0);
   return html;
 }
+/* ══════════ ЛОКАЛЬНЫЕ ЧЕРНОВИКИ РЕЦЕПТОВ ══════════ */
+var RECIPE_DRAFTS_PREFIX='recipesOnlineDrafts_v1:';
+function recipeDraftsKey(){return RECIPE_DRAFTS_PREFIX+String(S.me||'guest').toLowerCase();}
+function getRecipeDrafts(){try{var a=JSON.parse(localStorage.getItem(recipeDraftsKey())||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function putRecipeDrafts(a){localStorage.setItem(recipeDraftsKey(),JSON.stringify(a));}
+function draftReadFile(file){return new Promise(function(resolve){if(!file){resolve(null);return;}fileToDataURL(file,900,0.72).then(resolve).catch(function(){resolve(null);});});}
+async function saveRecipeDraft(){
+  if(!S.me){toast('Войдите в аккаунт, чтобы сохранять черновики');return;}
+  var form=document.querySelector('#view form.pubf');if(!form)return;
+  var fields={};
+  Array.prototype.forEach.call(form.querySelectorAll('input:not([type=file]),textarea,select'),function(el,i){
+    if(el.classList.contains('recipe-step-textarea'))return;
+    var key=el.id||('field_'+i);fields[key]={value:el.value,checked:!!el.checked,type:el.type||''};
+  });
+  var root=document.getElementById('pStepEditor'),steps=[];
+  if(root) for(var row of Array.prototype.slice.call(root.querySelectorAll('.recipe-step-row'))){
+    var ta=row.querySelector('.recipe-step-textarea'),old=row.querySelector('.step-existing-photo'),fi=row.querySelector('.step-photo-input');
+    var photo=(old&&old.value)||'';if(fi&&fi.files&&fi.files[0])photo=await draftReadFile(fi.files[0])||photo;
+    steps.push({text:(ta&&ta.value)||'',photo:photo});
+  }
+  var photos={};
+  for(var id of ['pPhoto','pVar2Photo','pVar3Photo']){var el=document.getElementById(id);if(el&&el.files&&el.files[0])photos[id]=await draftReadFile(el.files[0]);}
+  var drafts=getRecipeDrafts(),id=S._editingRecipeDraftId||('draft_'+Date.now()+'_'+Math.floor(Math.random()*10000));
+  var old=drafts.find(function(x){return x.id===id;});
+  var draft={id:id,title:(document.getElementById('pTitle')||{}).value||'Без названия',category:(document.getElementById('pCat')||{}).value||'',updated:new Date().toISOString(),fields:fields,steps:steps,photos:photos};
+  if(old){var ix=drafts.indexOf(old);drafts[ix]=draft;}else drafts.unshift(draft);
+  try{putRecipeDrafts(drafts);S._editingRecipeDraftId=id;toast('Черновик сохранён на этом устройстве 💾');if(S.view==='home')render();}
+  catch(e){toast('Не удалось сохранить черновик: память браузера заполнена. Уменьшите размер фотографий.');}
+}
+function recipeDraftsHTML(){
+  var ds=getRecipeDrafts();var html='<section class="pcard" style="margin:14px 0"><h3 style="margin-bottom:10px">📝 Черновики <span class="hcount">'+ds.length+'</span></h3>';
+  if(!ds.length)return html+'<p class="like-hint">Здесь появятся рецепты, сохранённые на этом устройстве.</p></section>';
+  ds.forEach(function(d){html+='<article class="card" style="margin:10px 0;padding:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip">📝 Черновик · сохранён в браузере</span><small style="opacity:.7">'+timeStr(d.updated)+'</small></div><h3 style="margin:8px 0">'+esc(d.title||'Без названия')+'</h3><div class="like-hint">'+esc(d.category||'Категория не выбрана')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn outline small" onclick="openRecipeDraft(\''+esc(d.id)+'\',false)">✏️ Открыть / изменить</button><button class="btn primary small" onclick="openRecipeDraft(\''+esc(d.id)+'\',true)">Опубликовать</button><button class="btn danger small" onclick="deleteRecipeDraft(\''+esc(d.id)+'\')">Удалить</button></div></article>';});
+  return html+'</section>';
+}
+function openRecipeDraft(id,publishNow){
+  var d=getRecipeDrafts().find(function(x){return x.id===id;});if(!d)return;
+  S._editingRecipeDraftId=id;S._publishDraftAfterRestore=!!publishNow;S._pendingRecipeDraft=d;navTo('create');
+}
+function deleteRecipeDraft(id,ask){
+  if(ask!==false&&!confirm('Удалить этот черновик?'))return;
+  try{putRecipeDrafts(getRecipeDrafts().filter(function(d){return d.id!==id;}));if(S._editingRecipeDraftId===id)S._editingRecipeDraftId=null;toast('Черновик удалён');if(S.view==='home')render();}
+  catch(e){toast('Не удалось удалить черновик');}
+}
+async function restoreRecipeDraftData(d){
+  if(!d)return;
+  Object.keys(d.fields||{}).forEach(function(id){var el=document.getElementById(id),v=d.fields[id];if(!el)return;if(el.type==='checkbox'||el.type==='radio')el.checked=!!v.checked;else el.value=v.value;});
+  var root=document.getElementById('pStepEditor');if(root){root.innerHTML=stepEditorHTML('p',(d.steps||[]).map(function(x){return x.text||'';}),(d.steps||[]).map(function(x){return x.photo||'';}));}
+  async function setFile(id,data){if(!data)return;var el=document.getElementById(id);if(!el)return;try{var res=await fetch(data),blob=await res.blob(),file=new File([blob],id+'.jpg',{type:blob.type||'image/jpeg'}),dt=new DataTransfer();dt.items.add(file);el.files=dt.files;if(id==='pPhoto')pubPhoto(el); }catch(e){}}
+  for(var id of Object.keys(d.photos||{}))await setFile(id,d.photos[id]);
+  pubPrev();
+  if(S._publishDraftAfterRestore){S._publishDraftAfterRestore=false;setTimeout(function(){var f=document.querySelector('#view form.pubf');if(f)f.requestSubmit?f.requestSubmit():f.querySelector('button[type=submit]').click();},150);}
+  else toast('Черновик открыт для редактирования');
+}
+
 function recipeVariantAdd(){
   var c2=document.getElementById('pVar2Card'),c3=document.getElementById('pVar3Card'),btn=document.getElementById('pAddVariantBtn');
   if(c2&&c2.classList.contains('hidden')){c2.classList.remove('hidden');}
@@ -2581,6 +2640,7 @@ async function submitPost(e){
       });
       markAch(data, S.me);
     });
+    if(S._editingRecipeDraftId){ deleteRecipeDraft(S._editingRecipeDraftId,false); S._editingRecipeDraftId=null; }
     toast('Рецепт опубликован! 🎉');
     showNextAch();
     navTo('home');
@@ -2868,11 +2928,12 @@ function editRecipe(pid){
     +'<div class="editline"><label>Ингредиенты</label><textarea id="erIng" rows="5" oninput="renderIngFlagEditor(\'er\')">'+esc(recipe.ing||'')+'</textarea></div><div id="erIngFlags"></div>'
     +'<div class="editline"><label>Количество порций</label><input id="erPort" type="number" min="1" max="50" value="'+portClamp(recipe.portions||1)+'"></div>'
     +'<div class="editline"><label>Шаги приготовления</label><div class="pubhint">У каждого шага может быть одно фото. Старые фотографии сохраняются, если их не менять.</div><div id="erStepEditor">'+stepEditorHTML("er",linesOf(recipe.steps),recipe.stepPhotos||[])+'</div><div class="step-bulk-menu"><b>🧮 Меню шагов</b><div class="pubhint">Каждый Enter — новый абзац и отдельный шаг. Счётчик покажет число шагов; после разбивки добавьте фото к каждому.</div><textarea id="erStepBulk" rows="4" oninput="recipeStepCount(\'er\')" placeholder="Шаг 1&#10;Шаг 2"></textarea><small id="erStepBulkCount">0 шагов обнаружено</small><button type="button" class="btn outline small" onclick="applyRecipeStepBulk(\'er\')">Разбить на шаги и настроить фото</button></div><button type="button" class="btn outline small" onclick="addRecipeStep(\'er\')">＋ Добавить шаг</button><textarea id="erSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea></div>'
-    +'<div class="editline"><label>Заменить фото (необязательно)</label><input id="erPhoto" type="file" accept="image/*"></div>'
+    +'<div class="editline"><label>Фото рецепта</label><input id="erPhoto" type="file" accept="image/*" style="display:none" onchange="editRecipePhotoPicked(this)"><button type="button" class="btn outline" onclick="document.getElementById(\'erPhoto\').click()">📷 Заменить фото рецепта</button><div id="erPhotoName" class="like-hint">'+(recipe.photo?'Текущее фото сохранится, если не выбирать новое':'Фото ещё не добавлено')+'</div></div>'
     +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveRecipeEdit(\''+recipe.id+'\')">Сохранить изменения</button></div>';
   document.getElementById('modal').classList.remove('hidden');
   renderIngFlagEditor('er');
 }
+function editRecipePhotoPicked(inp){var el=byId('erPhotoName');if(el)el.textContent=inp&&inp.files&&inp.files[0]?'✓ Выбрано: '+inp.files[0].name:'Текущее фото сохранится';}
 async function saveRecipeEdit(pid){
   if(S.busy)return;
   var title=((document.getElementById('erTitle')||{}).value||'').trim();
@@ -4588,7 +4649,7 @@ function pubPrev(){
 function pubPP(n){S._pp=n;pubPrev();}
 function pubPort(d){var i=byId('pPort');i.value=portClamp(Number(i.value||1)+d);S._pp=null;pubPrev();}
 function pubPortSet(n){byId('pPort').value=portClamp(n);S._pp=null;pubPrev();}
-function pubPhoto(inp){var b=byId('pPhotoPrev');if(!b)return;var f=inp.files&&inp.files[0];if(!f){b.innerHTML='';return;}var r=new FileReader();r.onload=function(){b.innerHTML='<img src="'+r.result+'" alt="">';};r.readAsDataURL(f);}
+function pubPhoto(inp){var b=byId('pPhotoPrev');if(!b)return;var f=inp.files&&inp.files[0];if(!f){b.innerHTML='';return;}if(!/^image\//i.test(f.type||'')){toast('Выберите файл изображения');inp.value='';return;}var r=new FileReader();r.onload=function(){b.innerHTML='<img src="'+r.result+'" alt="Предпросмотр фото рецепта"><div class="like-hint">✓ Прикреплено: '+esc(f.name)+'</div>';};r.onerror=function(){toast('Не удалось прочитать фото');};r.readAsDataURL(f);}
 function punGuard(d,who,kinds){if(!who||String(who).toLowerCase()===MOD_OWNER)return;var u=d.users[who];if(!u)return;for(var i=0;i<kinds.length;i++){var p=modActive(u,kinds[i]);if(p)throw new Error((kinds[i].indexOf('mute')>=0?'мут':'бан')+': '+(p.reason||'нарушение правил'));}}
 
 /* ══════════ СТАРТ ══════════ */
@@ -6061,7 +6122,19 @@ function toggleMobileNotifyComposer(button){
   var label=button.querySelector('.notify-mobile-chevron');
   if(label) label.textContent=open?'⌃':'⌄';
   if(open){
-    setTimeout(function(){var field=wrap.querySelector('#notesText');if(field)field.focus({preventScroll:true});},80);
+    setTimeout(function(){
+      var field=wrap.querySelector('#notesText');
+      var panel=wrap.querySelector('.notify-composer');
+      if(panel) panel.scrollTop=0;
+      if(field){
+        try{field.focus({preventScroll:false});}catch(e){field.focus();}
+        setTimeout(function(){
+          if(panel && field.getBoundingClientRect().bottom > panel.getBoundingClientRect().bottom){
+            panel.scrollTop += field.getBoundingClientRect().bottom-panel.getBoundingClientRect().bottom+18;
+          }
+        },180);
+      }
+    },100);
   }
 }
 var __notifyRecipients = [];

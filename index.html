@@ -945,6 +945,20 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
 .db-error-text{font-size:14px;color:#6e7780;line-height:1.5;margin:0}
 .db-holiday-footer{font-size:12px;color:#9aa5ad;margin-top:17px}
 @media(max-width:520px){#dbLoadingScreen{padding:16px}.db-holiday-card{padding:28px 20px 23px;border-radius:25px}.db-snowmen{gap:14px}}
+
+/* Мобильное раскрывающееся меню владельца для публикации уведомлений */
+.notify-mobile-wrap{min-width:0}
+.notify-mobile-toggle{display:none}
+@media(max-width:1099px){
+  .notify-mobile-wrap{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--cozy-line);background:#fffdf8}
+  .notify-mobile-toggle{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border:1px solid #b9d8bc;border-radius:13px;background:#edf7ee;color:var(--green);font-size:14px;font-weight:800;text-align:left;cursor:pointer}
+  .notify-mobile-chevron{font-size:21px;line-height:1}
+  .notify-mobile-wrap .notify-composer{display:none;border:1px solid var(--cozy-line);border-top:0;border-radius:0 0 13px 13px;padding:12px 10px calc(14px + env(safe-area-inset-bottom));max-height:54vh;max-height:54dvh;overflow-y:auto}
+  .notify-mobile-wrap.expanded .notify-composer{display:flex;flex-direction:column}
+  .notify-mobile-wrap.expanded .notify-mobile-toggle{border-radius:13px 13px 0 0}
+  .notify-mobile-wrap .notify-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notify-mobile-wrap .notify-composer textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -4910,13 +4924,13 @@ function viewChat(){
         + '<button class="sendbtn" onclick="sendMsg()" title="Сохранить заметку">➤</button></div></div>';
     } else if(isBotChat){
       html += '<div class="botnote">🔔 Здесь публикуются уведомления и объявления от владельца. Нажмите кнопку в сообщении, чтобы выполнить действие.</div>';
-      if(modIsOwner()) html += '<div class="composer notify-composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div>'
+      if(modIsOwner()) html += '<div class="notify-mobile-wrap"><button type="button" class="notify-mobile-toggle" aria-expanded="false" onclick="toggleMobileNotifyComposer(this)">✍️ Написать уведомление <span class="notify-mobile-chevron">⌄</span></button><div class="composer notify-composer"><div class="like-hint">Публикация от имени бота «Уведомления»</div>'
         + '<label style="display:block;font-size:12px;color:var(--muted);margin:6px 0 4px">Кому отправить</label><select id="notifyAudience" onchange="notifyAudienceChanged()" style="width:100%"><option value="all" '+(__notifyMode==='all'?'selected':'')+'>🌍 Всем пользователям</option><option value="selected" '+(__notifyMode==='selected'?'selected':'')+'>👥 Выбранным пользователям</option></select>'
         + '<div id="notifySelectedInfo" class="like-hint" style="margin-top:5px">Получатели: все зарегистрированные пользователи</div><button class="btn outline small" style="margin-top:6px" onclick="notifyRecipientsModal()">🔎 Найти и выбрать пользователей</button>'
         + '<textarea id="notesText" placeholder="Текст уведомления... Используйте **текст** для жирного" style="width:100%;min-height:58px;margin-top:8px"></textarea>'
         + '<div class="notify-actions" style="margin-top:8px"><button class="btn outline small" onclick="byId(&quot;notifyImg&quot;).click()">📷 Фото</button><button class="btn outline small" onclick="byId(&quot;notifyFile&quot;).click()">📎 Файл / видео</button><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div>'
         + '<input type="file" id="notifyImg" accept="image/*" style="display:none" onchange="notifyImagePicked(this)"><input type="file" id="notifyFile" style="display:none" onchange="notifyFilePicked(this)">'
-        + '<div id="notifyMediaDraft" class="like-hint" style="margin-top:6px"></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div>';
+        + '<div id="notifyMediaDraft" class="like-hint" style="margin-top:6px"></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div></div>';
     } else {
       html += '<div class="composer"><div class="featnote" data-featnote="ph_chat,vd_chat,fl_chat"></div><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
         + '<span data-feat="ph_chat"><button class="iconbtn" onclick="byId(\'mImg\').click()" title="Фото">📷</button></span>'
@@ -6037,6 +6051,18 @@ function notesAddButton(){
   if(type==='link'&&!/^https?:\/\//i.test(value)){toast('Ссылка должна начинаться с http:// или https://');return;}
   __notesDraftAction={label:label,type:type,value:value};closeModal();
   var e=document.getElementById('notesButtonDraft');if(e)e.textContent='Кнопка добавлена: '+label;
+}
+function toggleMobileNotifyComposer(button){
+  if(!modIsOwner()) return;
+  var wrap=button&&button.closest?button.closest('.notify-mobile-wrap'):null;
+  if(!wrap) return;
+  var open=wrap.classList.toggle('expanded');
+  button.setAttribute('aria-expanded',open?'true':'false');
+  var label=button.querySelector('.notify-mobile-chevron');
+  if(label) label.textContent=open?'⌃':'⌄';
+  if(open){
+    setTimeout(function(){var field=wrap.querySelector('#notesText');if(field)field.focus({preventScroll:true});},80);
+  }
 }
 var __notifyRecipients = [];
 var __notifyMode = 'all';

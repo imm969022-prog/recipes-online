@@ -1283,10 +1283,10 @@ var BASE = null;            /* последняя известная копия 
 var PEND = [];              /* изменения, показанные сразу, но ещё не сохранённые на сервере */
 var __saveQueue = [], __saveRunning = false;
 function dbStamp(d){ return (d && d.meta && d.meta.updated) || ''; }
-async function fetchRemote(cond){
+async function fetchRemote(cond, signal){
   var h = ghHeaders();
   if(cond && S._etag) h['If-None-Match'] = S._etag;
-  var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), {headers:h, cache:'no-store'});
+  var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), {headers:h, cache:'no-store', signal:signal});
   if(res.status === 304) return null;
   if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null, text:null, etag:null};
   if(!res.ok){
@@ -1299,11 +1299,12 @@ async function fetchRemote(cond){
   var text;
   if(j.content && j.encoding === 'base64'){
     var bin = atob(j.content.replace(/\s/g,''));
-    var bytes = Uint8Array.from(bin, function(c){return c.charCodeAt(0);});
+    var bytes = new Uint8Array(bin.length);
+    for(var bi2=0; bi2<bin.length; bi2++) bytes[bi2] = bin.charCodeAt(bi2);
     text = tdDecode(bytes);
   } else {
     var h2 = ghHeaders(); h2['Accept'] = 'application/vnd.github.v3.raw';
-    var r2 = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:h2, cache:'no-store'});
+    var r2 = await fetch(apiUrl()+'?ref='+CONFIG.branch+'&_t='+Date.now(), {headers:h2, cache:'no-store', signal:signal});
     if(!r2.ok) throw new Error('GitHub API: HTTP '+r2.status);
     text = await r2.text();
   }
@@ -1318,8 +1319,8 @@ function noteRemote(g, withEtag){
   if(!BASE || st >= BASE.stamp) BASE = {text:g.text, sha:g.sha, stamp:st};
   if(withEtag && g.etag) S._etag = g.etag;
 }
-async function loadDB(){
-  var g = await fetchRemote(false);
+async function loadDB(signal){
+  var g = await fetchRemote(false, signal);
   noteRemote(g, false);
   return g;
 }
@@ -1742,12 +1743,23 @@ function showDBLoading(){
   __dbLoadStarted=Date.now();
   clearTimeout(__dbLoadTimer);
   __dbLoadTimer=setTimeout(function(){
-    status.textContent='Не удалось получить ответ';
-    caption.textContent='Прошло 15 секунд ожидания';
-    snow.innerHTML='<span class="db-snowman">☃️</span><span class="db-snowman">☃️</span><span class="db-snowman">☃️</span>';
-    snow.querySelectorAll('.db-snowman').forEach(function(x){x.style.animation='none';});
-    error.classList.remove('hidden');
+    status.textContent='Медленное соединение, продолжаем загрузку…';
+    caption.textContent='Это может занять до минуты — не закрывайте страницу';
   },15000);
+}
+function showDBLoadFail(title, cap){
+  clearTimeout(__dbLoadTimer);
+  var screen=document.getElementById('dbLoadingScreen');
+  var error=document.getElementById('dbLoadingError');
+  var status=document.getElementById('dbLoadingStatus');
+  var caption=document.getElementById('dbLoadingCaption');
+  var snow=document.getElementById('dbSnowmen');
+  screen.classList.remove('hidden');
+  status.textContent=title;
+  caption.textContent=cap||'';
+  snow.innerHTML='<span class="db-snowman">☃️</span><span class="db-snowman">☃️</span><span class="db-snowman">☃️</span>';
+  snow.querySelectorAll('.db-snowman').forEach(function(x){x.style.animation='none';});
+  error.classList.remove('hidden');
 }
 function hideDBLoading(){
   clearTimeout(__dbLoadTimer);
@@ -1759,24 +1771,45 @@ async function init(){
   if(!CONFIG.owner || CONFIG.owner.indexOf('ВАШ_ЛОГИН') !== -1 || !CONFIG.repo){ showSetup(); return; }
   showDBLoading();
   document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=true;});
+  var __g0 = null, __lastErr = null;
+  var __status = document.getElementById('dbLoadingStatus');
+  for(var __try=0; __try<3 && !__g0; __try++){
+    var __ac = (typeof AbortController!=='undefined') ? new AbortController() : null;
+    var __to = setTimeout(function(){ if(__ac) __ac.abort(); }, 50000);
+    try{
+      __g0 = await loadDB(__ac ? __ac.signal : undefined);
+    }catch(e){
+      __lastErr = e;
+      if(e && (e.status===401 || e.status===403 || e.status===404)) { clearTimeout(__to); break; }
+      if(__try<2){
+        if(__status) __status.textContent='Повторяем попытку ('+(__try+2)+'/3)…';
+        await new Promise(function(r){setTimeout(r,1500*(__try+1));});
+      }
+    }
+    clearTimeout(__to);
+  }
+  if(!__g0){
+    var __st = __lastErr && __lastErr.status;
+    if(__st===401 || __st===403 || __st===404){
+      hideDBLoading();
+      document.getElementById('authScreen').classList.add('hidden');
+      showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + __lastErr.message);
+      return;
+    }
+    var __why = __lastErr ? (__lastErr.name==='AbortError' ? 'таймаут 50 с' : (__lastErr.message||'')) : '';
+    showDBLoadFail('Не удалось получить ответ', __why ? 'Причина: '+__why : '');
+    return;
+  }
   try{
-    var __g0 = await Promise.race([
-      loadDB(),
-      new Promise(function(_,reject){setTimeout(function(){reject(new Error('TIMEOUT_15S'));},15000);})
-    ]);
     DB = __g0.data;
     if(__g0.etag) S._etag = __g0.etag;
     dbMigrate(DB);
     hideDBLoading();
     document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=false;});
   }catch(e){
-    if(e && e.message==='TIMEOUT_15S'){
-      /* Экран ожидания сам покажет грустных снеговиков и кнопку повтора ровно через 15 секунд. */
-      return;
-    }
     hideDBLoading();
     document.getElementById('authScreen').classList.add('hidden');
-    showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + e.message);
+    showFatal('Ошибка обработки данных: ' + e.message);
     return;
   }
   var sess = null;

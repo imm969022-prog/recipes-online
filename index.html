@@ -3627,8 +3627,8 @@ function pollServer(force){
     __pollBusy = false;
   });
 }
-/* На мобильной сети не опрашиваем GitHub каждую секунду: достаточно одного обновления раз в 20 секунд. */
-setInterval(pollServer, 20000);
+/* Автообновление: активная вкладка — каждую секунду; фоновая — раз в 5 секунд. Используем ETag для ответа 304 без повторной загрузки базы. */
+setInterval(pollServer, 1000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) pollServer(true); });
 
 /* ══════════ ОВЕРЛЕЙ ДОСТИЖЕНИЙ ══════════ */

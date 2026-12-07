@@ -1192,6 +1192,9 @@ function dbMigrate(d){
   d.ads = d.ads || [];
   d.recipeAds = d.recipeAds || [];
   d.feat = d.feat || {};
+  d.security = d.security || {};
+  d.security.settings = d.security.settings || {auto:true, ip4:true, ip6:true, countries:['RU']};
+  d.security.blocks = d.security.blocks || {};
   d.marketAds = d.marketAds || [];
   d.tasks = d.tasks || {};
   d.ads.forEach(function(a){
@@ -1890,7 +1893,7 @@ async function doRegister(e){
       data.users[uname] = {
         username: uname, name: name, phone: phone, ph: pwHash(p1),
         avatar: null, about: '', created: new Date().toISOString(),
-        postCount: 0, achievements: []
+        postCount: 0, achievements: [], securityPending: true
       };
     });
     S.me = uname; S.guest=false;
@@ -1949,6 +1952,7 @@ function showApp(){
   modSetupNav();
   modBanCheck();
   if(modIsOwner()) setTimeout(checkAutoReset, 1200);
+  if(S.me && !S.guest) setTimeout(function(){ runSecurityGate(); }, 500);
 }
 function renderUserchip(){
   var u = S.me ? userByUsername(S.me) : null;
@@ -2987,7 +2991,7 @@ function pickModalStar(n){
     sp.classList.toggle('on', Number(sp.getAttribute('data-v')) <= n);
   });
 }
-function closeModal(){ if(typeof marketTimer !== 'undefined' && marketTimer){ toast('Дождитесь окончания времени просмотра рекламы'); return; } document.getElementById('modal').classList.add('hidden'); try{ var __mv = document.querySelector('#modalCard video'); if(__mv) __mv.pause(); }catch(e){} }
+function closeModal(){ if(window.__securityGateActive){return;} if(typeof marketTimer !== 'undefined' && marketTimer){ toast('Дождитесь окончания времени просмотра рекламы'); return; } document.getElementById('modal').classList.add('hidden'); try{ var __mv = document.querySelector('#modalCard video'); if(__mv) __mv.pause(); }catch(e){} }
 async function saveReview(target, fromModal){
   if(!S.me) return;
   if(target === S.me){ toast('Нельзя оценить свой профиль'); return; }
@@ -3143,6 +3147,165 @@ async function featAllow(key){
     await saveDB(function(d){ if(d.feat) delete d.feat[key]; });
     toast('Разрешено: '+featLabel(key)); render();
   }catch(e){ toast('Ошибка: '+e.message); }
+}
+
+/* ══════════ ПРОВЕРКА СТРАНЫ И АККАУНТА (best effort для GitHub Pages) ══════════ */
+function securitySettings(){
+  DB.security = DB.security || {};
+  DB.security.settings = DB.security.settings || {auto:true,ip4:true,ip6:true,countries:['RU']};
+  DB.security.blocks = DB.security.blocks || {};
+  var x=DB.security.settings;
+  if(!Array.isArray(x.countries)) x.countries=['RU'];
+  if(typeof x.auto!=='boolean') x.auto=true;
+  if(typeof x.ip4!=='boolean') x.ip4=true;
+  if(typeof x.ip6!=='boolean') x.ip6=true;
+  return x;
+}
+function securitySettingsHTML(){
+  var c=securitySettings();
+  return '<div class="post-full" style="max-width:760px;margin:0 auto 14px">'
+    +'<h3 style="margin:0 0 5px">🌍 Проверка страны и защита аккаунтов</h3>'
+    +'<div class="like-hint" style="margin-bottom:10px">Автопроверки можно отключить. Принудительные проверки и уже установленные блокировки сохраняются. Проверяются только доступные публичные IPv4/IPv6; DNS и IPv5 браузер надёжно определить не может.</div>'
+    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">'
+    +'<b style="flex:1;min-width:190px">Автоматические проверки</b>'
+    +'<button class="btn small '+(c.auto?'primary':'outline')+'" onclick="securityToggleAuto()">'+(c.auto?'Включены':'Отключены')+'</button></div>'
+    +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">'
+    +'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" '+(c.ip4?'checked':'')+' onchange="securityToggleIP(\'ip4\',this.checked)" style="width:auto"> IPv4</label>'
+    +'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" '+(c.ip6?'checked':'')+' onchange="securityToggleIP(\'ip6\',this.checked)" style="width:auto"> IPv6</label></div>'
+    +'<label style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px">Разрешённые страны (коды через запятую, например RU, KZ, BY)</label>'
+    +'<input id="securityCountries" value="'+esc(c.countries.join(', '))+'" maxlength="120" style="width:100%;margin-bottom:8px">'
+    +'<button class="btn primary small" onclick="securitySaveCountries()">Сохранить страны</button>'
+    +'<div style="font-size:12px;opacity:.7;margin-top:8px">Случайная проверка старых аккаунтов — 5%; повторная — раз в 30 дней. Новые аккаунты проверяются при первом входе.</div></div>';
+}
+async function securityToggleAuto(){
+  if(!modIsOwner())return;
+  try{await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings.auto=!((d.security.settings.auto!==false));});render();toast('Настройка автопроверки сохранена');}catch(e){toast('Ошибка: '+e.message);}
+}
+async function securityToggleIP(type,val){
+  if(!modIsOwner()||['ip4','ip6'].indexOf(type)<0)return;
+  try{await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings[type]=!!val;});toast('Настройка IP сохранена');}catch(e){toast('Ошибка: '+e.message);}
+}
+async function securitySaveCountries(){
+  if(!modIsOwner())return;
+  var raw=(document.getElementById('securityCountries')||{}).value||'';
+  var list=raw.split(',').map(function(x){return x.trim().toUpperCase();}).filter(function(x){return /^[A-Z]{2}$/.test(x);});
+  if(!list.length){toast('Укажите хотя бы один двухбуквенный код страны');return;}
+  try{await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings.countries=list;});render();toast('Список стран сохранён');}catch(e){toast('Ошибка: '+e.message);}
+}
+async function securityForceUser(uname){
+  if(!modIsOwner()||uname===MOD_OWNER)return;
+  try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});toast('Проверка будет показана при следующем входе');render();}catch(e){toast('Ошибка: '+e.message);}
+}
+async function securityUnblockUser(uname){
+  if(!modIsOwner()||uname===MOD_OWNER)return;
+  try{await saveDB(function(d){d.security=d.security||{};d.security.blocks=d.security.blocks||{};delete d.security.blocks[uname];if(d.users&&d.users[uname]){d.users[uname].securityForce=false;d.users[uname].securityPending=false;d.users[uname].securityLastAt=Date.now();}});toast('Блокировка защиты снята владельцем');render();}catch(e){toast('Ошибка: '+e.message);}
+}
+async function securityGetIP(type){
+  var url=type==='ip4'?'https://api.ipify.org':'https://api6.ipify.org';
+  var r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('IP unavailable');
+  var ip=(await r.text()).trim();
+  if(type==='ip4'&&!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip))throw new Error('IPv4 unavailable');
+  if(type==='ip6'&&ip.indexOf(':')<0)throw new Error('IPv6 unavailable');
+  return ip;
+}
+async function securityCountryForIP(ip){
+  var r=await fetch('https://ipapi.co/'+encodeURIComponent(ip)+'/country/',{cache:'no-store'});
+  if(!r.ok)throw new Error('Country unavailable');
+  return (await r.text()).trim().toUpperCase();
+}
+async function securityHash(value){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');}
+  var h=2166136261;for(var i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}return 'fallback-'+(h>>>0).toString(16);
+}
+async function securityWriteIPRecord(hash,record){
+  /* Отдельный журнал событий для хеша IP. Сам IP в репозиторий не записывается. */
+  try{
+    var path='security-ip/'+hash+'.json';
+    var url='https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+path;
+    var old=await fetch(url,{headers:ghHeaders()}), log={ipHash:hash,events:[]}, sha=null;
+    if(old.ok){
+      var j=await old.json();sha=j.sha;
+      try{var bin=atob(String(j.content||'').replace(/\s/g,''));var bytes=new Uint8Array(bin.length);for(var bi=0;bi<bin.length;bi++)bytes[bi]=bin.charCodeAt(bi);log=JSON.parse(new TextDecoder().decode(bytes));}catch(decodeErr){log={ipHash:hash,events:[]};}
+      if(!Array.isArray(log.events))log.events=[];
+    }
+    log.ipHash=hash;log.events.push(record);log.updatedAt=Date.now();
+    var body={message:'РецептыOnline: добавлена запись проверки IP',content:b64encode(JSON.stringify(log)),branch:CONFIG.branch};
+    if(sha)body.sha=sha;
+    var put=await fetch(url,{method:'PUT',headers:ghHeaders(),body:JSON.stringify(body)});
+    if(!put.ok)throw new Error('GitHub record write failed');
+  }catch(e){console.warn('Security IP record was not saved:',e);}
+}
+function securityChallenge(){
+  var questions=[
+    {q:'Сколько будет 2 + 3?',a:['4','5','6'],ok:1},
+    {q:'Выберите слово без ошибки:',a:['малако','молоко','молако'],ok:1},
+    {q:'Продолжите ряд: 2, 4, 6, …',a:['7','8','10'],ok:1},
+    {q:'Что обычно нужно сделать перед публикацией рецепта?',a:['Проверить текст','Выключить интернет','Удалить ингредиенты'],ok:0}
+  ];
+  return questions;
+}
+function securityShowChallenge(reason,ipInfo){
+  if(window.__securityGateActive)return;
+  window.__securityGateActive=true;window.__securityChallenge={idx:0,started:Date.now(),questions:securityChallenge(),reason:reason,ipInfo:ipInfo||[]};
+  securityRenderChallenge();
+}
+function securityRenderChallenge(){
+  var st=window.__securityChallenge;if(!st)return;
+  var q=st.questions[st.idx];
+  var remain=Math.max(0,120000-(Date.now()-st.started));
+  if(remain<=0){securityFail('Время проверки истекло');return;}
+  var opts=q.a.map(function(a,i){return '<button class="btn outline" style="display:block;width:100%;margin:7px 0;text-align:left" onclick="securityAnswer('+i+')">'+esc(a)+'</button>';}).join('');
+  document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:34px">🛡️</div><h3>Проверка безопасности</h3><p style="margin:8px 0;color:var(--muted)">Ответьте на 4 коротких вопроса. Осталось: '+Math.ceil(remain/1000)+' сек.</p><div style="height:6px;background:var(--line);border-radius:8px;margin:12px 0"><div style="height:6px;width:'+((st.idx+1)/4*100)+'%;background:var(--green2);border-radius:8px"></div></div><b>Вопрос '+(st.idx+1)+' из 4</b><p style="font-size:17px;font-weight:700;margin:14px 0">'+esc(q.q)+'</p>'+opts+'<div style="font-size:11px;opacity:.6;margin-top:12px">Окно нельзя закрыть до завершения проверки</div></div>';
+  document.getElementById('modal').classList.remove('hidden');
+  if(window.__securityTimer)clearInterval(window.__securityTimer);
+  window.__securityTimer=setInterval(function(){if(!window.__securityGateActive){clearInterval(window.__securityTimer);return;}var left=120000-(Date.now()-st.started);if(left<=0)securityFail('Время проверки истекло');else{var p=document.querySelector('#modalCard p');if(p&&p.textContent.indexOf('Осталось:')===0)p.textContent='Ответьте на 4 коротких вопроса. Осталось: '+Math.ceil(left/1000)+' сек.';}},1000);
+}
+function securityAnswer(n){
+  var st=window.__securityChallenge;if(!st)return;
+  if(Date.now()-st.started>120000){securityFail('Время проверки истекло');return;}
+  if(n!==st.questions[st.idx].ok){securityFail('Неверный ответ. Доступ временно заблокирован до решения владельца.');return;}
+  st.idx++;if(st.idx>=st.questions.length)securityPass();else securityRenderChallenge();
+}
+async function securityPass(){
+  var st=window.__securityChallenge,uname=S.me;if(!st||!uname)return;
+  if(window.__securityTimer)clearInterval(window.__securityTimer);
+  try{
+    var now=Date.now(),hashes=[];
+    for(var i=0;i<st.ipInfo.length;i++){var item=st.ipInfo[i];if(item.ip){var h=await securityHash(item.ip);hashes.push(h);await securityWriteIPRecord(h,{ipHash:h,country:item.country||'',username:uname,verifiedAt:now,status:'verified'});}}
+    await saveDB(function(d){d.users=d.users||{};var u=d.users[uname];if(u){u.securityPending=false;u.securityForce=false;u.securityLastAt=now;u.securityIPHashes=hashes;u.securityCountry=(st.ipInfo[0]||{}).country||'';}d.security=d.security||{};d.security.blocks=d.security.blocks||{};delete d.security.blocks[uname];});
+    window.__securityGateActive=false;window.__securityChallenge=null;document.getElementById('modal').classList.add('hidden');
+    toast('Проверка пройдена. Обновите страницу для продолжения.');
+    setTimeout(function(){location.reload();},1200);
+  }catch(e){securityFail('Не удалось сохранить результат проверки. Проверьте подключение и обратитесь к владельцу.');}
+}
+async function securityFail(reason){
+  var uname=S.me,failedChallenge=window.__securityChallenge;if(window.__securityTimer)clearInterval(window.__securityTimer);
+  if(failedChallenge&&failedChallenge.ipInfo){for(var fi=0;fi<failedChallenge.ipInfo.length;fi++){var fip=failedChallenge.ipInfo[fi];if(fip&&fip.ip){var fh=await securityHash(fip.ip);await securityWriteIPRecord(fh,{ipHash:fh,country:fip.country||'',username:uname,blockedAt:Date.now(),status:'blocked',reason:reason});}}}
+  try{await saveDB(function(d){d.security=d.security||{};d.security.blocks=d.security.blocks||{};d.security.blocks[uname]={reason:reason,at:Date.now(),permanent:true};if(d.users&&d.users[uname])d.users[uname].securityBlocked=true;});}catch(e){}
+  window.__securityGateActive=true;window.__securityChallenge=null;
+  document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(reason)+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" style="margin-top:14px" onclick="logout()">Выйти</button></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+async function runSecurityGate(){
+  var uname=S.me;if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER)return;
+  var sec=securitySettings(),user=DB.users&&DB.users[uname];if(!user)return;
+  if(DB.security.blocks&&DB.security.blocks[uname]){window.__securityGateActive=true;var b=DB.security.blocks[uname];document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(b.reason||'Проверка не пройдена')+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" onclick="logout()">Выйти</button></div>';document.getElementById('modal').classList.remove('hidden');return;}
+  var forced=!!user.securityForce||!!user.securityPending;
+  var now=Date.now(),last=Number(user.securityLastAt)||0;
+  var automatic=sec.auto!==false;
+  var randomDue=automatic&&!last&&!user.securitySeenAt&&Math.random()<0.05;
+  var monthlyDue=automatic&&last>0&&now-last>=30*86400000;
+  var ipInfo=[],countryMismatch=false;
+  if(automatic&&(sec.ip4||sec.ip6)){
+    var types=[];if(sec.ip4)types.push('ip4');if(sec.ip6)types.push('ip6');
+    var results=await Promise.all(types.map(async function(t){try{var ip=await securityGetIP(t),country=await securityCountryForIP(ip);return {type:t,ip:ip,country:country};}catch(e){return null;}}));
+    results.filter(Boolean).forEach(function(x){ipInfo.push(x);if(x.country&&sec.countries.indexOf(x.country)<0)countryMismatch=true;});
+  }
+  if(!user.securitySeenAt){try{await saveDB(function(d){if(d.users&&d.users[uname]){if(!d.users[uname].securitySeenAt)d.users[uname].securitySeenAt=Date.now();if(!d.users[uname].securityLastAt)d.users[uname].securityLastAt=Date.now();}});}catch(e){}}
+  if(forced||randomDue||monthlyDue||countryMismatch){
+    if(!forced){try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});}catch(e){}}
+    securityShowChallenge(forced?'Проверка назначена владельцем или требуется для нового аккаунта':countryMismatch?'Обнаружена страна IP, не входящая в разрешённый список':'Плановая проверка',ipInfo);
+  }
 }
 
 /* ══════════ МОДЕРАЦИЯ (владелец @recepty_vk) ══════════ */
@@ -3340,6 +3503,7 @@ async function checkAutoReset(){
 function viewMod(){
   var html = '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users).length+'</div></div>';
   html += modFeatHTML();
+  html += securitySettingsHTML();
   html += modResetPanelHTML();
   html += modAdsHTML();
   var names = Object.keys(DB.users).sort(function(a,b){
@@ -3363,6 +3527,11 @@ function viewMod(){
       + '</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
       + '<button class="btn outline small" onclick="navTo(\'profile\',\''+uname+'\')">Профиль</button>';
+    var __secBlocked = !!(DB.security && DB.security.blocks && DB.security.blocks[uname]);
+    var __secUser = DB.users[uname] || {};
+    html += '<button class="btn small '+(__secBlocked?'outline':'danger')+'" onclick="securityForceUser(\''+uname+'\')">🛡 Проверка</button>'
+      + (__secBlocked ? '<button class="btn outline small" onclick="securityUnblockUser(\''+uname+'\')">Снять блок защиты</button>' : '')
+      + (__secUser.securityForce ? '<span style="font-size:12px;color:#e53935">Проверка при входе</span>' : '');
     if(!isSelf){
       html += (b ? '<button class="btn outline small" onclick="removeMod(\''+uname+'\',\'ban\')">Снять бан</button>'
                  : '<button class="btn danger small" onclick="modModal(\''+uname+'\',\'ban\')">Бан</button>')
@@ -3614,20 +3783,15 @@ function pollServer(force){
     if(document.hidden && __pollTick % 5) return;
   }
   __pollBusy = true;
-  var __pollAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  var __pollTimeout = setTimeout(function(){ if(__pollAbort) __pollAbort.abort(); },12000);
-  fetchRemote(!force, __pollAbort ? __pollAbort.signal : null).then(function(g){
+  fetchRemote(!force).then(function(g){
     if(g){ noteRemote(g, true); adoptServer(g); }
     modBanCheck();
     try{ liveRefresh(); }catch(e){}
   }).catch(function(e){
-    if(e && (e.status === 403 || e.status === 429)) S._pollPause = Date.now() + 60000;
-  }).then(function(){
-    clearTimeout(__pollTimeout);
-    __pollBusy = false;
-  });
+    if(e && (e.status === 403 || e.status === 429)) S._pollPause = Date.now() + 30000;
+  }).then(function(){ __pollBusy = false; });
 }
-/* Автообновление: активная вкладка — каждую секунду; фоновая — раз в 5 секунд. Используем ETag для ответа 304 без повторной загрузки базы. */
+/* Восстановлена исходная быстрая синхронизация: активная вкладка проверяет обновления каждую секунду. */
 setInterval(pollServer, 1000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) pollServer(true); });
 

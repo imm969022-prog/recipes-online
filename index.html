@@ -29,6 +29,13 @@ textarea{resize:vertical;min-height:90px}
 .btn.small{padding:7px 12px;font-size:13px;border-radius:10px}
 .btn:disabled{opacity:.5;cursor:default}
 
+/* Метки ИИ на рецептах */
+.ai-recipe-badge{display:inline-flex;align-items:center;gap:5px;background:#d92332;color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:800;letter-spacing:.1px;box-shadow:0 2px 8px rgba(160,20,30,.2)}
+.ai-recipe-badge.green{background:#16834a}.ai-recipe-badge.blue{background:#2563c7}.ai-recipe-badge.gold{background:#a66a00;color:#fff}
+.rph .ai-recipe-badge{position:absolute;left:10px;bottom:10px;z-index:2;max-width:calc(100% - 20px)}
+.recipe-ai-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:12px;border:1px dashed #d94a53;border-radius:13px;background:#fff8f8}
+.recipe-ai-tools b{width:100%;color:#bd2631}
+.recipe-ai-modal .editline{margin:12px 0}.recipe-ai-modal label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
 /* ─── экраны ─── */
 .screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .auth-card,.setup-card,.fatal-card{background:var(--card);border-radius:22px;padding:28px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(34,51,59,.12);border:1px solid var(--line)}
@@ -1984,8 +1991,8 @@ function render(){
 }
 
 /* ══════════ ГЛАВНАЯ ══════════ */
-function catOptions(selected){
-  var out = '<option value="">Все категории</option>';
+function catOptions(selected, includeAi){
+  var out = '<option value="">Все категории</option>'+(includeAi ? '<option value="__AI__"'+(selected==='__AI__'?' selected':'')+'>🤖 ИИ</option>' : '');
   for(var g in CAT){
     out += '<optgroup label="'+esc(g)+'">';
     for(var i=0;i<CAT[g].length;i++){
@@ -2018,7 +2025,8 @@ function recipeAdCardHTML(a){return '<a class="rcard recipe-ad-card" href="'+esc
 function viewHome(){
   var q = S.q.trim().toLowerCase();
   var posts = DB.posts.slice().sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
-  if(S.cat) posts = posts.filter(function(p){ return p.category === S.cat; });
+  if(S.cat === '__AI__') posts = posts.filter(function(p){ return !!p.aiMade; });
+  else if(S.cat) posts = posts.filter(function(p){ return p.category === S.cat; });
   if(q) posts = posts.filter(function(p){
     return ((p.title||'')+' '+(p.desc||'')+' '+(p.category||'')+' '+(p.ing||'')+' @'+p.author).toLowerCase().indexOf(q) !== -1;
   });
@@ -2030,8 +2038,8 @@ function viewHome(){
   html += '<div class="fhero"><span>🔍</span><input id="searchInp" placeholder="Найти рецепт, продукт или автора..." value="'+esc(S.q)+'" oninput="onSearch(this.value)"></div>';
   html += '<div class="ftools"><div class="ftabs">';
   [['new','🆕 Новые'],['top','🔥 Популярные'],['mine','👤 Мои']].forEach(function(t){ html += '<span class="ftab'+(sort===t[0]?' on':'')+'" onclick="onSort(\''+t[0]+'\')">'+t[1]+'</span>'; });
-  html += '</div><select onchange="onCat(this.value)">'+catOptions(S.cat)+'</select></div>';
-  html += '<div class="catbar"><span class="catchip'+(!S.cat?' active':'')+'" onclick="onCat(\'\')">Все</span>';
+  html += '</div><select onchange="onCat(this.value)">'+catOptions(S.cat,true)+'</select></div>';
+  html += '<div class="catbar"><span class="catchip'+(!S.cat?' active':'')+'" onclick="onCat(\'\')">Все</span><span class="catchip'+(S.cat==='__AI__'?' active':'')+'" onclick="onCat(\'__AI__\')">🤖 ИИ</span>';
   ['Супы','Салаты','Выпечка','Десерты','Паста','Пицца','Шашлык','Завтраки','ПП','Быстро до 15 минут'].forEach(function(c){
     html += '<span class="catchip'+(S.cat===c?' active':'')+'" onclick="onCat(\''+esc(c)+'\')">'+esc(c)+'</span>';
   });
@@ -2046,7 +2054,7 @@ function viewHome(){
       var a = DB.users[p.author], n = String(p.ing||'').split('\n').map(ingParse).filter(function(x){ return x && !x.h; }).length, pr = portClamp(p.portions||1);
       html += '<div class="rcard" onclick="navTo(\'post\',\''+p.id+'\')"><div class="rph">'+(p.photo ? '<img src="'+p.photo+'" alt="" loading="lazy">' : '<div class="rno">🥗</div>')
         + '<span class="rcat">'+esc(p.category||'—')+'</span>'+(p.paid ? '<span class="rpaid">🪙 '+coinFmt(p.price||0)+'</span>' : '')+'</div>'
-        + '<div class="rb"><h3>'+esc(p.title)+'</h3><p>'+esc(p.desc)+'</p><div class="rmeta"><span>🍽 '+pr+' '+portWord(pr)+'</span>'+(n?'<span>🧂 '+n+'</span>':'')+'<span>👍 '+Math.max(0,sc(p))+'</span></div></div>'
+        + '<div class="rb"><h3>'+esc(p.title)+'</h3>'+(p.aiMade ? '<div style="margin:5px 0 7px"><span class="ai-recipe-badge '+esc(p.aiBadgeStyle||'')+'">'+esc(p.aiBadgeText||'🤖 ИИ сделано')+'</span></div>' : '')+'<p>'+esc(p.desc)+'</p><div class="rmeta"><span>🍽 '+pr+' '+portWord(pr)+'</span>'+(n?'<span>🧂 '+n+'</span>':'')+'<span>👍 '+Math.max(0,sc(p))+'</span></div></div>'
         + '<div class="rfoot">'+avatarHTML(a,'sm')+'<span>@'+esc(p.author)+verBadge(p.author)+'</span><span style="margin-left:auto">'+timeStr(p.created)+'</span></div></div>';
       if(activeAds.length && (postIndex+1)%4===0){html+=recipeAdCardHTML(activeAds[adIndex%activeAds.length]);adIndex++;}
     });
@@ -2106,6 +2114,38 @@ function viewBookmarks(){
   return html;
 }
 
+function recipeAiOwnerToolsHTML(p){
+  return '<div class="recipe-ai-tools"><b>🤖 Управление отметкой ИИ (только владелец)</b>'
+    + '<button class="btn '+(p.aiMade?'danger':'outline')+' small" onclick="toggleRecipeAiMark(\''+p.id+'\')">'+(p.aiMade?'Убрать отметку ИИ':'Поставить отметку ИИ')+'</button>'
+    + '<button class="btn outline small" onclick="recipeAiLabelModal(\''+p.id+'\')">Настроить надпись и цвет</button>'
+    + '</div>';
+}
+function toggleRecipeAiMark(pid){
+  if(!modIsOwner()){toast('Доступно только владельцу');return;}
+  saveDB(function(d){var r=d.posts.find(function(x){return x.id===pid;});if(!r)throw new Error('Рецепт не найден');r.aiMade=!r.aiMade;if(r.aiMade){r.aiBadgeText=r.aiBadgeText||'🤖 ИИ сделано';r.aiBadgeStyle=r.aiBadgeStyle||'';}}).then(function(){toast('Отметка ИИ обновлена');render();}).catch(function(e){toast('Не удалось сохранить: '+e.message);});
+}
+function recipeAiLabelModal(pid){
+  if(!modIsOwner())return;
+  var r=DB.posts.find(function(x){return x.id===pid;});if(!r)return;
+  var card=document.getElementById('modalCard');
+  card.innerHTML='<div class="recipe-ai-modal"><h3>🏷️ Метка рецепта</h3>'
+   +'<div class="editline"><label>Текст метки</label><input id="aiBadgeTextInput" maxlength="60" value="'+esc(r.aiBadgeText||'🤖 ИИ сделано')+'" placeholder="Например: Настоящий рецепт"></div>'
+   +'<div class="editline"><label>Цвет заливки</label><select id="aiBadgeStyleInput"><option value=""'+(!(r.aiBadgeStyle||'')?' selected':'')+'>Красный</option><option value="green"'+(r.aiBadgeStyle==='green'?' selected':'')+'>Зелёный</option><option value="blue"'+(r.aiBadgeStyle==='blue'?' selected':'')+'>Синий</option><option value="gold"'+(r.aiBadgeStyle==='gold'?' selected':'')+'>Золотой</option></select></div>'
+   +'<div class="editline"><label><input id="aiBadgeEnabledInput" type="checkbox" style="width:auto;margin-right:7px"'+(r.aiMade?' checked':'')+'> Показывать отметку и включить рецепт в категорию «ИИ»</label></div>'
+   +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="saveRecipeAiLabel(\''+pid+'\')">Сохранить</button></div></div>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+function saveRecipeAiLabel(pid){
+  if(!modIsOwner())return;
+  var text=((document.getElementById('aiBadgeTextInput')||{}).value||'').trim();
+  var style=(document.getElementById('aiBadgeStyleInput')||{}).value||'';
+  var enabled=!!((document.getElementById('aiBadgeEnabledInput')||{}).checked);
+  if(!text){toast('Введите текст метки');return;}
+  saveDB(function(d){var r=d.posts.find(function(x){return x.id===pid;});if(!r)throw new Error('Рецепт не найден');r.aiMade=enabled;r.aiBadgeText=text;r.aiBadgeStyle=style;})
+   .then(function(){closeModal();toast('Метка сохранена');render();})
+   .catch(function(e){toast('Не удалось сохранить: '+e.message);});
+}
+
 function viewPost(){
   var v = document.getElementById('view');
   if(S._cimgPost !== S.post){ S._cimg = null; S._cimgPost = S.post; }
@@ -2125,7 +2165,9 @@ function viewPost(){
   html += '<div class="recipe-heading-row"><span class="chip">'+esc(p.category||'—')+'</span>'
        + '<button class="btn outline small" onclick="toggleRecipeBookmark(\''+p.id+'\')">'+(isRecipeBookmarked(p.id)?'🔖 В закладках':'🔖 Сохранить в закладки')+'</button>'
        + ((S.me && (S.me === p.author || modIsOwner())) ? '<button class="btn outline small" onclick="editRecipe(\''+p.id+'\')">✏️ Редактировать</button>' : '')
-       + '</div>';
+       + '</div>'
+       + (p.aiMade ? '<div style="margin:8px 0"><span class="ai-recipe-badge '+esc(p.aiBadgeStyle||'')+'">'+esc(p.aiBadgeText||'🤖 ИИ сделано')+'</span></div>' : '')
+       + (modIsOwner() ? recipeAiOwnerToolsHTML(originalPost) : '');
   if(p.format === 'quick') html += '<div class="recipe-format-note">⚡ Краткая карточка · самое важное в одном месте</div>';
   html += '<h1>'+esc(p.title)+'</h1>';
   html += '<div class="author-row" onclick="navTo(\'profile\',\''+esc(p.author)+'\')">'

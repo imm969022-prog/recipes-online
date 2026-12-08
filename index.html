@@ -6860,30 +6860,36 @@ function portSet(pid,n,rel){
   window.ownerGrantStories=async function(){if(!modIsOwner())return;var un=((byId('storyGrantUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){d.storyAccess[un]=true;});toast('Доступ к историям выдан');}catch(e){toast(e.message);}};
   window.closeSupportTicket=async function(id){if(!modIsOwner())return;await saveDB(function(d){var t=(d.supportTickets||[]).find(function(x){return x.id===id;});if(t)t.status='closed';});render();};
   var oldViewMod=viewMod;
-  // Keep all moderation sections inside one consistent tab bar. The plans tab
-  // must not replace the navigation, otherwise the owner has no way back.
+  // One persistent moderation navigation with three genuinely separate panels.
   viewMod=function(){
     var tab=window.__modTab||'main';
     if(['main','security','plans'].indexOf(tab)<0)tab='main';
     window.__modTab=tab;
-    var baseTab=tab==='plans'?'main':tab;
-    window.__modTab=baseTab;
-    var html=oldViewMod();
-    window.__modTab=tab;
-    var marker='>🌍 IP-защита</button></div>';
-    var at=html.indexOf(marker);
-    if(at<0){
-      var fallback='<div class="pagehead"><h2>🛡 Модерация</h2></div><div style="max-width:760px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">';
-      fallback+='<button class="btn '+(tab==='main'?'primary':'outline')+'" onclick="modShowTab(\'main\')">Основная модерация</button>';
-      fallback+='<button class="btn '+(tab==='security'?'primary':'outline')+'" onclick="modShowTab(\'security\')">🌍 IP-защита</button>';
-      fallback+='<button class="btn '+(tab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button></div>';
-      return fallback+(tab==='plans'?planAdminHTML():(tab==='security'?securityPanelHTML():modFeatHTML()+modResetPanelHTML()+modAdsHTML()));
+    var base='';
+    if(tab==='main'){
+      var old=oldViewMod();
+      // Remove the legacy two-button navigation from the old main moderation view.
+      var secCall=old.indexOf("onclick=\"modShowTab('security')\"");
+      var navEnd=secCall>=0?old.indexOf('</div>',secCall):-1;
+      if(navEnd>=0)base=old.slice(0,navEnd+6)+old.slice(navEnd+6); // body remains intact; nav is replaced below
+      else base=old;
+      var bodyStart=navEnd>=0?navEnd+6:old.indexOf('</div></div>')+12;
+      if(bodyStart<12)bodyStart=old.length;
+      var pageHead='<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users||{}).length+'</div></div>';
+      // Skip the legacy navigation completely; keep the original moderation body.
+      base=pageHead+moderationTabsHTML(tab)+old.slice(bodyStart);
+    } else {
+      base='<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users||{}).length+'</div></div>'+moderationTabsHTML(tab);
+      base+=tab==='security'?securityPanelHTML():planAdminHTML();
     }
-    var end=at+marker.length;
-    var nav=html.slice(0,end-marker.length);
-    nav+='<button class="btn '+(tab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button></div>';
-    return nav+(tab==='plans'?planAdminHTML():html.slice(end));
+    return base;
   };
+  function moderationTabsHTML(tab){
+    return '<div style="max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button class="btn '+(tab==='main'?'primary':'outline')+'" onclick="modShowTab(\'main\')">Основная модерация</button>'
+      +'<button class="btn '+(tab==='security'?'primary':'outline')+'" onclick="modShowTab(\'security\')">🌍 IP-защита</button>'
+      +'<button class="btn '+(tab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button></div>';
+  }
   modShowTab=function(tab){window.__modTab=['main','security','plans'].indexOf(tab)>=0?tab:'main';render();};
   // Support requests are saved centrally and sorted by actual subscription tier.
   var oldViewCoins2=viewCoins;

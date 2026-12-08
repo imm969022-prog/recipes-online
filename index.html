@@ -6860,9 +6860,31 @@ function portSet(pid,n,rel){
   window.ownerGrantStories=async function(){if(!modIsOwner())return;var un=((byId('storyGrantUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){d.storyAccess[un]=true;});toast('Доступ к историям выдан');}catch(e){toast(e.message);}};
   window.closeSupportTicket=async function(id){if(!modIsOwner())return;await saveDB(function(d){var t=(d.supportTickets||[]).find(function(x){return x.id===id;});if(t)t.status='closed';});render();};
   var oldViewMod=viewMod;
-  viewMod=function(){var html=oldViewMod();var nav='<button class="btn '+(window.__modTab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button>';html=html.replace('</div>',nav+'</div>');if(window.__modTab==='plans')return '<div class="pagehead"><h2>🛡 Модерация</h2></div>'+nav+planAdminHTML();return html;};
-  var oldModShowTab=modShowTab;
-  modShowTab=function(tab){window.__modTab=tab;render();};
+  // Keep all moderation sections inside one consistent tab bar. The plans tab
+  // must not replace the navigation, otherwise the owner has no way back.
+  viewMod=function(){
+    var tab=window.__modTab||'main';
+    if(['main','security','plans'].indexOf(tab)<0)tab='main';
+    window.__modTab=tab;
+    var baseTab=tab==='plans'?'main':tab;
+    window.__modTab=baseTab;
+    var html=oldViewMod();
+    window.__modTab=tab;
+    var marker='>🌍 IP-защита</button></div>';
+    var at=html.indexOf(marker);
+    if(at<0){
+      var fallback='<div class="pagehead"><h2>🛡 Модерация</h2></div><div style="max-width:760px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">';
+      fallback+='<button class="btn '+(tab==='main'?'primary':'outline')+'" onclick="modShowTab(\'main\')">Основная модерация</button>';
+      fallback+='<button class="btn '+(tab==='security'?'primary':'outline')+'" onclick="modShowTab(\'security\')">🌍 IP-защита</button>';
+      fallback+='<button class="btn '+(tab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button></div>';
+      return fallback+(tab==='plans'?planAdminHTML():(tab==='security'?securityPanelHTML():modFeatHTML()+modResetPanelHTML()+modAdsHTML()));
+    }
+    var end=at+marker.length;
+    var nav=html.slice(0,end-marker.length);
+    nav+='<button class="btn '+(tab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button></div>';
+    return nav+(tab==='plans'?planAdminHTML():html.slice(end));
+  };
+  modShowTab=function(tab){window.__modTab=['main','security','plans'].indexOf(tab)>=0?tab:'main';render();};
   // Support requests are saved centrally and sorted by actual subscription tier.
   var oldViewCoins2=viewCoins;
   viewCoins=function(){var html=oldViewCoins2();var extra='<section class="pcard" style="max-width:760px;margin:14px auto"><h3>🎧 Поддержка</h3><p class="like-hint">Ваш уровень очереди: '+tierPriority(S.me)+' ('+tierLabel(tierOf(S.me))+'). Запросы обрабатываются по приоритету, а внутри уровня — по времени поступления.</p><textarea id="supportText" rows="3" maxlength="1500" placeholder="Опишите проблему..."></textarea><button class="btn primary small" onclick="sendSupportTicket()">Отправить запрос</button></section>';var idx=html.lastIndexOf('</div>');return idx>=0?html.slice(0,idx)+extra+html.slice(idx):html+extra;};

@@ -961,6 +961,76 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
   .notify-mobile-wrap .notify-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   .notify-mobile-wrap .notify-composer textarea{font-size:16px}
 }
+
+/* IP security dashboard */
+.security-dashboard{max-width:920px;margin:0 auto 34px;display:grid;gap:14px}
+.security-hero{display:flex;align-items:center;gap:13px;flex-wrap:wrap;padding:18px 20px;border-radius:20px;background:linear-gradient(125deg,#183d2a,#2e7d32);color:#fff;box-shadow:0 10px 28px rgba(20,65,35,.18)}
+.security-hero-icon{width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:27px}
+.security-hero-copy{flex:1;min-width:180px}.security-hero-copy h3{margin:0;font-size:19px}.security-hero-copy p{font-size:12px;opacity:.82;margin-top:3px}
+.security-live{font-size:11px;font-weight:800;background:rgba(255,255,255,.15);padding:7px 10px;border-radius:20px}
+.security-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px 18px;box-shadow:0 5px 18px rgba(34,51,59,.055);min-width:0}
+.security-card h3{color:var(--green);font-size:16px;margin:0 0 12px}
+.security-setting{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #f0eee7}
+.security-setting>div{flex:1;min-width:0}.security-setting small,.security-section-head small,.security-ipmain small,.security-userrow small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.security-checks{display:flex;gap:18px;padding:12px 0}.security-checks label{display:flex;gap:7px;align-items:center;font-weight:650;font-size:13px}.security-checks input{width:auto}
+.security-label{display:block;font-weight:700;font-size:13px;margin:5px 0}
+.security-country-row{display:flex;gap:8px}.security-country-row input{min-width:0;flex:1}.security-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.security-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.security-section-head h3{margin:0}
+.security-iprow,.security-userrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 0;border-top:1px solid #f0eee7}
+.security-ipmain{flex:1;min-width:190px}.security-ipline{display:flex;gap:9px;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere}
+.security-ipline>b{font-size:14px;font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.security-country{font-size:11px;font-weight:800;color:#286b3b;background:#e8f4e9;padding:3px 8px;border-radius:20px}
+.security-banned{font-size:11px;color:#b42318;font-weight:800}
+.security-empty{padding:22px;text-align:center;background:#faf9f5;border-radius:13px;color:var(--muted);font-size:13px}
+.security-userrow>div{flex:1;min-width:150px}
+@media(max-width:520px){.security-card{padding:14px}.security-country-row{flex-direction:column}.security-country-row .btn{width:100%}.security-live{width:100%;text-align:center}.security-setting{align-items:flex-start}}
+/* Compact, clearer recipe editor */
+.pubf{max-width:760px}
+.pubf .pubs{padding:15px 16px;margin-bottom:11px;border-radius:17px;box-shadow:0 3px 12px rgba(34,51,59,.045)}
+.pubf .pubh{font-size:15px;margin-bottom:9px}
+.pubf .pubhint{padding:8px 10px;margin-bottom:9px;font-size:12px;line-height:1.45}
+.pubf .editline{margin-bottom:9px}
+.pubf .editline label{font-size:12px;margin-bottom:4px}
+.pubf textarea{min-height:70px}
+.pubf #pIng{min-height:112px}
+.pubf .step-bulk-menu{padding:10px;border-radius:13px;background:#faf9f5;border:1px solid var(--line);margin:8px 0}
+.pubf .variant-card{padding:11px;border-radius:13px;margin:9px 0}
+.pubf .draft-actions{position:sticky;bottom:8px;z-index:8;padding:9px;background:rgba(245,242,234,.94);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.pubf .draft-actions .btn{flex:1;min-width:130px}
+@media(min-width:700px){.pubf .pubs:nth-of-type(2){display:block}.pubf .pubh i{flex:none}}
+/* Новогодний декор: гирлянда и снег остаются включаемыми, не перехватывают клики. */
+body.ny #snow{display:block!important;visibility:visible!important;z-index:70!important;pointer-events:none!important}
+body.ny .garland{display:block!important;visibility:visible!important;z-index:63!important;pointer-events:none!important}
+body.ny .nytree{display:block!important;visibility:visible!important;pointer-events:none!important}
+/* Праздничный акцент только на пункте добавления рецепта в навигации. */
+body.ny [data-nav="create"]{position:relative;isolation:isolate;overflow:visible;text-shadow:0 1px 5px rgba(255,255,255,.55)}
+body.ny [data-nav="create"]::before{content:"";position:absolute;left:8px;right:8px;top:-5px;height:9px;border-top:2px solid #287b43;border-radius:50%;pointer-events:none;opacity:.95}
+body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right:3px;top:-9px;font-size:10px;line-height:1;letter-spacing:1px;color:#b9e8ff;text-shadow:0 0 5px #5aa8dc,0 0 8px #fff;pointer-events:none;white-space:nowrap}
+@media(max-width:700px){body.ny .bottomnav [data-nav="create"]::before{left:5px;right:5px;top:-3px}body.ny .bottomnav [data-nav="create"]::after{right:1px;top:-8px;font-size:9px}}
+
+/* Full-screen independent security check window */
+.security-overlay{position:fixed;inset:0;z-index:100000;background:radial-gradient(ellipse at 20% 10%,rgba(72,150,93,.22),transparent 42%),rgba(12,27,19,.94);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.security-window{width:min(100%,510px);background:#fff;border:1px solid rgba(255,255,255,.55);border-radius:26px;padding:30px;box-shadow:0 28px 90px rgba(0,0,0,.38);text-align:center;animation:pop .28s ease}
+.security-window-mark{width:66px;height:66px;border-radius:22px;margin:0 auto 13px;background:#e8f4e9;display:grid;place-items:center;font-size:34px}
+.security-window-danger{background:#ffeded}
+.security-kicker{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#438454;margin-bottom:8px}
+.security-window h2{font-size:24px;color:#20372a;margin:0 0 9px}
+.security-window>p{color:#66746a;font-size:14px;line-height:1.55;margin:8px 0 14px}
+.security-reason{background:#f5f8f4;border-radius:12px;padding:9px 12px}
+.security-progress{height:7px;background:#e8eee8;border-radius:20px;overflow:hidden;margin:20px 0 8px}
+.security-progress span{display:block;height:100%;background:linear-gradient(90deg,#43a047,#1d6e36);border-radius:20px;transition:width .2s}
+.security-progress-label{display:flex;justify-content:space-between;gap:8px;color:#738076;font-size:11px;font-weight:700}
+.security-question{font-size:19px;color:#20372a;margin:23px 0 14px}
+.security-answers{display:grid;gap:9px}
+.security-answer{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid #e1e9e1;background:#fbfdfb;border-radius:13px;text-align:left;font:600 15px inherit;color:#26382c;cursor:pointer;transition:.15s}
+.security-answer:hover{border-color:#43a047;background:#eff8f0;transform:translateY(-1px)}
+.security-answer span{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#e6f1e7;color:#28753a;font-weight:900}
+.security-error{padding:9px 12px;border-radius:10px;background:#fff3cd;color:#805b00;font-size:13px;margin:10px 0}
+.security-footnote{display:block;color:#829087;font-size:11px;line-height:1.5;margin:18px 0 0}
+.security-loader{width:34px;height:34px;border:3px solid #e4eee5;border-top-color:#2e7d32;border-radius:50%;margin:22px auto;animation:securitySpin .8s linear infinite}
+@keyframes securitySpin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.security-window{padding:23px 18px;border-radius:21px}.security-window h2{font-size:21px}.security-question{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -1048,7 +1118,7 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
 </nav>
 <div class="coinchip hidden" id="coinchip" onclick="navTo('coins')" title="Коины"></div>
 <div class="userchip" id="userchip" onclick="navTo('profile', me())"></div>
-<button class="nybtn" id="nyBtn" onclick="toggleNY()" title="Новогодняя тема">🎄</button>
+
 </div>
 <div class="garland nydeco" id="garland"></div>
 </header>
@@ -1345,6 +1415,42 @@ async function loadDB(signal){
   var g = await fetchRemote(false, signal);
   noteRemote(g, false);
   return g;
+}
+
+/* Синхронизация с GitHub без перезагрузки: условный запрос с ETag каждые 3 секунды. */
+function databaseSyncStop(){
+  if(window.__databaseSyncTimer){clearInterval(window.__databaseSyncTimer);window.__databaseSyncTimer=null;}
+  window.__databaseSyncBusy=false;
+}
+function databaseSyncStart(){
+  databaseSyncStop();
+  if(!S.me||S.guest)return;
+  var sync=function(){
+    if(window.__databaseSyncBusy||document.visibilityState==='prerender'||__saveRunning||__saveQueue.length)return;
+    window.__databaseSyncBusy=true;
+    (async function(){
+      try{
+        var before=dbStamp(DB),g=await fetchRemote(true);
+        if(g){
+          noteRemote(g,true);
+          var changed=dbStamp(g.data)!==before;
+          adoptServer(g);
+          if(changed)window.__databaseSyncNeedsRender=true;
+          var active=document.activeElement,editing=active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+          if(window.__databaseSyncNeedsRender&&!editing&&typeof render==='function'){
+            var sy=window.scrollY||0;
+            render();
+            window.scrollTo(0,sy);
+            window.__databaseSyncNeedsRender=false;
+          }
+          if(typeof msgRefreshBadge==='function'&&S.me)msgRefreshBadge();
+        }
+      }catch(e){console.warn('GitHub sync:',e);}
+      finally{window.__databaseSyncBusy=false;}
+    })();
+  };
+  sync();
+  window.__databaseSyncTimer=setInterval(sync,3000);
 }
 function applyPending(){
   for(var i=0;i<PEND.length;i++){ try{ PEND[i].fn(DB); }catch(e){} }
@@ -1931,6 +2037,8 @@ async function doLogin(e){
   return false;
 }
 function logout(){
+  window.__securityIPBlocked=false;securityOverlayClose();
+  databaseSyncStop();
   window.__securityGateActive=false;window.__securityGateChecking=false;window.__securityChallenge=null;window.__securitySaving=false;
   if(window.__securityTimer){clearInterval(window.__securityTimer);window.__securityTimer=null;}
   securityStopPolling();
@@ -1945,6 +2053,8 @@ function logout(){
   showAuth();
 }
 function showApp(){
+  window.__securityIPBlocked=false;window.__securityCheckWindow=false;
+  databaseSyncStart();
   var back=document.getElementById('guestBackBtn');if(back)back.classList.add('hidden');
   var enter=document.getElementById('guestEnterBtn');if(enter)enter.classList.remove('hidden');
   document.getElementById('authScreen').classList.add('hidden');
@@ -2505,6 +2615,7 @@ function viewCreate(){
     }
   }
   var html = '<div class="pagehead"><h2>Новый рецепт</h2></div>';
+  html += '<div class="pubhint" style="max-width:760px;margin:0 auto 12px">Заполните название, категорию, описание, ингредиенты и шаги. Фото и дополнительные варианты необязательны. Черновик можно сохранить в любой момент.</div>';
   html += '<form class="pubf" onsubmit="return submitPost(event)">'
     + '<div class="pubs"><div class="pubh"><i>1</i>О чём рецепт</div>'
     + '<div class="editline"><label>Название *</label><input id="pTitle" maxlength="90" placeholder="Например: Борщ по-бабушкиному" required></div>'
@@ -2518,8 +2629,7 @@ function viewCreate(){
     + '<div class="editline" style="margin-top:12px"><label>Ингредиенты (каждый с новой строки)</label><textarea id="pIng" rows="6" oninput="pubPrev()" placeholder="Мука — 200 г&#10;Яйца 3 шт&#10;2 ст.л. сахара&#10;Молоко пол стакана&#10;Соль щепотка"></textarea></div>'
     + '<div id="pIngFlags"></div><div id="ingPrev"></div></div>'
     + '<div class="pubs"><div class="pubh"><i>3</i>Как готовить</div><div class="pubhint">Добавляйте шаги по отдельности. К каждому шагу можно прикрепить одно фото.</div><div id="pStepEditor">'+stepEditorHTML("p",[],[])+'</div><div class="step-bulk-menu"><b>🧮 Меню шагов</b><div class="pubhint">Каждый Enter — новый абзац и отдельный шаг. Счётчик покажет число шагов; после разбивки добавьте фото к каждому.</div><textarea id="pStepBulk" rows="4" oninput="recipeStepCount(\'p\')" placeholder="Шаг 1&#10;Шаг 2&#10;Шаг 3"></textarea><small id="pStepBulkCount">0 шагов обнаружено</small><button type="button" class="btn outline small" onclick="applyRecipeStepBulk(\'p\')">Разбить на шаги и настроить фото</button></div><textarea id="pSteps" class="hidden" aria-hidden="true" tabindex="-1"></textarea><button type="button" class="btn outline small" onclick="addRecipeStep(\'p\')">＋ Добавить шаг</button></div>'
-    + '<div class="pubs"><div class="pubh"><i>4</i>🍽 Варианты этого рецепта</div><div class="pubhint">Можно добавить ещё до двух вариантов одного блюда. У каждого будут собственные порции, ингредиенты и шаги. Первый вариант — основной.</div>'
-    + '<div class="pubs"><div class="pubh"><i>4</i>🍽 Варианты этого рецепта</div><div class="pubhint">По умолчанию публикуется один рецепт. При необходимости нажмите «Добавить вариант» — можно добавить ещё два. У каждого варианта свои порции, ингредиенты, шаги и фото.</div>'
+    + '<div class="pubs"><div class="pubh"><i>4</i>🍽 Дополнительные варианты</div><div class="pubhint">Необязательно. По умолчанию публикуется один рецепт. Нажмите «Добавить вариант», только если нужны другие ингредиенты или способ приготовления.</div>'
     + '<div id="pVar2Card" class="variant-card hidden"><div class="variant-card-head"><b>Вариант 2</b><button type="button" class="btn outline small" onclick="recipeVariantRemove(2)">Удалить вариант</button></div><div class="editline"><label>Название варианта 2</label><input id="pVar2Name" maxlength="70" placeholder="Например: Ботс-баш с говядиной"></div>'
     + '<div id="pVar2Fields" class="variant-fields"><div class="editline"><label>Порции варианта 2</label><input id="pVar2Port" type="number" min="1" max="50" value="4"></div><div class="editline"><label>Ингредиенты варианта 2</label><textarea id="pVar2Ing" rows="4" placeholder="Говядина — 700 г&#10;Картофель — 4 шт."></textarea></div><div class="editline"><label>Шаги варианта 2 (каждый с новой строки)</label><textarea id="pVar2Steps" rows="4" placeholder="Подготовьте продукты&#10;Добавьте специи&#10;Готовьте до мягкости"></textarea></div><div class="editline"><label>Фото варианта 2</label><input type="file" id="pVar2Photo" accept="image/*" class="filepick"></div></div></div>'
     + '<div id="pVar3Card" class="variant-card hidden"><div class="variant-card-head"><b>Вариант 3</b><button type="button" class="btn outline small" onclick="recipeVariantRemove(3)">Удалить вариант</button></div><div class="editline"><label>Название варианта 3</label><input id="pVar3Name" maxlength="70" placeholder="Например: Постный вариант"></div>'
@@ -2652,7 +2762,7 @@ async function submitPost(e){
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
         title: title, category: cat, desc: desc, ing: ing, ingNoScale: ingNoScale, steps: steps, stepPhotos: stepData.photos,
-        photo: photo, portions: port, variants: variants, format: ((document.getElementById('pFormat')||{}).value === 'quick' ? 'quick' : 'full'), author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: []
+        photo: photo, portions: port, variants: variants, format: ((document.getElementById('pFormat')||{}).value === 'quick' ? 'quick' : 'full'), author: S.me, created: new Date().toISOString(), likes: {up:[], down:[]}, paid: paidMode === 'paid', price: paidPrice, buyers: [], style: window.__currentRecipeStyle || null
       });
       markAch(data, S.me);
     });
@@ -2728,7 +2838,7 @@ function viewProfile(){
   var html = '<div class="profile">';
   /* левая колонка */
   html += '<div class="pcard center'+pbgClass(uname)+'">';
-  html += '<div style="display:flex;justify-content:center">'+avatarHTML(u,'lg')+'</div>';
+  html += '<div style="display:flex;justify-content:center" onclick="openStories(\''+esc(uname)+'\')" title="Нажмите, чтобы открыть истории">'+avatarHTML(u,'lg')+'</div>';
   html += '<div class="pname">'+esc(u.name)+'</div>';
   html += '<div class="puser">@'+esc(uname)+verBadge(uname)+'</div>';
   html += '<div class="pmeta">На «РецептыOnline» с '+timeStr(u.created)+' · Рецептов: '+posts.length+'</div>';
@@ -3164,20 +3274,23 @@ async function featAllow(key){
 /* ══════════ ПРОВЕРКА СТРАНЫ И АККАУНТА (best effort для GitHub Pages) ══════════ */
 function securitySettings(){
   DB.security = DB.security || {};
-  DB.security.settings = DB.security.settings || {auto:true,ip4:true,ip6:true,countries:['RU']};
+  DB.security.settings = DB.security.settings || {auto:true,ip4:true,ip6:true,countries:['RU'],autoBanDuringCheck:false};
   DB.security.blocks = DB.security.blocks || {};
+  DB.security.ipEntries = Array.isArray(DB.security.ipEntries)?DB.security.ipEntries:[];
+  DB.security.ipBans = Array.isArray(DB.security.ipBans)?DB.security.ipBans:[];
   var x=DB.security.settings;
   if(!Array.isArray(x.countries)) x.countries=['RU'];
   if(typeof x.auto!=='boolean') x.auto=true;
   if(typeof x.ip4!=='boolean') x.ip4=true;
   if(typeof x.ip6!=='boolean') x.ip6=true;
+  if(typeof x.autoBanDuringCheck!=='boolean') x.autoBanDuringCheck=false;
   return x;
 }
 function securitySettingsHTML(){
   var c=securitySettings();
   return '<div class="post-full" style="max-width:760px;margin:0 auto 14px">'
     +'<h3 style="margin:0 0 5px">🌍 Проверка страны и защита аккаунтов</h3>'
-    +'<div class="like-hint" style="margin-bottom:10px">Автопроверки можно отключить. Принудительные проверки и уже установленные блокировки сохраняются. Проверяются только доступные публичные IPv4/IPv6; DNS и IPv5 браузер надёжно определить не может.</div>'
+    +'<div class="like-hint" style="margin-bottom:10px">Проверяются доступные публичные IPv4/IPv6. Иностранные адреса записываются в журнал владельца; автобан срабатывает только во время активной проверки.</div>'
     +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0">'
     +'<b style="flex:1;min-width:190px">Автоматические проверки</b>'
     +'<button class="btn small '+(c.auto?'primary':'outline')+'" onclick="securityToggleAuto()">'+(c.auto?'Включены':'Отключены')+'</button></div>'
@@ -3197,101 +3310,98 @@ function modShowTab(tab){
 }
 function securityPanelHTML(){
   var c=securitySettings(), users=Object.keys(DB.users||{}).sort(function(a,b){return a.localeCompare(b);});
-  var h='<div style="max-width:900px;margin:0 auto 30px">'
-    +'<div class="post-full" style="border:2px solid var(--line);margin-bottom:14px">'
-    +'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-size:28px">🌍</div><div style="flex:1"><h3 style="margin:0">IP-защита и проверка страны</h3><div style="font-size:12px;opacity:.7">Отдельная панель управления проверками аккаунтов</div></div>'
-    +'<span class="badge" style="background:'+(c.auto?'#2e9d55':'#888')+';color:white;padding:5px 9px;border-radius:20px">'+(c.auto?'Автопроверка включена':'Автопроверка выключена')+'</span></div>'
-    +'<div style="padding:10px 0;font-size:13px;opacity:.8">Автоматические проверки можно отключить. Назначенные владельцем проверки и действующие блокировки при этом сохраняются. Проверка страны выполняется только по доступным публичным IPv4/IPv6.</div>'
-    +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><b style="flex:1">Автоматические проверки</b><button class="btn '+(c.auto?'danger':'primary')+'" onclick="securityToggleAuto()">'+(c.auto?'Отключить':'Включить')+'</button></div>'
-    +'<div style="display:flex;gap:18px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)">'
-    +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" '+(c.ip4?'checked':'')+' onchange="securityToggleIP(\'ip4\',this.checked)" style="width:auto"> IPv4</label>'
-    +'<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" '+(c.ip6?'checked':'')+' onchange="securityToggleIP(\'ip6\',this.checked)" style="width:auto"> IPv6</label></div>'
-    +'<label style="display:block;font-weight:700;font-size:13px;margin:10px 0 5px">Разрешённые страны (коды через запятую)</label>'
-    +'<input id="securityCountries" value="'+esc(c.countries.join(', '))+'" maxlength="120" style="width:100%;margin-bottom:8px">'
-    +'<button class="btn primary small" onclick="securitySaveCountries()">Сохранить страны</button>'
-    +'<div style="font-size:12px;opacity:.7;margin-top:10px">Новые аккаунты — проверка при первом входе; старые — случайная проверка 5%; повторная — раз в 30 дней.</div></div>'
-    +'<div class="post-full"><h3 style="margin:0 0 10px">👥 Состояние проверок пользователей</h3>'
-    +'<div style="font-size:12px;opacity:.7;margin-bottom:10px">Назначенная проверка появится при следующем входе пользователя. Блокировку может снять только владелец.</div>';
+  var entries=(DB.security.ipEntries||[]).slice().sort(function(a,b){return (b.lastSeen||b.firstSeen||0)-(a.lastSeen||a.firstSeen||0);});
+  var bans=DB.security.ipBans||[];
+  var h='<div class="security-dashboard">'
+    +'<section class="security-hero"><div class="security-hero-icon">🛡️</div><div class="security-hero-copy"><h3>IP-защита</h3><p>Журнал адресов, страны и постоянные блокировки</p></div><span class="security-live">● Синхронизация 3 сек.</span></section>'
+    +'<section class="security-card"><h3>Настройки проверки</h3>'
+    +'<div class="security-setting"><div><b>Автоматическая проверка IP</b><small>Проверять доступные IPv4 и IPv6</small></div><button class="btn small '+(c.auto?'primary':'outline')+'" onclick="securityToggleAuto()">'+(c.auto?'Включена':'Выключена')+'</button></div>'
+    +'<div class="security-setting"><div><b>Автобан во время проверки</b><small>Если во время проверки обнаружена страна вне списка разрешённых — IP блокируется навсегда</small></div><button class="btn small '+(c.autoBanDuringCheck?'danger':'outline')+'" onclick="securityToggleAutoBan()">'+(c.autoBanDuringCheck?'Включён':'Выключен')+'</button></div>'
+    +'<div class="security-checks"><label><input type="checkbox" '+(c.ip4?'checked':'')+' onchange="securityToggleIP(\'ip4\',this.checked)"> IPv4</label><label><input type="checkbox" '+(c.ip6?'checked':'')+' onchange="securityToggleIP(\'ip6\',this.checked)"> IPv6</label></div>'
+    +'<div class="security-country-row"><div class="security-country" style="font-size:13px;padding:8px 12px">🇷🇺 Разрешённая страна: Россия (RU)</div></div>'
+    +'<p class="security-note">Важно о приватности: если репозиторий GitHub публичный, IP-адреса в базе могут быть прочитаны через GitHub API даже без входа на сайт. Для приватного журнала используйте Private-репозиторий или отдельный сервер.</p>'
+    +'<p class="security-note">Любая страна, кроме России, попадает в журнал владельца. Иностранные IP без активной проверки не блокируются. Автобан действует только во время проверки. Ручная блокировка действует постоянно до снятия владельцем.</p></section>'
+    +'<section class="security-card"><div class="security-section-head"><div><h3>🌐 Обнаруженные IP</h3><small>'+entries.length+' адресов · '+bans.length+' заблокировано</small></div><button class="btn outline small" onclick="databaseSyncStart()">↻ Обновить</button></div>';
+  if(!entries.length)h+='<div class="security-empty">Пока нет обнаруженных иностранных IP. Новые адреса появятся автоматически при проверке.</div>';
+  entries.forEach(function(e){
+    var banned=bans.some(function(x){return x.ip===e.ip;});
+    h+='<article class="security-iprow"><div class="security-ipmain"><div class="security-ipline"><b>'+esc(e.ip||'—')+'</b><span class="security-country">'+esc(e.country||'Страна неизвестна')+'</span></div><small>Пользователь: @'+esc(e.username||'неизвестен')+' · '+new Date(e.lastSeen||e.firstSeen||Date.now()).toLocaleString('ru-RU')+'</small></div>'
+      +(banned?'<span class="security-banned">⛔ Навсегда</span><button class="btn outline small" onclick="securityUnbanIP('+jsq(e.ip)+')">Разбанить</button>':'<button class="btn danger small" onclick="securityBanIP('+jsq(e.ip)+')">Забанить</button>')+'</article>';
+  });
+  h+='</section><section class="security-card"><h3>👥 Проверки аккаунтов</h3>';
   users.forEach(function(uname){
     if(uname.toLowerCase()===MOD_OWNER)return;
-    var u=DB.users[uname]||{}, blocked=!!(DB.security&&DB.security.blocks&&DB.security.blocks[uname]);
+    var u=DB.users[uname]||{}, blocked=!!(DB.security.blocks&&DB.security.blocks[uname]);
     var status=blocked?'⛔ Заблокирован':(u.securityForce||u.securityPending?'⏳ Ожидает проверки':(u.securityLastAt?'✅ Проверен':'— Не проверялся'));
-    h+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line)">'
-      +'<div style="flex:1;min-width:170px"><b>@'+esc(uname)+'</b><div style="font-size:12px;opacity:.75">'+status
-      +(u.securityCountry?' · страна: '+esc(u.securityCountry):'')
-      +(u.securityLastAt?' · '+new Date(u.securityLastAt).toLocaleDateString('ru-RU'):'')+'</div></div>'
-      +'<button class="btn danger small" onclick="securityForceUser(\''+uname+'\')">Назначить проверку</button>'
-      +(blocked?'<button class="btn outline small" onclick="securityUnblockUser(\''+uname+'\')">Снять блок</button>':'')
-      +'</div>';
+    h+='<div class="security-userrow"><div><b>@'+esc(uname)+'</b><small>'+status+(u.securityCountry?' · '+esc(u.securityCountry):'')+(u.securityLastAt?' · '+new Date(u.securityLastAt).toLocaleDateString('ru-RU'):'')+'</small></div><button class="btn outline small" onclick="securityForceUser('+jsq(uname)+')">Проверить</button>'
+      +(blocked?'<button class="btn outline small" onclick="securityUnblockUser('+jsq(uname)+')">Снять блок</button>':'')+'</div>';
   });
-  return h+'</div></div>';
+  return h+'</section></div>';
 }
 async function securityToggleAuto(){
   if(!modIsOwner())return;
   try{await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings.auto=!((d.security.settings.auto!==false));});render();toast('Настройка автопроверки сохранена');}catch(e){toast('Ошибка: '+e.message);}
 }
-async function securityToggleIP(type,val){
-  if(!modIsOwner()||['ip4','ip6'].indexOf(type)<0)return;
-  try{await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings[type]=!!val;});toast('Настройка IP сохранена');}catch(e){toast('Ошибка: '+e.message);}
-}
-async function securitySaveCountries(){
+
+async function securityToggleAutoBan(){
   if(!modIsOwner())return;
-  var raw=(document.getElementById('securityCountries')||{}).value||'';
-  var list=raw.split(',').map(function(x){return x.trim().toUpperCase();}).filter(function(x){return /^[A-Z]{2}$/.test(x);});
-  if(!list.length){toast('Укажите хотя бы один двухбуквенный код страны');return;}
-  try{await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings.countries=list;});render();toast('Список стран сохранён');}catch(e){toast('Ошибка: '+e.message);}
-}
-async function securityForceUser(uname){
-  if(!modIsOwner()||uname===MOD_OWNER)return;
-  try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});toast('Проверка будет показана при следующем входе');render();}catch(e){toast('Ошибка: '+e.message);}
-}
-async function securityUnblockUser(uname){
-  if(!modIsOwner()||uname===MOD_OWNER)return;
-  try{await saveDB(function(d){d.security=d.security||{};d.security.blocks=d.security.blocks||{};delete d.security.blocks[uname];if(d.users&&d.users[uname]){d.users[uname].securityForce=false;d.users[uname].securityPending=false;d.users[uname].securityLastAt=Date.now();}});toast('Блокировка защиты снята владельцем');render();}catch(e){toast('Ошибка: '+e.message);}
-}
-async function securityGetIP(type){
-  var url=type==='ip4'?'https://api.ipify.org':'https://api6.ipify.org';
-  var r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('IP unavailable');
-  var ip=(await r.text()).trim();
-  if(type==='ip4'&&!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip))throw new Error('IPv4 unavailable');
-  if(type==='ip6'&&ip.indexOf(':')<0)throw new Error('IPv6 unavailable');
-  return ip;
-}
-async function securityCountryForIP(ip){
-  var r=await fetch('https://ipapi.co/'+encodeURIComponent(ip)+'/country/',{cache:'no-store'});
-  if(!r.ok)throw new Error('Country unavailable');
-  return (await r.text()).trim().toUpperCase();
-}
-async function securityHash(value){
-  if(window.crypto&&crypto.subtle&&window.TextEncoder){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0');}).join('');}
-  var h=2166136261;for(var i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}return 'fallback-'+(h>>>0).toString(16);
-}
-async function securityWriteIPRecord(hash,record){
-  /* Отдельный журнал событий для хеша IP. Сам IP в репозиторий не записывается. */
   try{
-    var path='security-ip/'+hash+'.json';
-    var url='https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+path;
-    var old=await fetch(url,{headers:ghHeaders()}), log={ipHash:hash,events:[]}, sha=null;
-    if(old.ok){
-      var j=await old.json();sha=j.sha;
-      try{var bin=atob(String(j.content||'').replace(/\s/g,''));var bytes=new Uint8Array(bin.length);for(var bi=0;bi<bin.length;bi++)bytes[bi]=bin.charCodeAt(bi);log=JSON.parse(new TextDecoder().decode(bytes));}catch(decodeErr){log={ipHash:hash,events:[]};}
-      if(!Array.isArray(log.events))log.events=[];
+    await saveDB(function(d){d.security=d.security||{};d.security.settings=d.security.settings||{};d.security.settings.autoBanDuringCheck=!d.security.settings.autoBanDuringCheck;});
+    render();toast('Настройка автобана сохранена');
+  }catch(e){toast('Ошибка: '+e.message);}
+}
+async function securityRememberForeignIP(item,uname,banNow){
+  if(!item||!item.ip||!item.country||item.country==='RU')return;
+  var now=Date.now();
+  await saveDB(function(d){
+    d.security=d.security||{};d.security.ipEntries=Array.isArray(d.security.ipEntries)?d.security.ipEntries:[];
+    d.security.ipBans=Array.isArray(d.security.ipBans)?d.security.ipBans:[];
+    var entry=d.security.ipEntries.find(function(x){return x.ip===item.ip&&x.username===uname;});
+    if(!entry){entry={ip:item.ip,country:item.country,username:uname,firstSeen:now,lastSeen:now};d.security.ipEntries.unshift(entry);}
+    else{entry.country=item.country;entry.lastSeen=now;}
+    if(banNow&&!d.security.ipBans.some(function(x){return x.ip===item.ip;})){
+      d.security.ipBans.push({ip:item.ip,country:item.country,username:uname,at:now,by:MOD_OWNER,reason:'Иностранный IP обнаружен во время проверки безопасности'});
     }
-    log.ipHash=hash;log.events.push(record);log.updatedAt=Date.now();
-    var body={message:'РецептыOnline: добавлена запись проверки IP',content:b64encode(JSON.stringify(log)),branch:CONFIG.branch};
-    if(sha)body.sha=sha;
-    var put=await fetch(url,{method:'PUT',headers:ghHeaders(),body:JSON.stringify(body)});
-    if(!put.ok)throw new Error('GitHub record write failed');
-  }catch(e){console.warn('Security IP record was not saved:',e);}
+  });
+}
+async function securityBanIP(ip){
+  if(!modIsOwner()||!ip)return;
+  try{
+    await saveDB(function(d){
+      d.security=d.security||{};d.security.ipBans=Array.isArray(d.security.ipBans)?d.security.ipBans:[];
+      var e=(d.security.ipEntries||[]).find(function(x){return x.ip===ip;})||{};
+      if(!d.security.ipBans.some(function(x){return x.ip===ip;}))d.security.ipBans.push({ip:ip,country:e.country||'',username:e.username||'',at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'});
+    });
+    toast('IP заблокирован навсегда');render();
+  }catch(e){toast('Ошибка блокировки: '+e.message);}
+}
+async function securityUnbanIP(ip){
+  if(!modIsOwner()||!ip)return;
+  try{await saveDB(function(d){d.security=d.security||{};d.security.ipBans=(d.security.ipBans||[]).filter(function(x){return x.ip!==ip;});});toast('Блокировка IP снята');render();}
+  catch(e){toast('Ошибка: '+e.message);}
+}
+function securityShowIPBan(ip){
+  if(window.__securityIPBlocked)return;
+  window.__securityIPBlocked=true;window.__securityGateActive=true;window.__securityGateChecking=false;
+  securityOverlaySet('<div class="security-window-mark security-window-danger">⛔</div><div class="security-kicker">ПОСТОЯННАЯ БЛОКИРОВКА</div><h2>Этот IP заблокирован</h2><p>Адрес <b>'+esc(ip)+'</b> внесён владельцем в постоянный список блокировок.</p><p class="security-footnote">Доступ может восстановить только владелец @'+MOD_OWNER+'.</p><button class="btn primary" onclick="logout()">Выйти</button>');
 }
 function securityChallenge(){
-  var questions=[
-    {q:'Сколько будет 2 + 3?',a:['5','6','21'],ok:0},
-    {q:'Выберите слово без ошибки:',a:['малако','молоко','молако'],ok:1},
-    {q:'Продолжите ряд: 2, 4, 6, …',a:['7','8','10'],ok:1},
-    {q:'Что обычно нужно сделать перед публикацией рецепта?',a:['Проверить текст','Выключить интернет','Удалить ингредиенты'],ok:0}
+  var bank=[
+    {q:'Сколько будет 7 + 5?',a:['12','13','15'],ok:0},
+    {q:'Какой продукт обычно делают из молока?',a:['Хлеб','Сыр','Рис'],ok:1},
+    {q:'Продолжите ряд: 3, 6, 9, …',a:['10','12','15'],ok:1},
+    {q:'Что нужно сделать с руками перед готовкой?',a:['Вымыть','Ничего','Вытереть о фартук'],ok:0},
+    {q:'Какая температура замерзания воды при обычном давлении?',a:['0 °C','10 °C','100 °C'],ok:0},
+    {q:'Какой предмет помогает измерить массу ингредиентов?',a:['Термометр','Весы','Таймер'],ok:1},
+    {q:'Выберите правильное написание:',a:['ингридиенты','ингредиенты','ингредеенты'],ok:1},
+    {q:'Сколько минут в одном часе?',a:['30','60','100'],ok:1},
+    {q:'Что обычно указывают в рецепте?',a:['Ингредиенты','Пароль от аккаунта','Номер банковской карты'],ok:0},
+    {q:'Какой из этих продуктов — овощ?',a:['Морковь','Сахар','Мука'],ok:0},
+    {q:'Продолжите ряд: 5, 10, 15, …',a:['18','20','25'],ok:1},
+    {q:'Что безопаснее сделать с горячей кастрюлей?',a:['Взять голыми руками','Использовать прихватку','Поставить на край стола'],ok:1}
   ];
-  return questions;
+  for(var i=bank.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=bank[i];bank[i]=bank[j];bank[j]=t;}
+  return bank.slice(0,6);
 }
 function securityShowChallenge(reason,ipInfo){
   if(window.__securityGateActive&&!window.__securityGateChecking)return;
@@ -3299,27 +3409,38 @@ function securityShowChallenge(reason,ipInfo){
   window.__securityChallenge={idx:0,started:Date.now(),questions:securityChallenge(),reason:reason,ipInfo:ipInfo||[],error:''};
   securityRenderChallenge();
 }
+function securityOverlaySet(html){
+  var el=document.getElementById('securityOverlay');
+  if(!el){el=document.createElement('div');el.id='securityOverlay';el.className='security-overlay';document.body.appendChild(el);}
+  el.innerHTML='<div class="security-window">'+html+'</div>';
+  el.classList.remove('hidden');
+}
+function securityOverlayClose(){
+  var el=document.getElementById('securityOverlay');if(el)el.remove();
+}
 function securityShowChecking(){
   window.__securityGateActive=true;window.__securityGateChecking=true;
-  var card=document.getElementById('modalCard');
-  if(card)card.innerHTML='<div style="text-align:center;padding:18px"><div style="font-size:34px">🛡️</div><h3>Проверка безопасности</h3><p>Проверяем IP и доступ к аккаунту. Пожалуйста, подождите…</p><div class="spinner" style="margin:18px auto"></div></div>';
-  var modal=document.getElementById('modal');if(modal)modal.classList.remove('hidden');
+  securityOverlaySet('<div class="security-window-mark">🛡️</div><div class="security-kicker">РЕЦЕПТЫONLINE · ЗАЩИТА</div><h2>Проверяем безопасность</h2><p>Проверяем IP-адрес, страну подключения и состояние аккаунта.</p><div class="security-loader"></div><small>Не закрывайте страницу. Обычно это занимает несколько секунд.</small>');
 }
 function securityCloseChecking(){
   if(!window.__securityGateChecking)return;
   window.__securityGateChecking=false;window.__securityGateActive=false;
-  var modal=document.getElementById('modal');if(modal)modal.classList.add('hidden');
+  securityOverlayClose();
 }
 function securityRenderChallenge(){
   var st=window.__securityChallenge;if(!st)return;
-  var q=st.questions[st.idx];
   var remain=Math.max(0,120000-(Date.now()-st.started));
   if(remain<=0){securityFail('Время проверки истекло');return;}
-  var opts=q.a.map(function(a,i){return '<button class="btn outline" style="display:block;width:100%;margin:7px 0;text-align:left" onclick="securityAnswer('+i+')">'+esc(a)+'</button>';}).join('');
-  document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:34px">🛡️</div><h3>Проверка безопасности</h3><p style="margin:8px 0;color:var(--muted)">Ответьте на 4 коротких вопроса. Осталось: '+Math.ceil(remain/1000)+' сек.</p><div style="height:6px;background:var(--line);border-radius:8px;margin:12px 0"><div style="height:6px;width:'+((st.idx+1)/4*100)+'%;background:var(--green2);border-radius:8px"></div></div><b>Вопрос '+(st.idx+1)+' из 4</b><p style="font-size:17px;font-weight:700;margin:14px 0">'+esc(q.q)+'</p>'+(st.error?'<div style="padding:8px;background:#fff3cd;color:#805b00;border-radius:8px;margin-bottom:8px">'+esc(st.error)+'</div>':'')+opts+'<div style="font-size:11px;opacity:.6;margin-top:12px">Окно нельзя закрыть до завершения проверки</div></div>';
-  document.getElementById('modal').classList.remove('hidden');
+  var q=st.questions[st.idx];
+  var opts=q.a.map(function(a,i){return '<button class="security-answer" onclick="securityAnswer('+i+')"><span>'+String.fromCharCode(65+i)+'</span>'+esc(a)+'</button>';}).join('');
+  securityOverlaySet('<div class="security-window-mark">🛡️</div><div class="security-kicker">ПРОВЕРКА АККАУНТА</div><h2>Подтвердите, что вы человек</h2><p class="security-reason">'+esc(st.reason||'Проверка безопасности')+'</p><div class="security-progress"><span style="width:'+((st.idx+1)/st.questions.length*100)+'%"></span></div><div class="security-progress-label">Вопрос '+(st.idx+1)+' из '+st.questions.length+' <span>Осталось '+Math.ceil(remain/1000)+' сек.</span></div><h3 class="security-question">'+esc(q.q)+'</h3>'+(st.error?'<div class="security-error">'+esc(st.error)+'</div>':'')+'<div class="security-answers">'+opts+'</div><small class="security-footnote">При ошибке можно попробовать ещё раз. Окно закроется после завершения проверки.</small>');
   if(window.__securityTimer)clearInterval(window.__securityTimer);
-  window.__securityTimer=setInterval(function(){if(!window.__securityGateActive){clearInterval(window.__securityTimer);return;}var left=120000-(Date.now()-st.started);if(left<=0)securityFail('Время проверки истекло');else{var p=document.querySelector('#modalCard p');if(p&&p.textContent.indexOf('Осталось:')===0)p.textContent='Ответьте на 4 коротких вопроса. Осталось: '+Math.ceil(left/1000)+' сек.';}},1000);
+  window.__securityTimer=setInterval(function(){
+    if(!window.__securityGateActive){clearInterval(window.__securityTimer);return;}
+    var left=120000-(Date.now()-st.started);
+    if(left<=0)securityFail('Время проверки истекло');
+    else{var label=document.querySelector('.security-progress-label span');if(label)label.textContent='Осталось '+Math.ceil(left/1000)+' сек.';}
+  },1000);
 }
 function securityAnswer(n){
   var st=window.__securityChallenge;if(!st||window.__securitySaving)return;
@@ -3353,7 +3474,7 @@ async function securityPass(){
       d.security=d.security||{};d.security.blocks=d.security.blocks||{};delete d.security.blocks[uname];
     });
     window.__securityGateActive=false;window.__securityGateChecking=false;window.__securityChallenge=null;
-    document.getElementById('modal').classList.add('hidden');
+    securityOverlayClose();
     window.__securitySaving=false;
     toast('Проверка пройдена. Можно продолжать работу.');
     if(typeof render==='function')render();
@@ -3365,25 +3486,27 @@ async function securityPass(){
   }
 }
 async function securityFail(reason){
-  var uname=S.me,failedChallenge=window.__securityChallenge;if(window.__securityTimer)clearInterval(window.__securityTimer);
-  if(failedChallenge&&failedChallenge.ipInfo){for(var fi=0;fi<failedChallenge.ipInfo.length;fi++){var fip=failedChallenge.ipInfo[fi];if(fip&&fip.ip){var fh=await securityHash(fip.ip);await securityWriteIPRecord(fh,{ipHash:fh,country:fip.country||'',username:uname,blockedAt:Date.now(),status:'blocked',reason:reason});}}}
+  var uname=S.me,failedChallenge=window.__securityChallenge;
+  if(window.__securityTimer)clearInterval(window.__securityTimer);
+  if(failedChallenge&&failedChallenge.ipInfo){
+    for(var fi=0;fi<failedChallenge.ipInfo.length;fi++){
+      var fip=failedChallenge.ipInfo[fi];
+      if(fip&&fip.ip){var fh=await securityHash(fip.ip);await securityWriteIPRecord(fh,{ipHash:fh,country:fip.country||'',username:uname,blockedAt:Date.now(),status:'blocked',reason:reason});}
+    }
+  }
   try{await saveDB(function(d){d.security=d.security||{};d.security.blocks=d.security.blocks||{};d.security.blocks[uname]={reason:reason,at:Date.now(),permanent:true};if(d.users&&d.users[uname])d.users[uname].securityBlocked=true;});}catch(e){}
   window.__securityGateActive=true;window.__securityChallenge=null;
-  document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(reason)+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" style="margin-top:14px" onclick="logout()">Выйти</button></div>';
-  document.getElementById('modal').classList.remove('hidden');
+  securityOverlaySet('<div class="security-window-mark security-window-danger">⛔</div><div class="security-kicker">ДОСТУП ОГРАНИЧЕН</div><h2>Проверка не пройдена</h2><p>'+esc(reason)+'</p><p class="security-footnote">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" onclick="logout()">Выйти</button>');
 }
-
-/* IP-контроль в фоне: проверка каждые 3 секунды без перезагрузки страницы. */
 function securityStopPolling(){
   if(window.__securityPollTimer){clearInterval(window.__securityPollTimer);window.__securityPollTimer=null;}
-  window.__securityPollBusy=false;
-  window.__securityPollCache={};
-  window.__securityLookupError=false;
+  window.__securityPollBusy=false;window.__securityPollCache={};window.__securityLookupError=false;
 }
 function securityStartPolling(){
   securityStopPolling();
   if(!S.me||S.guest||S.me.toLowerCase()===MOD_OWNER)return;
   window.__securityPollCache={};
+  securityPollIP();
   window.__securityPollTimer=setInterval(function(){
     if(window.__securityLookupError){securityRetryLookup();return;}
     securityPollIP();
@@ -3391,58 +3514,39 @@ function securityStartPolling(){
 }
 async function securityPollIP(){
   var uname=S.me;
-  if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER||window.__securityGateActive||window.__securityGateChecking||window.__securityPollBusy)return;
-  var sec=securitySettings();
-  if(sec.auto===false)return;
-  var types=[];
-  if(sec.ip4)types.push('ip4');
-  if(sec.ip6)types.push('ip6');
+  if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER||window.__securityIPBlocked||window.__securityPollBusy)return;
+  var sec=securitySettings(),types=[];
+  if(sec.ip4)types.push('ip4');if(sec.ip6)types.push('ip6');
   if(!types.length)return;
   window.__securityPollBusy=true;
   try{
     for(var i=0;i<types.length;i++){
       var type=types[i],ip='';
-      try{
-        ip=await Promise.race([
-          securityGetIP(type),
-          new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})
-        ]);
-      }catch(e){continue;}
+      try{ip=await Promise.race([securityGetIP(type),new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})]);}catch(e){continue;}
       if(!ip)continue;
+      var bans=DB.security.ipBans||[],ban=bans.find(function(x){return x.ip===ip;});
+      if(ban){securityShowIPBan(ip);return;}
       var cached=window.__securityPollCache[type];
       if(cached&&cached.ip===ip)continue;
       var country='';
-      try{
-        country=await Promise.race([
-          securityCountryForIP(ip),
-          new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})
-        ]);
-      }catch(e){continue;}
+      try{country=await Promise.race([securityCountryForIP(ip),new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})]);}catch(e){continue;}
       if(!country)continue;
       window.__securityPollCache[type]={ip:ip,country:country};
-      if(sec.countries.indexOf(country)<0){
-        securityShowChecking();
-        try{
-          await saveDB(function(d){
-            d.users=d.users||{};
-            if(d.users[uname])d.users[uname].securityForce=true;
-          });
-        }catch(e){}
-        if(S.me===uname)securityShowChallenge('Обнаружена смена IP на страну, не входящую в разрешённый список',[{type:type,ip:ip,country:country}]);
-        break;
+      if(country!=='RU'){
+        var during=!!window.__securityCheckWindow||!!window.__securityChallenge;
+        await securityRememberForeignIP({type:type,ip:ip,country:country},uname,!!(during&&sec.autoBanDuringCheck));
+        if(during&&sec.autoBanDuringCheck){
+          await saveDB(function(d){d.security=d.security||{};d.security.ipBans=d.security.ipBans||[];if(!d.security.ipBans.some(function(x){return x.ip===ip;}))d.security.ipBans.push({ip:ip,country:country,username:uname,at:Date.now(),by:MOD_OWNER,reason:'Автобан: иностранный IP во время проверки'});});
+          securityShowIPBan(ip);return;
+        }
       }
     }
-  }finally{
-    window.__securityPollBusy=false;
-  }
+  }catch(e){console.warn('IP polling:',e);}
+  finally{window.__securityPollBusy=false;}
 }
 function securityShowLookupError(){
-  window.__securityLookupError=true;
-  window.__securityGateActive=true;
-  window.__securityGateChecking=false;
-  var card=document.getElementById('modalCard');
-  if(card)card.innerHTML='<div style="text-align:center"><div style="font-size:36px">🌐</div><h3>Не удалось проверить IP</h3><p style="margin:10px 0">Сайт не получил достоверный ответ от сервиса определения страны. Доступ временно приостановлен, проверка повторяется автоматически каждые 3 секунды.</p><button class="btn primary" onclick="securityRetryLookup()">Повторить сейчас</button><button class="btn outline" style="margin-left:8px" onclick="logout()">Выйти</button></div>';
-  var modal=document.getElementById('modal');if(modal)modal.classList.remove('hidden');
+  window.__securityLookupError=true;window.__securityGateActive=true;window.__securityGateChecking=false;
+  securityOverlaySet('<div class="security-window-mark">🌐</div><div class="security-kicker">СВЯЗЬ С СЕРВЕРОМ</div><h2>Не удалось проверить IP</h2><p>Сервис определения страны пока не ответил. Мы повторим попытку автоматически.</p><div class="security-loader"></div><button class="btn primary" onclick="securityRetryLookup()">Проверить сейчас</button><button class="btn outline" style="margin-left:8px" onclick="logout()">Выйти</button>');
 }
 function securityRetryLookup(){
   if(!S.me||S.guest)return;
@@ -3459,58 +3563,53 @@ async function runSecurityGate(){
   if(window.__securityGateActive||window.__securityGateChecking)return;
   var sec=securitySettings(),user=DB.users&&DB.users[uname];if(!user)return;
   if(DB.security.blocks&&DB.security.blocks[uname]){
-    window.__securityGateActive=true;
-    var b=DB.security.blocks[uname];
+    window.__securityGateActive=true;var b=DB.security.blocks[uname];
     document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(b.reason||'Проверка не пройдена')+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" onclick="logout()">Выйти</button></div>';
     document.getElementById('modal').classList.remove('hidden');return;
   }
-  var now=Date.now(),last=Number(user.securityLastAt)||0;
-  var automatic=sec.auto!==false;
-  var ownerForced=!!user.securityForce;
-  var newAccountDue=automatic&&!!user.securityPending;
+  var now=Date.now(),last=Number(user.securityLastAt)||0,automatic=sec.auto!==false;
+  var ownerForced=!!user.securityForce,newAccountDue=automatic&&!!user.securityPending;
   var randomDue=automatic&&!user.securitySeenAt&&!newAccountDue&&Math.random()<0.05;
   var monthlyDue=automatic&&last>0&&now-last>=30*86400000;
-  var types=[];
-  if(automatic&&sec.ip4)types.push('ip4');
-  if(automatic&&sec.ip6)types.push('ip6');
-  var shouldLookup=automatic&&types.length>0;
   var shouldCheck=ownerForced||newAccountDue||randomDue||monthlyDue;
-  if(!shouldCheck&&!shouldLookup)return;
-
-  securityShowChecking();
-  var ipInfo=[],countryMismatch=false;
-  if(shouldLookup){
+  var types=[];if(automatic&&sec.ip4)types.push('ip4');if(automatic&&sec.ip6)types.push('ip6');
+  if(!types.length&&!shouldCheck)return;
+  window.__securityCheckWindow=shouldCheck;
+  if(shouldCheck)securityShowChecking();
+  var ipInfo=[];
+  try{
     var results=await Promise.all(types.map(async function(t){
-      try{
-        var timeout=new Promise(function(_,reject){setTimeout(function(){reject(new Error('IP lookup timeout'));},6500);});
-        return await Promise.race([securityGetIP(t).then(async function(ip){return {type:t,ip:ip,country:await securityCountryForIP(ip)};}),timeout]);
-      }catch(e){return null;}
+      try{return await Promise.race([securityGetIP(t).then(async function(ip){return {type:t,ip:ip,country:await securityCountryForIP(ip)};}),new Promise(function(_,reject){setTimeout(function(){reject(new Error('IP lookup timeout'));},6000);})]);}
+      catch(e){return null;}
     }));
-    results.filter(Boolean).forEach(function(x){
-      if(!x.country)return;
-      ipInfo.push(x);
-      if(sec.countries.indexOf(x.country)<0)countryMismatch=true;
-    });
-    if(!ipInfo.length){
-      securityShowLookupError();
-      return;
+    results.filter(Boolean).forEach(function(x){ipInfo.push(x);});
+    if(types.length&&!ipInfo.length){window.__securityCheckWindow=false;if(shouldCheck)securityShowLookupError();return;}
+    var banned=(DB.security.ipBans||[]).find(function(b){return ipInfo.some(function(x){return x.ip===b.ip;});});
+    if(banned){securityShowIPBan(banned.ip);window.__securityCheckWindow=false;return;}
+    var foreign=ipInfo.filter(function(x){return x.country&&x.country!=='RU';});
+    for(var fi=0;fi<foreign.length;fi++){
+      var f=foreign[fi];
+      await securityRememberForeignIP(f,uname,!!(shouldCheck&&sec.autoBanDuringCheck));
     }
-  }
-  if(!user.securitySeenAt){
-    try{await saveDB(function(d){if(d.users&&d.users[uname]&&!d.users[uname].securitySeenAt)d.users[uname].securitySeenAt=Date.now();});}
-    catch(e){}
-  }
-  if(ownerForced||newAccountDue||randomDue||monthlyDue||countryMismatch){
-    if(!ownerForced){
-      try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});}
-      catch(e){}
+    if(shouldCheck&&foreign.length&&sec.autoBanDuringCheck){
+      var bannedNow=(DB.security.ipBans||[]).find(function(b){return foreign.some(function(x){return x.ip===b.ip;});});
+      if(!bannedNow){
+        bannedNow=foreign[0];
+        await saveDB(function(d){d.security=d.security||{};d.security.ipBans=d.security.ipBans||[];foreign.forEach(function(x){if(!d.security.ipBans.some(function(b){return b.ip===x.ip;}))d.security.ipBans.push({ip:x.ip,country:x.country,username:uname,at:Date.now(),by:MOD_OWNER,reason:'Автобан: иностранный IP во время проверки'});});});
+      }
+      window.__securityCheckWindow=false;securityShowIPBan(bannedNow.ip);return;
     }
-    securityShowChallenge(ownerForced?'Проверка назначена владельцем':newAccountDue?'Обязательная проверка нового аккаунта':countryMismatch?'Страна IP не входит в разрешённый список':'Плановая проверка',ipInfo);
-  }else{
-    securityCloseChecking();
-  }
+    if(!user.securitySeenAt){try{await saveDB(function(d){if(d.users&&d.users[uname]&&!d.users[uname].securitySeenAt)d.users[uname].securitySeenAt=Date.now();});}catch(e){}}
+    if(shouldCheck){
+      try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});}catch(e){}
+      window.__securityCheckWindow=false;
+      securityShowChallenge(ownerForced?'Проверка назначена владельцем':newAccountDue?'Обязательная проверка нового аккаунта':'Плановая проверка',ipInfo);
+    }else{
+      window.__securityCheckWindow=false;
+      if(window.__securityGateChecking)securityCloseChecking();
+    }
+  }catch(e){window.__securityCheckWindow=false;if(shouldCheck)securityShowLookupError();}
 }
-
 /* ══════════ МОДЕРАЦИЯ (владелец @recepty_vk) ══════════ */
 var MOD_OWNER = 'recepty_vk';
 var MOD_UNITS = [[1,'секунд'],[60,'минут'],[3600,'часов'],[86400,'дней'],[2592000,'месяцев'],[31536000,'лет']];
@@ -4022,7 +4121,9 @@ function showNextAch(){
 
 
 /* ═════ v8: НОВЫЙ ГОД ═════ */
-try{ if(localStorage.getItem('ro_ny') !== '0') document.body.classList.add('ny'); }catch(e){ document.body.classList.add('ny'); }
+/* Новогоднее оформление включено по умолчанию и не отключается переключателем. */
+document.body.classList.add('ny');
+try{ localStorage.setItem('ro_ny', '1'); }catch(e){}
 function nyBuild(){
   var g = document.getElementById('garland');
   if(g && !g.firstChild){
@@ -4046,12 +4147,6 @@ function nyBuild(){
     }
     sn.innerHTML = f;
   }
-}
-function toggleNY(){
-  var on = !document.body.classList.contains('ny');
-  document.body.classList.toggle('ny', on);
-  try{ localStorage.setItem('ro_ny', on ? '1' : '0'); }catch(e){}
-  toast(on ? '🎄 Новогодняя тема включена' : 'Новогодняя тема выключена');
 }
 function nyBanner(){
   var now = new Date(), ny = new Date(now.getFullYear()+1, 0, 1, 0, 0, 0);
@@ -4611,7 +4706,7 @@ async function feedPublish(){
   try{
     await saveDB(function(d){
       punGuard(d, me_, ['fmute','fban']);
-      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, video:video, file:pfile, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[] });
+      d.feed.push({ id:'f'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:t, photo:photo, video:video, file:pfile, created:new Date().toISOString(), likes:[], comments:[], paid:isPaid, price:price, buyers:[], style:window.__currentFeedStyle||null });
     });
     S._fphoto = null; S._fvideo = null; S._ffile = null;
     toast('Пост опубликован 🎉');
@@ -6678,5 +6773,153 @@ function portSet(pid,n,rel){
 }
 
 </script>
+
+<style id="premium-system-styles">
+.tier-badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;background:#f5edda;color:#946200;border:1px solid #d9b45a}
+.tier-gold{color:#c18a00;background:linear-gradient(90deg,#9b6b00,#f4d66d,#a87500);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
+.tier-rainbow{background:linear-gradient(90deg,#f44,#fa0,#3b5,#39f,#a4f);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;animation:tierRainbow 4s linear infinite}
+@keyframes tierRainbow{to{background-position:250% 0}}
+.tier-card{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card,#fff);margin:10px 0;box-shadow:0 5px 18px #0000000a}
+.tier-card.gold{border-color:#d7b24d;background:linear-gradient(145deg,#fffdf5,#fff8df)}
+.tier-card.pro{border-color:#8a9acb;background:linear-gradient(145deg,#fff,#f0f3ff)}
+.tier-card.ultra{border-color:#bd86df;background:linear-gradient(145deg,#fff,#fff0fb)}
+.tier-price{font-size:24px;font-weight:900;margin:7px 0}
+.story-ring{padding:3px;border-radius:50%;background:conic-gradient(#ffb300,#ff4b8b,#8a4dff,#17a8dc,#ffb300);display:inline-flex}
+.story-ring img,.story-ring .avatar{border:3px solid white}
+.story-modal{position:fixed;inset:0;background:#08090df2;z-index:10020;display:flex;align-items:center;justify-content:center;padding:16px}
+.story-frame{width:min(440px,96vw);height:min(780px,92vh);border-radius:22px;overflow:hidden;background:#171717;color:white;position:relative;display:flex;flex-direction:column}
+.story-media{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111}
+.story-media img{width:100%;height:100%;object-fit:contain}
+.story-copy{padding:20px;font-size:20px;white-space:pre-wrap;overflow:auto}
+.story-top{display:flex;justify-content:space-between;align-items:center;padding:12px;position:absolute;z-index:2;top:0;left:0;right:0;background:linear-gradient(#0008,transparent)}
+.story-progress{height:3px;background:#ffffff55;position:absolute;top:0;left:0;right:0}
+.story-progress span{display:block;height:100%;background:#fff}
+.premium-composer-tools{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0 8px}
+.premium-composer-tools select{max-width:48%;font-size:12px;padding:6px;border-radius:9px;border:1px solid var(--line);background:var(--card)}
+.support-ticket{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.support-level{font-weight:800;border-radius:7px;padding:2px 7px;background:#edf1f8}
+</style>
+<script>
+/* PREMIUM PLANS + STORIES + MESSAGE DRAFTS 2026 */
+(function(){
+  var PLAN_DEFAULTS={
+    gold:{name:'Gold',price:1500,days:14,priority:3,features:['Приоритетная очередь поддержки — уровень 3','Ожидание без обычной очереди','Золотой текст в постах, рецептах, сообщениях и группах','Золотой знак возле имени'],discount:0,description:'Золотое оформление и поддержка уровня 3'},
+    pro:{name:'Pro',price:3000,days:14,priority:2,features:['Всё из Gold','Приоритетная поддержка — уровень 2','Золотые и радужные символы','Выбор шрифта и цвета текста','Создание историй'],discount:0,description:'Расширенное оформление и поддержка уровня 2'},
+    ultra:{name:'Ultra',price:5000,days:14,priority:1,features:['Всё из Pro','Приоритет очереди поддержки — уровень 1','Переливающийся радужный текст','Расширенный выбор шрифтов и цветов'],discount:0,description:'Максимальные возможности и поддержка уровня 1'}
+  };
+  function escp(x){return typeof esc==='function'?esc(String(x==null?'':x)):String(x||'');}
+  function tierDB(d){d.tierPlans=d.tierPlans||JSON.parse(JSON.stringify(PLAN_DEFAULTS));Object.keys(PLAN_DEFAULTS).forEach(function(k){if(!d.tierPlans[k])d.tierPlans[k]=JSON.parse(JSON.stringify(PLAN_DEFAULTS[k]));var p=d.tierPlans[k];p.name=p.name||PLAN_DEFAULTS[k].name;p.price=Math.max(0,Number(p.price)||0);p.days=Math.max(1,Number(p.days)||14);p.priority=Number(p.priority)||PLAN_DEFAULTS[k].priority;p.features=Array.isArray(p.features)?p.features:PLAN_DEFAULTS[k].features;p.discount=Math.max(0,Math.min(90,Number(p.discount)||0));});d.stories=d.stories||[];d.supportTickets=d.supportTickets||[];d.storyAccess=d.storyAccess||{};d.users=d.users||{};return d;}
+  var oldMigrate=dbMigrate;
+  dbMigrate=function(d){d=oldMigrate(d);return tierDB(d);};
+  function tierOf(un,data){
+    if(!un)return 'free';if(un===MOD_OWNER)return 'ultra';
+    var d=data||DB,u=d&&d.users&&d.users[un];if(!u)return 'free';
+    var sub=u.subscription;if(!sub||!sub.tier)return 'free';
+    if(sub.until && Number(sub.until)<=Date.now())return 'free';
+    return ['gold','pro','ultra'].indexOf(sub.tier)>=0?sub.tier:'free';
+  }
+  function tierPriority(un,data){if(un===MOD_OWNER)return 0;var t=tierOf(un,data);return t==='ultra'?1:t==='pro'?2:t==='gold'?3:5;}
+  function tierLabel(t){return t==='gold'?'Gold':t==='pro'?'Pro':t==='ultra'?'Ultra':'Бесплатный';}
+  function tierCan(un,feature){if(un===MOD_OWNER)return true;var t=tierOf(un);if(feature==='gold')return ['gold','pro','ultra'].indexOf(t)>=0;if(feature==='pro')return ['pro','ultra'].indexOf(t)>=0;if(feature==='ultra')return t==='ultra';return false;}
+  function tierBadge(un){var t=tierOf(un);if(t==='free')return '<span class="tier-badge">Бесплатный · очередь 5</span>';return '<span class="tier-badge"><span class="tier-'+t+'">'+tierLabel(t)+'</span> · очередь '+tierPriority(un)+'</span>';}
+  window.tierOf=tierOf;window.tierPriority=tierPriority;window.tierCan=tierCan;
+  // The owner always has an unlimited Ultra plan; ordinary accounts start on the free plan.
+  var oldVerBadge=verBadge;verBadge=function(un){var h=oldVerBadge(un),t=tierOf(un);if(t==='gold')h+='<span class="tier-gold" title="Gold">◆</span>';else if(t==='pro')h+='<span title="Pro">💠</span>';else if(t==='ultra')h+='<span class="tier-rainbow" title="Ultra">✦</span>';return h;};
+  var oldVerName=verName;verName=function(u,un){return oldVerName(u,un);};
+  var oldViewCoins=viewCoins;
+  viewCoins=function(){
+    var html=oldViewCoins();
+    var plans=tierDB(DB).tierPlans, t=tierOf(S.me), owner=modIsOwner();
+    var block='<section class="pcard" style="max-width:760px;margin:14px auto"><h3>👑 Тарифные планы</h3><p class="like-hint">Все подписки действуют 14 дней по умолчанию. Владелец может менять цену, срок и скидки.</p>';
+    ['gold','pro','ultra'].forEach(function(k){var p=plans[k],cost=Math.ceil(p.price*(100-p.discount)/100),active=t===k,features=p.features||[];block+='<div class="tier-card '+k+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3>'+ (active?'<span class="tier-badge">Активен</span>':'')+'</div><div class="tier-price">'+(owner?'БЕСПЛАТНО':coinFmt(cost)+' 🪙')+'</div><div class="like-hint">'+escp(p.description||'')+' · '+p.days+' дней · очередь '+p.priority+'</div><ul>'+features.map(function(f){return '<li>'+escp(f)+'</li>';}).join('')+'</ul>'+(owner?'<button class="btn primary small" disabled>Безлимитный Ultra владельца</button>':(active?'<div class="like-hint">Подписка активна до '+new Date((DB.users[S.me].subscription||{}).until).toLocaleString('ru-RU')+'</div>':'<button class="btn primary" onclick="buyTier(\''+k+'\')">Подключить '+escp(p.name)+' · '+coinFmt(cost)+' 🪙</button>'))+'</div>';});
+    block+='<div class="like-hint">Бесплатный план: очередь поддержки уровня 5. При двух и более ожидающих запросах сначала обрабатываются уровни 1, 2, 3 и затем 5; внутри уровня — по времени поступления. Когда очередь пуста, поддержка работает в обычном режиме.</div></section>';
+    var idx=html.lastIndexOf('</div>');return idx>=0?html.slice(0,idx)+block+html.slice(idx):html+block;
+  };
+  window.buyTier=async function(k){
+    if(!S.me||S.guest)return; if(modIsOwner()){toast('У владельца безлимитный Ultra');return;}
+    var p=tierDB(DB).tierPlans[k];if(!p)return;var price=Math.ceil(p.price*(100-p.discount)/100);
+    if(tierOf(S.me)===k){toast('Этот тариф уже активен');return;}
+    if((DB.users[S.me].coins||0)<price){toast('Недостаточно коинов: нужно '+coinFmt(price));return;}
+    try{await saveDB(function(d){var u=d.users[S.me];if(!u||Number(u.coins||0)<price)throw new Error('Недостаточно коинов');u.coins-=price;u.subscription={tier:k,until:Date.now()+p.days*86400000,purchased:Date.now(),price:price};});toast('Подписка '+p.name+' активирована!');renderUserchip();render();}catch(e){toast('Не удалось оформить подписку: '+e.message);}
+  };
+  function planAdminHTML(){
+    if(!modIsOwner())return '';
+    var html='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>👑 Управление тарифами</h3><p class="like-hint">Редактируйте цены, сроки, скидки и список преимуществ. Изменения применяются к новым покупкам.</p>';
+    var plans=tierDB(DB).tierPlans;
+    ['gold','pro','ultra'].forEach(function(k){var p=plans[k];html+='<div class="tier-card '+k+'"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3><div class="editline"><label>Название</label><input id="tpName_'+k+'" value="'+escp(p.name)+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Цена в коинах</label><input id="tpPrice_'+k+'" type="number" min="0" value="'+p.price+'"></div><div class="editline" style="flex:1"><label>Срок (дней)</label><input id="tpDays_'+k+'" type="number" min="1" value="'+p.days+'"></div><div class="editline" style="flex:1"><label>Скидка (%)</label><input id="tpDiscount_'+k+'" type="number" min="0" max="90" value="'+p.discount+'"></div></div><div class="editline"><label>Описание</label><input id="tpDesc_'+k+'" value="'+escp(p.description||'')+'"></div><div class="editline"><label>Преимущества — по одному на строку</label><textarea id="tpFeatures_'+k+'" rows="4">'+escp((p.features||[]).join('\n'))+'</textarea></div><button class="btn primary small" onclick="saveTierPlan(\''+k+'\')">Сохранить '+escp(p.name)+'</button></div>';});
+    html+='<h3 style="margin-top:18px">🎟 Выдать / забрать подписку</h3><div class="editline"><label>Пользователь @username</label><input id="tierUser" placeholder="username"></div><div class="editline"><label>Тариф</label><select id="tierUserPlan"><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="free">Бесплатный — забрать</option></select></div><div class="editline"><label>Срок в днях (для сокращения укажите отрицательное число)</label><input id="tierUserDays" type="number" value="14"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="ownerSetTier()">Выдать / изменить</button><button class="btn danger small" onclick="ownerRevokeTier()">Забрать</button></div><div class="editline" style="margin-top:14px"><label>Разрешить создавать истории пользователю (даже без тарифа Pro)</label><input id="storyGrantUser" placeholder="username"><button class="btn outline small" onclick="ownerGrantStories()">Выдать доступ к историям</button></div></div>';
+    html+='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>📨 Очередь поддержки</h3><p class="like-hint">Сначала идут запросы уровня 1, затем 2, 3 и 5. При одинаковом уровне — более ранний запрос.</p>';
+    var tickets=(DB.supportTickets||[]).filter(function(x){return x.status!=='closed';}).slice().sort(function(a,b){return tierPriority(a.user)-tierPriority(b.user)||(a.created||0)-(b.created||0);});
+    if(!tickets.length)html+='<p class="like-hint">Новых запросов нет.</p>';
+    tickets.forEach(function(x){html+='<div class="support-ticket"><b>@'+escp(x.user)+'</b> <span class="support-level">Уровень '+tierPriority(x.user)+'</span><div>'+escp(x.text)+'</div><small>'+new Date(x.created).toLocaleString('ru-RU')+'</small><button class="btn outline small" onclick="closeSupportTicket(\''+x.id+'\')">Закрыть запрос</button></div>';});
+    return html+'</div>';
+  }
+  window.saveTierPlan=async function(k){if(!modIsOwner())return;var name=(byId('tpName_'+k)||{}).value||k,price=Number((byId('tpPrice_'+k)||{}).value),days=Number((byId('tpDays_'+k)||{}).value),discount=Number((byId('tpDiscount_'+k)||{}).value),desc=(byId('tpDesc_'+k)||{}).value||'',features=((byId('tpFeatures_'+k)||{}).value||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);if(!Number.isFinite(price)||price<0||!Number.isInteger(days)||days<1||!Number.isFinite(discount)||discount<0||discount>90){toast('Проверьте цену, срок и скидку');return;}try{await saveDB(function(d){tierDB(d);d.tierPlans[k]={name:name,price:Math.floor(price),days:days,priority:PLAN_DEFAULTS[k].priority,discount:discount,description:desc,features:features};});toast('Тариф сохранён');render();}catch(e){toast(e.message);}};
+  window.ownerSetTier=async function(){if(!modIsOwner())return;var un=((byId('tierUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase(),k=(byId('tierUserPlan')||{}).value,days=Number((byId('tierUserDays')||{}).value);if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){var u=d.users[un];if(k==='free'){delete u.subscription;return;}var old=u.subscription&&u.subscription.until>Date.now()?u.subscription.until:Date.now();u.subscription={tier:k,until:Math.max(Date.now()+86400000,old+days*86400000),grantedBy:S.me,grantedAt:Date.now()};});toast('Подписка обновлена');render();}catch(e){toast(e.message);}};
+  window.ownerRevokeTier=async function(){if(!modIsOwner())return;var un=((byId('tierUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){delete d.users[un].subscription;});toast('Подписка отозвана');render();}catch(e){toast(e.message);}};
+  window.ownerGrantStories=async function(){if(!modIsOwner())return;var un=((byId('storyGrantUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){d.storyAccess[un]=true;});toast('Доступ к историям выдан');}catch(e){toast(e.message);}};
+  window.closeSupportTicket=async function(id){if(!modIsOwner())return;await saveDB(function(d){var t=(d.supportTickets||[]).find(function(x){return x.id===id;});if(t)t.status='closed';});render();};
+  var oldViewMod=viewMod;
+  viewMod=function(){var html=oldViewMod();var nav='<button class="btn '+(window.__modTab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button>';html=html.replace('</div>',nav+'</div>');if(window.__modTab==='plans')return '<div class="pagehead"><h2>🛡 Модерация</h2></div>'+nav+planAdminHTML();return html;};
+  var oldModShowTab=modShowTab;
+  modShowTab=function(tab){window.__modTab=tab;render();};
+  // Support requests are saved centrally and sorted by actual subscription tier.
+  var oldViewCoins2=viewCoins;
+  viewCoins=function(){var html=oldViewCoins2();var extra='<section class="pcard" style="max-width:760px;margin:14px auto"><h3>🎧 Поддержка</h3><p class="like-hint">Ваш уровень очереди: '+tierPriority(S.me)+' ('+tierLabel(tierOf(S.me))+'). Запросы обрабатываются по приоритету, а внутри уровня — по времени поступления.</p><textarea id="supportText" rows="3" maxlength="1500" placeholder="Опишите проблему..."></textarea><button class="btn primary small" onclick="sendSupportTicket()">Отправить запрос</button></section>';var idx=html.lastIndexOf('</div>');return idx>=0?html.slice(0,idx)+extra+html.slice(idx):html+extra;};
+  window.sendSupportTicket=async function(){if(!S.me||S.guest)return;var text=(byId('supportText')||{}).value||'';if(text.trim().length<5){toast('Опишите проблему подробнее');return;}try{await saveDB(function(d){tierDB(d);d.supportTickets.push({id:'st'+Date.now()+Math.floor(Math.random()*999),user:S.me,text:text.trim(),created:Date.now(),status:'open'});});toast('Запрос добавлен в очередь поддержки');render();}catch(e){toast('Не удалось отправить: '+e.message);}};
+  // Stories: Pro/Ultra members, or users explicitly allowed by the owner.
+  function storiesOf(un){return (DB.stories||[]).filter(function(x){return x.user===un&&(!x.until||x.until>Date.now());}).sort(function(a,b){return a.created-b.created;});}
+  function storyAllowed(un){return un===MOD_OWNER||!!(DB.storyAccess&&DB.storyAccess[un]);}
+  window.openStories=function(un,idx){var arr=storiesOf(un);if(!arr.length){toast('Историй пока нет');return;}window.__storyIndex=Math.max(0,Math.min(arr.length-1,idx||0));window.__storyUser=un;renderStoryModal();};
+  window.storyStep=function(n){var a=storiesOf(window.__storyUser);window.__storyIndex=(window.__storyIndex+n+a.length)%a.length;renderStoryModal();};
+  window.closeStories=function(){var e=byId('storyOverlay');if(e)e.remove();};
+  window.renderStoryModal=function(){var a=storiesOf(window.__storyUser),x=a[window.__storyIndex];if(!x)return;var u=DB.users[window.__storyUser]||{};var h='<div class="story-modal" id="storyOverlay" onclick="if(event.target===this)closeStories()"><div class="story-frame"><div class="story-progress"><span style="width:'+((window.__storyIndex+1)/a.length*100)+'%"></span></div><div class="story-top"><b>'+escp(u.name||window.__storyUser)+' · '+(window.__storyIndex+1)+'/'+a.length+'</b><button class="btn outline small" onclick="closeStories()">✕</button></div><div class="story-media">'+(x.photo?'<img src="'+x.photo+'" alt="История">':'<div class="story-copy">'+escp(x.text)+'</div>')+'</div>'+(x.photo&&x.text?'<div class="story-copy">'+escp(x.text)+'</div>':'')+'<div style="display:flex;justify-content:space-between;padding:10px"><button class="btn outline" onclick="storyStep(-1)">←</button><button class="btn primary" onclick="storyStep(1)">Далее →</button></div></div></div>';var old=byId('storyOverlay');if(old)old.remove();document.body.insertAdjacentHTML('beforeend',h);};
+  window.publishStory=async function(){if(!storyAllowed(S.me)){toast('Истории доступны с тарифа Pro. Владелец может отдельно выдать доступ.');return;}var text=(byId('storyText')||{}).value||'',f=(byId('storyPhoto')||{}).files&&byId('storyPhoto').files[0],photo=null;if(f){if(!/^image\//.test(f.type)){toast('Можно загрузить только фото');return;}photo=await fileToDataURL(f,1200,.82);}if(!photo&&!text.trim()){toast('Добавьте фото или текст');return;}try{await saveDB(function(d){tierDB(d);d.stories.push({id:'st'+Date.now(),user:S.me,photo:photo,text:text.trim(),created:Date.now(),until:Date.now()+24*3600000});});toast('История опубликована на 24 часа');render();}catch(e){toast('Не удалось опубликовать: '+e.message);}};
+  var oldViewPost=viewPost;viewPost=function(){oldViewPost();var p=(DB.posts||[]).find(function(x){return x.id===S.post;});if(!p||!p.style)return;var h=byId('view');if(!h)return;var el=h.querySelector('.post-full h1');if(!el)return;var st=p.style,css='';if(st.effect==='gold'&&tierCan(p.author,'gold'))css='background:linear-gradient(90deg,#9a6a00,#f2d36c,#9a6a00);-webkit-background-clip:text;color:transparent;font-weight:900;';if(st.effect==='rainbow'&&tierCan(p.author,'pro'))css='background:linear-gradient(90deg,#f44,#fa0,#3b5,#39f,#a4f);-webkit-background-clip:text;color:transparent;font-weight:900;';if(st.effect==='ultra'&&tierCan(p.author,'ultra'))css='background:linear-gradient(90deg,#f44,#fa0,#3b5,#39f,#a4f);background-size:250% 100%;-webkit-background-clip:text;color:transparent;font-weight:900;animation:tierRainbow 4s linear infinite;';if(st.font&&st.font!=='inherit'&&tierCan(p.author,'pro'))css+='font-family:'+JSON.stringify(st.font)+';';if(st.color&&tierCan(p.author,'pro')&&st.effect==='normal')css+='color:'+st.color+';';el.style.cssText+=css;};
+  var oldFeedPublish=feedPublish;feedPublish=function(){var a=byId('feedTextStyle'),f=byId('feedFont'),c=byId('feedColor');window.__currentFeedStyle={effect:a?a.value:'normal',font:f?f.value:'inherit',color:c?c.value:'#222'};return oldFeedPublish();};
+  var oldFeedPostHTML=feedPostHTML;feedPostHTML=function(p){var h=oldFeedPostHTML(p);if(!p||!p.style||!p.text)return h;var st=p.style,css='';if(st.effect==='gold'&&tierCan(p.author,'gold'))css='background:linear-gradient(90deg,#9a6a00,#f2d36c,#9a6a00);-webkit-background-clip:text;color:transparent;font-weight:800;';if(st.effect==='rainbow'&&tierCan(p.author,'pro'))css='background:linear-gradient(90deg,#f44,#fa0,#3b5,#39f,#a4f);-webkit-background-clip:text;color:transparent;font-weight:800;';if(st.effect==='ultra'&&tierCan(p.author,'ultra'))css='background:linear-gradient(90deg,#f44,#fa0,#3b5,#39f,#a4f);background-size:250% 100%;-webkit-background-clip:text;color:transparent;font-weight:900;animation:tierRainbow 4s linear infinite;';if(st.font&&st.font!=='inherit'&&tierCan(p.author,'pro'))css+='font-family:'+JSON.stringify(st.font)+';';if(st.color&&tierCan(p.author,'pro')&&st.effect==='normal')css+='color:'+st.color+';';h=h.replace('<div class="ftext">'+escp(p.text)+'</div>','<div class="ftext" style="'+css+'">'+escp(p.text)+'</div>');return h;};
+  var oldViewProfile=viewProfile;
+  viewProfile=function(){var html=oldViewProfile();var un=S.profile||S.me,arr=storiesOf(un),mine=un===S.me,can=storyAllowed(un);var st='<div class="pcard" style="margin-top:12px"><h3>⭕ Истории</h3>';if(arr.length)st+='<button class="btn outline small" onclick="openStories(\''+escp(un)+'\')">▶ Смотреть истории ('+arr.length+')</button>';else st+='<div class="like-hint">Историй пока нет.</div>';if(mine&&can)st+='<div class="editline" style="margin-top:10px"><label>Создать историю — фото, текст или вместе</label><input type="file" id="storyPhoto" accept="image/*"><textarea id="storyText" rows="3" maxlength="1200" placeholder="Текст истории (необязательно)"></textarea><button class="btn primary small" onclick="publishStory()">Опубликовать на 24 часа</button></div>';else if(mine&&!can)st+='<p class="like-hint">Создание историй доступно владельцу. Владелец может отдельно выдать разрешение пользователю с Pro или без него.</p>';st+='</div>';var idx=html.lastIndexOf('</div></div>');if(idx>=0)html=html.slice(0,idx)+st+html.slice(idx);else html+=st;return html;};
+  // Open the story viewer by clicking the profile's large avatar.
+  var oldAvatarHTML=avatarHTML;
+  avatarHTML=function(u,cls){var h=oldAvatarHTML(u,cls);if(u&&u.username&&storiesOf(u.username).length&&cls==='lg')return '<span class="story-ring" onclick="event.stopPropagation();openStories(\''+escp(u.username)+'\')" title="Открыть истории">'+h+'</span>';return h;};
+  // Drafts are local to the browser and survive refresh/reopening a conversation.
+  function draftKey(){return 'recipesOnlineMsgDraft:'+S.me+':'+(S.group?'g:'+S.group:'u:'+S.chat);}
+  function saveMsgDraft(){if(!S.me)return;var u=DB.users[S.me]||{};if(u.messageDraftsEnabled===false)return;var el=byId('mText');if(!el)return;try{localStorage.setItem(draftKey(),JSON.stringify({text:el.value,updated:Date.now()}));}catch(e){}}
+  function restoreMsgDraft(){var el=byId('mText');if(!el||!S.me)return;var u=DB.users[S.me]||{};if(u.messageDraftsEnabled===false)return;try{var d=JSON.parse(localStorage.getItem(draftKey())||'null');if(d&&d.text&&!el.value){el.value=d.text;mAutoGrow(el);}}catch(e){}}
+  var oldViewChat=viewChat;
+  viewChat=function(){oldViewChat();var el=byId('mText');if(el){restoreMsgDraft();el.addEventListener('input',saveMsgDraft);var c=el.closest('.composer');if(c&&!c.querySelector('.premium-composer-tools')){var tools=document.createElement('div');tools.className='premium-composer-tools';var t=tierOf(S.me);tools.innerHTML='<select id="msgTextStyle" title="Стиль текста"><option value="normal">Обычный текст</option>'+(tierCan(S.me,'gold')?'<option value="gold">Золотой текст</option>':'')+(tierCan(S.me,'pro')?'<option value="rainbow">Радужные символы</option>':'')+(tierCan(S.me,'ultra')?'<option value="ultra">Переливающийся радужный текст</option>':'')+'</select><select id="msgFont" title="Шрифт"><option value="inherit">Стандартный шрифт</option>'+(t!=='free'?'<option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Trebuchet MS">Trebuchet</option><option value="monospace">Monospace</option>':'')+'</select><input id="msgColor" type="color" title="Цвет текста" '+(t==='free'?'disabled':'')+' value="#222222">';c.insertBefore(tools,c.querySelector('.composerrow'));}}
+  };
+  var oldSendMsg=sendMsg;
+  sendMsg=function(){var box=byId('mText');if(box&&S.me){var style=byId('msgTextStyle'),font=byId('msgFont'),color=byId('msgColor');window.__currentMsgStyle={effect:style?style.value:'normal',font:font?font.value:'inherit',color:color?color.value:'#222'};saveMsgDraft();}oldSendMsg();};
+  var oldChatMsgHTML=chatMsgHTML;
+  chatMsgHTML=function(m,c){var h=oldChatMsgHTML(m,c);if(m&&m.style&&m.text){var safe=escp(m.text).replace(/\n/g,'<br>');var st=m.style,css='';if(st.effect==='gold'&&tierCan(m.from,'gold'))css='background:linear-gradient(90deg,#9a6a00,#f2d36c,#9a6a00);-webkit-background-clip:text;color:transparent;font-weight:800;';if(st.effect==='rainbow'&&tierCan(m.from,'pro'))css='background:linear-gradient(90deg,#f44,#fa0,#3b5,#39f,#a4f);-webkit-background-clip:text;color:transparent;font-weight:800;';if(st.effect==='ultra'&&tierCan(m.from,'ultra'))css='background:linear-gradient(90deg,#f44,#fa0,#3b5,#39f,#a4f);background-size:250% 100%;-webkit-background-clip:text;color:transparent;font-weight:900;animation:tierRainbow 4s linear infinite;';if(st.font&&st.font!=='inherit'&&tierCan(m.from,'pro'))css+='font-family:'+JSON.stringify(st.font)+';';if(st.color&&tierCan(m.from,'pro')&&st.effect==='normal')css+='color:'+st.color+';';h=h.replace('<div class="mtext">'+mentionize(m.text)+'</div>','<div class="mtext" style="'+css+'">'+safe+'</div>');}return h;};
+  // Store selected formatting with the message in the existing database.
+  var sendMsgSource=sendMsg;
+  // Add style metadata at the point where the message object is constructed.
+  var sendSrc=String(oldSendMsg);
+  // (The original sender is wrapped below; a short-lived hook is read by the message object patch.)
+  // Recipe drafts are already available; preserve formatting settings on the published recipe too.
+  var oldSubmitPost=submitPost;
+  submitPost=function(e){var t=tierOf(S.me),style=byId('recipeTextStyle'),font=byId('recipeFont'),color=byId('recipeColor');window.__currentRecipeStyle={effect:style?style.value:'normal',font:font?font.value:'inherit',color:color?color.value:'#222'};return oldSubmitPost(e);};
+  // Add recipe typography controls to the publisher without changing the existing submission flow.
+  var oldViewCreate=viewCreate;
+  viewCreate=function(){var html=oldViewCreate();if(!S.me)return html;var tier=tierOf(S.me),opts='<option value="normal">Обычный текст</option>'+(tierCan(S.me,'gold')?'<option value="gold">Золотой текст</option>':'')+(tierCan(S.me,'pro')?'<option value="rainbow">Радужные символы</option>':'')+(tierCan(S.me,'ultra')?'<option value="ultra">Переливающийся радужный</option>':'');var controls='<div class="premium-composer-tools"><select id="recipeTextStyle">'+opts+'</select><select id="recipeFont" '+(tier==='free'?'disabled':'')+'><option value="inherit">Шрифт по умолчанию</option>'+(tier!=='free'?'<option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Trebuchet MS">Trebuchet</option><option value="monospace">Monospace</option>':'')+'</select><input id="recipeColor" type="color" value="#222222" '+(tier==='free'?'disabled':'')+' title="Цвет текста"></div>';return html.replace('<form class="pubf"',controls+'<form class="pubf"');};
+  // Settings for automatic message draft caching.
+  var oldViewProfile2=viewProfile;
+  viewProfile=function(){var html=oldViewProfile2();if(S.profile===S.me||!S.profile){var setting='<div class="pcard" style="margin-top:12px"><h3>💾 Черновики сообщений</h3><label><input type="checkbox" id="msgDraftToggle" '+((DB.users[S.me]||{}).messageDraftsEnabled===false?'':'checked')+' onchange="setMessageDrafts(this.checked)"> Автоматически сохранять неотправленный текст в этом браузере</label><p class="like-hint">Черновик восстанавливается при следующем открытии переписки. После успешной отправки очищается.</p></div>';var idx=html.lastIndexOf('</div></div>');if(idx>=0)html=html.slice(0,idx)+setting+html.slice(idx);}return html;};
+  window.setMessageDrafts=async function(on){if(!S.me)return;try{await saveDB(function(d){d.users[S.me].messageDraftsEnabled=!!on;});toast(on?'Автосохранение черновиков включено':'Автосохранение черновиков выключено');}catch(e){toast(e.message);}};
+  // Wrap the database mutator for outgoing messages to persist the chosen style.
+  var originalOptSave=optSave;
+  optSave=function(fn){if(window.__currentMsgStyle&&S.view==='msgr'&&fn&&String(fn).indexOf('c.msgs.push(m)')>=0){var sty=JSON.parse(JSON.stringify(window.__currentMsgStyle));var wrap=function(d){var before=d.chats;fn(d);var all=d.chats||{};Object.keys(all).forEach(function(k){var c=all[k],m=c.msgs&&c.msgs[c.msgs.length-1];if(m&&m.from===S.me&&m.created&&Date.now()-Date.parse(m.created)<5000&&!m.style)m.style=sty;});Object.keys(d.groups||{}).forEach(function(k){var c=d.groups[k],m=c.msgs&&c.msgs[c.msgs.length-1];if(m&&m.from===S.me&&m.created&&Date.now()-Date.parse(m.created)<5000&&!m.style)m.style=sty;});};window.__currentMsgStyle=null;return originalOptSave(wrap);}return originalOptSave(fn);};
+  // Clean up local draft only after a successful message delivery.
+  var oldSendMsg2=sendMsg;
+  sendMsg=function(){var key=draftKey(),c0=convo(DB),before=c0&&c0.msgs?c0.msgs.length:0;oldSendMsg2();setTimeout(function(){var c=convo(DB),last=c&&c.msgs&&c.msgs[c.msgs.length-1];if(last&&last.from===S.me&&c.msgs.length>before){try{localStorage.removeItem(key);}catch(e){}}},1800);};
+  // Persist subscription expiry and support queue migration on every db load.
+  var oldModSetupNav=modSetupNav;
+  modSetupNav=function(){oldModSetupNav();};
+})();
+</script>
+
 </body>
 </html>

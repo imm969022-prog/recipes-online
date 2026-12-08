@@ -3286,6 +3286,56 @@ function securitySettings(){
   if(typeof x.autoBanDuringCheck!=='boolean') x.autoBanDuringCheck=false;
   return x;
 }
+// IP helpers: the previous build called these functions without defining them,
+// so the check silently failed and the owner action was unavailable.
+async function securityGetIP(type){
+  var endpoints=type==='ip6'
+    ? ['https://api6.ipify.org?format=json','https://ipv6.icanhazip.com/']
+    : ['https://api4.ipify.org?format=json','https://ipv4.icanhazip.com/'];
+  for(var i=0;i<endpoints.length;i++){
+    try{
+      var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+      var timer=setTimeout(function(c){return function(){if(c)c.abort();};}(ctl),3500);
+      var res=await fetch(endpoints[i],{cache:'no-store',mode:'cors',signal:ctl?ctl.signal:undefined});
+      clearTimeout(timer);if(!res.ok)continue;
+      var raw=(await res.text()).trim(),ip='';
+      try{var j=JSON.parse(raw);ip=j.ip||j.address||'';}catch(e){ip=raw;}
+      if(ip&&/^[0-9a-f:.]+$/i.test(ip))return ip;
+    }catch(e){}
+  }
+  return '';
+}
+async function securityCountryForIP(ip){
+  if(!ip)throw new Error('IP не получен');
+  var urls=['https://ipwho.is/'+encodeURIComponent(ip),'https://ipapi.co/'+encodeURIComponent(ip)+'/json/','https://ip-api.com/json/'+encodeURIComponent(ip)+'?fields=status,countryCode'];
+  for(var i=0;i<urls.length;i++){
+    try{
+      var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+      var timer=setTimeout(function(c){return function(){if(c)c.abort();};}(ctl),4000);
+      var r=await fetch(urls[i],{cache:'no-store',mode:'cors',signal:ctl?ctl.signal:undefined});
+      clearTimeout(timer);if(!r.ok)continue;var j=await r.json();
+      var code=j.country_code||j.countryCode||'';
+      if(code&&code.length===2)return code.toUpperCase();
+    }catch(e){}
+  }
+  throw new Error('Не удалось определить страну IP');
+}
+async function securityHash(value){
+  try{if(window.crypto&&crypto.subtle){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(value)));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}}catch(e){}
+  return String(value);
+}
+async function securityWriteIPRecord(key,record){
+  // Keep the privacy-preserving verification history separate from the owner IP journal.
+  await saveDB(function(d){d.security=d.security||{};d.security.ipHistory=d.security.ipHistory||{};d.security.ipHistory[key]=record;});
+}
+async function securityForceUser(uname){
+  if(!modIsOwner()||!DB.users||!DB.users[uname])return;
+  // Update the local view immediately; persistence continues in the background.
+  DB.users[uname].securityForce=true;DB.users[uname].securityPending=true;
+  render();toast('Проверка назначена @'+uname);
+  saveDB(function(d){if(d.users&&d.users[uname]){d.users[uname].securityForce=true;d.users[uname].securityPending=true;}})
+    .catch(function(e){toast('Не удалось сохранить назначение проверки: '+e.message);});
+}
 function securitySettingsHTML(){
   var c=securitySettings();
   return '<div class="post-full" style="max-width:760px;margin:0 auto 14px">'
@@ -3364,21 +3414,21 @@ async function securityRememberForeignIP(item,uname,banNow){
     }
   });
 }
-async function securityBanIP(ip){
+function securityBanIP(ip){
   if(!modIsOwner()||!ip)return;
-  try{
-    await saveDB(function(d){
-      d.security=d.security||{};d.security.ipBans=Array.isArray(d.security.ipBans)?d.security.ipBans:[];
-      var e=(d.security.ipEntries||[]).find(function(x){return x.ip===ip;})||{};
-      if(!d.security.ipBans.some(function(x){return x.ip===ip;}))d.security.ipBans.push({ip:ip,country:e.country||'',username:e.username||'',at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'});
-    });
-    toast('IP заблокирован навсегда');render();
-  }catch(e){toast('Ошибка блокировки: '+e.message);}
+  DB.security=DB.security||{};DB.security.ipBans=DB.security.ipBans||[];
+  var entry=(DB.security.ipEntries||[]).find(function(x){return x.ip===ip;})||{};
+  if(!DB.security.ipBans.some(function(x){return x.ip===ip;}))DB.security.ipBans.push({ip:ip,country:entry.country||'',username:entry.username||'',at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'});
+  render();toast('IP сразу добавлен в блок-лист');
+  saveDB(function(d){d.security=d.security||{};d.security.ipBans=d.security.ipBans||[];if(!d.security.ipBans.some(function(x){return x.ip===ip;}))d.security.ipBans.push({ip:ip,country:entry.country||'',username:entry.username||'',at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'});})
+    .catch(function(e){toast('Ошибка сохранения блокировки: '+e.message);});
 }
-async function securityUnbanIP(ip){
+function securityUnbanIP(ip){
   if(!modIsOwner()||!ip)return;
-  try{await saveDB(function(d){d.security=d.security||{};d.security.ipBans=(d.security.ipBans||[]).filter(function(x){return x.ip!==ip;});});toast('Блокировка IP снята');render();}
-  catch(e){toast('Ошибка: '+e.message);}
+  DB.security=DB.security||{};DB.security.ipBans=(DB.security.ipBans||[]).filter(function(x){return x.ip!==ip;});
+  render();toast('Блокировка снята');
+  saveDB(function(d){d.security=d.security||{};d.security.ipBans=(d.security.ipBans||[]).filter(function(x){return x.ip!==ip;});})
+    .catch(function(e){toast('Ошибка сохранения снятия блокировки: '+e.message);});
 }
 function securityShowIPBan(ip){
   if(window.__securityIPBlocked)return;
@@ -3579,7 +3629,7 @@ async function runSecurityGate(){
   var ipInfo=[];
   try{
     var results=await Promise.all(types.map(async function(t){
-      try{return await Promise.race([securityGetIP(t).then(async function(ip){return {type:t,ip:ip,country:await securityCountryForIP(ip)};}),new Promise(function(_,reject){setTimeout(function(){reject(new Error('IP lookup timeout'));},6000);})]);}
+      try{return await Promise.race([securityGetIP(t).then(async function(ip){return {type:t,ip:ip,country:await securityCountryForIP(ip)};}),new Promise(function(_,reject){setTimeout(function(){reject(new Error('IP lookup timeout'));},9000);})]);}
       catch(e){return null;}
     }));
     results.filter(Boolean).forEach(function(x){ipInfo.push(x);});

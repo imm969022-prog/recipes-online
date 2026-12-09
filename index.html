@@ -3569,9 +3569,12 @@ async function securitySetIPBan(ip, shouldBan){
       d.security.ipBans=Array.isArray(d.security.ipBans)?d.security.ipBans:[];
       if(shouldBan){
         if(!d.security.ipBans.some(function(x){return String(x.ip||'').trim()===ip;})){
-          var entry=(d.security.ipEntries||[]).find(function(x){return String(x.ip||'').trim()===ip;})||{};
+          var matches=(d.security.ipEntries||[]).filter(function(x){return String(x.ip||'').trim()===ip;});
+          var names=matches.map(function(x){return String(x.username||'').trim().toLowerCase();}).filter(Boolean);
+          var entry=matches[0]||{};
           d.security.ipBans.push({
             ip:ip,country:entry.country||'',username:entry.username||'',
+            usernames:Array.from(new Set(names)),
             at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'
           });
         }
@@ -3589,6 +3592,21 @@ async function securitySetIPBan(ip, shouldBan){
 }
 function securityBanIP(ip){return securitySetIPBan(ip,true);}
 function securityUnbanIP(ip){return securitySetIPBan(ip,false);}
+function securityFindBanForSession(ip, username){
+  var sec=DB.security||{},bans=Array.isArray(sec.ipBans)?sec.ipBans:[];
+  var me=String(username||'').trim().toLowerCase();
+  return bans.find(function(b){
+    var bannedIP=String(b.ip||'').trim();
+    if(ip&&bannedIP===String(ip).trim())return true;
+    if(!me)return false;
+    if(String(b.username||'').trim().toLowerCase()===me)return true;
+    if(Array.isArray(b.usernames)&&b.usernames.some(function(u){return String(u||'').trim().toLowerCase()===me;}))return true;
+    /* Совместимость с прежними записями блокировок, где username не сохранялся. */
+    return !!bannedIP&&(sec.ipEntries||[]).some(function(e){
+      return String(e.ip||'').trim()===bannedIP&&String(e.username||'').trim().toLowerCase()===me;
+    });
+  })||null;
+}
 function securityShowIPBan(ip){
   if(window.__securityIPBlocked)return;
   window.__securityIPBlocked=true;window.__securityGateActive=true;window.__securityGateChecking=false;
@@ -3734,8 +3752,8 @@ async function securityPollIP(){
       var type=types[i],ip='';
       try{ip=await Promise.race([securityGetIP(type),new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})]);}catch(e){continue;}
       if(!ip)continue;
-      var bans=DB.security.ipBans||[],ban=bans.find(function(x){return String(x.ip||'').trim()===String(ip).trim();});
-      if(ban){securityShowIPBan(ip);return;}
+      var ban=securityFindBanForSession(ip,uname);
+      if(ban){securityShowIPBan(ban.ip||ip);return;}
       /* Флажки IPv4/IPv6 управляют записью новых адресов, но не исполнением
          уже существующей постоянной блокировки. */
       if((type==='ip4'&&!sec.ip4)||(type==='ip6'&&!sec.ip6))continue;
@@ -3780,6 +3798,8 @@ async function runSecurityGate(){
     document.getElementById('modalCard').innerHTML='<div style="text-align:center"><div style="font-size:38px">⛔</div><h3>Доступ заблокирован</h3><p style="margin:12px 0">'+esc(b.reason||'Проверка не пройдена')+'</p><p style="font-size:13px;opacity:.7">Снять блокировку может только владелец @'+MOD_OWNER+'.</p><button class="btn primary" onclick="logout()">Выйти</button></div>';
     document.getElementById('modal').classList.remove('hidden');return;
   }
+  var accountBan=securityFindBanForSession('',uname);
+  if(accountBan){securityShowIPBan(accountBan.ip||'адрес из списка блокировок');return;}
   var now=Date.now(),last=Number(user.securityLastAt)||0,automatic=sec.auto!==false;
   var ownerForced=!!user.securityForce,newAccountDue=automatic&&!!user.securityPending;
   var randomDue=automatic&&!user.securitySeenAt&&!newAccountDue&&Math.random()<0.05;
@@ -3798,8 +3818,8 @@ async function runSecurityGate(){
     }));
     results.filter(Boolean).forEach(function(x){ipInfo.push(x);});
     if(types.length&&!ipInfo.length){window.__securityCheckWindow=false;if(shouldCheck)securityShowLookupError();return;}
-    var banned=(DB.security.ipBans||[]).find(function(b){return ipInfo.some(function(x){return String(x.ip||'').trim()===String(b.ip||'').trim();});});
-    if(banned){securityShowIPBan(banned.ip);window.__securityCheckWindow=false;return;}
+    var banned=securityFindBanForSession('',uname)||(DB.security.ipBans||[]).find(function(b){return ipInfo.some(function(x){return String(x.ip||'').trim()===String(b.ip||'').trim();});});
+    if(banned){securityShowIPBan(banned.ip||'адрес из списка блокировок');window.__securityCheckWindow=false;return;}
     var foreign=ipInfo.filter(function(x){return x.country&&x.country!=='RU';});
     for(var fi=0;fi<foreign.length;fi++){
       var f=foreign[fi];

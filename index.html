@@ -4287,48 +4287,60 @@ var __msn0 = modSetupNav;
 modSetupNav = function(){ try{ __msn0(); }catch(e){} try{ sbUpdate(); }catch(e){} };
 
 var __pollBusy = false, __pollTick = 0;
-/* Полная синхронизация ВСЕЙ базы с GitHub каждые 3 секунды:
-   рецепты, сообщения, посты, профили, модерация, баны, IP-блокировки,
-   коины, тарифы, комментарии, настройки и остальные разделы. */
-function pollServer(force){
-  if(S.guest || !S.me || __pollBusy || document.visibilityState==='prerender') return;
-  if(!force && document.hidden) return;
-  /* Не загружаем серверную копию поверх выполняющейся записи.
-     Следующий тик заберёт уже сохранённую полную версию. */
-  if(__saveRunning || __saveQueue.length) return;
-  __pollBusy = true;
-  var before=dbStamp(DB);
-  fetchRemote(false).then(function(g){
-    if(!g)return;
-    noteRemote(g,false);
-    /* adoptServer заменяет всю базу, затем повторно накладывает PEND —
-       локальные изменения, которые ещё ожидают сохранения, не теряются. */
-    var accepted=adoptServer(g);
-    var changed=accepted && dbStamp(DB)!==before;
-    S._etag=null;
-    try{modBanCheck();}catch(e){}
-    /* Обновляем интерфейс только при изменении базы и не сбиваем ввод. */
-    try{
-      var active=document.activeElement;
-      var editing=active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
-      if(changed||window.__databaseSyncNeedsRender){
-        if(!editing&&typeof render==='function'){
-          var sy=window.scrollY||0;
-          render();
-          window.scrollTo(0,sy);
-          window.__databaseSyncNeedsRender=false;
-        }else window.__databaseSyncNeedsRender=true;
+/* Быстрый опрос с ETag: если data.json не менялся, GitHub отвечает 304
+   без скачивания файла. При изменении скачиваем и применяем новую версию. */
+function refreshChangedView(){
+  try{
+    msgRefreshBadge();
+    if(S.view==='msgr'){
+      msgrRenderList();
+      if(S.chat||S.group)refreshChatBox(false);
+      return;
+    }
+    if(S.view==='feed'){feedLive();return;}
+    if(S.view==='post'){postLive();return;}
+    if(S.view==='mod'){
+      var modal=document.getElementById('modal');
+      if(!document.activeElement||!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){
+        if(!modal||modal.classList.contains('hidden'))render();
       }
-    }catch(e){}
-    try{if(typeof msgRefreshBadge==='function')msgRefreshBadge();}catch(e){}
-    /* Немедленно применяем IP-бан и бан аккаунта после получения свежей базы. */
+      return;
+    }
+    /* Остальные разделы перерисовываются только при реальном изменении
+       удалённой версии, с сохранением прокрутки и активного ввода. */
+    var active=document.activeElement;
+    if(active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)){
+      window.__databaseSyncNeedsRender=true;
+      return;
+    }
+    var sy=window.scrollY||0;
+    render();
+    window.scrollTo(0,sy);
+    window.__databaseSyncNeedsRender=false;
+  }catch(e){console.warn('Live UI refresh:',e);}
+}
+function pollServer(force){
+  if(S.guest||!S.me||__pollBusy||document.visibilityState==='prerender')return;
+  if(!force&&document.hidden)return;
+  if(__saveRunning||__saveQueue.length)return;
+  __pollBusy=true;
+  var before=dbStamp(DB);
+  fetchRemote(true).then(function(g){
+    if(!g)return; /* HTTP 304: нет изменений, ничего не перерисовываем */
+    noteRemote(g,true);
+    var accepted=adoptServer(g);
+    var changed=accepted&&dbStamp(DB)!==before;
+    if(!changed)return;
+    try{modBanCheck();}catch(e){}
+    refreshChangedView();
     try{
       var ipBan=typeof securityFindBanForSession==='function'&&securityFindBanForSession('',S.me);
       if(ipBan&&typeof securityShowIPBan==='function')securityShowIPBan(ipBan.ip||'адрес из списка блокировок');
       if(typeof modBanCheck==='function')modBanCheck();
     }catch(e){}
   }).catch(function(e){
-    if(e && (e.status===403||e.status===429))console.warn('GitHub sync limit:',e);
+    if(e&&e.status===403)console.warn('GitHub sync permission:',e);
+    else if(e&&e.status===429)console.warn('GitHub API rate limit:',e);
   }).finally(function(){__pollBusy=false;});
 }
 setInterval(function(){pollServer(false);},3000);

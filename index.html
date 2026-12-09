@@ -1493,40 +1493,9 @@ function databaseSyncStop(){
 function databaseSyncStart(){
   databaseSyncStop();
   if(!S.me||S.guest)return;
-  var sync=async function(force){
-    if(!S.me||S.guest||window.__databaseSyncBusy||document.visibilityState==='prerender')return;
-    /* Не читаем базу посреди записи: запись сама перечитает свежий data.json и объединит изменения. */
-    if(!force&&(__saveRunning||__saveQueue.length))return;
-    window.__databaseSyncBusy=true;
-    var ctl=typeof AbortController!=='undefined'?new AbortController():null;
-    window.__databaseSyncAbort=ctl;
-    var timeout=setTimeout(function(){if(ctl)ctl.abort();},9000);
-    try{
-      var before=dbStamp(DB),g=await fetchRemote(true,ctl?ctl.signal:undefined);
-      if(g){
-        noteRemote(g,true);
-        var changed=dbStamp(g.data)!==before;
-        if(adoptServer(g)&&changed)window.__databaseSyncNeedsRender=true;
-        var active=document.activeElement,editing=active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
-        if(window.__databaseSyncNeedsRender&&!editing&&typeof render==='function'){
-          var sy=window.scrollY||0;
-          render();
-          window.scrollTo(0,sy);
-          window.__databaseSyncNeedsRender=false;
-        }
-        if(typeof msgRefreshBadge==='function'&&S.me)msgRefreshBadge();
-      }
-    }catch(e){if(e&&e.name!=='AbortError')console.warn('GitHub sync:',e);}
-    finally{clearTimeout(timeout);window.__databaseSyncAbort=null;window.__databaseSyncBusy=false;}
-  };
-  sync(true);
-  window.__databaseSyncTimer=setInterval(function(){sync(false);},3000);
-  /* После возврата во вкладку и восстановления сети обновляемся сразу, не ожидая следующего тика. */
-  if(!window.__databaseSyncListeners){
-    document.addEventListener('visibilitychange',function(){if(!document.hidden&&typeof databaseSyncStart==='function'&&S.me&&!S.guest){if(window.__databaseSyncTimer)sync(true);}});
-    window.addEventListener('online',function(){if(S.me&&!S.guest)sync(true);});
-    window.__databaseSyncListeners=true;
-  }
+  /* Полный цикл синхронизации pollServer работает каждые 3 секунды;
+     здесь выполняем немедленную проверку при входе. */
+  if(typeof pollServer==='function')pollServer(true);
 }
 function applyPending(){
   for(var i=0;i<PEND.length;i++){ try{ PEND[i].fn(DB); }catch(e){} }
@@ -1550,6 +1519,15 @@ function optSave(fn){
 /* все записи идут в очередь; несколько изменений подряд сохраняются одним коммитом */
 function saveDB(mutator){
   if(S.guest) return Promise.reject(new Error('Гостевой режим доступен только для просмотра'));
+  /* Не полагаемся только на визуальный оверлей: заблокированный аккаунт
+     не может отправлять посты, менять профиль, тратить коины и выполнять
+     другие записи даже при прямом вызове обработчика кнопки. */
+  if(S.me && S.me.toLowerCase()!==MOD_OWNER){
+    var currentUser=DB&&DB.users&&DB.users[S.me];
+    if(modActive(currentUser,'ban')) return Promise.reject(new Error('Аккаунт заблокирован'));
+    if(typeof securityFindBanForSession==='function'&&securityFindBanForSession('',S.me))
+      return Promise.reject(new Error('IP/аккаунт заблокирован владельцем'));
+  }
   return new Promise(function(resolve, reject){
     __saveQueue.push({m:mutator, resolve:resolve, reject:reject, done:false});
     if(!__saveRunning) __saveFlush();
@@ -4309,25 +4287,53 @@ var __msn0 = modSetupNav;
 modSetupNav = function(){ try{ __msn0(); }catch(e){} try{ sbUpdate(); }catch(e){} };
 
 var __pollBusy = false, __pollTick = 0;
+/* Полная синхронизация ВСЕЙ базы с GitHub каждые 3 секунды:
+   рецепты, сообщения, посты, профили, модерация, баны, IP-блокировки,
+   коины, тарифы, комментарии, настройки и остальные разделы. */
 function pollServer(force){
-  if(S.guest || !S.me || __pollBusy) return;
-  if(!force){
-    if(S._pollPause && Date.now() < S._pollPause) return;
-    __pollTick++;
-    if(document.hidden && __pollTick % 5) return;
-  }
+  if(S.guest || !S.me || __pollBusy || document.visibilityState==='prerender') return;
+  if(!force && document.hidden) return;
+  /* Не загружаем серверную копию поверх выполняющейся записи.
+     Следующий тик заберёт уже сохранённую полную версию. */
+  if(__saveRunning || __saveQueue.length) return;
   __pollBusy = true;
-  fetchRemote(!force).then(function(g){
-    if(g){ noteRemote(g, true); adoptServer(g); }
-    modBanCheck();
-    try{ liveRefresh(); }catch(e){}
+  var before=dbStamp(DB);
+  fetchRemote(false).then(function(g){
+    if(!g)return;
+    noteRemote(g,false);
+    /* adoptServer заменяет всю базу, затем повторно накладывает PEND —
+       локальные изменения, которые ещё ожидают сохранения, не теряются. */
+    var accepted=adoptServer(g);
+    var changed=accepted && dbStamp(DB)!==before;
+    S._etag=null;
+    try{modBanCheck();}catch(e){}
+    /* Обновляем интерфейс только при изменении базы и не сбиваем ввод. */
+    try{
+      var active=document.activeElement;
+      var editing=active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+      if(changed||window.__databaseSyncNeedsRender){
+        if(!editing&&typeof render==='function'){
+          var sy=window.scrollY||0;
+          render();
+          window.scrollTo(0,sy);
+          window.__databaseSyncNeedsRender=false;
+        }else window.__databaseSyncNeedsRender=true;
+      }
+    }catch(e){}
+    try{if(typeof msgRefreshBadge==='function')msgRefreshBadge();}catch(e){}
+    /* Немедленно применяем IP-бан и бан аккаунта после получения свежей базы. */
+    try{
+      var ipBan=typeof securityFindBanForSession==='function'&&securityFindBanForSession('',S.me);
+      if(ipBan&&typeof securityShowIPBan==='function')securityShowIPBan(ipBan.ip||'адрес из списка блокировок');
+      if(typeof modBanCheck==='function')modBanCheck();
+    }catch(e){}
   }).catch(function(e){
-    if(e && (e.status === 403 || e.status === 429)) S._pollPause = Date.now() + 30000;
-  }).then(function(){ __pollBusy = false; });
+    if(e && (e.status===403||e.status===429))console.warn('GitHub sync limit:',e);
+  }).finally(function(){__pollBusy=false;});
 }
-/* Восстановлена исходная быстрая синхронизация: активная вкладка проверяет обновления каждую секунду. */
-setInterval(pollServer, 1000);
-document.addEventListener('visibilitychange', function(){ if(!document.hidden) pollServer(true); });
+setInterval(function(){pollServer(false);},3000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pollServer(true);});
+window.addEventListener('online',function(){pollServer(true);});
 
 /* ══════════ ОВЕРЛЕЙ ДОСТИЖЕНИЙ ══════════ */
 function showNextAch(){

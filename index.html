@@ -1484,40 +1484,49 @@ async function loadDB(signal){
   return g;
 }
 
-/* Синхронизация с GitHub без перезагрузки: условный запрос с ETag каждые 3 секунды. */
+/* Двусторонняя синхронизация с GitHub: проверка каждые 3 секунды без перезагрузки. */
 function databaseSyncStop(){
   if(window.__databaseSyncTimer){clearInterval(window.__databaseSyncTimer);window.__databaseSyncTimer=null;}
+  if(window.__databaseSyncAbort){try{window.__databaseSyncAbort.abort();}catch(e){}window.__databaseSyncAbort=null;}
   window.__databaseSyncBusy=false;
 }
 function databaseSyncStart(){
   databaseSyncStop();
   if(!S.me||S.guest)return;
-  var sync=function(){
-    if(window.__databaseSyncBusy||document.visibilityState==='prerender'||__saveRunning||__saveQueue.length)return;
+  var sync=async function(force){
+    if(!S.me||S.guest||window.__databaseSyncBusy||document.visibilityState==='prerender')return;
+    /* Не читаем базу посреди записи: запись сама перечитает свежий data.json и объединит изменения. */
+    if(!force&&(__saveRunning||__saveQueue.length))return;
     window.__databaseSyncBusy=true;
-    (async function(){
-      try{
-        var before=dbStamp(DB),g=await fetchRemote(true);
-        if(g){
-          noteRemote(g,true);
-          var changed=dbStamp(g.data)!==before;
-          adoptServer(g);
-          if(changed)window.__databaseSyncNeedsRender=true;
-          var active=document.activeElement,editing=active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
-          if(window.__databaseSyncNeedsRender&&!editing&&typeof render==='function'){
-            var sy=window.scrollY||0;
-            render();
-            window.scrollTo(0,sy);
-            window.__databaseSyncNeedsRender=false;
-          }
-          if(typeof msgRefreshBadge==='function'&&S.me)msgRefreshBadge();
+    var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+    window.__databaseSyncAbort=ctl;
+    var timeout=setTimeout(function(){if(ctl)ctl.abort();},9000);
+    try{
+      var before=dbStamp(DB),g=await fetchRemote(true,ctl?ctl.signal:undefined);
+      if(g){
+        noteRemote(g,true);
+        var changed=dbStamp(g.data)!==before;
+        if(adoptServer(g)&&changed)window.__databaseSyncNeedsRender=true;
+        var active=document.activeElement,editing=active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+        if(window.__databaseSyncNeedsRender&&!editing&&typeof render==='function'){
+          var sy=window.scrollY||0;
+          render();
+          window.scrollTo(0,sy);
+          window.__databaseSyncNeedsRender=false;
         }
-      }catch(e){console.warn('GitHub sync:',e);}
-      finally{window.__databaseSyncBusy=false;}
-    })();
+        if(typeof msgRefreshBadge==='function'&&S.me)msgRefreshBadge();
+      }
+    }catch(e){if(e&&e.name!=='AbortError')console.warn('GitHub sync:',e);}
+    finally{clearTimeout(timeout);window.__databaseSyncAbort=null;window.__databaseSyncBusy=false;}
   };
-  sync();
-  window.__databaseSyncTimer=setInterval(sync,3000);
+  sync(true);
+  window.__databaseSyncTimer=setInterval(function(){sync(false);},3000);
+  /* После возврата во вкладку и восстановления сети обновляемся сразу, не ожидая следующего тика. */
+  if(!window.__databaseSyncListeners){
+    document.addEventListener('visibilitychange',function(){if(!document.hidden&&typeof databaseSyncStart==='function'&&S.me&&!S.guest){if(window.__databaseSyncTimer)sync(true);}});
+    window.addEventListener('online',function(){if(S.me&&!S.guest)sync(true);});
+    window.__databaseSyncListeners=true;
+  }
 }
 function applyPending(){
   for(var i=0;i<PEND.length;i++){ try{ PEND[i].fn(DB); }catch(e){} }
@@ -1567,7 +1576,8 @@ async function __saveBatch(batch){
         try{ results[i] = it.m(got.data); }catch(e){ errs[i] = e; }
       });
       got.data.meta = got.data.meta || {};
-      got.data.meta.updated = new Date().toISOString();
+      var previousStamp=Date.parse(got.data.meta.updated||'')||0;
+      got.data.meta.updated = new Date(Math.max(Date.now(),previousStamp+1)).toISOString();
       var text = JSON.stringify(got.data);
       var body = {message:'РецептыOnline: обновление данных', content: b64encode(text), branch: CONFIG.branch};
       if(got.sha) body.sha = got.sha;
@@ -1580,6 +1590,8 @@ async function __saveBatch(batch){
         var rj = await res.json();
         BASE = {text:text, sha:rj.content.sha, stamp:got.data.meta.updated};
       }catch(e2){ BASE = null; }
+      /* ETag от предыдущего GET больше не актуален после PUT. */
+      S._etag = null;
       DB = got.data;
       __purgeNeeded = false;
       applyPending();

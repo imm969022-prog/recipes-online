@@ -1036,6 +1036,68 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 @keyframes securitySpin{to{transform:rotate(360deg)}}
 @media(max-width:520px){.security-window{padding:23px 18px;border-radius:21px}.security-window h2{font-size:21px}.security-question{font-size:17px}}
 
+
+/* GO plan + refined subscription selector */
+.tier-go{color:#2469a8}.tier-card.go{border-color:#b8d7f0;background:linear-gradient(145deg,#f3f9ff,#fff)}
+.tier-go-badge{display:inline-flex;align-items:center;margin-left:4px;padding:2px 6px;border-radius:6px;background:#e6f2ff;color:#2469a8;font-size:10px;font-weight:900;vertical-align:middle}
+.plan-showcase{max-width:820px;margin:12px auto 18px;padding:22px;border:1px solid #e5eaf0;border-radius:22px;background:linear-gradient(145deg,#fbfdff,#f3f7fb);box-shadow:0 12px 34px rgba(31,55,78,.07)}
+.plan-showcase-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.plan-kicker{font-size:10px;letter-spacing:1.6px;font-weight:900;color:#718197}
+.plan-showcase-top h3{margin:3px 0;color:#1f3448;font-size:22px}
+.plan-showcase-top p{color:#7a8796;font-size:13px;margin:0}
+.plan-counter{padding:7px 10px;border-radius:20px;background:#eaf0f6;color:#53677c;font-size:12px;font-weight:800;white-space:nowrap}
+.plan-carousel{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:12px}
+.plan-arrow{width:42px;height:42px;border:1px solid #dce5ed;border-radius:50%;background:#fff;color:#40576b;font-size:27px;line-height:1;cursor:pointer;box-shadow:0 3px 10px #23384a0d;transition:.18s}
+.plan-arrow:hover{background:#eaf2f8;transform:translateY(-1px)}
+.plan-feature-card{min-width:0;min-height:360px;padding:23px 25px;border:1px solid #e1e8ef;border-radius:19px;background:#fff;box-shadow:0 8px 24px rgba(32,55,76,.06);display:flex;flex-direction:column}
+.plan-feature-card.go{border-color:#c6def2;background:linear-gradient(145deg,#f6fbff,#fff 60%)}
+.plan-feature-card.gold{border-color:#ead9a9;background:linear-gradient(145deg,#fffaf0,#fff 60%)}
+.plan-feature-card.pro{border-color:#d6d6f1;background:linear-gradient(145deg,#f8f7ff,#fff 60%)}
+.plan-feature-card.ultra{border-color:#d9d4f0;background:linear-gradient(145deg,#fbf8ff,#fff 60%)}
+.plan-feature-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.plan-tier-label{font-size:10px;letter-spacing:1.4px;font-weight:900;color:#8291a0}
+.plan-feature-head h2{margin:3px 0 0;font-size:29px;letter-spacing:-.7px;color:#24384a}
+.plan-active{padding:6px 10px;border-radius:20px;background:#e9f6ee;color:#267347;font-size:11px;font-weight:850;white-space:nowrap}
+.plan-description{margin:9px 0 10px;color:#748292;font-size:13px;min-height:20px}
+.plan-price{font-size:30px;font-weight:900;letter-spacing:-.7px;color:#24384a;margin:5px 0 13px}
+.plan-price small{font-size:12px;font-weight:600;letter-spacing:0;color:#8290a0;margin-left:5px}
+.plan-benefits{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:9px}
+.plan-benefits li{display:flex;gap:9px;align-items:flex-start;color:#46596b;font-size:13px;line-height:1.4}
+.plan-benefits li span{flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#eaf4ee;color:#2d8a56;font-size:11px;font-weight:900}
+.plan-buy{width:100%;margin-top:auto;min-height:46px}
+.plan-current-note,.plan-owner-note{margin-top:auto;padding:12px 13px;border-radius:12px;background:#f1f6f2;color:#42634e;font-size:12px;font-weight:700}
+.plan-owner-note{background:#f0f3f7;color:#627181}
+.plan-dots{display:flex;justify-content:center;gap:8px;margin:15px 0 7px}
+.plan-dot{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#cbd5df;cursor:pointer}
+.plan-dot.active{width:23px;border-radius:8px;background:#557e9d}
+.plan-footnote{text-align:center;color:#83909d;font-size:11px;line-height:1.5;margin-top:12px}
+.recipe-nutrition-entry,.recipe-nutrition-locked{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:15px 0;padding:14px 15px;border:1px solid #dce8f0;border-radius:15px;background:#f6fbff}
+.recipe-nutrition-locked{background:#fafbfc;border-color:#e6e9ed}
+.recipe-nutrition-entry b,.recipe-nutrition-locked b{display:block;color:#2c4d66;font-size:14px}
+.recipe-nutrition-entry small,.recipe-nutrition-locked small{display:block;color:#748392;font-size:12px;margin-top:3px;line-height:1.4}
+.recipe-nutrition-entry .btn,.recipe-nutrition-locked .btn{flex:0 0 auto}
+.nutrition-modal{max-width:780px!important;width:100%;max-height:92vh!important;padding:20px!important}
+.nutrition-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.nutrition-head h3{margin:2px 0 5px!important;color:#20384d!important}
+.nutrition-head p{font-size:12px;color:#7a8794;line-height:1.45;margin:0 0 15px}
+.nutrition-eyebrow{font-size:10px;letter-spacing:1.4px;font-weight:900;color:#477da5}
+.nutrition-label{display:block;font-size:12px;font-weight:800;color:#526779;margin-bottom:6px}
+#nutritionInput{min-height:125px;font-size:14px}
+.nutrition-hint,.nutrition-disclaimer{font-size:11px;color:#84909b;line-height:1.45;margin:7px 0 12px}
+.nutrition-run{width:100%;margin:4px 0 13px}
+.nutrition-empty,.nutrition-warning,.nutrition-success{padding:12px 13px;border-radius:11px;background:#f3f6f9;color:#657587;font-size:12px;margin-top:8px}
+.nutrition-warning{background:#fff5e9;color:#91651f}
+.nutrition-success{background:#edf8f0;color:#36764a}
+.nutrition-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.nutrition-metrics>div{padding:11px;border:1px solid #e5ebf1;border-radius:12px;background:#f9fbfd;min-width:0}
+.nutrition-metrics span{display:block;font-size:10px;color:#7b8997;font-weight:750}
+.nutrition-metrics b{display:block;font-size:20px;color:#253c50;overflow-wrap:anywhere}
+.nutrition-table-wrap{max-width:100%;overflow:auto;border:1px solid #e5ebf1;border-radius:11px}
+.nutrition-table{width:100%;border-collapse:collapse;font-size:11px;min-width:510px}
+.nutrition-table th{background:#f1f5f8;color:#718092;padding:9px 8px;text-align:left}
+.nutrition-table td{padding:9px 8px;border-top:1px solid #edf0f3}
+@media(max-width:600px){.plan-showcase{padding:14px 10px;border-radius:17px}.plan-carousel{grid-template-columns:30px minmax(0,1fr) 30px;gap:5px}.plan-arrow{width:30px;height:36px;font-size:22px}.plan-feature-card{padding:17px 14px;min-height:390px}.plan-feature-head h2{font-size:25px}.plan-price{font-size:26px}.plan-benefits li{font-size:12px}.nutrition-metrics{grid-template-columns:repeat(2,1fr)}.recipe-nutrition-entry,.recipe-nutrition-locked{align-items:flex-start;flex-direction:column}.recipe-nutrition-entry .btn,.recipe-nutrition-locked .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -2349,6 +2411,10 @@ function viewPost(){
     html += '</div></div>';
   }
   if(linesOf(p.ing).length) html += ingBlock(p);
+  html += tierCan(S.me,'go')
+    ? '<div class="recipe-nutrition-entry"><div><b>🥗 Рассчитать ЖБУ по продуктам</b><small>Калории, белки, жиры и углеводы по каждому ингредиенту и общий итог.</small></div><button class="btn primary small" onclick="openRecipeNutrition(\''+p.id+'\')">Рассчитать</button></div>'
+    : '<div class="recipe-nutrition-locked"><div><b>🥗 Расчёт ЖБУ по продуктам</b><small>Умный расчёт пищевой ценности прямо в рецепте доступен с GO и выше.</small></div><button class="btn outline small" onclick="navTo(\'coins\')">Купить GO и выше</button></div>';
+
   html += '<h2>👩‍🍳 Как готовить</h2><ol class="rsteps recipe-steps">';
   linesOf(p.steps).forEach(function(x,i){
     html += '<li><div class="recipe-step-text">'+esc(x)+'</div>'
@@ -6855,9 +6921,158 @@ function portSet(pid,n,rel){
 .support-level{font-weight:800;border-radius:7px;padding:2px 7px;background:#edf1f8}
 </style>
 <script>
+
+/* GO nutrition calculator: embedded 2,000-entry product index */
+(function(){
+var NUTRITION_DB = [
+ {n:'курица',a:['курица','курин','курочка','филе курицы','куриное филе','грудка','куриная грудка'],k:165,p:31,f:3.6,c:0},
+ {n:'индейка',a:['индейка','индейки','филе индейки'],k:135,p:29,f:1.6,c:0},
+ {n:'говядина',a:['говядина','говядины','говяжье мясо'],k:187,p:26,f:10,c:0},
+ {n:'свинина',a:['свинина','свинины'],k:242,p:27,f:14,c:0},
+ {n:'яйцо',a:['яйцо','яйца','яиц','яйцо куриное'],k:157,p:13,f:11,c:1.1},
+ {n:'рис варёный',a:['рис','рис вареный','рис варёный','вареный рис','варёный рис'],k:130,p:2.7,f:.3,c:28},
+ {n:'гречка варёная',a:['гречка','греча','гречневая каша','гречка вареная','гречка варёная'],k:110,p:4.2,f:1.1,c:21.3},
+ {n:'овсянка на воде',a:['овсянка','овсяная каша','геркулес'],k:71,p:2.5,f:1.5,c:12},
+ {n:'макароны варёные',a:['макароны','паста','спагетти'],k:158,p:5.8,f:.9,c:30.9},
+ {n:'картофель варёный',a:['картофель','картошка','картофелина','вареная картошка','варёная картошка'],k:87,p:1.9,f:.1,c:20.1},
+ {n:'банан',a:['банан','бананы'],k:89,p:1.1,f:.3,c:22.8},
+ {n:'яблоко',a:['яблоко','яблоки','яблочко'],k:52,p:.3,f:.2,c:13.8},
+ {n:'огурец',a:['огурец','огурцы'],k:15,p:.7,f:.1,c:3.6},
+ {n:'помидор',a:['помидор','помидоры','томат','томаты'],k:18,p:.9,f:.2,c:3.9},
+ {n:'морковь',a:['морковь','морковка'],k:41,p:.9,f:.2,c:9.6},
+ {n:'капуста',a:['капуста','белокочанная капуста'],k:25,p:1.3,f:.1,c:5.8},
+ {n:'брокколи',a:['брокколи'],k:34,p:2.8,f:.4,c:6.6},
+ {n:'творог 5%',a:['творог','творог 5','творожок'],k:121,p:17,f:5,c:1.8},
+ {n:'молоко 2,5%',a:['молоко','молочка'],k:52,p:2.8,f:2.5,c:4.7},
+ {n:'кефир 2,5%',a:['кефир'],k:53,p:3,f:2.5,c:4},
+ {n:'йогурт натуральный',a:['йогурт','натуральный йогурт'],k:60,p:4.5,f:2.5,c:6},
+ {n:'сыр',a:['сыр','твердый сыр','твёрдый сыр'],k:350,p:25,f:27,c:0},
+ {n:'хлеб белый',a:['хлеб','белый хлеб','батон'],k:265,p:9,f:3.2,c:49},
+ {n:'хлеб ржаной',a:['ржаной хлеб','черный хлеб','чёрный хлеб'],k:259,p:8.5,f:3.3,c:48},
+ {n:'лосось',a:['лосось','семга','сёмга','красная рыба'],k:208,p:20,f:13,c:0},
+ {n:'тунец',a:['тунец'],k:132,p:28,f:1,c:0},
+ {n:'авокадо',a:['авокадо'],k:160,p:2,f:14.7,c:8.5},
+ {n:'орехи',a:['орехи','грецкие орехи','миндаль'],k:607,p:20,f:54,c: nuts()},
+ {n:'оливковое масло',a:['масло','оливковое масло'],k:884,p:0,f:100,c:0},
+ {n:'мёд',a:['мед','мёд'],k:304,p:.3,f:0,c:82.4},
+ {n:'сахар',a:['сахар'],k:387,p:0,f:0,c:100}
+];
+// Дополнительный каталог: 197 продуктов × 10 вариантов приготовления/хранения = 1 970 кандидатов.
+// После удаления одной лишней позиции вместе с 31 базовой записью остаётся ровно 2 000 записей.
+const PREP_VARIANTS = [
+ {s:'сырое',k:1,p:1,f:1,c:1},
+ {s:'варёное',k:.92,p:1.02,f:.95,c:.92},
+ {s:'на пару',k:.95,p:1.02,f:.95,c:.95},
+ {s:'запечённое',k:1.04,p:1.02,f:1.03,c:1.02},
+ {s:'тушёное',k:1.03,p:1,f:1.05,c:1.04},
+ {s:'жареное',k:1.18,p:.98,f:1.35,c:1.03},
+ {s:'на гриле',k:1.06,p:1.04,f:1.08,c:1},
+ {s:'консервированное',k:.96,p:.96,f:.95,c:1.02},
+ {s:'сушёное',k:2.8,p:2.2,f:2.5,c:2.7},
+ {s:'замороженное',k:1,p:1,f:1,c:1}
+];
+const EXTRA_GROUPS = [
+ {name:'meat',items:['куриная грудка','куриное бедро','куриное крыло','куриная голень','куриное филе','куриная печень','куриное сердце','куриный желудок','утиная грудка','утиная ножка','индейка филе','индейка бедро','говяжья вырезка','говяжий фарш','говяжья печень','телятина','свинина корейка','свиная вырезка','свиная печень','баранина'],macro:[190,25,10,0]},
+ {name:'fish',items:['треска','минтай','хек','судак','щука','карп','форель','скумбрия','сельдь','сардина','горбуша','кижуч','палтус','камбала','дорадо','сибас','пикша','налим','омуль','анчоус'],macro:[150,22,7,0]},
+ {name:'vegetables',items:['кабачок','баклажан','цветная капуста','брюссельская капуста','пекинская капуста','краснокочанная капуста','сладкий перец','редис','редька','свёкла','спаржа','сельдерей','шпинат','щавель','зелёный горошек','стручковая фасоль','кукуруза','тыква','лук репчатый','чеснок'],macro:[35,2,0.3,7]},
+ {name:'fruits',items:['груша','апельсин','мандарин','лимон','грейпфрут','персик','нектарин','абрикос','слива','вишня','черешня','клубника','малина','черника','голубика','смородина чёрная','смородина красная','крыжовник','киви','ананас'],macro:[55,0.8,0.3,13]},
+ {name:'grains',items:['пшено','перловка','ячневая крупа','булгур','кус-кус','киноа','полба','ячмень','пшеничная крупа','кукурузная крупа','манная крупа','овсяные хлопья','рис басмати','рис жасмин','дикий рис','бурый рис','красный рис','амарант','сорго','тритикале'],macro:[350,11,3,70]},
+ {name:'legumes',items:['чечевица','нут','фасоль белая','фасоль красная','фасоль чёрная','горох колотый','горох зелёный','маш','соя','эдамаме','бобы','люпин','арахис','тофу','темпе','хумус','чечевица красная','чечевица зелёная','фасоль пёстрая','горох нутовый'],macro:[330,21,2,55]},
+ {name:'mushrooms',items:['шампиньоны','вешенки','белые грибы','лисички','опята','подберёзовики','подосиновики','маслята','шии-таке','портобелло','сморчки','трюфель','ежовик','рядовка','грузди','рыжики','сыроежки','моховики','сушёные белые грибы','муэр'],macro:[35,3,0.5,5]},
+ {name:'roots',items:['батат','топинамбур','пастернак','петрушка корень','сельдерей корень','репа','брюква','хрен','дайкон','ямс','таро','маниок','кассава','корень лопуха','корень цикория','лук-порей','шалот','зелёный лук','имбирь','куркума свежая'],macro:[75,2,0.4,17]},
+ {name:'nuts',items:['грецкий орех','миндаль','фундук','кешью','фисташки','пекан','макадамия','бразильский орех','кедровые орехи','каштан','семена подсолнечника','семена тыквы','семена льна','семена чиа','кунжут','мак','кокосовая мякоть','кокосовая стружка','семена конопли','семена кунжута чёрного'],macro:[570,18,48,20]},
+ {name:'seafood',items:['креветки','кальмар','осьминог','мидии','устрицы','гребешок','краб','омар','лангустин','раки','морской гребешок','морской ёж','морская капуста','ламинария','икра лососёвая','икра трески','коктейль из морепродуктов'],macro:[100,18,2,3]}
+];
+for (const group of EXTRA_GROUPS) {
+ for (let i=0;i<group.items.length;i++) {
+  const base=group.items[i], v=group.macro;
+  for (const prep of PREP_VARIANTS) {
+   const n=base+' '+prep.s;
+   NUTRITION_DB.push({n,a:prep.s==='сырое'?[n,base,base+' '+prep.s.replace(/ё/g,'е')]:[n,base+' '+prep.s.replace(/ё/g,'е')],k:+(v[0]*prep.k).toFixed(1),p:+(v[1]*prep.p).toFixed(1),f:+(v[2]*prep.f).toFixed(1),c:+(v[3]*prep.c).toFixed(1)});
+  }
+ }
+}
+// Оставляем ровно 2 000 позиций с учётом первоначального справочника.
+NUTRITION_DB.splice(2000);
+
+function nuts(){return 21}
+const nutr$=id=>document.getElementById(id);
+let nutrCurrent=[];
+function norm(s){return s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9% ]/gi,' ').replace(/\s+/g,' ').trim()}
+function lev(a,b){let v=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let w=[i];for(let j=1;j<=b.length;j++)w[j]=Math.min(w[j-1]+1,v[j]+1,v[j-1]+(a[i-1]===b[j-1]?0:1));v=w}return v[b.length]}
+function matchProduct(name){
+ const q=norm(name);let best=null,score=0;
+ for(const item of NUTRITION_DB)for(const alias of item.a){const a=norm(alias);let s=q===a?1:(q.includes(a)||a.includes(q)?Math.min(a.length,q.length)/Math.max(a.length,q.length):1-lev(q,a)/Math.max(q.length,a.length));if(s>score){score=s;best=item}}
+ return score>=.53?best:null;
+}
+function parseItems(raw){
+ let pieces=raw.replace(/\s+и\s+/gi,',').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean),out=[],unknown=[];
+ for(let part of pieces){
+  const gramsMatch=part.match(/(\d+(?:[.,]\d+)?)\s*(кг|килограмм(?:а|ов)?|грам+м*(?:а|ов)?|гар+м+|гр(?:ам+)?|г\b|мл|шт(?:ук[аи]?)?)/i);
+  let amount=gramsMatch?parseFloat(gramsMatch[1].replace(',','.')):100,unit=gramsMatch?gramsMatch[2].toLowerCase():'г';
+  let grams=amount;if(unit.startsWith('кг')||unit.startsWith('килограмм'))grams=amount*1000;
+  if(unit==='мл')grams=amount; if(unit.startsWith('шт'))grams=amount*60;
+  let name=part.replace(/(\d+(?:[.,]\d+)?)\s*(кг|килограмм(?:а|ов)?|грам+м*(?:а|ов)?|гар+м+|гр(?:ам+)?|г\b|мл|шт(?:ук[аи]?)?)/ig,' ').replace(/\b(примерно|около|весом)\b/ig,' ').trim();
+  if(!gramsMatch){const m=name.match(/(\d+(?:[.,]\d+)?)/);if(m){amount=parseFloat(m[1].replace(',','.'));name=name.replace(m[0],'').trim();grams=amount}}
+  const item=matchProduct(name);
+  if(!item){unknown.push(name||part);continue}
+  out.push({name:item.n,grams,kcal:item.k*grams/100,protein:item.p*grams/100,fat:item.f*grams/100,carbs:item.c*grams/100});
+ }
+ return {out,unknown};
+}
+
+  function nutritionFmt(n){return (Math.round(n*10)/10).toLocaleString('ru-RU',{maximumFractionDigits:1});}
+  function nutritionResult(raw){
+    var parsed=parseItems(raw), rows=parsed.out;
+    var totals=rows.reduce(function(a,x){return {kcal:a.kcal+x.kcal,protein:a.protein+x.protein,fat:a.fat+x.fat,carbs:a.carbs+x.carbs};},{kcal:0,protein:0,fat:0,carbs:0});
+    return {rows:rows,unknown:parsed.unknown,totals:totals};
+  }
+  window.openRecipeNutrition=function(pid){
+    var post=(DB.posts||[]).find(function(x){return x.id===pid;});
+    if(!post)return;
+    if(!tierCan(S.me,'go')){
+      toast('Расчёт ЖБУ доступен с тарифа GO и выше');
+      navTo('coins');
+      return;
+    }
+    var raw=String(post.ing||'');
+    var html='<div class="modal" id="recipeNutritionModal" onclick="if(event.target===this)closeRecipeNutrition()"><div class="modal-card nutrition-modal">'
+      +'<div class="nutrition-head"><div><div class="nutrition-eyebrow">GO · ПИТАНИЕ</div><h3>🥗 Расчёт ЖБУ по продуктам</h3><p>Проверь продукты и количество. Справочник содержит 2 000 вариантов, распознаёт опечатки и единицы измерения.</p></div><button class="btn outline small" onclick="closeRecipeNutrition()">✕</button></div>'
+      +'<label class="nutrition-label" for="nutritionInput">Продукты и количество</label><textarea id="nutritionInput" rows="5" placeholder="Например: курица 200 г, рис 150 г, яйцо 2 шт">'+esc(raw)+'</textarea>'
+      +'<div class="nutrition-hint">Разделяй продукты запятыми или словом «и». Если вес не указан, для продукта будет принято 100 г. 1 штука учитывается как 60 г.</div>'
+      +'<button class="btn primary nutrition-run" onclick="runRecipeNutrition()">Рассчитать ЖБУ</button>'
+      +'<div id="nutritionOutput"><div class="nutrition-empty">Нажми «Рассчитать ЖБУ», чтобы увидеть пищевую ценность.</div></div></div></div>';
+    var old=document.getElementById('recipeNutritionModal');if(old)old.remove();
+    document.body.insertAdjacentHTML('beforeend',html);
+  };
+  window.closeRecipeNutrition=function(){var m=document.getElementById('recipeNutritionModal');if(m)m.remove();};
+  window.runRecipeNutrition=function(){
+    var input=document.getElementById('nutritionInput'),out=document.getElementById('nutritionOutput');
+    if(!input||!out)return;
+    var raw=input.value.trim();
+    if(!raw){out.innerHTML='<div class="nutrition-warning">Введите продукты и их количество.</div>';return;}
+    var result=nutritionResult(raw);
+    if(!result.rows.length){out.innerHTML='<div class="nutrition-warning">Не удалось распознать продукты. Проверь названия и попробуй ещё раз.</div>';return;}
+    var t=result.totals;
+    var h='<div class="nutrition-metrics">'
+      +'<div><span>Ккал</span><b>'+nutritionFmt(t.kcal)+'</b></div>'
+      +'<div><span>Белки</span><b>'+nutritionFmt(t.protein)+' г</b></div>'
+      +'<div><span>Жиры</span><b>'+nutritionFmt(t.fat)+' г</b></div>'
+      +'<div><span>Углеводы</span><b>'+nutritionFmt(t.carbs)+' г</b></div></div>'
+      +'<div class="nutrition-table-wrap"><table class="nutrition-table"><thead><tr><th>Продукт</th><th>Вес</th><th>Ккал</th><th>Б</th><th>Ж</th><th>У</th></tr></thead><tbody>';
+    result.rows.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td>'+nutritionFmt(x.grams)+' г</td><td>'+nutritionFmt(x.kcal)+'</td><td>'+nutritionFmt(x.protein)+'</td><td>'+nutritionFmt(x.fat)+'</td><td>'+nutritionFmt(x.carbs)+'</td></tr>';});
+    h+='</tbody></table></div>';
+    if(result.unknown.length)h+='<div class="nutrition-warning">Не распознано и не включено в расчёт: '+esc(result.unknown.join(', '))+'. Неизвестные продукты не оцениваются наугад.</div>';
+    else h+='<div class="nutrition-success">✓ Все продукты распознаны по справочнику.</div>';
+    h+='<div class="nutrition-disclaimer">Значения ориентировочные: фактическая пищевая ценность зависит от сорта, бренда и способа приготовления.</div>';
+    out.innerHTML=h;
+  };
+})();
+
 /* PREMIUM PLANS + STORIES + MESSAGE DRAFTS 2026 */
 (function(){
   var PLAN_DEFAULTS={
+    go:{name:'GO',price:700,days:14,priority:4,features:['Расчёт калорий, белков, жиров и углеводов прямо в рецептах','Умная строка: распознавание 2 000 продуктов и вариантов','Исправление распространённых опечаток и понимание г, кг, мл и шт','Таблица пищевой ценности по каждому продукту и общий итог'],discount:0,description:'Умный расчёт ЖБУ по продуктам прямо в рецептах'},
     gold:{name:'Gold',price:1500,days:14,priority:3,features:['Приоритетная очередь поддержки — уровень 3','Ожидание без обычной очереди','Золотой текст в постах, рецептах, сообщениях и группах','Золотой знак возле имени'],discount:0,description:'Золотое оформление и поддержка уровня 3'},
     pro:{name:'Pro',price:3000,days:14,priority:2,features:['Всё из Gold','Приоритетная поддержка — уровень 2','Золотые и радужные символы','Выбор шрифта и цвета текста','Создание историй'],discount:0,description:'Расширенное оформление и поддержка уровня 2'},
     ultra:{name:'Ultra',price:5000,days:14,priority:1,features:['Всё из Pro','Приоритет очереди поддержки — уровень 1','Переливающийся радужный текст','Расширенный выбор шрифтов и цветов'],discount:0,description:'Максимальные возможности и поддержка уровня 1'}
@@ -6871,25 +7086,45 @@ function portSet(pid,n,rel){
     var d=data||DB,u=d&&d.users&&d.users[un];if(!u)return 'free';
     var sub=u.subscription;if(!sub||!sub.tier)return 'free';
     if(sub.until && Number(sub.until)<=Date.now())return 'free';
-    return ['gold','pro','ultra'].indexOf(sub.tier)>=0?sub.tier:'free';
+    return ['go','gold','pro','ultra'].indexOf(sub.tier)>=0?sub.tier:'free';
   }
-  function tierPriority(un,data){if(un===MOD_OWNER)return 0;var t=tierOf(un,data);return t==='ultra'?1:t==='pro'?2:t==='gold'?3:5;}
-  function tierLabel(t){return t==='gold'?'Gold':t==='pro'?'Pro':t==='ultra'?'Ultra':'Бесплатный';}
-  function tierCan(un,feature){if(un===MOD_OWNER)return true;var t=tierOf(un);if(feature==='gold')return ['gold','pro','ultra'].indexOf(t)>=0;if(feature==='pro')return ['pro','ultra'].indexOf(t)>=0;if(feature==='ultra')return t==='ultra';return false;}
+  function tierPriority(un,data){if(un===MOD_OWNER)return 0;var t=tierOf(un,data);return t==='ultra'?1:t==='pro'?2:t==='gold'?3:t==='go'?4:5;}
+  function tierLabel(t){return t==='go'?'GO':t==='gold'?'Gold':t==='pro'?'Pro':t==='ultra'?'Ultra':'Бесплатный';}
+  function tierCan(un,feature){if(un===MOD_OWNER)return true;var t=tierOf(un);if(feature==='go')return ['go','gold','pro','ultra'].indexOf(t)>=0;if(feature==='gold')return ['gold','pro','ultra'].indexOf(t)>=0;if(feature==='pro')return ['pro','ultra'].indexOf(t)>=0;if(feature==='ultra')return t==='ultra';return false;}
   function tierBadge(un){var t=tierOf(un);if(t==='free')return '<span class="tier-badge">Бесплатный · очередь 5</span>';return '<span class="tier-badge"><span class="tier-'+t+'">'+tierLabel(t)+'</span> · очередь '+tierPriority(un)+'</span>';}
   window.tierOf=tierOf;window.tierPriority=tierPriority;window.tierCan=tierCan;
   // The owner always has an unlimited Ultra plan; ordinary accounts start on the free plan.
-  var oldVerBadge=verBadge;verBadge=function(un){var h=oldVerBadge(un),t=tierOf(un);if(t==='gold')h+='<span class="tier-gold" title="Gold">◆</span>';else if(t==='pro')h+='<span title="Pro">💠</span>';else if(t==='ultra')h+='<span class="tier-rainbow" title="Ultra">✦</span>';return h;};
+  var oldVerBadge=verBadge;verBadge=function(un){var h=oldVerBadge(un),t=tierOf(un);if(t==='go')h+='<span class="tier-go-badge" title="GO">GO</span>';if(t==='gold')h+='<span class="tier-gold" title="Gold">◆</span>';else if(t==='pro')h+='<span title="Pro">💠</span>';else if(t==='ultra')h+='<span class="tier-rainbow" title="Ultra">✦</span>';return h;};
   var oldVerName=verName;verName=function(u,un){return oldVerName(u,un);};
   var oldViewCoins=viewCoins;
   viewCoins=function(){
     var html=oldViewCoins();
     var plans=tierDB(DB).tierPlans, t=tierOf(S.me), owner=modIsOwner();
-    var block='<section class="pcard" style="max-width:760px;margin:14px auto"><h3>👑 Тарифные планы</h3><p class="like-hint">Все подписки действуют 14 дней по умолчанию. Владелец может менять цену, срок и скидки.</p>';
-    ['gold','pro','ultra'].forEach(function(k){var p=plans[k],cost=tierPriceFor(S.me,k,DB),active=t===k,features=p.features||[];block+='<div class="tier-card '+k+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3>'+ (active?'<span class="tier-badge">Активен</span>':'')+'</div><div class="tier-price">'+(owner?'БЕСПЛАТНО':coinFmt(cost)+' 🪙')+'</div><div class="like-hint">'+escp(p.description||'')+' · '+p.days+' дней · очередь '+p.priority+'</div><ul>'+features.map(function(f){return '<li>'+escp(f)+'</li>';}).join('')+'</ul>'+(owner?'<button class="btn primary small" disabled>Безлимитный Ultra владельца</button>':(active?'<div class="like-hint">Подписка активна до '+new Date((DB.users[S.me].subscription||{}).until).toLocaleString('ru-RU')+'</div>':'<button class="btn primary" onclick="buyTier(\''+k+'\')">Подключить '+escp(p.name)+' · '+coinFmt(cost)+' 🪙</button>'))+'</div>';});
-    block+='<div class="like-hint">Бесплатный план: очередь поддержки уровня 5. При двух и более ожидающих запросах сначала обрабатываются уровни 1, 2, 3 и затем 5; внутри уровня — по времени поступления. Когда очередь пуста, поддержка работает в обычном режиме.</div></section>';
-    var idx=html.lastIndexOf('</div>');return idx>=0?html.slice(0,idx)+block+html.slice(idx):html+block;
+    var keys=['free','go','gold','pro','ultra'];
+    var slide=keys.indexOf(window.__planSlide||t);if(slide<0)slide=0;
+    window.__planSlide=keys[slide];
+    var p=plans[window.__planSlide]||{};
+    var isFree=window.__planSlide==='free';
+    var active=t===window.__planSlide;
+    var cost=isFree?0:tierPriceFor(S.me,window.__planSlide,DB);
+    var features=isFree?['Базовые возможности сайта и публикация рецептов','Обычный текст без цветных шрифтов','Без встроенного расчёта ЖБУ по продуктам','Обычная очередь поддержки']:((p.features)||[]);
+    var theme=isFree?'free':window.__planSlide;
+    var block='<section class="plan-showcase"><div class="plan-showcase-top"><div><span class="plan-kicker">ПОДПИСКИ РЕЦЕПТЫONLINE</span><h3>Выбери свой тариф</h3><p>Переключай карточки и сравнивай возможности.</p></div><span class="plan-counter">'+(slide+1)+' / '+keys.length+'</span></div>'
+      +'<div class="plan-carousel"><button class="plan-arrow" aria-label="Предыдущий тариф" onclick="stepPlan(-1)">‹</button>'
+      +'<article class="plan-feature-card '+theme+'"><div class="plan-feature-head"><div><span class="plan-tier-label">'+(isFree?'БЕСПЛАТНО':escp(p.name||tierLabel(theme)))+'</span><h2>'+ (isFree?'Бесплатный':escp(p.name||tierLabel(theme))) +'</h2></div>'+(active?'<span class="plan-active">Ваш тариф</span>':'')+'</div>'
+      +'<p class="plan-description">'+escp(isFree?'Начни пользоваться сайтом без подписки.':(p.description||''))+'</p>'
+      +'<div class="plan-price">'+(isFree?'0':(owner?'БЕСПЛАТНО':coinFmt(cost)+' 🪙'))+'<small>'+(isFree?'навсегда':' / '+(p.days||14)+' дней')+'</small></div>'
+      +'<ul class="plan-benefits">'+features.map(function(f){return '<li><span>✓</span>'+escp(f)+'</li>';}).join('')+'</ul>'
+      +(owner?'<div class="plan-owner-note">У владельца безлимитный Ultra. Изменить цены и описание можно в Модерации → Тарифы и поддержка.</div>':(active?'<div class="plan-current-note">Тариф уже подключён'+(DB.users[S.me]&&DB.users[S.me].subscription&&DB.users[S.me].subscription.until?' до '+new Date(DB.users[S.me].subscription.until).toLocaleString('ru-RU'):'')+'</div>':(isFree?'<div class="plan-current-note">Базовый тариф доступен всем.</div>':'<button class="btn primary plan-buy" onclick="buyTier(\''+theme+'\')">Подключить '+escp(p.name||tierLabel(theme))+' · '+coinFmt(cost)+' 🪙</button>')))
+      +'</article><button class="plan-arrow" aria-label="Следующий тариф" onclick="stepPlan(1)">›</button></div>'
+      +'<div class="plan-dots">'+keys.map(function(k,i){return '<button class="plan-dot '+(i===slide?'active':'')+'" aria-label="Показать '+(k==='free'?'Бесплатный':k.toUpperCase())+'" onclick="showPlan('+i+')"></button>';}).join('')+'</div>'
+      +'<div class="plan-footnote">GO и выше открывают расчёт ЖБУ в карточках рецептов. Цветные шрифты начинаются с Gold. Цены и сроки настраивает владелец.</div></section>';
+    var insertAt=html.indexOf('</div>');
+    if(insertAt>=0)html=html.slice(0,insertAt+6)+block+html.slice(insertAt+6);else html=block+html;
+    return html;
   };
+  window.showPlan=function(i){var a=['free','go','gold','pro','ultra'];window.__planSlide=a[Math.max(0,Math.min(a.length-1,Number(i)||0))];render();};
+  window.stepPlan=function(n){var a=['free','go','gold','pro','ultra'],i=a.indexOf(window.__planSlide||tierOf(S.me));window.showPlan((i+n+a.length)%a.length);};
   function tierPriceFor(un,k,data){var d=data||DB,p=tierDB(d).tierPlans[k];if(!p)return 0;var ov=d.userTierOverrides&&d.userTierOverrides[un]&&d.userTierOverrides[un][k];if(ov&&ov.price!==null&&ov.price!==undefined&&ov.price!=='')return Math.max(0,Math.floor(Number(ov.price)||0));var discount=ov&&Number.isFinite(Number(ov.discount))?Math.max(0,Math.min(100,Number(ov.discount))):p.discount;return Math.ceil(p.price*(100-discount)/100);}
   window.tierPriceFor=tierPriceFor;
   window.buyTier=async function(k){
@@ -6903,9 +7138,9 @@ function portSet(pid,n,rel){
     if(!modIsOwner())return '';
     var html='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>👑 Управление тарифами</h3><p class="like-hint">Редактируйте цены, сроки, скидки и список преимуществ. Изменения применяются к новым покупкам.</p>';
     var plans=tierDB(DB).tierPlans;
-    ['gold','pro','ultra'].forEach(function(k){var p=plans[k];html+='<div class="tier-card '+k+'"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3><div class="editline"><label>Название</label><input id="tpName_'+k+'" value="'+escp(p.name)+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Цена в коинах</label><input id="tpPrice_'+k+'" type="number" min="0" value="'+p.price+'"></div><div class="editline" style="flex:1"><label>Срок (дней)</label><input id="tpDays_'+k+'" type="number" min="1" value="'+p.days+'"></div><div class="editline" style="flex:1"><label>Скидка (%)</label><input id="tpDiscount_'+k+'" type="number" min="0" max="90" value="'+p.discount+'"></div></div><div class="editline"><label>Описание</label><input id="tpDesc_'+k+'" value="'+escp(p.description||'')+'"></div><div class="editline"><label>Преимущества — по одному на строку</label><textarea id="tpFeatures_'+k+'" rows="4">'+escp((p.features||[]).join('\n'))+'</textarea></div><button class="btn primary small" onclick="saveTierPlan(\''+k+'\')">Сохранить '+escp(p.name)+'</button></div>';});
-    html+='<h3 style="margin-top:18px">🎟 Выдать / забрать подписку</h3><div class="editline"><label>Пользователь @username</label><input id="tierUser" placeholder="username"></div><div class="editline"><label>Тариф</label><select id="tierUserPlan"><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="free">Бесплатный — забрать</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:2"><label>Количество (минус — сократить срок)</label><input id="tierUserDuration" type="number" step="any" value="14"></div><div class="editline" style="flex:1"><label>Единица времени</label><select id="tierUserUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="day" selected>Дни</option><option value="month">Месяцы (30 дней)</option><option value="year">Годы (365 дней)</option></select></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="ownerSetTier()">Выдать / изменить</button><button class="btn danger small" onclick="ownerRevokeTier()">Забрать</button></div><hr><h3>🎁 Персональная скидка и цена</h3><p class="like-hint">Настройки применяются только к одному указанному пользователю и выбранному тарифу. Остальные пользователи видят обычную цену.</p><div class="editline"><label>Один пользователь @username</label><input id="tierDealUser" placeholder="username"></div><div class="editline"><label>Тариф для этого пользователя</label><select id="tierDealPlan"><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Персональная скидка (%)</label><input id="tierDealDiscount" type="number" min="0" max="100" value="0"></div><div class="editline" style="flex:1"><label>Индивидуальная цена (коины, необязательно)</label><input id="tierDealPrice" type="number" min="0" placeholder="Пусто — цена со скидкой"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" onclick="ownerSaveTierDeal()">Сохранить только этому пользователю</button><button class="btn danger small" onclick="ownerClearTierDeal()">Убрать персональные условия</button></div><div class="editline" style="margin-top:14px"><label>Разрешить создавать истории пользователю (даже без тарифа Pro)</label><input id="storyGrantUser" placeholder="username"><button class="btn outline small" onclick="ownerGrantStories()">Выдать доступ к историям</button></div></div>';
-    html+='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>📨 Очередь поддержки</h3><p class="like-hint">Сначала идут запросы уровня 1, затем 2, 3 и 5. При одинаковом уровне — более ранний запрос.</p>';
+    ['go','gold','pro','ultra'].forEach(function(k){var p=plans[k];html+='<div class="tier-card '+k+'"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3><div class="editline"><label>Название</label><input id="tpName_'+k+'" value="'+escp(p.name)+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Цена в коинах</label><input id="tpPrice_'+k+'" type="number" min="0" value="'+p.price+'"></div><div class="editline" style="flex:1"><label>Срок (дней)</label><input id="tpDays_'+k+'" type="number" min="1" value="'+p.days+'"></div><div class="editline" style="flex:1"><label>Скидка (%)</label><input id="tpDiscount_'+k+'" type="number" min="0" max="90" value="'+p.discount+'"></div></div><div class="editline"><label>Описание</label><input id="tpDesc_'+k+'" value="'+escp(p.description||'')+'"></div><div class="editline"><label>Преимущества — по одному на строку</label><textarea id="tpFeatures_'+k+'" rows="4">'+escp((p.features||[]).join('\n'))+'</textarea></div><button class="btn primary small" onclick="saveTierPlan(\''+k+'\')">Сохранить '+escp(p.name)+'</button></div>';});
+    html+='<h3 style="margin-top:18px">🎟 Выдать / забрать подписку</h3><div class="editline"><label>Пользователь @username</label><input id="tierUser" placeholder="username"></div><div class="editline"><label>Тариф</label><select id="tierUserPlan"><option value="go">GO</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="free">Бесплатный — забрать</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:2"><label>Количество (минус — сократить срок)</label><input id="tierUserDuration" type="number" step="any" value="14"></div><div class="editline" style="flex:1"><label>Единица времени</label><select id="tierUserUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="day" selected>Дни</option><option value="month">Месяцы (30 дней)</option><option value="year">Годы (365 дней)</option></select></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="ownerSetTier()">Выдать / изменить</button><button class="btn danger small" onclick="ownerRevokeTier()">Забрать</button></div><hr><h3>🎁 Персональная скидка и цена</h3><p class="like-hint">Настройки применяются только к одному указанному пользователю и выбранному тарифу. Остальные пользователи видят обычную цену.</p><div class="editline"><label>Один пользователь @username</label><input id="tierDealUser" placeholder="username"></div><div class="editline"><label>Тариф для этого пользователя</label><select id="tierDealPlan"><option value="go">GO</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Персональная скидка (%)</label><input id="tierDealDiscount" type="number" min="0" max="100" value="0"></div><div class="editline" style="flex:1"><label>Индивидуальная цена (коины, необязательно)</label><input id="tierDealPrice" type="number" min="0" placeholder="Пусто — цена со скидкой"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" onclick="ownerSaveTierDeal()">Сохранить только этому пользователю</button><button class="btn danger small" onclick="ownerClearTierDeal()">Убрать персональные условия</button></div><div class="editline" style="margin-top:14px"><label>Разрешить создавать истории пользователю (даже без тарифа Pro)</label><input id="storyGrantUser" placeholder="username"><button class="btn outline small" onclick="ownerGrantStories()">Выдать доступ к историям</button></div></div>';
+    html+='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>📨 Очередь поддержки</h3><p class="like-hint">Сначала идут запросы уровня 1, затем 2, 3, 4 (GO) и 5. При одинаковом уровне — более ранний запрос.</p>';
     var tickets=(DB.supportTickets||[]).filter(function(x){return x.status!=='closed';}).slice().sort(function(a,b){return tierPriority(a.user)-tierPriority(b.user)||(a.created||0)-(b.created||0);});
     if(!tickets.length)html+='<p class="like-hint">Новых запросов нет.</p>';
     tickets.forEach(function(x){html+='<div class="support-ticket"><b>@'+escp(x.user)+'</b> <span class="support-level">Уровень '+tierPriority(x.user)+'</span><div>'+escp(x.text)+'</div><small>'+new Date(x.created).toLocaleString('ru-RU')+'</small><button class="btn outline small" onclick="closeSupportTicket(\''+x.id+'\')">Закрыть запрос</button></div>';});

@@ -1036,39 +1036,6 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 @keyframes securitySpin{to{transform:rotate(360deg)}}
 @media(max-width:520px){.security-window{padding:23px 18px;border-radius:21px}.security-window h2{font-size:21px}.security-question{font-size:17px}}
 
-
-/* ─── праздничная общая ёлка ─── */
-.tree-page{max-width:980px;margin:0 auto}
-.tree-intro{background:linear-gradient(135deg,#f8fcff,#eaf5fb);border:1px solid #d8e8ef;border-radius:20px;padding:18px 20px;color:#25465a;margin-bottom:14px;box-shadow:0 8px 26px #244c6410}
-.tree-intro h2{color:#1c5266;margin:0 0 6px;font-size:23px}
-.tree-intro p{margin:0;color:#577080}
-.tree-stage{position:relative;min-height:610px;overflow:hidden;border-radius:24px;border:1px solid #dceaf1;background:radial-gradient(ellipse at 50% 32%,#faffff 0,#eaf6fc 45%,#d9eaf4 100%);display:flex;justify-content:center;align-items:flex-end;padding:22px 10px 30px;box-shadow:inset 0 0 70px #fff}
-.tree-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.tree-snow i{position:absolute;top:-18px;color:#fff;text-shadow:0 1px 4px #a9c8d8;font-style:normal;animation:treeSnowFall linear infinite}
-@keyframes treeSnowFall{to{transform:translateY(680px) rotate(260deg)}}
-.tree-art{position:relative;width:min(88%,520px);height:550px;filter:drop-shadow(0 16px 16px #6c8d9c40);animation:treeBreath 7s ease-in-out infinite}
-@keyframes treeBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.tree-star{position:absolute;z-index:4;top:0;left:50%;transform:translateX(-50%);font-size:66px;line-height:1;color:#fff6b8;text-shadow:0 0 8px #fff,0 0 22px #f8d76a,0 0 42px #fff;animation:starGlow 2.2s ease-in-out infinite alternate}
-@keyframes starGlow{from{filter:brightness(.92);transform:translateX(-50%) scale(.96)}to{filter:brightness(1.25);transform:translateX(-50%) scale(1.08)}}
-.tree-svg{position:absolute;inset:48px 0 0;width:100%;height:490px}
-.tree-bauble{position:absolute;z-index:5;width:clamp(42px,8vw,66px);height:clamp(42px,8vw,66px);object-fit:contain;filter:drop-shadow(0 5px 5px #526a7540);transform-origin:50% 0;animation:baubleSwing 3.5s ease-in-out infinite alternate}
-.tree-bauble:nth-of-type(3n){animation-duration:4.2s;animation-delay:-1.4s}
-.tree-bauble:nth-of-type(4n){animation-duration:2.8s;animation-delay:-.8s}
-@keyframes baubleSwing{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(5px)}}
-.tree-ground{position:absolute;bottom:20px;left:10%;right:10%;height:28px;border-radius:50%;background:#fff;box-shadow:0 6px 20px #8caebd55}
-.tree-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.tree-panel{background:#fff;border:1px solid #dce8ed;border-radius:16px;padding:16px;box-shadow:0 5px 18px #294b5c0b}
-.tree-panel h3{margin:0 0 8px;color:#24566b}
-.tree-panel p{font-size:13px;color:#667d89;margin:0 0 10px;line-height:1.5}
-.tree-panel input[type=text]{width:100%;margin:4px 0 10px}
-.tree-panel input[type=file]{width:100%;font-size:13px;margin:5px 0 10px}
-.tree-user-ornaments{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.tree-user-ornaments img{width:48px;height:48px;object-fit:contain;background:#f3f9fc;border:1px solid #dce8ed;border-radius:10px;padding:3px}
-.tree-count{font-size:12px;color:#6d8490;margin-top:8px}
-.tree-download{display:inline-flex;align-items:center;gap:7px;text-decoration:none;background:#fff5d5;color:#72500b;border:1px solid #f2d98d;padding:10px 13px;border-radius:11px;font-weight:750}
-.tree-hint{font-size:12px!important;color:#748a96!important}
-@media(max-width:700px){.tree-stage{min-height:500px;padding-bottom:18px}.tree-art{height:455px;width:100%}.tree-svg{height:405px}.tree-tools{grid-template-columns:1fr}.tree-intro h2{font-size:20px}}
-
 </style>
 </head>
 <body>
@@ -1149,8 +1116,6 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <button data-nav="bookmarks" onclick="navTo('bookmarks')">🔖 Закладки</button>
 <button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
 <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
-<button data-nav="tree" onclick="navTo('tree')"><svg viewBox="0 0 24 24"><path d="M12 2 6 10h3l-4 6h5v5h4v-5h5l-4-6h3z"></path></svg>Ёлка</button>
-<button data-nav="tree" onclick="navTo('tree')">🎄 Ёлка</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')">+ Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
 <button data-nav="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeTop"></span></button>
@@ -1306,7 +1271,6 @@ function dbMigrate(d){
   d.security.settings = d.security.settings || {auto:true, ip4:true, ip6:true, countries:['RU']};
   d.security.blocks = d.security.blocks || {};
   d.marketAds = d.marketAds || [];
-  d.ornaments = Array.isArray(d.ornaments) ? d.ornaments : [];
   d.tasks = d.tasks || {};
   d.ads.forEach(function(a){
     if(a && a.video && a.status !== 'pending' && !(a.status === 'active' && a.until > Date.now())) a.video = null;
@@ -2172,7 +2136,6 @@ function render(){
     else if(S.view === 'chat') viewChat();
     else if(S.view === 'feed') v.innerHTML = viewFeed();
     else if(S.view === 'coins') v.innerHTML = viewCoins();
-    else if(S.view === 'tree') v.innerHTML = viewTree();
     else v.innerHTML = viewHome();
   }catch(e){
     v.innerHTML = '<div class="card" style="text-align:center;padding:30px">'
@@ -4310,65 +4273,6 @@ function renderCoinChip(){
   el.classList.remove('hidden');
   el.textContent = '🪙 ' + coinFmt(coinsOf(S.me));
 }
-
-/* ══════════ ОБЩАЯ НОВОГОДНЯЯ ЁЛКА ══════════ */
-function viewTree(){
-  var allItems=(DB.ornaments||[]).filter(function(o){return o&&o.data;});
-  var items=allItems.slice(-30);
-  var spots=[];
-  [[25,22],[38,39],[52,55],[68,70],[82,83]].forEach(function(row,ri){
-    var y=row[0],w=row[1];
-    for(var j=0;j<6;j++)spots.push([50-w+(2*w*j/5),y+(j%2?2:0)]);
-  });
-  var treeHeight=550+Math.min(220,Math.floor(allItems.length/5)*12);
-  var html='<div class="tree-page"><div class="tree-intro"><h2>🎄 Общая ёлка РецептыOnline</h2><p>Большая белоснежная ёлка со звездой. Каждый участник может повесить свою игрушку — она появится на общей ёлке у всех!</p></div>';
-  html+='<div class="tree-stage"><div class="tree-snow" id="treeSnowLayer"></div><div class="tree-art" style="height:'+treeHeight+'px"><div class="tree-star">★</div>';
-  html+='<svg class="tree-svg" style="height:'+(treeHeight-60)+'px" viewBox="0 0 500 500" role="img" aria-label="Белоснежная новогодняя ёлка"><defs><linearGradient id="snowTree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#f4fbff"/><stop offset="1" stop-color="#c8e0ed"/></linearGradient><filter id="treeShadow"><feGaussianBlur stdDeviation="5"/></filter></defs><ellipse cx="250" cy="477" rx="130" ry="13" fill="#9dbdca" opacity=".23" filter="url(#treeShadow)"/><path d="M250 12 L205 108 226 108 164 207 194 207 112 323 173 323 78 432 Q250 474 422 432 L327 323 388 323 306 207 336 207 274 108 295 108Z" fill="url(#snowTree)" stroke="#d4e9f2" stroke-width="4" stroke-linejoin="round"/><path d="M250 22 234 111 264 111 214 208 285 208 177 326 323 326 132 430 Q250 453 368 430 L277 326 354 326 286 208 309 208 269 111 280 111Z" fill="#fff" opacity=".55"/><path d="M148 350q102 48 204 0M180 257q70 35 140 0M210 160q40 22 80 0" fill="none" stroke="#d5eaf3" stroke-width="8" stroke-linecap="round" opacity=".9"/></svg>';
-  items.forEach(function(o,i){
-    var p=spots[i%spots.length],left=p[0],top=p[1];
-    html+='<img class="tree-bauble" style="left:'+left+'%;top:'+top+'%;animation-delay:-'+(i%7)*.37+'s" src="'+o.data+'" alt="'+esc(o.name||'Игрушка')+'" title="'+esc((o.name||'Игрушка')+' · @'+(o.author||''))+'">';
-  });
-  html+='<div class="tree-ground"></div></div></div>';
-  html+='<div class="tree-tools"><div class="tree-panel"><h3>✨ Повесить свою игрушку</h3><p>Загрузи свою 3D-игрушку в PNG с прозрачным фоном. После публикации она появится на общей ёлке для всех участников.</p>';
-  if(!S.me||S.guest){html+='<div class="like-hint">Чтобы сохранить игрушку на общей ёлке, войди в аккаунт.</div>';}
-  else{
-    html+='<label>Название игрушки</label><input type="text" id="treeOrnamentName" maxlength="40" placeholder="Например, золотая звезда">';
-    html+='<label>Файл игрушки (PNG)</label><input type="file" id="treeOrnamentFile" accept="image/png,.png">';
-    html+='<button class="btn primary" onclick="publishTreeOrnament()">🎄 Повесить на ёлку</button>';
-    html+='<div class="tree-hint">PNG до 2 МБ. Изображение автоматически уменьшается и оптимизируется; лимит — 5 игрушек на аккаунт. Не загружай фотографии с личными данными.</div>';
-  }
-  html+='</div><div class="tree-panel"><h3>🎨 Создай собственную игрушку</h3><p>Открой редактор, нарисуй шар, звезду, сосульку или сердце, добавь блеск и скачай готовый PNG.</p><a class="tree-download" href="./ornament-maker.html" download="ornament-maker.html">⬇ Скачать файл редактора игрушек</a><p class="tree-hint" style="margin-top:10px">Редактор — отдельный HTML-файл из архива. Добавь его в корень репозитория рядом с index.html.</p></div></div>';
-  html+='<div class="tree-count">На общей ёлке игрушек: '+allItems.length+' · Показаны последние '+items.length+' · Ёлка постепенно увеличивается с новыми игрушками.</div>';
-  var mine=items.filter(function(o){return o&&o.author===S.me;});
-  if(mine.length){html+='<div class="tree-panel" style="margin-top:12px"><h3>Мои игрушки</h3><div class="tree-user-ornaments">'+mine.map(function(o){return '<img src="'+o.data+'" alt="'+esc(o.name||'Игрушка')+'" title="'+esc(o.name||'Игрушка')+'">';}).join('')+'</div></div>';}
-  html+='</div>';
-  setTimeout(function(){var layer=document.getElementById('treeSnowLayer');if(layer&&!layer.childNodes.length){for(var i=0;i<34;i++){var f=document.createElement('i');f.textContent=i%3?'❄':'✦';f.style.left=(Math.random()*100)+'%';f.style.animationDuration=(7+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*14)+'s';f.style.fontSize=(10+Math.random()*13)+'px';layer.appendChild(f);}}},0);
-  return html;
-}
-async function publishTreeOrnament(){
-  if(!S.me||S.guest){toast('Войдите в аккаунт');return;}
-  var input=document.getElementById('treeOrnamentFile'),nameEl=document.getElementById('treeOrnamentName'),file=input&&input.files&&input.files[0];
-  if(!file){toast('Выберите PNG-файл игрушки');return;}
-  if(file.type!=='image/png'&&!/\.png$/i.test(file.name)){toast('Нужен файл PNG с прозрачным фоном');return;}
-  if(file.size>2*1024*1024){toast('PNG должен быть не больше 2 МБ');return;}
-  if((DB.ornaments||[]).filter(function(o){return o&&o.author===S.me;}).length>=5){toast('Можно повесить не больше 5 своих игрушек');return;}
-  try{
-    var data=await new Promise(function(resolve,reject){
-      var reader=new FileReader();reader.onerror=function(){reject(new Error('Не удалось прочитать PNG'));};
-      reader.onload=function(){var im=new Image();im.onerror=function(){reject(new Error('Повреждённый PNG'));};im.onload=function(){
-        var c=document.createElement('canvas'),max=360,scale=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));
-        c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/png'));};im.src=reader.result;};
-      reader.readAsDataURL(file);
-    });
-    if(data.length>140000){toast('Файл слишком детализирован. Уменьши размер PNG и попробуй снова.');return;}
-    var record={id:'orn_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),author:S.me,name:(nameEl&&nameEl.value.trim())||file.name.replace(/\.png$/i,''),data:data,created:Date.now()};
-    var next=(DB.ornaments||[]).concat([record]);
-    if(next.length>100){toast('На общей ёлке достигнут лимит в 100 игрушек.');return;}
-    await saveDB(function(d){d.ornaments=d.ornaments||[];d.ornaments.push(record);});
-    DB.ornaments=next;toast('Игрушка появилась на общей ёлке!');render();
-  }catch(e){toast('Не удалось повесить игрушку: '+(e.message||e));}
-}
-
 function viewCoins(){
   var own = modIsOwner(), bal = coinsOf(S.me), u = DB.users[S.me] || {};
   var html = '<div class="pagehead"><h2>🪙 Коины</h2></div><div style="max-width:760px;margin:0 auto">';

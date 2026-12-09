@@ -3359,6 +3359,47 @@ function securitySettings(){
 }
 // IP helpers: the previous build called these functions without defining them,
 // so the check silently failed and the owner action was unavailable.
+
+/* Исправление разблокировки аккаунта из панели IP-защиты.
+   Ранее кнопка вызывала securityUnblockUser(), но самой функции в файле не было. */
+async function securityUnblockUser(uname){
+  if(!modIsOwner() || !uname || uname===MOD_OWNER) return;
+  uname=String(uname).trim().replace(/^@/,'').toLowerCase();
+  if(!DB.users || !DB.users[uname]){
+    toast('Пользователь не найден');
+    return;
+  }
+  var btns=Array.prototype.slice.call(document.querySelectorAll('button[onclick*="securityUnblockUser"]'));
+  btns.forEach(function(b){b.disabled=true;b.dataset.oldText=b.textContent;b.textContent='Снимаем блок…';});
+  try{
+    await saveDB(function(d){
+      d.security=d.security||{};
+      d.security.blocks=d.security.blocks||{};
+      delete d.security.blocks[uname];
+      d.users=d.users||{};
+      var u=d.users[uname];
+      if(u){
+        u.securityBlocked=false;
+        u.securityPending=false;
+        u.securityForce=false;
+      }
+    });
+    DB.security=DB.security||{};
+    DB.security.blocks=DB.security.blocks||{};
+    delete DB.security.blocks[uname];
+    if(DB.users && DB.users[uname]){
+      DB.users[uname].securityBlocked=false;
+      DB.users[uname].securityPending=false;
+      DB.users[uname].securityForce=false;
+    }
+    render();
+    toast('Блокировка аккаунта @'+uname+' снята');
+  }catch(e){
+    btns.forEach(function(b){b.disabled=false;b.textContent=b.dataset.oldText||'Снять блок';});
+    toast('Не удалось снять блокировку: '+(e&&e.message?e.message:'ошибка сохранения'));
+  }
+}
+
 async function securityGetIP(type){
   var endpoints=type==='ip6'
     ? ['https://api6.ipify.org?format=json','https://ipv6.icanhazip.com/']

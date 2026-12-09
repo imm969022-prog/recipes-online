@@ -3484,7 +3484,22 @@ function modShowTab(tab){
 }
 function securityPanelHTML(){
   var c=securitySettings(), users=Object.keys(DB.users||{}).sort(function(a,b){return a.localeCompare(b);});
-  var entries=(DB.security.ipEntries||[]).slice().sort(function(a,b){return (b.lastSeen||b.firstSeen||0)-(a.lastSeen||a.firstSeen||0);});
+  var rawEntries=(DB.security.ipEntries||[]).slice().sort(function(a,b){return (b.lastSeen||b.firstSeen||0)-(a.lastSeen||a.firstSeen||0);});
+  /* Один IP может быть записан у нескольких аккаунтов: объединяем строки,
+     чтобы кнопка управляла одним конкретным адресом, а не дублирующимися записями. */
+  var grouped=Object.create(null), entries=[];
+  rawEntries.forEach(function(e){
+    if(!e||!e.ip)return;
+    var key=String(e.ip).trim();
+    if(!grouped[key]){
+      grouped[key]={ip:key,country:e.country||'',lastSeen:e.lastSeen||e.firstSeen||Date.now(),users:[]};
+      entries.push(grouped[key]);
+    }
+    var g=grouped[key];
+    if(e.country)g.country=e.country;
+    g.lastSeen=Math.max(g.lastSeen,e.lastSeen||e.firstSeen||0);
+    if(e.username&&g.users.indexOf(e.username)===-1)g.users.push(e.username);
+  });
   var bans=DB.security.ipBans||[];
   var h='<div class="security-dashboard">'
     +'<section class="security-hero"><div class="security-hero-icon">🛡️</div><div class="security-hero-copy"><h3>IP-защита</h3><p>Журнал адресов, страны и постоянные блокировки</p></div><span class="security-live">● Синхронизация 3 сек.</span></section>'
@@ -3498,9 +3513,11 @@ function securityPanelHTML(){
     +'<section class="security-card"><div class="security-section-head"><div><h3>🌐 Обнаруженные IP</h3><small>'+entries.length+' адресов · '+bans.length+' заблокировано</small></div><button class="btn outline small" onclick="databaseSyncStart()">↻ Обновить</button></div>';
   if(!entries.length)h+='<div class="security-empty">Пока нет обнаруженных иностранных IP. Новые адреса появятся автоматически при проверке.</div>';
   entries.forEach(function(e){
-    var banned=bans.some(function(x){return x.ip===e.ip;});
-    h+='<article class="security-iprow"><div class="security-ipmain"><div class="security-ipline"><b>'+esc(e.ip||'—')+'</b><span class="security-country">'+esc(e.country||'Страна неизвестна')+'</span></div><small>Пользователь: @'+esc(e.username||'неизвестен')+' · '+new Date(e.lastSeen||e.firstSeen||Date.now()).toLocaleString('ru-RU')+'</small></div>'
-      +(banned?'<span class="security-banned">⛔ Навсегда</span><button class="btn outline small" onclick="securityUnbanIP('+jsq(e.ip)+')">Разбанить</button>':'<button class="btn danger small" onclick="securityBanIP('+jsq(e.ip)+')">Забанить</button>')+'</article>';
+    var banned=bans.some(function(x){return String(x.ip).trim()===e.ip;});
+    var who=e.users.length?e.users.map(function(u){return '@'+esc(u);}).join(', '):'неизвестен';
+    var busy=!!(window.__securityIPActionBusy&&window.__securityIPActionBusy[e.ip]);
+    h+='<article class="security-iprow" data-security-ip="'+esc(e.ip)+'"><div class="security-ipmain"><div class="security-ipline"><b>'+esc(e.ip||'—')+'</b><span class="security-country">'+esc(e.country||'Страна неизвестна')+'</span></div><small>Пользователь: '+who+' · '+new Date(e.lastSeen||Date.now()).toLocaleString('ru-RU')+'</small></div>'
+      +(banned?'<span class="security-banned">⛔ Навсегда</span><button class="btn outline small" '+(busy?'disabled':'')+' onclick="securityUnbanIP('+jsq(e.ip)+')">Разбанить</button>':'<button class="btn danger small" '+(busy?'disabled':'')+' onclick="securityBanIP('+jsq(e.ip)+')">Забанить</button>')+'</article>';
   });
   h+='</section><section class="security-card"><h3>👥 Проверки аккаунтов</h3>';
   users.forEach(function(uname){
@@ -3538,22 +3555,40 @@ async function securityRememberForeignIP(item,uname,banNow){
     }
   });
 }
-function securityBanIP(ip){
+/* Единый обработчик: изменение только выбранного IP и только после
+   подтверждённой записи в data.json. Повторный клик по тому же IP блокируется. */
+async function securitySetIPBan(ip, shouldBan){
+  ip=String(ip||'').trim();
   if(!modIsOwner()||!ip)return;
-  DB.security=DB.security||{};DB.security.ipBans=DB.security.ipBans||[];
-  var entry=(DB.security.ipEntries||[]).find(function(x){return x.ip===ip;})||{};
-  if(!DB.security.ipBans.some(function(x){return x.ip===ip;}))DB.security.ipBans.push({ip:ip,country:entry.country||'',username:entry.username||'',at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'});
-  render();toast('IP сразу добавлен в блок-лист');
-  saveDB(function(d){d.security=d.security||{};d.security.ipBans=d.security.ipBans||[];if(!d.security.ipBans.some(function(x){return x.ip===ip;}))d.security.ipBans.push({ip:ip,country:entry.country||'',username:entry.username||'',at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'});})
-    .catch(function(e){toast('Ошибка сохранения блокировки: '+e.message);});
+  window.__securityIPActionBusy=window.__securityIPActionBusy||Object.create(null);
+  if(window.__securityIPActionBusy[ip])return;
+  window.__securityIPActionBusy[ip]=true;
+  try{
+    await saveDB(function(d){
+      d.security=d.security||{};
+      d.security.ipBans=Array.isArray(d.security.ipBans)?d.security.ipBans:[];
+      if(shouldBan){
+        if(!d.security.ipBans.some(function(x){return String(x.ip||'').trim()===ip;})){
+          var entry=(d.security.ipEntries||[]).find(function(x){return String(x.ip||'').trim()===ip;})||{};
+          d.security.ipBans.push({
+            ip:ip,country:entry.country||'',username:entry.username||'',
+            at:Date.now(),by:MOD_OWNER,reason:'Заблокировано владельцем'
+          });
+        }
+      }else{
+        d.security.ipBans=d.security.ipBans.filter(function(x){return String(x.ip||'').trim()!==ip;});
+      }
+    });
+    toast(shouldBan?'IP '+ip+' заблокирован':'Блокировка IP '+ip+' снята');
+  }catch(e){
+    toast('Не удалось '+(shouldBan?'заблокировать':'разблокировать')+' IP '+ip+': '+(e&&e.message||e));
+  }finally{
+    delete window.__securityIPActionBusy[ip];
+    if(typeof render==='function'&&modIsOwner())render();
+  }
 }
-function securityUnbanIP(ip){
-  if(!modIsOwner()||!ip)return;
-  DB.security=DB.security||{};DB.security.ipBans=(DB.security.ipBans||[]).filter(function(x){return x.ip!==ip;});
-  render();toast('Блокировка снята');
-  saveDB(function(d){d.security=d.security||{};d.security.ipBans=(d.security.ipBans||[]).filter(function(x){return x.ip!==ip;});})
-    .catch(function(e){toast('Ошибка сохранения снятия блокировки: '+e.message);});
-}
+function securityBanIP(ip){return securitySetIPBan(ip,true);}
+function securityUnbanIP(ip){return securitySetIPBan(ip,false);}
 function securityShowIPBan(ip){
   if(window.__securityIPBlocked)return;
   window.__securityIPBlocked=true;window.__securityGateActive=true;window.__securityGateChecking=false;
@@ -3689,17 +3724,21 @@ function securityStartPolling(){
 async function securityPollIP(){
   var uname=S.me;
   if(!uname||S.guest||uname.toLowerCase()===MOD_OWNER||window.__securityIPBlocked||window.__securityPollBusy)return;
-  var sec=securitySettings(),types=[];
-  if(sec.ip4)types.push('ip4');if(sec.ip6)types.push('ip6');
-  if(!types.length)return;
+  var sec=securitySettings();
+  /* Проверка уже заблокированных адресов не зависит от переключателя
+     автоматического журналирования: иначе ручной бан можно было обойти. */
+  var types=['ip4','ip6'];
   window.__securityPollBusy=true;
   try{
     for(var i=0;i<types.length;i++){
       var type=types[i],ip='';
       try{ip=await Promise.race([securityGetIP(type),new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})]);}catch(e){continue;}
       if(!ip)continue;
-      var bans=DB.security.ipBans||[],ban=bans.find(function(x){return x.ip===ip;});
+      var bans=DB.security.ipBans||[],ban=bans.find(function(x){return String(x.ip||'').trim()===String(ip).trim();});
       if(ban){securityShowIPBan(ip);return;}
+      /* Флажки IPv4/IPv6 управляют записью новых адресов, но не исполнением
+         уже существующей постоянной блокировки. */
+      if((type==='ip4'&&!sec.ip4)||(type==='ip6'&&!sec.ip6))continue;
       var cached=window.__securityPollCache[type];
       if(cached&&cached.ip===ip)continue;
       var country='';
@@ -3746,8 +3785,9 @@ async function runSecurityGate(){
   var randomDue=automatic&&!user.securitySeenAt&&!newAccountDue&&Math.random()<0.05;
   var monthlyDue=automatic&&last>0&&now-last>=30*86400000;
   var shouldCheck=ownerForced||newAccountDue||randomDue||monthlyDue;
-  var types=[];if(automatic&&sec.ip4)types.push('ip4');if(automatic&&sec.ip6)types.push('ip6');
-  if(!types.length&&!shouldCheck)return;
+  /* Ручной IP-бан должен проверяться при каждом входе независимо от
+     настройки плановых проверок и журналирования новых адресов. */
+  var types=['ip4','ip6'];
   window.__securityCheckWindow=shouldCheck;
   if(shouldCheck)securityShowChecking();
   var ipInfo=[];
@@ -3758,7 +3798,7 @@ async function runSecurityGate(){
     }));
     results.filter(Boolean).forEach(function(x){ipInfo.push(x);});
     if(types.length&&!ipInfo.length){window.__securityCheckWindow=false;if(shouldCheck)securityShowLookupError();return;}
-    var banned=(DB.security.ipBans||[]).find(function(b){return ipInfo.some(function(x){return x.ip===b.ip;});});
+    var banned=(DB.security.ipBans||[]).find(function(b){return ipInfo.some(function(x){return String(x.ip||'').trim()===String(b.ip||'').trim();});});
     if(banned){securityShowIPBan(banned.ip);window.__securityCheckWindow=false;return;}
     var foreign=ipInfo.filter(function(x){return x.country&&x.country!=='RU';});
     for(var fi=0;fi<foreign.length;fi++){
@@ -3766,7 +3806,7 @@ async function runSecurityGate(){
       await securityRememberForeignIP(f,uname,!!(shouldCheck&&sec.autoBanDuringCheck));
     }
     if(shouldCheck&&foreign.length&&sec.autoBanDuringCheck){
-      var bannedNow=(DB.security.ipBans||[]).find(function(b){return foreign.some(function(x){return x.ip===b.ip;});});
+      var bannedNow=(DB.security.ipBans||[]).find(function(b){return foreign.some(function(x){return String(x.ip||'').trim()===String(b.ip||'').trim();});});
       if(!bannedNow){
         bannedNow=foreign[0];
         await saveDB(function(d){d.security=d.security||{};d.security.ipBans=d.security.ipBans||[];foreign.forEach(function(x){if(!d.security.ipBans.some(function(b){return b.ip===x.ip;}))d.security.ipBans.push({ip:x.ip,country:x.country,username:uname,at:Date.now(),by:MOD_OWNER,reason:'Автобан: иностранный IP во время проверки'});});});

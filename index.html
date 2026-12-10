@@ -2023,6 +2023,7 @@ function enterGuestMode(){
   S.me=null;S.guest=true;S.guestReturnView='home';S.chat=null;S.group=null;
   var back=document.getElementById('guestBackBtn');if(back)back.classList.add('hidden');
   showApp();navTo('home');
+  if(typeof guest2Ensure==='function')guest2Ensure().then(function(){if(S.guest){guest2ApplyStage();render();}}).catch(function(e){toast('Не удалось загрузить гостевой доступ: '+(e.message||e));});
 }
 function openGuestAuth(returnView){
   S.guestReturnView=S.view||'home';
@@ -2081,6 +2082,7 @@ async function doRegister(e){
     });
     S.me = uname; S.guest=false;
     await storeAuthSession(uname,p1);
+    if(typeof guest2StartAccount==='function'){try{await guest2StartAccount(uname);}catch(trialErr){console.warn('Не удалось создать пробный период аккаунта',trialErr);}}
     toast('Добро пожаловать, ' + name + '!');
     showApp();
     navTo('home');
@@ -2106,6 +2108,7 @@ async function doLogin(e){
     if(DB.users[found].ph !== pwHash(pass)){ authMsg('Неверный пароль', 'err'); return false; }
     S.me = found; S.guest=false;
     await storeAuthSession(found,pass);
+    if(typeof guest2LoadAccount==='function'){try{await guest2LoadAccount(found);}catch(trialErr){console.warn('Не удалось загрузить пробный период аккаунта',trialErr);}}
     showApp();
     navTo('home');
   }catch(err){
@@ -7653,19 +7656,56 @@ modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTa
   window.showEconomyAd=showEconomyAd;
   var __economyCloseModal=closeModal;closeModal=function(){if(window.__econAdTimer){toast('Дождитесь окончания рекламы');return;}__economyCloseModal();};
   var oldHome= viewHome;
-  viewHome=function(){var html=oldHome();if(!S.me||economyFree(S.me))return html;var box=document.createElement('div');box.innerHTML=html;Array.prototype.forEach.call(box.querySelectorAll('.rgrid .rcard:not(.recipe-ad-card)'),function(card){var hit=card.getAttribute('onclick')||'',match=hit.match(/navTo\('post','([^']+)'\)/);if(!match||isRecipeOpen(match[1]))return;card.classList.add('econ-locked');var ov=document.createElement('div');ov.className='econ-lock-overlay';ov.innerHTML='<span>🔒 Открыть за 20 🪙</span>';card.appendChild(ov);});return box.innerHTML;};
+  viewHome=function(){var html=oldHome();if(!S.me||economyFree(S.me))return html;var box=document.createElement('div');box.innerHTML=html;Array.prototype.forEach.call(box.querySelectorAll('.rgrid .rcard:not(.recipe-ad-card)'),function(card){var hit=card.getAttribute('onclick')||'',match=hit.match(/navTo\('post','([^']+)'\)/);if(!match||isRecipeOpen(match[1])||(typeof guest2CanOpen==='function'&&guest2CanOpen(match[1])))return;card.classList.add('econ-locked');var ov=document.createElement('div');ov.className='econ-lock-overlay';ov.innerHTML='<span>🔒 Открыть за 20 🪙</span>';card.appendChild(ov);});return box.innerHTML;};
   var oldCoins=viewCoins;
   viewCoins=function(){var html=oldCoins();if(!S.me||S.guest)return html;var box=document.createElement('div');box.innerHTML=html;var wrap=box.querySelector('div[style*="max-width:760px"]');if(wrap){var top=wrap.querySelector('.coinhero');if(top)top.insertAdjacentHTML('afterend',bonusHTML()+'<div class="like-hint" style="margin:0 0 14px">Новая экономика: +100 за публикацию рецепта · −20 за открытие рецепта · −1 за вход на страницу. Pro и Ultra — всё бесплатно.</div>');}return box.innerHTML;};
   var __economyNav=navTo;
   window.__economyNav=__economyNav;
   navTo=function(v,param){
     if(!S.me||S.guest||economyFree(S.me)||v==='home'||v==='coins')return __economyNav(v,param);
-    if(v==='post'&&param&&!isRecipeOpen(param)){showRecipeBuy(param);return;}
+    if(v==='post'&&param&&!isRecipeOpen(param)&&!(typeof guest2CanOpen==='function'&&guest2CanOpen(param))){showRecipeBuy(param);return;}
     if(v===S.view&&!(v==='post'&&param!==S.post))return __economyNav(v,param);
     var pass=S._econAdPass;if(pass&&pass.until>Date.now()&&pass.view===v&&String(pass.param||'')===String(param||'')){S._econAdPass=null;return __economyNav(v,param);}
     if(userCoins()<PAGE_FEE){showEconomyAd(v,param);return;}
     var done=false;saveDB(function(d){var u=d.users[S.me];if(!u||economyFree(S.me))return;if((u.coins||0)<PAGE_FEE)throw new Error('Недостаточно коинов для входа на страницу');u.coins-=PAGE_FEE;done=true;}).then(function(){if(done){renderUserchip();__economyNav(v,param);}}).catch(function(e){showEconomyAd(v,param);});
   };
+  /* Гостевой пробный доступ: 3 дня — все рецепты на момент первого входа;
+     следующие 14 дней — случайная половина; затем 1 день — случайные 5%.
+     Снимок рецептов и время старта хранятся в GitHub-файле guest2. */
+  var GUEST2_KEY='recipesOnlineGuest2Id_v1';
+  var GUEST2_CACHE=null, GUEST2_BUSY=null;
+  function guest2Id(){var id='';try{id=localStorage.getItem(GUEST2_KEY)||'';}catch(e){}if(!id){id='g_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,14);try{localStorage.setItem(GUEST2_KEY,id);}catch(e){}}return id;}
+  function guest2Url(){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/guest2';}
+  function guest2Decode(b){var raw=atob((b||'').replace(/\s/g,''));var bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new TextDecoder().decode(bytes);}
+  function guest2Encode(t){return b64encode(t);}
+  async function guest2Read(){var r=await fetch(guest2Url()+'?t='+Date.now(),{headers:ghHeaders(),cache:'no-store'});if(r.status===404)return {data:{guests:{},accounts:{}},sha:null};if(!r.ok)throw new Error('GitHub guest2: HTTP '+r.status);var j=await r.json(),data=JSON.parse(guest2Decode(j.content));data.guests=data.guests||{};data.accounts=data.accounts||{};return {data:data,sha:j.sha};}
+  async function guest2Write(data,sha){var body={message:'РецептыOnline: обновление гостевого и нового аккаунтного доступа',content:guest2Encode(JSON.stringify(data)),branch:CONFIG.branch};if(sha)body.sha=sha;var r=await fetch(guest2Url(),{method:'PUT',headers:ghHeaders(),body:JSON.stringify(body)});if(!r.ok)throw new Error('GitHub guest2: HTTP '+r.status);return await r.json();}
+  function guest2Shuffle(a,seed){var x=0;for(var i=0;i<seed.length;i++)x=(x*31+seed.charCodeAt(i))>>>0;for(var j=a.length-1;j>0;j--){x=(1664525*x+1013904223)>>>0;var k=x%(j+1),t=a[j];a[j]=a[k];a[k]=t;}return a;}
+  async function guest2Ensure(){if(GUEST2_BUSY)return GUEST2_BUSY;GUEST2_BUSY=(async function(){var id=guest2Id(),got=await guest2Read(),all=got.data.guests||{};var rec=all[id];if(!rec){var ids=(DB.posts||[]).map(function(p){return String(p.id);});guest2Shuffle(ids,id);rec={id:id,startedAt:Date.now(),recipeIds:ids,createdAt:new Date().toISOString(),kind:'guest'};all[id]=rec;got.data.guests=all;await guest2Write(got.data,got.sha);}GUEST2_CACHE=rec;GUEST2_KIND='guest';return rec;})();try{return await GUEST2_BUSY;}finally{GUEST2_BUSY=null;}}
+  var GUEST2_KIND='guest';
+  async function guest2StartAccount(username){var key=String(username||'').toLowerCase();if(!key)return null;var got=await guest2Read(),all=got.data.accounts||{},rec=all[key];if(!rec){var ids=(DB.posts||[]).map(function(p){return String(p.id);});guest2Shuffle(ids,'account_'+key);rec={id:'account_'+key,username:key,startedAt:Date.now(),recipeIds:ids,createdAt:new Date().toISOString(),kind:'account'};all[key]=rec;got.data.accounts=all;await guest2Write(got.data,got.sha);}GUEST2_CACHE=rec;GUEST2_KIND='account';S._guest2Stage=guest2Stage(rec);S._guest2Allowed=guest2AllowedIds(rec);return rec;}
+  async function guest2LoadAccount(username){var key=String(username||'').toLowerCase();if(!key)return null;var got=await guest2Read(),rec=(got.data.accounts||{})[key]||null;if(rec){GUEST2_CACHE=rec;GUEST2_KIND='account';S._guest2Stage=guest2Stage(rec);S._guest2Allowed=guest2AllowedIds(rec);}else{GUEST2_CACHE=null;GUEST2_KIND=null;S._guest2Stage=0;S._guest2Allowed=[];}return rec;}
+  function guest2Stage(rec){var elapsed=Math.max(0,Date.now()-(Number(rec&&rec.startedAt)||Date.now()));if(elapsed<3*86400000)return 1;if(elapsed<17*86400000)return 2;if(elapsed<18*86400000)return 3;return 4;}
+  function guest2AllowedIds(rec){var ids=Array.isArray(rec&&rec.recipeIds)?rec.recipeIds:[],stage=guest2Stage(rec),n=stage===1?ids.length:stage===2?Math.ceil(ids.length*.5):stage===3?Math.max(ids.length?1:0,Math.ceil(ids.length*.05)):0;return ids.slice(0,n);}
+  function guest2ApplyStage(){if(!S.guest&&GUEST2_KIND!=='account')return;var rec=GUEST2_CACHE;if(!rec)return;var stage=guest2Stage(rec);S._guest2Stage=stage;S._guest2Allowed=guest2AllowedIds(rec);if(stage===4&&S.guest){toast('Гостевой пробный период завершён. Войдите или зарегистрируйтесь, чтобы продолжить пользоваться сайтом.');openGuestAuth('home');}}
+  window.guest2Ensure=guest2Ensure;window.guest2ApplyStage=guest2ApplyStage;window.guest2StartAccount=guest2StartAccount;window.guest2LoadAccount=guest2LoadAccount;
+  function guest2TrialActive(){return !!GUEST2_CACHE&&(S.guest||GUEST2_KIND==='account')&&guest2Stage(GUEST2_CACHE)<4;}
+  function guest2CanOpen(pid){if(!S.guest&&GUEST2_KIND!=='account')return true;if(!GUEST2_CACHE)return false;if(guest2Stage(GUEST2_CACHE)===4)return !S.guest;return (S._guest2Allowed||guest2AllowedIds(GUEST2_CACHE)).indexOf(String(pid))>=0;}
+  var __guest2Nav=navTo;
+  navTo=function(v,param){
+    if(S.guest||guest2TrialActive()){
+      if(v==='post'&&param){if(!GUEST2_CACHE){guest2Ensure().then(function(){guest2ApplyStage();if(guest2CanOpen(param))__guest2Nav(v,param);else openGuestAuth('post');}).catch(function(){openGuestAuth('post');});return;}guest2ApplyStage();if(!guest2CanOpen(param)){openGuestAuth('post');return;}}
+      else if(S.guest&&S._guest2Stage===4&&v!=='home'){openGuestAuth(v);return;}
+    }
+    return __guest2Nav(v,param);
+  };
+  var __guest2Home=viewHome;
+  viewHome=function(){var html=__guest2Home();if(!(S.guest||GUEST2_KIND==='account')||!GUEST2_CACHE||guest2Stage(GUEST2_CACHE)===4)return html;var stage=S._guest2Stage||guest2Stage(GUEST2_CACHE),allowed=S._guest2Allowed||guest2AllowedIds(GUEST2_CACHE),box=document.createElement('div');box.innerHTML=html;
+    var who=S.guest?'Гостевой':'Пробный доступ нового аккаунта';var banner=stage===1?who+': первые 3 дня · доступны все рецепты из случайной подборки':stage===2?who+': следующие 14 дней · доступна случайная половина подборки':who+': последний день · доступно 5% подборки';
+    var head=document.createElement('div');head.className='like-hint';head.style.cssText='margin:0 0 14px;padding:12px;border-radius:12px;background:var(--soft,#f2f5f2);font-weight:700';head.textContent='👀 '+banner;var root=box.querySelector('.pagehead');if(root)root.parentNode.insertBefore(head,root);
+    Array.prototype.forEach.call(box.querySelectorAll('.rgrid .rcard:not(.recipe-ad-card)'),function(card){var hit=card.getAttribute('onclick')||'',m=hit.match(/navTo\('post','([^']+)'\)/);if(!m)return;var id=m[1];if(allowed.indexOf(String(id))>=0)return;card.classList.add('econ-locked');card.style.position='relative';card.style.overflow='hidden';var media=card.querySelector('.rph'),body=card.querySelector('.rb');if(media)media.style.filter='blur(5px)';if(body)body.style.filter='blur(5px)';var ov=document.createElement('div');ov.className='econ-lock-overlay';ov.innerHTML='<span>'+(S.guest?'🔒 Войти, чтобы открыть':'🔒 Открыть за 20 🪙')+'</span>';card.appendChild(ov);card.setAttribute('onclick',S.guest?"openGuestAuth('post')":'showRecipeBuy('+JSON.stringify(String(id))+')');});return box.innerHTML;};
+  var __guest2Post=viewPost;
+  viewPost=function(){if((S.guest||GUEST2_KIND==='account')&&S.post&&!guest2CanOpen(S.post)){if(S.guest)openGuestAuth('post');else showRecipeBuy(S.post);return;}return __guest2Post();};
   /* Карточки рецептов открываются через окно покупки; не списываем монеты дважды при повторном входе. */
   window.economyIsRecipeOpen=isRecipeOpen;
 })();

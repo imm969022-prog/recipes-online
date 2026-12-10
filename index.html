@@ -1099,6 +1099,16 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 @media(max-width:600px){.plan-showcase{padding:14px 10px;border-radius:17px}.plan-carousel{grid-template-columns:30px minmax(0,1fr) 30px;gap:5px}.plan-arrow{width:30px;height:36px;font-size:22px}.plan-feature-card{padding:17px 14px;min-height:390px}.plan-feature-head h2{font-size:25px}.plan-price{font-size:26px}.plan-benefits li{font-size:12px}.nutrition-metrics{grid-template-columns:repeat(2,1fr)}.recipe-nutrition-entry,.recipe-nutrition-locked{align-items:flex-start;flex-direction:column}.recipe-nutrition-entry .btn,.recipe-nutrition-locked .btn{width:100%}}
 
 </style>
+<style>
+/* Новости ДНЯ */
+.news-page{max-width:940px;margin:0 auto;padding:4px 0 44px;color:var(--text,#25312b)}
+.news-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:25px 28px;border-radius:24px;background:linear-gradient(120deg,#102c24,#1c654a 65%,#2c8b64);color:#fff;box-shadow:0 12px 30px rgba(17,67,47,.16)}
+.news-kicker{font-size:10px;letter-spacing:1.8px;font-weight:800;opacity:.72}.news-hero h2{font-size:clamp(27px,4vw,38px);line-height:1.1;margin:8px 0}.news-hero p{margin:0;opacity:.82;font-size:14px}.news-hero-icon{width:66px;height:66px;flex:none;border-radius:20px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:34px}
+.news-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 2px 12px;color:var(--muted,#718078);font-size:12px}.news-toolbar span:first-child{font-weight:800;color:var(--text,#25312b)}.news-sync-state{color:#16845b;font-weight:800}
+.news-list{display:grid;gap:13px}.news-card{background:var(--card,#fff);border:1px solid var(--line,#e4eae5);border-radius:19px;padding:19px 21px;box-shadow:0 4px 16px rgba(30,50,38,.045);transition:box-shadow .18s,transform .18s}.news-card:hover{box-shadow:0 8px 24px rgba(30,50,38,.085);transform:translateY(-1px)}.news-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}.news-source{font-size:11px;font-weight:850;letter-spacing:.35px;color:#18845b;text-transform:uppercase}.news-age{font-size:11px;color:var(--muted,#7b8981);white-space:nowrap}.news-card h3{font-size:18px;line-height:1.36;margin:0 0 8px;letter-spacing:-.2px}.news-card h3 a{color:var(--text,#25312b);text-decoration:none}.news-card h3 a:hover{color:#16845b}.news-snippet{font-size:14px;line-height:1.62;color:var(--muted,#59675f);margin:0 0 13px;white-space:pre-wrap}.news-actions{display:flex;align-items:center;gap:9px;border-top:1px solid var(--line,#edf0ed);padding-top:12px}.news-action{border:1px solid var(--line,#e2e8e3);background:transparent;color:var(--text,#33443a);border-radius:11px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.news-action:hover{background:#f0f8f3}.news-action.liked{color:#d43d54;background:#fff0f2;border-color:#f5cbd2}.news-actions>a{margin-left:auto;font-size:12px;color:#18845b;text-decoration:none;font-weight:750}.news-comments{margin-top:13px;padding-top:12px;border-top:1px solid var(--line,#edf0ed)}.news-comment{padding:9px 0;border-bottom:1px solid var(--line,#edf0ed)}.news-comment-head{display:flex;align-items:center;gap:9px;font-size:12px}.news-comment-head b{color:#16845b}.news-comment-head span{color:var(--muted,#89958e);font-size:11px}.news-comment-head button{margin-left:auto;border:0;background:none;color:#c43e48;font-size:11px;cursor:pointer}.news-comment-text{font-size:13px;line-height:1.5;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}.news-comment-form{display:flex;align-items:flex-end;gap:8px;margin-top:11px}.news-comment-form textarea{flex:1;min-width:0;min-height:54px;max-height:140px;resize:vertical;border:1px solid var(--line,#dfe7e1);border-radius:12px;padding:10px;font:inherit;font-size:13px}.news-muted{font-size:12px;color:var(--muted,#7b8981);padding:8px 0}.news-warning{padding:12px 15px;border:1px solid #f0d5a4;background:#fff8e9;color:#8b5a13;border-radius:13px;font-size:13px;line-height:1.5;margin:12px 0}.news-empty{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px dashed var(--line,#dfe7e1);border-radius:20px;color:var(--muted,#77857c);text-align:center}.news-empty>div:first-child{font-size:35px}.news-empty b{color:var(--text,#33443a)}.news-empty span{font-size:12px}.news-loader{width:28px;height:28px;border:3px solid #dce9e0;border-top-color:#16845b;border-radius:50%;animation:newsSpin .8s linear infinite}@keyframes newsSpin{to{transform:rotate(360deg)}}
+.news-mod-panel{max-width:900px;margin:0 auto 35px;background:var(--card,#fff);border:1px solid var(--line,#e4eae5);border-radius:18px;padding:20px}.news-mod-heading h3{margin:0 0 6px}.news-mod-heading p{margin:0 0 15px;color:var(--muted,#748078);font-size:13px;line-height:1.5}.news-mod-row{display:flex;align-items:flex-end;gap:10px;padding:13px 0;border-top:1px solid var(--line,#edf0ed)}.news-mod-row>div{flex:1;min-width:0;display:grid;gap:7px}.news-mod-row input{width:100%;box-sizing:border-box;border:1px solid var(--line,#dfe7e1);border-radius:10px;padding:10px;font:inherit}.news-mod-lists{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}.news-mod-lists>div{min-width:0}.news-mod-lists>div>b{display:block;margin-bottom:8px}.news-mod-lists p{font-size:12px;color:var(--muted,#77857c)}.news-mod-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg,#f5f8f5);font-size:12px;margin:5px 0;overflow-wrap:anywhere}.news-mod-chip button{border:0;background:none;color:#c43e48;font-weight:700;cursor:pointer;white-space:nowrap}
+@media(max-width:600px){.news-hero{padding:20px;border-radius:18px}.news-hero-icon{width:48px;height:48px;font-size:25px;border-radius:15px}.news-card{padding:15px;border-radius:15px}.news-card h3{font-size:16px}.news-comment-form{flex-direction:column;align-items:stretch}.news-mod-row{align-items:stretch;flex-direction:column}.news-mod-row button{align-self:flex-start}.news-mod-lists{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <!-- Инструкция по настройке (показывается, пока не вписан логин) -->
@@ -1176,7 +1186,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <nav class="topnav" id="topnav">
 <button data-nav="home" onclick="navTo('home')">Главная</button>
 <button data-nav="bookmarks" onclick="navTo('bookmarks')">🔖 Закладки</button>
-<button data-nav="feed" onclick="navTo('feed')">Лента постов</button>
+<button data-nav="news" onclick="navTo('news')">📰 Новости ДНЯ</button>
 <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')">+ Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
@@ -1193,7 +1203,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <nav class="bottomnav" id="bnav">
 <button data-nav="home" onclick="navTo('home')"><svg viewbox="0 0 24 24"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h5v-6h4v6h5V10"></path></svg>Главная</button>
 <button data-nav="bookmarks" onclick="navTo('bookmarks')"><svg viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>Закладки</button>
-<button data-nav="feed" onclick="navTo('feed')"><svg viewbox="0 0 24 24"><rect height="16" rx="3" width="16" x="4" y="4"></rect><path d="M8 9h8M8 13h8M8 17h5"></path></svg>Лента</button>
+<button data-nav="news" onclick="navTo('news')"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg>Новости</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"></path></svg>Профиль</button>
 <button data-nav="msgr" onclick="navTo('msgr')"><svg viewbox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg>Сообщения</button><button data-nav="coins" onclick="navTo('coins')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M15 9.5c-.7-1-1.7-1.5-3-1.5-1.6 0-2.7.8-2.7 2s1.1 1.8 2.7 2 2.7.8 2.7 2-1.1 2-2.7 2c-1.3 0-2.4-.5-3.1-1.5M12 6v12"></path></svg>Коины</button></nav>
@@ -1911,6 +1921,7 @@ function showFatal(msg){
 }
 var __dbLoadTimer = null;
 var __dbLoadStarted = 0;
+var __dbTimeoutTimer = null;
 function showDBLoading(){
   var screen=document.getElementById('dbLoadingScreen');
   var error=document.getElementById('dbLoadingError');
@@ -1922,21 +1933,22 @@ function showDBLoading(){
   error.classList.add('hidden');
   snow.innerHTML='<span class="db-snowman">⛄</span><span class="db-snowman">☃️</span><span class="db-snowman">⛄</span>';
   status.textContent='Подключаемся к базе рецептов…';
-  caption.textContent='Проверяем соединение · 15 секунд';
+  caption.textContent='Проверяем соединение · до 45 секунд';
   fill.style.transition='none';fill.style.width='0%';
-  requestAnimationFrame(function(){fill.style.transition='width 15s linear';fill.style.width='100%';});
+  requestAnimationFrame(function(){fill.style.transition='width 45s linear';fill.style.width='100%';});
   __dbLoadStarted=Date.now();
   clearTimeout(__dbLoadTimer);
   __dbLoadTimer=setTimeout(function(){
-    status.textContent='Не удалось получить ответ';
-    caption.textContent='Прошло 15 секунд ожидания';
+    status.textContent='Сервер отвечает медленно';
+    caption.textContent='Прошло 45 секунд ожидания';
     snow.innerHTML='<span class="db-snowman">☃️</span><span class="db-snowman">☃️</span><span class="db-snowman">☃️</span>';
     snow.querySelectorAll('.db-snowman').forEach(function(x){x.style.animation='none';});
     error.classList.remove('hidden');
-  },15000);
+  },45000);
 }
 function hideDBLoading(){
   clearTimeout(__dbLoadTimer);
+  clearTimeout(__dbTimeoutTimer);
   var el=document.getElementById('dbLoadingScreen');if(el)el.classList.add('hidden');
 }
 async function retryDBConnection(){ hideDBLoading(); await init(); }
@@ -1948,13 +1960,17 @@ async function init(){
   var __dbAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var __dbAbortTimer = setTimeout(function(){
     if(__dbAbort) __dbAbort.abort();
-  },14000);
+  },46000);
+  clearTimeout(__dbTimeoutTimer);
   try{
     var __g0 = await Promise.race([
       loadDB(__dbAbort ? __dbAbort.signal : null),
-      new Promise(function(_,reject){setTimeout(function(){reject(new Error('TIMEOUT_15S'));},15000);})
+      new Promise(function(_,reject){
+        __dbTimeoutTimer=setTimeout(function(){reject(new Error('TIMEOUT_45S'));},45000);
+      })
     ]);
     clearTimeout(__dbAbortTimer);
+    clearTimeout(__dbTimeoutTimer);
     DB = __g0.data;
     if(__g0.etag) S._etag = __g0.etag;
     dbMigrate(DB);
@@ -1962,8 +1978,9 @@ async function init(){
     document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=false;});
   }catch(e){
     clearTimeout(__dbAbortTimer);
-    if(e && (e.message==='TIMEOUT_15S' || e.name==='AbortError')){
-      /* Экран ожидания сам покажет грустных снеговиков и кнопку повтора ровно через 15 секунд. */
+    clearTimeout(__dbTimeoutTimer);
+    if(e && (e.message==='TIMEOUT_45S' || e.name==='AbortError')){
+      /* Экран ожидания покажет кнопку повтора после увеличенного времени подключения. */
       return;
     }
     hideDBLoading();
@@ -7372,6 +7389,242 @@ function parseItems(raw){
   var oldModSetupNav=modSetupNav;
   modSetupNav=function(){oldModSetupNav();};
 })();
+/* ══════════ НОВОСТИ ДНЯ: ДЗЕН + отдельный файл GitHub ══════════ */
+var NEWS_DB = {version:1,updatedAt:0,items:[],blockedUsers:[],blockedPhrases:[]};
+var NEWS_BUSY = false, NEWS_SYNCING = false, NEWS_ERROR = '', NEWS_OPENED = false, NEWS_MOD_LOADED = false, NEWS_MOD_LOADING = false, NEWS_EXPIRY_TIMER = null;
+var NEWS_OPEN_COMMENTS = Object.create(null);
+var NEWS_FILE_PATH = 'news';
+function newsApiUrl(){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+NEWS_FILE_PATH;}
+function newsDefaultDB(){return {version:1,updatedAt:0,items:[],blockedUsers:[],blockedPhrases:[]};}
+function newsDecodeBase64(value){
+  var raw=atob(String(value||'').replace(/\s/g,''));
+  var bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function newsCleanDB(d){
+  if(!d||typeof d!=='object')d=newsDefaultDB();
+  d.version=1;d.items=Array.isArray(d.items)?d.items:[];
+  d.blockedUsers=Array.isArray(d.blockedUsers)?d.blockedUsers:[];
+  d.blockedPhrases=Array.isArray(d.blockedPhrases)?d.blockedPhrases:[];
+  var cutoff=Date.now()-3*60*60*1000;
+  d.items=d.items.filter(function(n){return n&&n.url&&Number(n.publishedAt)>cutoff;});
+  d.items.forEach(function(n){n.likes=Array.isArray(n.likes)?n.likes:[];n.comments=Array.isArray(n.comments)?n.comments:[];});
+  return d;
+}
+async function newsReadRemote(){
+  var r=await fetch(newsApiUrl()+'?ref='+encodeURIComponent(CONFIG.branch)+'&_='+Date.now(),{headers:Object.assign({},ghHeaders(),{'Cache-Control':'no-cache'}),cache:'no-store'});
+  if(r.status===404){NEWS_MOD_LOADED=true;return {db:newsDefaultDB(),sha:null,removedCount:0};}
+  if(!r.ok)throw new Error('GitHub news: HTTP '+r.status);
+  var j=await r.json(),rawText=newsDecodeBase64(j.content),raw;try{raw=JSON.parse(rawText);}catch(parseErr){raw=newsDefaultDB();}var before=raw&&Array.isArray(raw.items)?raw.items.length:0,clean=newsCleanDB(raw);
+  NEWS_MOD_LOADED=true;return {db:clean,sha:j.sha||null,removedCount:Math.max(0,before-clean.items.length)};
+}
+async function newsWriteRemote(db,sha){
+  var body={message:'Новости ДНЯ: обновление новостей, комментариев и лайков',content:b64encode(JSON.stringify(newsCleanDB(db))),branch:CONFIG.branch};
+  if(sha)body.sha=sha;
+  var r=await fetch(newsApiUrl(),{method:'PUT',headers:Object.assign({},ghHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify(body)});
+  if(r.status===409||r.status===422)throw new Error('NEWS_CONFLICT');
+  if(!r.ok){var msg='';try{msg=(await r.json()).message||'';}catch(e){}throw new Error('Не удалось сохранить news в GitHub: HTTP '+r.status+(msg?' · '+msg:''));}
+  return r.json();
+}
+function newsAgeMinutes(s){
+  s=String(s||'').toLowerCase().replace(/\u00a0/g,' ').trim();
+  if(/только что|сейчас/.test(s))return 0;
+  if(/^(?:час|1 час) назад$/.test(s))return 60;
+  if(/^полчаса назад$/.test(s))return 30;
+  if(/^минуту назад$/.test(s))return 1;
+  var m=s.match(/(\d+)\s*(?:минут|минуту|минуты|мин\.?)/);if(m)return Number(m[1]);
+  m=s.match(/(\d+)\s*(?:час|часа|часов|ч\.?)/);if(m)return Number(m[1])*60;
+  m=s.match(/(\d+)\s*(?:секунд|секунду|секунды|сек\.?)/);if(m)return 0;
+  if(/^сегодня\s+в\s+(\d{1,2}):(\d{2})/.test(s)){
+    var x=s.match(/(\d{1,2}):(\d{2})/),now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Number(x[1]),Number(x[2]));
+    return Math.max(0,Math.round((now-d)/60000));
+  }
+  return null;
+}
+function newsStableId(url){var h=2166136261;for(var i=0;i<url.length;i++){h^=url.charCodeAt(i);h=Math.imul(h,16777619);}return 'n'+(h>>>0).toString(36);}
+function newsParseDzen(markdown){
+  var blocks=String(markdown||'').replace(/\r/g,'').split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean),out=[],seen={};
+  for(var i=1;i<blocks.length-1;i++){
+    var age=newsAgeMinutes(blocks[i]);if(age===null||age>=180)continue;
+    var titleBlock=blocks[i+1];
+    var link=titleBlock.match(/^\[([\s\S]*?)\]\((https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)$/);
+    if(!link||!/(?:dzen\.ru\/news\/story\/|dzen\.ru\/a\/)/i.test(link[2]))continue;
+    /* Не принимаем компактную строку «заголовок · 27 минут назад» за карточку с отдельным временем. */
+    if(/(?:минут[ауы]?|мин\.?|час(?:а|ов)?|ч\.?|назад)\s*$/i.test(link[1]))continue;
+    var url=link[2].replace(/&amp;/g,'&').split('?')[0];if(seen[url])continue;seen[url]=1;
+    var source=blocks[i-1].replace(/^!\[[\s\S]*?\]\([^)]*\)$/,'').trim();
+    if(!source||source.charAt(0)==='['||source.charAt(0)==='#')source='Дзен Новости';
+    var snippet=blocks[i+2]||'';
+    if(/^(!\[|\[|#{1,6}\s)/.test(snippet))snippet='';
+    snippet=snippet.replace(/\s+/g,' ').trim().slice(0,1200);
+    var publishedAt=Date.now()-age*60000;
+    out.push({id:newsStableId(url),url:url,title:link[1].replace(/\\([_*])/g,'$1').trim(),source:source.slice(0,100),snippet:snippet,publishedAt:publishedAt,likes:[],comments:[]});
+  }
+  /* В разделе «Свежее» Дзен отдаёт компактные ссылки: заголовок, источник и возраст в одной строке. */
+  var re=/\[([^\]]+)\]\((https?:\/\/(?:www\.)?dzen\.ru\/(?:news\/story\/|a\/)[^\s)]+)(?:\s+"[^"]*")?\)/g,match;
+  while((match=re.exec(String(markdown||'')))!==null){
+    var label=match[1].replace(/[\s\u00a0\u202f]+/g,' ').trim(),ageMatch=label.match(/(?:·|\s)\s*((?:\d+\s*(?:минут[ауы]?|мин\.?|час(?:а|ов)?|ч\.?)|час|полчаса|минуту)\s+назад)$/i);
+    if(!ageMatch)continue;var mins=newsAgeMinutes(ageMatch[1]);if(mins===null||mins>=180)continue;
+    var cleanLabel=label.slice(0,ageMatch.index).replace(/[·\s]+$/,'').trim();
+    var source='Дзен Новости',title=cleanLabel;
+    var publishers=['РИА Новости','Российская газета','Lenta.ru','ТАСС','Ведомости','Life.ru','74.ru','Росбалт','РБК','Интерфакс','Газета.ru','Коммерсантъ','НТВ','Известия','Московский комсомолец','Аргументы и факты','URA.RU','NEWS.ru','ТВ Центр','РЕН ТВ'];
+    var normalizedLabel=cleanLabel.toLocaleLowerCase('ru-RU');for(var pi=0;pi<publishers.length;pi++){var tail=' '+publishers[pi].toLocaleLowerCase('ru-RU');if(normalizedLabel.endsWith(tail)){source=publishers[pi];title=cleanLabel.slice(0,-tail.length).trim();break;}}
+    var url=match[2].replace(/&amp;/g,'&').split('?')[0];if(seen[url]||!title)continue;seen[url]=1;
+    out.push({id:newsStableId(url),url:url,title:title,source:source,snippet:'',publishedAt:Date.now()-mins*60000,likes:[],comments:[]});
+  }
+  return out.sort(function(a,b){return b.publishedAt-a.publishedAt;});
+}
+async function newsFetchDzen(){
+  var r=await fetch('https://r.jina.ai/http://dzen.ru/news',{method:'GET',headers:{'Accept':'text/plain','X-Return-Format':'markdown','X-No-Cache':'true'},cache:'no-store'});
+  if(!r.ok)throw new Error('Дзен не ответил: HTTP '+r.status);
+  var text=await r.text();if(!text||text.length<100)throw new Error('Дзен вернул пустую страницу');
+  var items=newsParseDzen(text);if(!items.length)throw new Error('Не удалось извлечь свежие новости со страницы Дзена');
+  return items;
+}
+async function newsMergeAndSave(fresh){
+  var lastErr;
+  for(var attempt=0;attempt<4;attempt++){
+    var got=await newsReadRemote(),db=newsCleanDB(got.db),map=Object.create(null);
+    db.items.forEach(function(n){map[n.url]=n;});
+    fresh.forEach(function(n){var old=map[n.url];if(old){old.title=n.title;old.source=n.source;old.snippet=n.snippet;old.publishedAt=n.publishedAt;}else{map[n.url]=n;}});
+    db.items=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return b.publishedAt-a.publishedAt;}).slice(0,120);
+    db.updatedAt=Date.now();
+    try{await newsWriteRemote(db,got.sha);NEWS_DB=newsCleanDB(db);newsScheduleExpiry();return NEWS_DB;}
+    catch(e){lastErr=e;if(e.message!=='NEWS_CONFLICT')throw e;}
+  }
+  throw lastErr||new Error('Не удалось объединить новости');
+}
+async function newsSyncOnOpen(){
+  if(NEWS_SYNCING)return;
+  NEWS_SYNCING=true;NEWS_ERROR='';
+  try{
+    var results=await Promise.allSettled([newsReadRemote(),newsFetchDzen()]);
+    if(results[0].status==='fulfilled')NEWS_DB=newsCleanDB(results[0].value.db);
+    else NEWS_ERROR=results[0].reason&&results[0].reason.message||'Не удалось прочитать файл news';
+    if(results[1].status==='fulfilled'){
+      try{await newsMergeAndSave(results[1].value);NEWS_ERROR='';}
+      catch(e){NEWS_ERROR='Новости получены, но не сохранены: '+e.message;}
+    }else if(!NEWS_DB.items.length){NEWS_ERROR=(NEWS_ERROR?NEWS_ERROR+' · ':'')+(results[1].reason&&results[1].reason.message||'Не удалось получить новости из Дзена');}
+  }catch(e){NEWS_ERROR=e.message||String(e);}
+  finally{NEWS_SYNCING=false;NEWS_DB=newsCleanDB(NEWS_DB);newsScheduleExpiry();if(S.view==='news')render();}
+}
+async function newsUpdate(mutator){
+  if(!S.me||S.guest)throw new Error('Войдите в аккаунт, чтобы комментировать и ставить лайки');
+  var lastErr;
+  for(var attempt=0;attempt<4;attempt++){
+    var got=await newsReadRemote(),db=newsCleanDB(got.db);
+    mutator(db);
+    db.updatedAt=Date.now();
+    try{await newsWriteRemote(db,got.sha);NEWS_DB=newsCleanDB(db);newsScheduleExpiry();return NEWS_DB;}
+    catch(e){lastErr=e;if(e.message!=='NEWS_CONFLICT')throw e;}
+  }
+  throw lastErr||new Error('Не удалось сохранить изменения');
+}
+async function newsCleanupRemote(){
+  var lastErr;
+  for(var attempt=0;attempt<4;attempt++){
+    var got=await newsReadRemote();NEWS_DB=newsCleanDB(got.db);
+    if(!got.removedCount)return NEWS_DB;
+    try{await newsWriteRemote(NEWS_DB,got.sha);return NEWS_DB;}
+    catch(e){lastErr=e;if(e.message!=='NEWS_CONFLICT')throw e;}
+  }
+  throw lastErr||new Error('Не удалось удалить устаревшие новости');
+}
+function newsScheduleExpiry(){
+  if(NEWS_EXPIRY_TIMER)clearTimeout(NEWS_EXPIRY_TIMER);NEWS_EXPIRY_TIMER=null;
+  var items=(NEWS_DB.items||[]);if(!items.length)return;
+  var next=Math.min.apply(null,items.map(function(n){return Number(n.publishedAt)+3*60*60*1000;}));
+  NEWS_EXPIRY_TIMER=setTimeout(async function(){
+    var before=NEWS_DB.items.length;NEWS_DB=newsCleanDB(NEWS_DB);
+    if(NEWS_DB.items.length!==before){if(S.view==='news')render();try{await newsCleanupRemote();}catch(e){NEWS_ERROR='Не удалось очистить устаревшие новости в GitHub: '+e.message;if(S.view==='news')render();}}
+    newsScheduleExpiry();
+  },Math.max(1000,next-Date.now()+100));
+}
+function newsTimeLabel(ts){var m=Math.max(0,Math.floor((Date.now()-ts)/60000));return m<1?'только что':m<60?m+' мин. назад':Math.floor(m/60)+' ч. назад';}
+function newsCommentsHTML(n){
+  if(!NEWS_OPEN_COMMENTS[n.id])return '';
+  var h='<div class="news-comments">';
+  if(!n.comments.length)h+='<div class="news-muted">Комментариев пока нет. Будьте первым!</div>';
+  n.comments.forEach(function(c){h+='<div class="news-comment"><div class="news-comment-head"><b>@'+esc(c.user)+'</b><span>'+timeStr(c.created)+'</span>'+(modIsOwner()||c.user===S.me?'<button onclick="newsDeleteComment(\''+n.id+'\',\''+c.id+'\')" title="Удалить комментарий">Удалить</button>':'')+'</div><div class="news-comment-text">'+esc(c.text)+'</div></div>';});
+  if(S.me){h+='<div class="news-comment-form"><textarea id="newsComment_'+n.id+'" maxlength="1000" placeholder="Напишите комментарий…"></textarea><button class="btn primary small" onclick="newsAddComment(\''+n.id+'\')">Отправить</button></div>';}
+  else h+='<div class="news-muted">Войдите, чтобы оставить комментарий.</div>';
+  return h+'</div>';
+}
+function newsCardHTML(n){
+  var liked=S.me&&n.likes.indexOf(S.me)>=0;
+  return '<article class="news-card" id="news_'+n.id+'"><div class="news-card-top"><span class="news-source">'+esc(n.source||'Дзен Новости')+'</span><span class="news-age">'+newsTimeLabel(n.publishedAt)+'</span></div><h3><a href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer">'+esc(n.title)+'</a></h3>'+(n.snippet?'<p class="news-snippet">'+esc(n.snippet)+'</p>':'')+'<div class="news-actions"><button class="news-action '+(liked?'liked':'')+'" onclick="newsLike(\''+n.id+'\')">♥ <span>'+n.likes.length+'</span></button><button class="news-action" onclick="newsToggleComments(\''+n.id+'\')">💬 <span>'+n.comments.length+'</span></button><a href="'+esc(n.url)+'" target="_blank" rel="noopener noreferrer">Источник в Дзене ↗</a></div>'+newsCommentsHTML(n)+'</article>';
+}
+function viewNews(){
+  var items=newsCleanDB(NEWS_DB).items;
+  var h='<section class="news-page"><div class="news-hero"><div><div class="news-kicker">РЕЦЕПТЫONLINE · НОВОСТНАЯ ЛЕНТА</div><h2>Новости ДНЯ</h2><p>Свежие новости из Дзена. Только текст, без загрузки изображений и файлов.</p></div><div class="news-hero-icon">✦</div></div>';
+  h+='<div class="news-toolbar"><span>'+items.length+' актуальных '+(items.length===1?'новость':items.length>1&&items.length<5?'новости':'новостей')+'</span><span>Каждая новость доступна 3 часа с публикации</span>'+(NEWS_SYNCING?'<span class="news-sync-state">Обновляем…</span>':'')+'</div>';
+  if(NEWS_ERROR)h+='<div class="news-warning">'+esc(NEWS_ERROR)+(items.length?' Показываем сохранённые новости.':'')+'</div>';
+  if(!items.length&&NEWS_SYNCING)h+='<div class="news-empty"><div class="news-loader"></div><b>Загружаем новости Дзена</b><span>Это происходит только при открытии вкладки.</span></div>';
+  else if(!items.length)h+='<div class="news-empty"><div>📰</div><b>Пока нет свежих новостей</b><span>Откройте вкладку ещё раз немного позже.</span></div>';
+  else h+='<div class="news-list">'+items.map(newsCardHTML).join('')+'</div>';
+  return h+'</section>';
+}
+function newsToggleComments(id){NEWS_OPEN_COMMENTS[id]=!NEWS_OPEN_COMMENTS[id];render();}
+async function newsLike(id){
+  if(NEWS_BUSY)return;NEWS_BUSY=true;
+  try{await newsUpdate(function(d){var n=d.items.find(function(x){return x.id===id;});if(!n)throw new Error('Эта новость уже устарела');n.likes=n.likes||[];var i=n.likes.indexOf(S.me);if(i<0)n.likes.push(S.me);else n.likes.splice(i,1);});render();}
+  catch(e){toast(e.message||String(e));}finally{NEWS_BUSY=false;}
+}
+async function newsAddComment(id){
+  if(NEWS_BUSY)return;var ta=document.getElementById('newsComment_'+id),txt=((ta||{}).value||'').trim();
+  if(!txt){toast('Напишите комментарий');return;}if(txt.length>1000){toast('Комментарий слишком длинный');return;}
+  var lower=txt.toLowerCase(),user=String(S.me||'').toLowerCase();
+  if(NEWS_DB.blockedUsers.some(function(x){return String(x).toLowerCase()===user;})){toast('Вам запрещено комментировать новости');return;}
+  var phrase=NEWS_DB.blockedPhrases.find(function(x){return x&&lower.indexOf(String(x).toLowerCase())>=0;});if(phrase){toast('Комментарий содержит запрещённую фразу');return;}
+  NEWS_BUSY=true;var c={id:'nc'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),user:S.me,text:txt,created:new Date().toISOString()};
+  try{await newsUpdate(function(d){if(d.blockedUsers.some(function(x){return String(x).toLowerCase()===user;}))throw new Error('Вам запрещено комментировать новости');if(d.blockedPhrases.some(function(x){return lower.indexOf(String(x).toLowerCase())>=0;}))throw new Error('Комментарий содержит запрещённую фразу');var n=d.items.find(function(x){return x.id===id;});if(!n)throw new Error('Новость уже удалена по сроку 3 часа');n.comments=n.comments||[];n.comments.push(c);});NEWS_OPEN_COMMENTS[id]=true;render();}
+  catch(e){toast(e.message||String(e));}finally{NEWS_BUSY=false;}
+}
+async function newsDeleteComment(id,cid){
+  if(NEWS_BUSY)return;var item=NEWS_DB.items.find(function(n){return n.id===id;}),comment=item&&(item.comments||[]).find(function(c){return c.id===cid;});
+  if(!comment||!(modIsOwner()||comment.user===S.me))return;
+  if(!confirm('Удалить комментарий?'))return;NEWS_BUSY=true;
+  try{await newsUpdate(function(d){var n=d.items.find(function(x){return x.id===id;});if(n)n.comments=(n.comments||[]).filter(function(c){return c.id!==cid||(!modIsOwner()&&c.user!==S.me);});});render();}
+  catch(e){toast(e.message||String(e));}finally{NEWS_BUSY=false;}
+}
+function newsModerationHTML(){
+  var h='<div class="news-mod-panel"><div class="news-mod-heading"><h3>💬 Модерация комментариев новостей</h3><p>Здесь нет настроек загрузки фото, видео или файлов. Можно ограничить комментарии по имени пользователя или запрещённой фразе.</p></div>';
+  h+='<div class="news-mod-row"><div><b>Запретить пользователю комментировать</b><input id="newsBlockUserInput" maxlength="40" placeholder="username без @"></div><button class="btn danger small" onclick="newsModBlockUser()">Запретить</button></div>';
+  h+='<div class="news-mod-row"><div><b>Запретить комментарии с фразой</b><input id="newsBlockPhraseInput" maxlength="100" placeholder="Запрещённое слово или фраза"></div><button class="btn danger small" onclick="newsModBlockPhrase()">Добавить запрет</button></div>';
+  h+='<div class="news-mod-lists"><div><b>Пользователи с запретом</b>'+(NEWS_DB.blockedUsers.length?NEWS_DB.blockedUsers.map(function(x){return '<div class="news-mod-chip">@'+esc(x)+'<button onclick="newsModUnblockUser(\''+encodeURIComponent(x)+'\')">Снять</button></div>'; }).join(''):'<p>Нет ограничений</p>')+'</div><div><b>Запрещённые фразы</b>'+(NEWS_DB.blockedPhrases.length?NEWS_DB.blockedPhrases.map(function(x){return '<div class="news-mod-chip">'+esc(x)+'<button onclick="newsModUnblockPhrase(\''+encodeURIComponent(x)+'\')">Удалить</button></div>';}).join(''):'<p>Нет запретов</p>')+'</div></div></div>';
+  return h;
+}
+async function newsModChange(fn){if(!modIsOwner()){toast('Нет доступа');return;}if(NEWS_BUSY)return;NEWS_BUSY=true;try{await newsUpdate(fn);toast('Настройки комментариев сохранены');render();}catch(e){toast(e.message||String(e));}finally{NEWS_BUSY=false;}}
+function newsModBlockUser(){var x=((document.getElementById('newsBlockUserInput')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!x){toast('Укажите username');return;}newsModChange(function(d){if(!d.blockedUsers.includes(x))d.blockedUsers.push(x);});}
+function newsModBlockPhrase(){var x=((document.getElementById('newsBlockPhraseInput')||{}).value||'').trim().toLowerCase();if(!x){toast('Укажите фразу');return;}newsModChange(function(d){if(!d.blockedPhrases.includes(x))d.blockedPhrases.push(x);});}
+function newsModUnblockUser(x){x=decodeURIComponent(x);newsModChange(function(d){d.blockedUsers=d.blockedUsers.filter(function(v){return v!==x;});});}
+function newsModUnblockPhrase(x){x=decodeURIComponent(x);newsModChange(function(d){d.blockedPhrases=d.blockedPhrases.filter(function(v){return v!==x;});});}
+
+/* Вкладка заменяет старый пункт ленты постов; старые публикации остаются только для чтения. */
+var __newsOldRender=render;
+render=function(){if(S.view==='news'){var v=document.getElementById('view');try{v.innerHTML=viewNews();}catch(e){v.innerHTML='<div class="news-warning">Не удалось открыть новости: '+esc(e.message||String(e))+'</div>';}applyUiSettings();modBanCheck();return;}return __newsOldRender();};
+var __newsOldNavTo=navTo;
+navTo=function(v,param){var prev=S.view;__newsOldNavTo(v,param);if(v==='news'&&prev!=='news'){NEWS_OPENED=true;newsSyncOnOpen();}};
+/* Полностью отключаем создание новых записей в прежней ленте и скрываем загрузчик вложений. */
+viewFeed=function(){S._flsig=feedSig();var h='<div class="pagehead"><h2>Лента постов</h2><span class="like-hint">Публикация отключена</span></div><div class="feedcol"><div class="news-warning">Публикация новых постов отключена. Новости доступны во вкладке «Новости ДНЯ».</div><div id="feedList">'+feedListHTML().replace('Пока нет постов. Напишите первый!','Пока нет публикаций.')+'</div></div>';return h;};
+feedPublish=function(){toast('Публикация в ленте постов отключена');};
+/* В настройках модерации больше нет отдельных переключателей загрузки вложений именно в постах. */
+var __newsOldModFeatHTML=modFeatHTML;
+modFeatHTML=function(){var keep=FEAT_DEFS;FEAT_DEFS=keep.filter(function(x){return ['up_post','ph_post','vd_post','fl_post','post_pub'].indexOf(x.k)<0;});try{return __newsOldModFeatHTML();}finally{FEAT_DEFS=keep;}};
+/* Дополнительная вкладка модерации новостей; остальные панели остаются прежними. */
+var __newsOldViewMod=viewMod;
+viewMod=function(){
+  if(window.__modTab==='news'){
+    if(!NEWS_MOD_LOADED&&!NEWS_MOD_LOADING){NEWS_MOD_LOADING=true;newsReadRemote().then(function(g){NEWS_DB=newsCleanDB(g.db);}).catch(function(e){NEWS_ERROR=e.message||String(e);}).finally(function(){NEWS_MOD_LOADING=false;NEWS_MOD_LOADED=true;if(S.view==='mod'&&window.__modTab==='news')render();});}
+    return '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+'</div></div>'+newsModTabsHTML('news')+(NEWS_MOD_LOADING?'<div class="news-warning">Загружаем настройки комментариев…</div>':newsModerationHTML());
+  }
+  var out=__newsOldViewMod();
+  return out.replace('👑 Тарифы и поддержка</button></div>','👑 Тарифы и поддержка</button><button class="btn outline" onclick="modShowTab(\'news\')">📰 Комментарии новостей</button></div>');
+};
+function newsModTabsHTML(tab){return '<div style="max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline" onclick="modShowTab(\'main\')">Основная модерация</button><button class="btn outline" onclick="modShowTab(\'security\')">🌍 IP-защита</button><button class="btn outline" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button><button class="btn primary" onclick="modShowTab(\'news\')">📰 Комментарии новостей</button></div>';}
+var __newsOldModShowTab=modShowTab;
+modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTab='news';render();return;}__newsOldModShowTab(tab);};
+
 </script>
 
 </body>

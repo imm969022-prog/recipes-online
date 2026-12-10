@@ -7658,16 +7658,16 @@ modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTa
   var oldHome= viewHome;
   viewHome=function(){var html=oldHome();if(!S.me||economyFree(S.me))return html;var box=document.createElement('div');box.innerHTML=html;Array.prototype.forEach.call(box.querySelectorAll('.rgrid .rcard:not(.recipe-ad-card)'),function(card){var hit=card.getAttribute('onclick')||'',match=hit.match(/navTo\('post','([^']+)'\)/);if(!match||isRecipeOpen(match[1])||(typeof guest2CanOpen==='function'&&guest2CanOpen(match[1])))return;card.classList.add('econ-locked');var ov=document.createElement('div');ov.className='econ-lock-overlay';ov.innerHTML='<span>🔒 Открыть за 20 🪙</span>';card.appendChild(ov);});return box.innerHTML;};
   var oldCoins=viewCoins;
-  viewCoins=function(){var html=oldCoins();if(!S.me||S.guest)return html;var box=document.createElement('div');box.innerHTML=html;var wrap=box.querySelector('div[style*="max-width:760px"]');if(wrap){var top=wrap.querySelector('.coinhero');if(top)top.insertAdjacentHTML('afterend',bonusHTML()+'<div class="like-hint" style="margin:0 0 14px">Новая экономика: +100 за публикацию рецепта · −20 за открытие рецепта · −1 за вход на страницу. Pro и Ultra — всё бесплатно.</div>');}return box.innerHTML;};
+  viewCoins=function(){var html=oldCoins();if(!S.me||S.guest)return html;var box=document.createElement('div');box.innerHTML=html;var wrap=box.querySelector('div[style*="max-width:760px"]');if(wrap){var top=wrap.querySelector('.coinhero');if(top)top.insertAdjacentHTML('afterend',bonusHTML()+'<div class="like-hint" style="margin:0 0 14px">Новая экономика: +100 за публикацию рецепта · −20 за открытие рецепта. Вход на сайт и переходы между страницами бесплатны. Pro и Ultra — всё бесплатно.</div>');}return box.innerHTML;};
   var __economyNav=navTo;
   window.__economyNav=__economyNav;
+  /* Вход на любые страницы сайта бесплатный: без рекламы и без списания коинов.
+     Ограничение покупки рецептов за 20 коинов остаётся отдельным правилом. */
   navTo=function(v,param){
-    if(!S.me||S.guest||economyFree(S.me)||v==='home'||v==='coins')return __economyNav(v,param);
-    if(v==='post'&&param&&!isRecipeOpen(param)&&!(typeof guest2CanOpen==='function'&&guest2CanOpen(param))){showRecipeBuy(param);return;}
-    if(v===S.view&&!(v==='post'&&param!==S.post))return __economyNav(v,param);
-    var pass=S._econAdPass;if(pass&&pass.until>Date.now()&&pass.view===v&&String(pass.param||'')===String(param||'')){S._econAdPass=null;return __economyNav(v,param);}
-    if(userCoins()<PAGE_FEE){showEconomyAd(v,param);return;}
-    var done=false;saveDB(function(d){var u=d.users[S.me];if(!u||economyFree(S.me))return;if((u.coins||0)<PAGE_FEE)throw new Error('Недостаточно коинов для входа на страницу');u.coins-=PAGE_FEE;done=true;}).then(function(){if(done){renderUserchip();__economyNav(v,param);}}).catch(function(e){showEconomyAd(v,param);});
+    if(v==='post'&&param&&!isRecipeOpen(param)&&!(typeof guest2CanOpen==='function'&&guest2CanOpen(param))&&!economyFree(S.me)){
+      showRecipeBuy(param);return;
+    }
+    return __economyNav(v,param);
   };
   /* Гостевой пробный доступ: 3 дня — все рецепты на момент первого входа;
      следующие 14 дней — случайная половина; затем 1 день — случайные 5%.

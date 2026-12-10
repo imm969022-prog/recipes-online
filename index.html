@@ -7636,7 +7636,7 @@ modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTa
 
 /* ══════════ НОВАЯ ЭКОНОМИКА РЕЦЕПТОВ ══════════ */
 (function(){
-  var PAGE_FEE=1, RECIPE_FEE=20, MAX_URL='https://max.ru/';
+  var PAGE_FEE=0, RECIPE_FEE=20, MAX_URL='https://max.ru/';
   function economyFree(un){var t=window.tierOf?window.tierOf(un):'free';return !un||un===MOD_OWNER||t==='pro'||t==='ultra';}
   function unlocks(u){u.recipeUnlocks=Array.isArray(u.recipeUnlocks)?u.recipeUnlocks:[];return u.recipeUnlocks;}
   function isRecipeOpen(pid){if(!S.me||economyFree(S.me))return true;var u=DB.users[S.me]||{};return unlocks(u).indexOf(String(pid))>=0;}
@@ -7658,15 +7658,15 @@ modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTa
   var oldHome= viewHome;
   viewHome=function(){var html=oldHome();if(!S.me||economyFree(S.me))return html;var box=document.createElement('div');box.innerHTML=html;Array.prototype.forEach.call(box.querySelectorAll('.rgrid .rcard:not(.recipe-ad-card)'),function(card){var hit=card.getAttribute('onclick')||'',match=hit.match(/navTo\('post','([^']+)'\)/);if(!match||isRecipeOpen(match[1])||(typeof guest2CanOpen==='function'&&guest2CanOpen(match[1])))return;card.classList.add('econ-locked');var ov=document.createElement('div');ov.className='econ-lock-overlay';ov.innerHTML='<span>🔒 Открыть за 20 🪙</span>';card.appendChild(ov);});return box.innerHTML;};
   var oldCoins=viewCoins;
-  viewCoins=function(){var html=oldCoins();if(!S.me||S.guest)return html;var box=document.createElement('div');box.innerHTML=html;var wrap=box.querySelector('div[style*="max-width:760px"]');if(wrap){var top=wrap.querySelector('.coinhero');if(top)top.insertAdjacentHTML('afterend',bonusHTML()+'<div class="like-hint" style="margin:0 0 14px">Новая экономика: +100 за публикацию рецепта · −20 за открытие рецепта. Вход на сайт и переходы между страницами бесплатны. Pro и Ultra — всё бесплатно.</div>');}return box.innerHTML;};
+  viewCoins=function(){var html=oldCoins();if(!S.me||S.guest)return html;var box=document.createElement('div');box.innerHTML=html;var wrap=box.querySelector('div[style*="max-width:760px"]');if(wrap){var top=wrap.querySelector('.coinhero');if(top)top.insertAdjacentHTML('afterend',bonusHTML()+'<div class="like-hint" style="margin:0 0 14px">Новая экономика: +100 за публикацию рецепта · −20 за открытие рецепта · вход на страницы бесплатный. Pro и Ultra — всё бесплатно.</div>');}return box.innerHTML;};
   var __economyNav=navTo;
   window.__economyNav=__economyNav;
-  /* Вход на любые страницы сайта бесплатный: без рекламы и без списания коинов.
-     Ограничение покупки рецептов за 20 коинов остаётся отдельным правилом. */
   navTo=function(v,param){
-    if(v==='post'&&param&&!isRecipeOpen(param)&&!(typeof guest2CanOpen==='function'&&guest2CanOpen(param))&&!economyFree(S.me)){
-      showRecipeBuy(param);return;
-    }
+    if(!S.me||S.guest||economyFree(S.me)||v==='home'||v==='coins')return __economyNav(v,param);
+    if(v==='post'&&param&&!isRecipeOpen(param)&&!(typeof guest2CanOpen==='function'&&guest2CanOpen(param))){showRecipeBuy(param);return;}
+    if(v===S.view&&!(v==='post'&&param!==S.post))return __economyNav(v,param);
+    /* Вход на любые разделы сайта бесплатный: без списания коинов,
+       рекламных проверок, таймеров и сетевых запросов перед навигацией. */
     return __economyNav(v,param);
   };
   /* Гостевой пробный доступ: 3 дня — все рецепты на момент первого входа;

@@ -1098,6 +1098,9 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 .nutrition-table td{padding:9px 8px;border-top:1px solid #edf0f3}
 @media(max-width:600px){.plan-showcase{padding:14px 10px;border-radius:17px}.plan-carousel{grid-template-columns:30px minmax(0,1fr) 30px;gap:5px}.plan-arrow{width:30px;height:36px;font-size:22px}.plan-feature-card{padding:17px 14px;min-height:390px}.plan-feature-head h2{font-size:25px}.plan-price{font-size:26px}.plan-benefits li{font-size:12px}.nutrition-metrics{grid-template-columns:repeat(2,1fr)}.recipe-nutrition-entry,.recipe-nutrition-locked{align-items:flex-start;flex-direction:column}.recipe-nutrition-entry .btn,.recipe-nutrition-locked .btn{width:100%}}
 
+
+/* Новая экономика: закрытые карточки и окно доступа */
+.econ-locked{position:relative;cursor:pointer}.econ-locked .rph,.econ-locked .rb{filter:blur(5px);user-select:none}.econ-lock-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(255,255,255,.48);border-radius:16px}.econ-lock-overlay span{display:inline-block;padding:10px 14px;border-radius:14px;background:#173e31;color:#fff;font-weight:850;box-shadow:0 5px 18px #0002}.econ-bonus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0 20px}.econ-bonus{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}.econ-bonus b{display:block;font-size:17px;margin-bottom:5px}.econ-bonus small{display:block;color:var(--muted);margin-bottom:10px}
 </style>
 <style>
 /* Новости ДНЯ */
@@ -2837,6 +2840,7 @@ async function submitPost(e){
       var u = data.users[S.me];
       punGuard(data, S.me, ['mute','ban']);
       u.postCount = (u.postCount||0) + 1;
+      if(S.me !== MOD_OWNER) u.coins = (u.coins||0) + 100;
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
         title: title, category: cat, desc: desc, ing: ing, ingNoScale: ingNoScale, steps: steps, stepPhotos: stepData.photos,
@@ -7625,6 +7629,46 @@ function newsModTabsHTML(tab){return '<div style="max-width:900px;margin:0 auto 
 var __newsOldModShowTab=modShowTab;
 modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTab='news';render();return;}__newsOldModShowTab(tab);};
 
+
+
+/* ══════════ НОВАЯ ЭКОНОМИКА РЕЦЕПТОВ ══════════ */
+(function(){
+  var PAGE_FEE=1, RECIPE_FEE=20, MAX_URL='https://max.ru/';
+  function economyFree(un){var t=window.tierOf?window.tierOf(un):'free';return !un||un===MOD_OWNER||t==='pro'||t==='ultra';}
+  function unlocks(u){u.recipeUnlocks=Array.isArray(u.recipeUnlocks)?u.recipeUnlocks:[];return u.recipeUnlocks;}
+  function isRecipeOpen(pid){if(!S.me||economyFree(S.me))return true;var u=DB.users[S.me]||{};return unlocks(u).indexOf(String(pid))>=0;}
+  function userCoins(){return S.me&&DB.users[S.me]?Number(DB.users[S.me].coins)||0:0;}
+  function dayKey(){return new Date().toISOString().slice(0,10);}
+  function monthKey(){return new Date().toISOString().slice(0,7);}
+  function weekKey(){var d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));var y=d.getUTCFullYear(),first=new Date(Date.UTC(y,0,1));var w=Math.ceil((((d-first)/86400000)+1)/7);return y+'-W'+String(w).padStart(2,'0');}
+  function claimState(){var u=DB.users[S.me]||{};u.economyBonuses=u.economyBonuses||{};return u.economyBonuses;}
+  function bonusHTML(){var c=claimState(),items=[['daily','Ежедневный бонус','Каждый день',5,dayKey()],['weekly','Недельный бонус','Каждую неделю',30,weekKey()],['monthly','Месячный бонус','Каждый месяц',50,monthKey()]];return '<h3 class="sech">🎁 Бонусы за вход</h3><div class="econ-bonus-grid">'+items.map(function(x){var done=c[x[0]]===x[4];return '<div class="econ-bonus"><b>'+x[1]+' · +'+x[3]+' 🪙</b><small>'+x[2]+'</small>'+(done?'<span style="color:#27804b;font-weight:800">Получено ✓</span>':'<button class="btn primary small" onclick="claimEconomyBonus(\''+x[0]+'\')">Забрать бонус</button>')+'</div>';}).join('')+'</div>';}
+  window.claimEconomyBonus=async function(type){if(!S.me||S.guest)return;var map={daily:[5,dayKey()],weekly:[30,weekKey()],monthly:[50,monthKey()]};if(!map[type])return;try{var r=await saveDB(function(d){var u=d.users[S.me];u.economyBonuses=u.economyBonuses||{};if(u.economyBonuses[type]===map[type][1])return false;u.economyBonuses[type]=map[type][1];u.coins=(u.coins||0)+map[type][0];return true;});toast(r===false?'Бонус уже получен':'Начислено +'+map[type][0]+' коинов!');renderUserchip();render();}catch(e){toast('Не удалось получить бонус: '+e.message);}};
+  window.economyBuyRecipe=async function(pid){if(!S.me||S.guest){toast('Войдите, чтобы купить доступ');return;}if(economyFree(S.me)){closeModal();navTo('post',pid);return;}var cost=RECIPE_FEE;if(userCoins()<cost){closeModal();toast('Недостаточно коинов: нужно 20. Получите бонусы или пополните баланс.');navTo('coins');return;}try{await saveDB(function(d){var u=d.users[S.me];u.recipeUnlocks=Array.isArray(u.recipeUnlocks)?u.recipeUnlocks:[];if(u.recipeUnlocks.indexOf(String(pid))<0){if((u.coins||0)<cost)throw new Error('Недостаточно коинов');u.coins-=cost;u.recipeUnlocks.push(String(pid));}});closeModal();renderUserchip();toast('Рецепт открыт за 20 коинов');navTo('post',pid);}catch(e){toast(e.message||String(e));}};
+  function showRecipeBuy(pid){var m=document.getElementById('modal'),c=document.getElementById('modalCard');if(!m||!c)return;c.innerHTML='<div style="text-align:center;padding:10px 4px"><div style="font-size:42px">🔒</div><h2>Открыть рецепт?</h2><p>Полный доступ к этому рецепту стоит <b>20 коинов</b>. После покупки рецепт останется открытым навсегда.</p><div style="font-size:21px;font-weight:900;margin:14px">Ваш баланс: 🪙 '+userCoins()+'</div><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="economyBuyRecipe(\''+String(pid).replace(/'/g,'\\\'')+'\')">Купить за 20 🪙</button></div></div>';m.classList.remove('hidden');}
+  function showEconomyAd(view,param){var m=document.getElementById('modal'),c=document.getElementById('modalCard');if(!m||!c)return;var ads=(DB.recipeAds||[]).filter(function(a){return a.until>Date.now()&&a.photo&&a.url;});var ad=ads.length?ads[Math.floor(Math.random()*ads.length)]:null;var kind=ad?'Реклама партнёра из ленты рецептов':'Реклама мессенджера MAX';var body=ad?'<a href="'+String(ad.url).replace(/"/g,'&quot;')+'" target="_blank" rel="noopener" style="display:block"><img src="'+ad.photo+'" alt="Реклама" style="max-width:100%;max-height:180px;object-fit:contain;border-radius:12px"><p>Откройте рекламное предложение</p></a>':'<div style="font-size:48px">💬</div><p>Перейдите на главную страницу мессенджера MAX. Через 30 секунд доступ к сайту будет открыт.</p><a class="btn outline" href="'+MAX_URL+'" target="_blank" rel="noopener">Перейти на главную MAX ↗</a>';
+    c.innerHTML='<div style="text-align:center;padding:8px 4px"><div style="font-size:12px;font-weight:800;color:#748078">ДОСТУП ЗА ПРОСМОТР РЕКЛАМЫ</div><h2>'+kind+'</h2>'+body+'<div style="font-size:28px;font-weight:900;margin:14px" id="econAdCountdown">30</div><p id="econAdStatus">Не закрывайте это окно до окончания просмотра.</p><button class="btn primary" id="econAdContinue" disabled>Продолжить через 30 сек.</button></div>';m.classList.remove('hidden');
+    if(window.__econAdTimer)clearInterval(window.__econAdTimer);var left=30;window.__econAdTimer=setInterval(function(){left--;var n=document.getElementById('econAdCountdown'),b=document.getElementById('econAdContinue'),st=document.getElementById('econAdStatus');if(n)n.textContent=Math.max(0,left);if(left<=0){clearInterval(window.__econAdTimer);window.__econAdTimer=null;if(b){b.disabled=false;b.textContent='Продолжить на сайт';b.onclick=function(){m.classList.add('hidden');S._econAdPass={view:view,param:param,until:Date.now()+10*60*1000};window.__econAdPass=S._econAdPass;__economyNav(view,param);};}if(st)st.textContent='Просмотр завершён. Доступ открыт на 10 минут.';}},1000);
+  }
+  window.showEconomyAd=showEconomyAd;
+  var __economyCloseModal=closeModal;closeModal=function(){if(window.__econAdTimer){toast('Дождитесь окончания рекламы');return;}__economyCloseModal();};
+  var oldHome= viewHome;
+  viewHome=function(){var html=oldHome();if(!S.me||economyFree(S.me))return html;var box=document.createElement('div');box.innerHTML=html;Array.prototype.forEach.call(box.querySelectorAll('.rgrid .rcard:not(.recipe-ad-card)'),function(card){var hit=card.getAttribute('onclick')||'',match=hit.match(/navTo\('post','([^']+)'\)/);if(!match||isRecipeOpen(match[1]))return;card.classList.add('econ-locked');var ov=document.createElement('div');ov.className='econ-lock-overlay';ov.innerHTML='<span>🔒 Открыть за 20 🪙</span>';card.appendChild(ov);});return box.innerHTML;};
+  var oldCoins=viewCoins;
+  viewCoins=function(){var html=oldCoins();if(!S.me||S.guest)return html;var box=document.createElement('div');box.innerHTML=html;var wrap=box.querySelector('div[style*="max-width:760px"]');if(wrap){var top=wrap.querySelector('.coinhero');if(top)top.insertAdjacentHTML('afterend',bonusHTML()+'<div class="like-hint" style="margin:0 0 14px">Новая экономика: +100 за публикацию рецепта · −20 за открытие рецепта · −1 за вход на страницу. Pro и Ultra — всё бесплатно.</div>');}return box.innerHTML;};
+  var __economyNav=navTo;
+  window.__economyNav=__economyNav;
+  navTo=function(v,param){
+    if(!S.me||S.guest||economyFree(S.me)||v==='home'||v==='coins')return __economyNav(v,param);
+    if(v==='post'&&param&&!isRecipeOpen(param)){showRecipeBuy(param);return;}
+    if(v===S.view&&!(v==='post'&&param!==S.post))return __economyNav(v,param);
+    var pass=S._econAdPass;if(pass&&pass.until>Date.now()&&pass.view===v&&String(pass.param||'')===String(param||'')){S._econAdPass=null;return __economyNav(v,param);}
+    if(userCoins()<PAGE_FEE){showEconomyAd(v,param);return;}
+    var done=false;saveDB(function(d){var u=d.users[S.me];if(!u||economyFree(S.me))return;if((u.coins||0)<PAGE_FEE)throw new Error('Недостаточно коинов для входа на страницу');u.coins-=PAGE_FEE;done=true;}).then(function(){if(done){renderUserchip();__economyNav(v,param);}}).catch(function(e){showEconomyAd(v,param);});
+  };
+  /* Карточки рецептов открываются через окно покупки; не списываем монеты дважды при повторном входе. */
+  window.economyIsRecipeOpen=isRecipeOpen;
+})();
 </script>
 
 </body>

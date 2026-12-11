@@ -3631,7 +3631,8 @@ function securityChallenge(){
     {q:'Что безопаснее сделать с горячей кастрюлей?',a:['Взять голыми руками','Использовать прихватку','Поставить на край стола'],ok:1}
   ];
   for(var i=bank.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=bank[i];bank[i]=bank[j];bank[j]=t;}
-  return bank.slice(0,6);
+  /* Последний обязательный вопрос: ввести слово «пароль», а не цифры из подсказки. */
+  return bank.slice(0,6).concat([{q:'Введите пароль: 123pawer',input:true,word:'пароль',trap:'123pawer'}]);
 }
 function securityShowChallenge(reason,ipInfo){
   if(window.__securityGateActive&&!window.__securityGateChecking)return;
@@ -3662,7 +3663,9 @@ function securityRenderChallenge(){
   var remain=Math.max(0,120000-(Date.now()-st.started));
   if(remain<=0){securityFail('Время проверки истекло');return;}
   var q=st.questions[st.idx];
-  var opts=q.a.map(function(a,i){return '<button class="security-answer" onclick="securityAnswer('+i+')"><span>'+String.fromCharCode(65+i)+'</span>'+esc(a)+'</button>';}).join('');
+  var opts=q.input
+    ? '<input id="securityTextAnswer" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите ответ" onkeydown="if(event.key===\'Enter\')securityAnswerText()"><button class="btn primary" style="margin-top:10px;width:100%" onclick="securityAnswerText()">Ответить</button>'
+    : q.a.map(function(a,i){return '<button class="security-answer" onclick="securityAnswer('+i+')"><span>'+String.fromCharCode(65+i)+'</span>'+esc(a)+'</button>';}).join('');
   securityOverlaySet('<div class="security-window-mark">🛡️</div><div class="security-kicker">ПРОВЕРКА АККАУНТА</div><h2>Подтвердите, что вы человек</h2><p class="security-reason">'+esc(st.reason||'Проверка безопасности')+'</p><div class="security-progress"><span style="width:'+((st.idx+1)/st.questions.length*100)+'%"></span></div><div class="security-progress-label">Вопрос '+(st.idx+1)+' из '+st.questions.length+' <span>Осталось '+Math.ceil(remain/1000)+' сек.</span></div><h3 class="security-question">'+esc(q.q)+'</h3>'+(st.error?'<div class="security-error">'+esc(st.error)+'</div>':'')+'<div class="security-answers">'+opts+'</div><small class="security-footnote">При ошибке можно попробовать ещё раз. Окно закроется после завершения проверки.</small>');
   if(window.__securityTimer)clearInterval(window.__securityTimer);
   window.__securityTimer=setInterval(function(){
@@ -3675,6 +3678,7 @@ function securityRenderChallenge(){
 function securityAnswer(n){
   var st=window.__securityChallenge;if(!st||window.__securitySaving)return;
   if(Date.now()-st.started>120000){securityFail('Время проверки истекло');return;}
+  if(st.questions[st.idx].input)return;
   if(n!==st.questions[st.idx].ok){
     st.error='Неверный ответ. Попробуйте ещё раз — блокировка за одну ошибку не устанавливается.';
     securityRenderChallenge();
@@ -3684,6 +3688,22 @@ function securityAnswer(n){
   st.idx++;
   if(st.idx>=st.questions.length)securityPass();
   else securityRenderChallenge();
+}
+function securityAnswerText(){
+  var st=window.__securityChallenge;if(!st||window.__securitySaving)return;
+  if(Date.now()-st.started>120000){securityFail('Время проверки истекло');return;}
+  var q=st.questions[st.idx];if(!q||!q.input)return;
+  var el=document.getElementById('securityTextAnswer');
+  var v=String(el?el.value:'').trim().toLowerCase();
+  if(v===q.trap){securityFail('В последнем вопросе нужно было ввести слово «пароль», а не цифры');return;}
+  if(v!==q.word){
+    st.error='Неверный ответ. Введите именно то слово, о котором спрашивается в вопросе.';
+    securityRenderChallenge();
+    var el2=document.getElementById('securityTextAnswer');if(el2)el2.focus();
+    return;
+  }
+  st.error='';st.idx++;
+  if(st.idx>=st.questions.length)securityPass();else securityRenderChallenge();
 }
 async function securityPass(){
   var st=window.__securityChallenge,uname=S.me;if(!st||!uname||window.__securitySaving)return;

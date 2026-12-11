@@ -1583,6 +1583,7 @@ async function __saveBatch(batch){
       }catch(e2){ BASE = null; }
       /* ETag от предыдущего GET больше не актуален после PUT. */
       S._etag = null;
+      try{ if(window.__syncBroadcast) window.__syncBroadcast(); }catch(e3){}
       DB = got.data;
       __purgeNeeded = false;
       applyPending();
@@ -4363,13 +4364,48 @@ function pollServer(force){
       if(typeof modBanCheck==='function')modBanCheck();
     }catch(e){}
   }).catch(function(e){
-    if(e&&e.status===403)console.warn('GitHub sync permission:',e);
-    else if(e&&e.status===429)console.warn('GitHub API rate limit:',e);
+    if(e&&(e.status===403||e.status===429)){window.__pollPenaltyUntil=Date.now()+30000;console.warn('GitHub sync limit/permission:',e);}
   }).finally(function(){__pollBusy=false;});
 }
-setInterval(function(){pollServer(false);},3000);
+/* ══════════ МОМЕНТАЛЬНАЯ СИНХРОНИЗАЦИЯ (без перезагрузки страницы) ══════════
+   • опрос каждую секунду, пока пользователь активен (304 от GitHub не расходует лимит);
+   • реже при бездействии, пауза в фоновой вкладке, замедление при 403/429;
+   • мгновенное обновление соседних вкладок через BroadcastChannel;
+   • отложенная перерисовка выполняется сразу, как только пользователь закончил ввод. */
+var __lastActivity=Date.now();
+['pointerdown','keydown','touchstart','scroll','mousemove'].forEach(function(ev){
+  window.addEventListener(ev,function(){__lastActivity=Date.now();},{passive:true});
+});
+window.__pollPenaltyUntil=0;
+function __pollDelay(){
+  if(Date.now()<window.__pollPenaltyUntil)return 15000;
+  if(document.hidden)return 5000;
+  var idle=Date.now()-__lastActivity;
+  if(idle<60000)return 1000;
+  if(idle<300000)return 2500;
+  return 5000;
+}
+(function __pollLoop(){
+  setTimeout(function(){try{pollServer(false);}catch(e){}__pollLoop();},__pollDelay());
+})();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)pollServer(true);});
+window.addEventListener('focus',function(){pollServer(true);});
 window.addEventListener('online',function(){pollServer(true);});
+var __syncBC=null;
+try{
+  __syncBC=new BroadcastChannel('recepty_online_sync');
+  __syncBC.onmessage=function(ev){if(ev&&ev.data==='saved')pollServer(true);};
+}catch(e){}
+window.__syncBroadcast=function(){try{if(__syncBC)__syncBC.postMessage('saved');}catch(e){}};
+document.addEventListener('focusout',function(){
+  setTimeout(function(){
+    if(!window.__databaseSyncNeedsRender)return;
+    var a=document.activeElement;
+    if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+    window.__databaseSyncNeedsRender=false;
+    refreshChangedView();
+  },250);
+});
 
 /* ══════════ ОВЕРЛЕЙ ДОСТИЖЕНИЙ ══════════ */
 function showNextAch(){

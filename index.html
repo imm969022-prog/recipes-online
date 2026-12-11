@@ -1103,7 +1103,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 .econ-locked{position:relative;cursor:pointer}.econ-locked .rph,.econ-locked .rb{filter:blur(5px);user-select:none}.econ-lock-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(255,255,255,.48);border-radius:16px}.econ-lock-overlay span{display:inline-block;padding:10px 14px;border-radius:14px;background:#173e31;color:#fff;font-weight:850;box-shadow:0 5px 18px #0002}.econ-bonus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0 20px}.econ-bonus{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}.econ-bonus b{display:block;font-size:17px;margin-bottom:5px}.econ-bonus small{display:block;color:var(--muted);margin-bottom:10px}
 </style>
 <style>
-/* Новости ДНЯ */
+/* Вопросы Recies */
 .news-page{max-width:940px;margin:0 auto;padding:4px 0 44px;color:var(--text,#25312b)}
 .news-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:25px 28px;border-radius:24px;background:linear-gradient(120deg,#102c24,#1c654a 65%,#2c8b64);color:#fff;box-shadow:0 12px 30px rgba(17,67,47,.16)}
 .news-kicker{font-size:10px;letter-spacing:1.8px;font-weight:800;opacity:.72}.news-hero h2{font-size:clamp(27px,4vw,38px);line-height:1.1;margin:8px 0}.news-hero p{margin:0;opacity:.82;font-size:14px}.news-hero-icon{width:66px;height:66px;flex:none;border-radius:20px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:34px}
@@ -1112,6 +1112,28 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 .news-mod-panel{max-width:900px;margin:0 auto 35px;background:var(--card,#fff);border:1px solid var(--line,#e4eae5);border-radius:18px;padding:20px}.news-mod-heading h3{margin:0 0 6px}.news-mod-heading p{margin:0 0 15px;color:var(--muted,#748078);font-size:13px;line-height:1.5}.news-mod-row{display:flex;align-items:flex-end;gap:10px;padding:13px 0;border-top:1px solid var(--line,#edf0ed)}.news-mod-row>div{flex:1;min-width:0;display:grid;gap:7px}.news-mod-row input{width:100%;box-sizing:border-box;border:1px solid var(--line,#dfe7e1);border-radius:10px;padding:10px;font:inherit}.news-mod-lists{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:16px}.news-mod-lists>div{min-width:0}.news-mod-lists>div>b{display:block;margin-bottom:8px}.news-mod-lists p{font-size:12px;color:var(--muted,#77857c)}.news-mod-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--bg,#f5f8f5);font-size:12px;margin:5px 0;overflow-wrap:anywhere}.news-mod-chip button{border:0;background:none;color:#c43e48;font-weight:700;cursor:pointer;white-space:nowrap}
 @media(max-width:600px){.news-hero{padding:20px;border-radius:18px}.news-hero-icon{width:48px;height:48px;font-size:25px;border-radius:15px}.news-card{padding:15px;border-radius:15px}.news-card h3{font-size:16px}.news-comment-form{flex-direction:column;align-items:stretch}.news-mod-row{align-items:stretch;flex-direction:column}.news-mod-row button{align-self:flex-start}.news-mod-lists{grid-template-columns:1fr}}
 </style>
+
+<style>
+.qa-page{max-width:1120px}
+.qa-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start;margin-top:14px}
+.qa-compose,.qa-card,.qa-adside{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 4px 15px rgba(34,51,59,.05)}
+.qa-compose{display:grid;gap:9px}.qa-compose h3{color:var(--green);margin-bottom:2px}
+.qa-compose textarea{min-height:80px}
+.qa-promo{padding:10px;border:1px dashed #e0c46a;background:#fffaf0;border-radius:12px;font-size:13px}
+.qa-promo small{display:block;color:var(--muted);margin-top:4px}
+.qa-upload{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--green);cursor:pointer}
+.qa-upload input{max-width:230px;font-size:12px}
+.qa-list{display:grid;gap:10px}.qa-card{margin:0}.qa-card-top{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:12px}.qa-card-top small{display:block}.qa-type{background:var(--green3);color:var(--green);border-radius:20px;padding:5px 9px;font-weight:800;white-space:nowrap}
+.qa-card h3{font-size:19px;margin:10px 0 6px}.qa-question-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:9px}
+.qa-photo{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:12px;margin:9px 0;border:1px solid var(--line)}
+.qa-file{display:inline-flex;padding:10px;border-radius:10px;background:#f5f7f2;margin:8px 0;color:var(--green);font-weight:700}
+.qa-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px;margin-top:11px}
+.qa-options{display:grid;gap:7px;margin-top:10px}.qa-option{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:10px;text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}.qa-option i{position:absolute;left:0;bottom:0;height:3px;background:var(--green2)}.qa-option span,.qa-option b{position:relative;z-index:1}.qa-option:disabled{cursor:default}
+.qa-answers{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.qa-answer{padding:10px 0;border-bottom:1px solid #eee}.qa-answer p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}.qa-answer small,.qa-muted{color:var(--muted);font-size:12px}.qa-answer-form{display:grid;gap:8px;margin-top:12px}.qa-answer-form textarea{min-height:60px}
+.qa-adside{position:sticky;top:140px;background:#fffdf6;border-color:#efdca6;min-height:130px}.qa-adside .qa-adlabel{font-size:10px;letter-spacing:1px;font-weight:900;color:#987000;text-transform:uppercase;margin-bottom:9px}.qa-adside a{display:block;color:#3d5260;font-weight:700;line-height:1.5;text-decoration:underline;overflow-wrap:anywhere}.qa-adside p,.qa-adside small{display:block;color:var(--muted);font-size:12px;margin-top:8px}
+@media(max-width:760px){.qa-layout{grid-template-columns:1fr}.qa-adside{position:static;order:-1}.qa-card h3{font-size:17px}}
+</style>
+
 </head>
 <body>
 <!-- Инструкция по настройке (показывается, пока не вписан логин) -->
@@ -1189,7 +1211,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <nav class="topnav" id="topnav">
 <button data-nav="home" onclick="navTo('home')">Главная</button>
 <button data-nav="bookmarks" onclick="navTo('bookmarks')">🔖 Закладки</button>
-<button data-nav="news" onclick="navTo('news')">📰 Новости ДНЯ</button>
+<button data-nav="news" onclick="navTo('news')">📰 Вопросы Recies</button>
 <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')">+ Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
@@ -1206,7 +1228,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <nav class="bottomnav" id="bnav">
 <button data-nav="home" onclick="navTo('home')"><svg viewbox="0 0 24 24"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h5v-6h4v6h5V10"></path></svg>Главная</button>
 <button data-nav="bookmarks" onclick="navTo('bookmarks')"><svg viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"></path></svg>Закладки</button>
-<button data-nav="news" onclick="navTo('news')"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg>Новости</button>
+<button data-nav="news" onclick="navTo('news')"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg>Вопросы</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"></path></svg>Профиль</button>
 <button data-nav="msgr" onclick="navTo('msgr')"><svg viewbox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg>Сообщения</button><button data-nav="coins" onclick="navTo('coins')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M15 9.5c-.7-1-1.7-1.5-3-1.5-1.6 0-2.7.8-2.7 2s1.1 1.8 2.7 2 2.7.8 2.7 2-1.1 2-2.7 2c-1.3 0-2.4-.5-3.1-1.5M12 6v12"></path></svg>Коины</button></nav>
@@ -2721,7 +2743,7 @@ function viewCreate(){
     + '<div id="pVar3Fields" class="variant-fields"><div class="editline"><label>Порции варианта 3</label><input id="pVar3Port" type="number" min="1" max="50" value="4"></div><div class="editline"><label>Ингредиенты варианта 3</label><textarea id="pVar3Ing" rows="4" placeholder="Нут — 250 г&#10;Картофель — 5 шт."></textarea></div><div class="editline"><label>Шаги варианта 3 (каждый с новой строки)</label><textarea id="pVar3Steps" rows="4" placeholder="Замочите нут&#10;Подготовьте овощи&#10;Тушите до готовности"></textarea></div><div class="editline"><label>Фото варианта 3</label><input type="file" id="pVar3Photo" accept="image/*" class="filepick"></div></div></div>'
     + '<button id="pAddVariantBtn" type="button" class="btn outline small" onclick="recipeVariantAdd()">＋ Добавить вариант</button></div>'
     + '<div class="pubs"><div class="pubh"><i>5</i>Фото рецепта</div><div class="featnote" data-featnote="ph_rec"></div><div class="editline" data-feat="ph_rec"><label for="pPhoto">📷 Главное фото рецепта</label><input type="file" id="pPhoto" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,image/*" class="filepick" style="display:block;width:100%;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff" onchange="pubPhoto(this)"><div id="pPhotoPrev" class="pphoto"></div><small class="like-hint">Нажмите «Обзор» / «Выбрать файл» и выберите изображение на компьютере. Фото можно прикрепить напрямую через системное окно Windows.</small></div></div>'
-    + (modIsOwner() ? '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платно</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах</label><input id="pPrice" type="number" min="1" step="1" value="100"></div>' : '')
+    + '<div class="editline pubs"><label>Доступ к публикации</label><select id="pPaidMode" onchange="document.getElementById(\'pPriceWrap\').classList.toggle(\'hidden\',this.value!==\'paid\')"><option value="free">Бесплатно</option><option value="paid">Платный рецепт</option></select></div><div class="editline hidden" id="pPriceWrap"><label>Цена в коинах (до 100 для обычного тарифа; Ultra — до 10 платных рецептов в месяц)</label><input id="pPrice" type="number" min="1" max="100" step="1" value="100"></div>'
     + '<div class="draft-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn outline pubsend" type="button" onclick="saveRecipeDraft()">💾 Сохранить в черновик</button><button class="btn primary pubsend" type="submit">🍽 Опубликовать рецепт</button></div></form>';
   setTimeout(function(){ pubPrev(); if(S._pendingRecipeDraft){ var d=S._pendingRecipeDraft; S._pendingRecipeDraft=null; restoreRecipeDraftData(d); } },0);
   return html;
@@ -2829,9 +2851,19 @@ async function submitPost(e){
       variants.push({name:vn.trim(),portions:vp,ing:ving,steps:vst,ingNoScale:[]});
     }
   }
-  var paidMode = modIsOwner() && document.getElementById('pPaidMode') ? document.getElementById('pPaidMode').value : 'free';
+  var paidMode = document.getElementById('pPaidMode') ? document.getElementById('pPaidMode').value : 'free';
   var paidPrice = paidMode === 'paid' ? Math.floor(Number((document.getElementById('pPrice')||{}).value)) : 0;
   if(paidMode === 'paid' && (!Number.isSafeInteger(paidPrice) || paidPrice < 1)){ toast('Укажите цену не менее 1 коина'); return false; }
+  var paidTier = window.tierOf ? window.tierOf(S.me) : 'free';
+  if(paidMode === 'paid' && S.me !== MOD_OWNER){
+    var maxPaidCount = paidTier === 'ultra' ? 10 : 1;
+    var maxPaidPrice = 100;
+    var paidUser = DB.users[S.me] || {};
+    var paidMonth = new Date().toISOString().slice(0,7);
+    var paidCount = paidUser.paidRecipeMonth === paidMonth ? Number(paidUser.paidRecipeCount)||0 : 0;
+    if(paidCount >= maxPaidCount){ toast('Лимит платных рецептов на этот месяц исчерпан: '+maxPaidCount+'. Ultra даёт до 10 в месяц.'); return false; }
+    if(paidPrice > maxPaidPrice){ toast('Для вашего тарифа цена платного рецепта не может превышать 100 коинов'); return false; }
+  }
   if(title.length < 3 || desc.length < 5 || steps.length < 5){ toast('Заполните название, описание и способ готовки'); return false; }
   setBusy(true);
   var fInput = document.getElementById('pPhoto');
@@ -2844,6 +2876,13 @@ async function submitPost(e){
       var u = data.users[S.me];
       punGuard(data, S.me, ['mute','ban']);
       u.postCount = (u.postCount||0) + 1;
+      if(paidMode === 'paid' && S.me !== MOD_OWNER){
+        var _pm = new Date().toISOString().slice(0,7);
+        if(u.paidRecipeMonth !== _pm){u.paidRecipeMonth=_pm;u.paidRecipeCount=0;}
+        var _limit = (window.tierOf ? window.tierOf(S.me,data) : 'free') === 'ultra' ? 10 : 1;
+        if((Number(u.paidRecipeCount)||0) >= _limit) throw new Error('Лимит платных рецептов на месяц исчерпан');
+        u.paidRecipeCount=(Number(u.paidRecipeCount)||0)+1;
+      }
       if(S.me !== MOD_OWNER) u.coins = (u.coins||0) + 100;
       data.posts.push({
         id: 'p' + Date.now() + Math.floor(Math.random()*1000),
@@ -7456,7 +7495,7 @@ function parseItems(raw){
 var NEWS_DB = {version:1,updatedAt:0,items:[],blockedUsers:[],blockedPhrases:[]};
 var NEWS_BUSY = false, NEWS_SYNCING = false, NEWS_ERROR = '', NEWS_OPENED = false, NEWS_MOD_LOADED = false, NEWS_MOD_LOADING = false, NEWS_EXPIRY_TIMER = null;
 var NEWS_OPEN_COMMENTS = Object.create(null);
-var NEWS_FILE_PATH = 'news';
+var NEWS_FILE_PATH = 'voprosa';
 function newsApiUrl(){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+NEWS_FILE_PATH;}
 function newsDefaultDB(){return {version:1,updatedAt:0,items:[],blockedUsers:[],blockedPhrases:[]};}
 function newsDecodeBase64(value){
@@ -7482,7 +7521,7 @@ async function newsReadRemote(){
   NEWS_MOD_LOADED=true;return {db:clean,sha:j.sha||null,removedCount:Math.max(0,before-clean.items.length)};
 }
 async function newsWriteRemote(db,sha){
-  var body={message:'Новости ДНЯ: обновление новостей, комментариев и лайков',content:b64encode(JSON.stringify(newsCleanDB(db))),branch:CONFIG.branch};
+  var body={message:'Вопросы Recies: обновление новостей, комментариев и лайков',content:b64encode(JSON.stringify(newsCleanDB(db))),branch:CONFIG.branch};
   if(sha)body.sha=sha;
   var r=await fetch(newsApiUrl(),{method:'PUT',headers:Object.assign({},ghHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify(body)});
   if(r.status===409||r.status===422)throw new Error('NEWS_CONFLICT');
@@ -7619,7 +7658,7 @@ function newsCardHTML(n){
 }
 function viewNews(){
   var items=newsCleanDB(NEWS_DB).items;
-  var h='<section class="news-page"><div class="news-hero"><div><div class="news-kicker">РЕЦЕПТЫONLINE · НОВОСТНАЯ ЛЕНТА</div><h2>Новости ДНЯ</h2><p>Свежие новости из Дзена. Только текст, без загрузки изображений и файлов.</p></div><div class="news-hero-icon">✦</div></div>';
+  var h='<section class="news-page"><div class="news-hero"><div><div class="news-kicker">РЕЦЕПТЫONLINE · НОВОСТНАЯ ЛЕНТА</div><h2>Вопросы Recies</h2><p>Свежие новости из Дзена. Только текст, без загрузки изображений и файлов.</p></div><div class="news-hero-icon">✦</div></div>';
   h+='<div class="news-toolbar"><span>'+items.length+' актуальных '+(items.length===1?'новость':items.length>1&&items.length<5?'новости':'новостей')+'</span><span>Каждая новость доступна 3 часа с публикации</span>'+(NEWS_SYNCING?'<span class="news-sync-state">Обновляем…</span>':'')+'</div>';
   if(NEWS_ERROR)h+='<div class="news-warning">'+esc(NEWS_ERROR)+(items.length?' Показываем сохранённые новости.':'')+'</div>';
   if(!items.length&&NEWS_SYNCING)h+='<div class="news-empty"><div class="news-loader"></div><b>Загружаем новости Дзена</b><span>Это происходит только при открытии вкладки.</span></div>';
@@ -7651,7 +7690,7 @@ async function newsDeleteComment(id,cid){
   catch(e){toast(e.message||String(e));}finally{NEWS_BUSY=false;}
 }
 function newsModerationHTML(){
-  var h='<div class="news-mod-panel"><div class="news-mod-heading"><h3>💬 Модерация комментариев новостей</h3><p>Здесь нет настроек загрузки фото, видео или файлов. Можно ограничить комментарии по имени пользователя или запрещённой фразе.</p></div>';
+  var h='<div class="news-mod-panel"><div class="news-mod-heading"><h3>💬 Модерация вопросов и ответов</h3><p>Здесь нет настроек загрузки фото, видео или файлов. Можно ограничить комментарии по имени пользователя или запрещённой фразе.</p></div>';
   h+='<div class="news-mod-row"><div><b>Запретить пользователю комментировать</b><input id="newsBlockUserInput" maxlength="40" placeholder="username без @"></div><button class="btn danger small" onclick="newsModBlockUser()">Запретить</button></div>';
   h+='<div class="news-mod-row"><div><b>Запретить комментарии с фразой</b><input id="newsBlockPhraseInput" maxlength="100" placeholder="Запрещённое слово или фраза"></div><button class="btn danger small" onclick="newsModBlockPhrase()">Добавить запрет</button></div>';
   h+='<div class="news-mod-lists"><div><b>Пользователи с запретом</b>'+(NEWS_DB.blockedUsers.length?NEWS_DB.blockedUsers.map(function(x){return '<div class="news-mod-chip">@'+esc(x)+'<button onclick="newsModUnblockUser(\''+encodeURIComponent(x)+'\')">Снять</button></div>'; }).join(''):'<p>Нет ограничений</p>')+'</div><div><b>Запрещённые фразы</b>'+(NEWS_DB.blockedPhrases.length?NEWS_DB.blockedPhrases.map(function(x){return '<div class="news-mod-chip">'+esc(x)+'<button onclick="newsModUnblockPhrase(\''+encodeURIComponent(x)+'\')">Удалить</button></div>';}).join(''):'<p>Нет запретов</p>')+'</div></div></div>';
@@ -7669,7 +7708,7 @@ render=function(){if(S.view==='news'){var v=document.getElementById('view');try{
 var __newsOldNavTo=navTo;
 navTo=function(v,param){var prev=S.view;__newsOldNavTo(v,param);if(v==='news'&&prev!=='news'){NEWS_OPENED=true;newsSyncOnOpen();}};
 /* Полностью отключаем создание новых записей в прежней ленте и скрываем загрузчик вложений. */
-viewFeed=function(){S._flsig=feedSig();var h='<div class="pagehead"><h2>Лента постов</h2><span class="like-hint">Публикация отключена</span></div><div class="feedcol"><div class="news-warning">Публикация новых постов отключена. Новости доступны во вкладке «Новости ДНЯ».</div><div id="feedList">'+feedListHTML().replace('Пока нет постов. Напишите первый!','Пока нет публикаций.')+'</div></div>';return h;};
+viewFeed=function(){S._flsig=feedSig();var h='<div class="pagehead"><h2>Лента постов</h2><span class="like-hint">Публикация отключена</span></div><div class="feedcol"><div class="news-warning">Публикация новых постов отключена. Вопросы доступны во вкладке «Вопросы Recies».</div><div id="feedList">'+feedListHTML().replace('Пока нет постов. Напишите первый!','Пока нет публикаций.')+'</div></div>';return h;};
 feedPublish=function(){toast('Публикация в ленте постов отключена');};
 /* В настройках модерации больше нет отдельных переключателей загрузки вложений именно в постах. */
 var __newsOldModFeatHTML=modFeatHTML;
@@ -7682,9 +7721,9 @@ viewMod=function(){
     return '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+'</div></div>'+newsModTabsHTML('news')+(NEWS_MOD_LOADING?'<div class="news-warning">Загружаем настройки комментариев…</div>':newsModerationHTML());
   }
   var out=__newsOldViewMod();
-  return out.replace('👑 Тарифы и поддержка</button></div>','👑 Тарифы и поддержка</button><button class="btn outline" onclick="modShowTab(\'news\')">📰 Комментарии новостей</button></div>');
+  return out.replace('👑 Тарифы и поддержка</button></div>','👑 Тарифы и поддержка</button><button class="btn outline" onclick="modShowTab(\'news\')">📰 Вопросы и ответы</button></div>');
 };
-function newsModTabsHTML(tab){return '<div style="max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline" onclick="modShowTab(\'main\')">Основная модерация</button><button class="btn outline" onclick="modShowTab(\'security\')">🌍 IP-защита</button><button class="btn outline" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button><button class="btn primary" onclick="modShowTab(\'news\')">📰 Комментарии новостей</button></div>';}
+function newsModTabsHTML(tab){return '<div style="max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn outline" onclick="modShowTab(\'main\')">Основная модерация</button><button class="btn outline" onclick="modShowTab(\'security\')">🌍 IP-защита</button><button class="btn outline" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button><button class="btn primary" onclick="modShowTab(\'news\')">📰 Вопросы и ответы</button></div>';}
 var __newsOldModShowTab=modShowTab;
 modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTab='news';render();return;}__newsOldModShowTab(tab);};
 
@@ -7693,7 +7732,7 @@ modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTa
 /* ══════════ НОВАЯ ЭКОНОМИКА РЕЦЕПТОВ ══════════ */
 (function(){
   var PAGE_FEE=0, RECIPE_FEE=20, MAX_URL='https://max.ru/';
-  function economyFree(un){var t=window.tierOf?window.tierOf(un):'free';return !un||un===MOD_OWNER||t==='pro'||t==='ultra';}
+  function economyFree(un){return !un||un===MOD_OWNER;}
   function unlocks(u){u.recipeUnlocks=Array.isArray(u.recipeUnlocks)?u.recipeUnlocks:[];return u.recipeUnlocks;}
   function isRecipeOpen(pid){if(!S.me||economyFree(S.me))return true;var u=DB.users[S.me]||{};return unlocks(u).indexOf(String(pid))>=0;}
   function userCoins(){return S.me&&DB.users[S.me]?Number(DB.users[S.me].coins)||0:0;}
@@ -7765,6 +7804,219 @@ modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTa
   /* Карточки рецептов открываются через окно покупки; не списываем монеты дважды при повторном входе. */
   window.economyIsRecipeOpen=isRecipeOpen;
 })();
+
+/* ══════════ ВОПРОСЫ RECIES · Q&A, ОПРОСЫ И РЕКЛАМА ══════════ */
+NEWS_FILE_PATH='voprosa';
+var REC_QA_BUSY=false, REC_QA_CACHE={}, REC_QA_OPEN={};
+function qaDefault(){return {version:2,updatedAt:0,items:[],blockedUsers:[],blockedPhrases:[],ads:[]};}
+function qaClean(d){
+  d=d&&typeof d==='object'?d:qaDefault();
+  d.version=2;d.items=Array.isArray(d.items)?d.items:[];d.blockedUsers=Array.isArray(d.blockedUsers)?d.blockedUsers:[];d.blockedPhrases=Array.isArray(d.blockedPhrases)?d.blockedPhrases:[];d.ads=Array.isArray(d.ads)?d.ads:[];
+  d.items=d.items.filter(function(q){return q&&q.id&&q.title;});
+  d.items.forEach(function(q){q.answers=Array.isArray(q.answers)?q.answers:[];q.votes=q.votes&&typeof q.votes==='object'?q.votes:{};q.options=Array.isArray(q.options)?q.options:[];});
+  return d;
+}
+async function qaRead(){
+  var r=await fetch(newsApiUrl()+'?ref='+encodeURIComponent(CONFIG.branch)+'&_='+Date.now(),{headers:Object.assign({},ghHeaders(),{'Cache-Control':'no-cache'}),cache:'no-store'});
+  if(r.status===404)return {db:qaDefault(),sha:null};
+  if(!r.ok)throw new Error('GitHub voprosa: HTTP '+r.status);
+  var j=await r.json(),raw={};try{raw=JSON.parse(newsDecodeBase64(j.content));}catch(e){raw=qaDefault();}
+  return {db:qaClean(raw),sha:j.sha||null};
+}
+async function qaWrite(db,sha){
+  var body={message:'Recies: вопросы, ответы, опросы и реклама',content:b64encode(JSON.stringify(qaClean(db))),branch:CONFIG.branch};
+  if(sha)body.sha=sha;
+  var r=await fetch(newsApiUrl(),{method:'PUT',headers:Object.assign({},ghHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify(body)});
+  if(r.status===409||r.status===422)throw new Error('NEWS_CONFLICT');
+  if(!r.ok)throw new Error('Не удалось сохранить voprosa: HTTP '+r.status);
+}
+async function qaUpdate(fn){
+  if(!S.me||S.guest)throw new Error('Войдите в аккаунт');
+  var last;
+  for(var i=0;i<5;i++){
+    var got=await qaRead(),db=qaClean(got.db);fn(db);db.updatedAt=Date.now();
+    try{await qaWrite(db,got.sha);NEWS_DB=db;return db;}
+    catch(e){last=e;if(e.message!=='NEWS_CONFLICT')throw e;}
+  }
+  throw last||new Error('Не удалось сохранить изменения');
+}
+async function newsReadRemote(){var x=await qaRead();NEWS_DB=x.db;NEWS_MOD_LOADED=true;return x;}
+async function newsUpdate(fn){var d=await qaUpdate(fn);return d;}
+async function newsSyncOnOpen(){
+  if(NEWS_SYNCING)return;NEWS_SYNCING=true;NEWS_ERROR='';
+  try{var x=await qaRead();NEWS_DB=x.db;NEWS_MOD_LOADED=true;}
+  catch(e){NEWS_ERROR=e.message||String(e);}
+  finally{NEWS_SYNCING=false;if(S.view==='news')render();}
+}
+function qaEscapeFileName(s){return String(s||'file').replace(/[^\wа-яё.\- ()]/gi,'_').slice(0,90);}
+function qaReadFile(file,maxBytes){
+  return new Promise(function(resolve,reject){
+    if(!file){resolve(null);return;}
+    if(file.size>(maxBytes||2*1024*1024)){reject(new Error('Файл слишком большой (максимум 2 МБ)'));return;}
+    var fr=new FileReader();fr.onload=function(){resolve({name:qaEscapeFileName(file.name),type:file.type||'application/octet-stream',size:file.size,data:fr.result});};fr.onerror=function(){reject(new Error('Не удалось прочитать файл'));};fr.readAsDataURL(file);
+  });
+}
+function qaMediaHTML(q,where){
+  var m=q&&q.media;if(!m)return '';
+  var key='reciesMedia:'+q.id+':'+(where||'question'),cached=null;
+  try{cached=localStorage.getItem(key);}catch(e){}
+  var data=cached||m.data||'';
+  if(!data)return '<div class="news-muted">Вложение уже открывали и оно сохранено только в кэше первого просмотревшего.</div>';
+  var html='';
+  if((m.type||'').indexOf('image/')===0)html='<img class="qa-photo" src="'+data+'" alt="Фото к вопросу">';
+  else html='<a class="qa-file" href="'+data+'" download="'+esc(m.name||'attachment')+'">📎 '+esc(m.name||'Файл')+' · Скачать</a>';
+  if(!cached&&m.data){
+    try{localStorage.setItem(key,m.data);}catch(e){}
+    /* Вложение исчезает из общего файла через секунду после первого открытия.
+       Копия остаётся в кэше именно того пользователя, который его открыл. */
+    setTimeout(function(){qaUpdate(function(d){var x=d.items.find(function(z){return z.id===q.id;});if(x&&x.media&&x.media.data)x.media.data=null;}).catch(function(){});},1000);
+  }
+  return html;
+}
+function qaAdNow(){
+  var ads=(NEWS_DB.ads||[]).filter(function(a){return a&&a.active!==false&&Number(a.until)>Date.now()&&a.text&&a.url;});
+  if(!ads.length)return null;
+  var key='reciesAnswerAdStart:'+S.me,start=0;
+  try{start=Number(localStorage.getItem(key))||0;if(!start){start=Date.now();localStorage.setItem(key,String(start));}}catch(e){start=Date.now();}
+  var slot=Math.floor(Math.max(0,Date.now()-start)/(5*60*1000));
+  var hash=String(S.me||'guest').split('').reduce(function(a,c){return (a*31+c.charCodeAt(0))>>>0;},slot>>>0);
+  return ads[(hash+slot)%ads.length];
+}
+function qaSidebarAd(){
+  var a=qaAdNow();
+  if(!a)return '<aside class="qa-adside"><div class="qa-adlabel">Реклама в ответах</div><b>Ваше объявление может быть здесь</b><p>Только текст и ссылка, без фотографий.</p><button class="btn outline small" onclick="navTo(\'coins\')">Разместить рекламу</button></aside>';
+  return '<aside class="qa-adside"><div class="qa-adlabel">Реклама</div><a href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">'+esc(a.text)+'</a><small>Рекламное объявление · ссылка рекламодателя</small></aside>';
+}
+function qaQuestionCard(q){
+  var mine=S.me===q.author,owner=modIsOwner(),open=!!REC_QA_OPEN[q.id],voted=q.votes&&q.votes[S.me];
+  var h='<article class="qa-card"><div class="qa-card-top"><div><b>@'+esc(q.author)+'</b><small>'+timeStr(q.created)+'</small></div><span class="qa-type">'+(q.type==='poll'?'📊 Опрос':'❔ Вопрос')+'</span></div>';
+  h+='<h3>'+esc(q.title)+'</h3>'+(q.text?'<p class="qa-question-text">'+esc(q.text)+'</p>':'');
+  h+=qaMediaHTML(q,'question');
+  if(q.type==='poll'){
+    var total=Object.keys(q.votes||{}).length;
+    h+='<div class="qa-options">'+q.options.map(function(opt,i){var count=Object.keys(q.votes||{}).filter(function(u){return q.votes[u]===i;}).length;var pct=total?Math.round(count/total*100):0;return '<button class="qa-option" '+(voted?'disabled ':'')+'onclick="qaVote(\''+q.id+'\','+i+')"><span>'+esc(opt)+'</span><b>'+count+'</b><i style="width:'+pct+'%"></i></button>';}).join('')+'</div><small class="qa-muted">'+total+' голосов'+(voted?' · Вы проголосовали':'')+'</small>';
+  }
+  h+='<div class="qa-actions"><button class="btn outline small" onclick="qaToggle(\''+q.id+'\')">'+(open?'Скрыть ответы':'Ответы ('+q.answers.length+')')+'</button>';
+  if(owner||mine)h+='<button class="btn danger small" onclick="qaDeleteQuestion(\''+q.id+'\')">Удалить</button>';
+  h+='</div>';
+  if(open){
+    h+='<div class="qa-answers">';
+    if(!q.answers.length)h+='<p class="qa-muted">Ответов пока нет.</p>';
+    q.answers.forEach(function(a){h+='<div class="qa-answer"><div><b>@'+esc(a.author)+'</b> <small>'+timeStr(a.created)+'</small></div><p>'+esc(a.text)+'</p>'+(a.photo?'<img class="qa-photo" src="'+a.photo+'" alt="Фото ответа">':'')+((owner||a.author===S.me)?'<button class="btn danger small" onclick="qaDeleteAnswer(\''+q.id+'\',\''+a.id+'\')">Удалить ответ</button>':'')+'</div>';});
+    if(S.me&&!S.guest){
+      h+='<div class="qa-answer-form"><textarea id="qaAnswer_'+q.id+'" maxlength="1500" placeholder="Ваш ответ…"></textarea><label class="qa-upload">📷 Фото к ответу <input type="file" id="qaAnswerPhoto_'+q.id+'" accept="image/*"></label><button class="btn primary small" onclick="qaAnswer(\''+q.id+'\')">Ответить</button></div>';
+    }else h+='<p class="qa-muted">Войдите, чтобы ответить.</p>';
+    h+='</div>';
+  }
+  return h+'</article>';
+}
+function viewNews(){
+  var items=qaClean(NEWS_DB).items.slice().sort(function(a,b){return (b.pinned?1:0)-(a.pinned?1:0)||String(b.created).localeCompare(String(a.created));});
+  var h='<section class="news-page qa-page"><div class="news-hero"><div><div class="news-kicker">RECIES · СООБЩЕСТВО</div><h2>Вопросы Recies</h2><p>Задавайте вопросы, отвечайте друг другу и создавайте опросы.</p></div><div class="news-hero-icon">❔</div></div>';
+  h+='<div class="qa-layout"><div><div class="qa-compose">';
+  if(S.me&&!S.guest){
+    h+='<h3>Задать вопрос или создать опрос</h3><input id="qaTitle" maxlength="120" placeholder="Тема вопроса / название опроса"><textarea id="qaText" maxlength="2500" placeholder="Опишите вопрос подробнее…"></textarea><select id="qaType" onchange="document.getElementById(\'qaPollFields\').classList.toggle(\'hidden\',this.value!==\'poll\')"><option value="question">Вопрос</option><option value="poll">Опрос</option></select><div id="qaPollFields" class="hidden"><input id="qaOpt1" maxlength="90" placeholder="Вариант 1"><input id="qaOpt2" maxlength="90" placeholder="Вариант 2"><input id="qaOpt3" maxlength="90" placeholder="Вариант 3 (необязательно)"><input id="qaOpt4" maxlength="90" placeholder="Вариант 4 (необязательно)"></div><label class="qa-upload">📎 Фото или файл <input type="file" id="qaMedia" accept="image/*,.pdf,.txt,.doc,.docx,.zip"></label><div class="qa-promo"><label><input type="checkbox" id="qaPromote"> Продвигать вопрос в рецептах · 2 000 🪙</label><small>Платное продвижение — шанс 30%. Без него вопрос публикуется бесплатно и получает шанс 3%.</small></div><button class="btn primary" onclick="qaPublish()">Опубликовать</button>';
+  }else h+='<p class="news-muted">Войдите, чтобы задать вопрос или ответить.</p>';
+  h+='</div><div class="qa-list">';
+  if(!items.length)h+='<div class="news-empty"><div>❔</div><b>Пока нет вопросов</b><span>Станьте первым, кто задаст вопрос!</span></div>';
+  items.forEach(function(q){h+=qaQuestionCard(q);});
+  h+='</div></div>'+qaSidebarAd()+'</div></section>';
+  return h;
+}
+function qaToggle(id){REC_QA_OPEN[id]=!REC_QA_OPEN[id];render();}
+async function qaPublish(){
+  var title=((document.getElementById('qaTitle')||{}).value||'').trim(),text=((document.getElementById('qaText')||{}).value||'').trim(),type=(document.getElementById('qaType')||{}).value||'question';
+  if(title.length<3){toast('Укажите тему вопроса');return;}
+  var options=[];if(type==='poll'){options=[1,2,3,4].map(function(i){return ((document.getElementById('qaOpt'+i)||{}).value||'').trim();}).filter(Boolean);if(options.length<2){toast('Для опроса нужно минимум два варианта');return;}}
+  var file=(document.getElementById('qaMedia')||{}).files&&document.getElementById('qaMedia').files[0],media=null;
+  try{media=await qaReadFile(file,2*1024*1024);}catch(e){toast(e.message);return;}
+  var promote=!!(document.getElementById('qaPromote')||{}).checked,id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),cost=promote?2000:0;
+  if(cost&&S.me!==MOD_OWNER&&(Number((DB.users[S.me]||{}).coins)||0)<cost){toast('Для продвижения нужно 2 000 коинов');return;}
+  var charged=false;
+  try{
+    if(cost&&S.me!==MOD_OWNER){await saveDB(function(d){var u=d.users[S.me];if(!u||Number(u.coins||0)<cost)throw new Error('Недостаточно коинов');u.coins-=cost;});charged=true;}
+    await qaUpdate(function(d){
+      var blocked=d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0;if(blocked)throw new Error('Вам запрещено публиковать вопросы');
+      d.items.push({id:id,author:S.me,title:title,text:text,type:type,options:options,votes:{},answers:[],media:media,promoted:promote,promoChance:promote?30:3,created:new Date().toISOString()});
+    });
+    toast(promote?'Вопрос опубликован и продвигается за 2 000 коинов':'Вопрос опубликован бесплатно');renderUserchip();render();
+  }catch(e){if(charged){try{await saveDB(function(d){if(d.users[S.me])d.users[S.me].coins=(Number(d.users[S.me].coins)||0)+cost;});}catch(refundError){toast('Ошибка возврата коинов: '+refundError.message);}}toast('Не удалось опубликовать: '+(e.message||e));}
+}
+async function qaAnswer(id){
+  var text=((document.getElementById('qaAnswer_'+id)||{}).value||'').trim(),input=document.getElementById('qaAnswerPhoto_'+id),photo=null;
+  if(!text){toast('Напишите текст ответа');return;}
+  try{if(input&&input.files&&input.files[0])photo=await qaReadFile(input.files[0],2*1024*1024).then(function(x){if((x.type||'').indexOf('image/')!==0)throw new Error('К ответу можно приложить только фото');return x.data;});}
+  catch(e){toast(e.message);return;}
+  try{await qaUpdate(function(d){if(d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0)throw new Error('Вам запрещено отвечать');var q=d.items.find(function(x){return x.id===id;});if(!q)throw new Error('Вопрос не найден');q.answers.push({id:'a'+Date.now().toString(36),author:S.me,text:text,photo:photo,created:new Date().toISOString()});});REC_QA_OPEN[id]=true;render();}
+  catch(e){toast(e.message||String(e));}
+}
+async function qaVote(id,index){
+  try{await qaUpdate(function(d){if(d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0)throw new Error('Вам запрещено участвовать в опросах');var q=d.items.find(function(x){return x.id===id;});if(!q||q.type!=='poll')throw new Error('Опрос не найден');if(q.votes[S.me]!==undefined)throw new Error('Вы уже голосовали');if(index<0||index>=q.options.length)throw new Error('Вариант не найден');q.votes[S.me]=index;});render();}
+  catch(e){toast(e.message||String(e));}
+}
+async function qaDeleteQuestion(id){
+  if(!modIsOwner()&&!NEWS_DB.items.some(function(q){return q.id===id&&q.author===S.me;}))return;
+  if(!confirm('Удалить вопрос или опрос?'))return;
+  try{await qaUpdate(function(d){d.items=d.items.filter(function(q){return q.id!==id||(!modIsOwner()&&q.author!==S.me);});});render();}
+  catch(e){toast(e.message||String(e));}
+}
+async function qaDeleteAnswer(id,aid){
+  try{await qaUpdate(function(d){var q=d.items.find(function(x){return x.id===id;});if(q)q.answers=q.answers.filter(function(a){return a.id!==aid||(a.author!==S.me&&!modIsOwner());});});render();}
+  catch(e){toast(e.message||String(e));}
+}
+function newsCommentsHTML(){return '';}
+function newsModerationHTML(){
+  var h='<div class="news-mod-panel"><div class="news-mod-heading"><h3>🛡 Модерация вопросов и ответов</h3><p>Владелец может удалять вопросы, ответы и опросы, а также запрещать пользователям публиковать и отвечать.</p></div>';
+  h+='<div class="news-mod-row"><div><b>Заблокировать пользователя в вопросах и ответах</b><input id="newsBlockUserInput" placeholder="username без @"></div><button class="btn danger small" onclick="newsModBlockUser()">Заблокировать</button></div>';
+  h+='<div class="news-mod-lists"><div><b>Заблокированные</b>'+(NEWS_DB.blockedUsers.length?NEWS_DB.blockedUsers.map(function(u){return '<div class="news-mod-chip">@'+esc(u)+'<button onclick="newsModUnblockUser(\''+encodeURIComponent(u)+'\')">Разблокировать</button></div>';}).join(''):'<p>Нет блокировок</p>')+'</div><div><b>Публикации</b><p>Вопросов: '+NEWS_DB.items.length+' · ответов: '+NEWS_DB.items.reduce(function(n,q){return n+q.answers.length;},0)+'</p></div></div>';
+  h+='<h4 style="margin-top:18px">Последние вопросы</h4>';
+  NEWS_DB.items.slice().sort(function(a,b){return String(b.created).localeCompare(String(a.created));}).slice(0,60).forEach(function(q){h+='<div class="news-mod-chip"><span><b>'+esc(q.title)+'</b> · @'+esc(q.author)+' · '+q.answers.length+' ответов</span><button onclick="qaDeleteQuestion(\''+q.id+'\')">Удалить</button></div>';});
+  return h+'</div>';
+}
+async function newsModChange(fn){if(!modIsOwner())return;if(REC_QA_BUSY)return;REC_QA_BUSY=true;try{await qaUpdate(fn);render();}catch(e){toast(e.message||String(e));}finally{REC_QA_BUSY=false;}}
+function newsModBlockUser(){var x=((document.getElementById('newsBlockUserInput')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!x)return toast('Укажите username');newsModChange(function(d){if(d.blockedUsers.indexOf(x)<0)d.blockedUsers.push(x);});}
+function newsModUnblockUser(x){x=decodeURIComponent(x);newsModChange(function(d){d.blockedUsers=d.blockedUsers.filter(function(v){return v!==x;});});}
+function newsLike(){toast('Вопросы не используют лайки — отвечайте или голосуйте в опросах.');}
+function newsAddComment(){toast('Используйте кнопку «Ответить» у вопроса.');}
+function newsDeleteComment(){return;}
+function newsScheduleExpiry(){return;}
+function newsMergeAndSave(){return Promise.resolve(NEWS_DB);}
+function qaRecipeAd(){
+  var pool=(NEWS_DB.items||[]).filter(function(q){return q.type==='question'&&q.title&&((q.promoted&&Math.random()<.30)||(!q.promoted&&Math.random()<.03));});
+  if(!pool.length)return '';
+  var q=pool[Math.floor(Math.random()*pool.length)];
+  return '<div class="fpost qa-recipe-ad" onclick="REC_QA_OPEN[\''+q.id+'\']=true;navTo(\'news\')" style="cursor:pointer;border:2px solid #e7c46a;background:#fffdf4"><div class="adlabel">Вопрос сообщества</div><div class="ftext">А вы не подскажете '+esc((DB.users[q.author]&&DB.users[q.author].name)||q.author)+' что '+esc(q.title)+'?</div><small>Открыть вопрос и ответить ↗</small></div>';
+}
+var REC_QA_LOADED=false;
+var __qaSyncOnOpen=newsSyncOnOpen;
+newsSyncOnOpen=async function(){await __qaSyncOnOpen();REC_QA_LOADED=true;if(S.view==='home')render();};
+var __qaHome=viewHome;
+viewHome=function(){if(!REC_QA_LOADED&&!NEWS_SYNCING){REC_QA_LOADED=true;newsSyncOnOpen();}var html=__qaHome();try{var ad=qaRecipeAd();if(ad){var box=document.createElement('div');box.innerHTML=html;var target=box.querySelector('.rgrid');if(target)target.insertAdjacentHTML('afterbegin',ad);else box.insertAdjacentHTML('beforeend',ad);html=box.innerHTML;}}catch(e){}return html;};
+/* Реклама в ответах — только текст и ссылка; ротация индивидуальна каждые 5 минут. */
+var __qaCoins=viewCoins;
+viewCoins=function(){
+  var html=__qaCoins();
+  var plans=AD_PLANS||[],opts=plans.map(function(p){return '<option value="'+p.id+'">'+p.label+' · '+coinFmt(p.price)+' 🪙</option>';}).join('');
+  var box='<section class="post-full" style="margin:14px auto;max-width:760px"><h3>📣 Реклама в ответах</h3><p class="like-hint">Объявление показывается сбоку в разделе «Вопросы Recies». Только текст и ссылка, без фото. Ротация для каждого пользователя — каждые 5 минут.</p><div class="editline"><label>Текст рекламы</label><textarea id="qaAdText" maxlength="240" placeholder="Короткое рекламное объявление"></textarea></div><div class="editline"><label>Ссылка</label><input id="qaAdUrl" type="url" placeholder="https://example.com"></div><div class="editline"><label>Срок размещения</label><select id="qaAdPlan">'+opts+'</select></div><button class="btn primary" onclick="qaAdSubmit()">Оплатить и разместить</button></section>';
+  var at=html.lastIndexOf('</div>');return at>=0?html.slice(0,at)+box+html.slice(at):html+box;
+};
+window.qaAdSubmit=async function(){
+  var text_=((document.getElementById('qaAdText')||{}).value||'').trim(),url=((document.getElementById('qaAdUrl')||{}).value||'').trim(),plan=AD_PLANS.find(function(p){return p.id===(document.getElementById('qaAdPlan')||{}).value;});
+  if(text_.length<5)return toast('Введите текст рекламы (от 5 символов)');
+  try{var u=new URL(url);if(u.protocol!=='https:'&&u.protocol!=='http:')throw 0;}catch(e){return toast('Укажите корректную ссылку http:// или https://');}
+  if(!plan)return;
+  if(S.me!==MOD_OWNER&&(Number((DB.users[S.me]||{}).coins)||0)<plan.price)return toast('Недостаточно коинов: нужно '+coinFmt(plan.price));
+  var charged=false;
+  try{
+    if(S.me!==MOD_OWNER){await saveDB(function(d){var u=d.users[S.me];if(!u||Number(u.coins||0)<plan.price)throw new Error('Недостаточно коинов');u.coins-=plan.price;});charged=true;}
+    await qaUpdate(function(d){d.ads.push({id:'qaad'+Date.now(),author:S.me,text:text_,url:url,created:Date.now(),until:Date.now()+plan.ms,active:true});});
+    toast('Реклама в ответах размещена');renderUserchip();render();
+  }catch(e){if(charged){try{await saveDB(function(d){if(d.users[S.me])d.users[S.me].coins=(Number(d.users[S.me].coins)||0)+plan.price;});}catch(re){toast('Не удалось вернуть коины: '+re.message);}}toast('Ошибка размещения: '+e.message);}
+};
+if(typeof modShowTab==='function'){
+  var __qaModTab=modShowTab;
+  modShowTab=function(tab){if(tab==='news'){window.__modTab='news';NEWS_MOD_LOADED=false;render();return;}return __qaModTab(tab);};
+}
 </script>
 
 </body>

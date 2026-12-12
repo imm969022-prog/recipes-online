@@ -7717,7 +7717,7 @@ modFeatHTML=function(){var keep=FEAT_DEFS;FEAT_DEFS=keep.filter(function(x){retu
 var __newsOldViewMod=viewMod;
 viewMod=function(){
   if(window.__modTab==='news'){
-    if(!NEWS_MOD_LOADED&&!NEWS_MOD_LOADING){NEWS_MOD_LOADING=true;newsReadRemote().then(function(g){NEWS_DB=newsCleanDB(g.db);}).catch(function(e){NEWS_ERROR=e.message||String(e);}).finally(function(){NEWS_MOD_LOADING=false;NEWS_MOD_LOADED=true;if(S.view==='mod'&&window.__modTab==='news')render();});}
+    if(!NEWS_MOD_LOADED&&!NEWS_MOD_LOADING){NEWS_MOD_LOADING=true;newsReadRemote().then(function(g){NEWS_DB=qaClean(g.db);}).catch(function(e){NEWS_ERROR=e.message||String(e);}).finally(function(){NEWS_MOD_LOADING=false;NEWS_MOD_LOADED=true;if(S.view==='mod'&&window.__modTab==='news')render();});}
     return '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+'</div></div>'+newsModTabsHTML('news')+(NEWS_MOD_LOADING?'<div class="news-warning">Загружаем настройки комментариев…</div>':newsModerationHTML());
   }
   var out=__newsOldViewMod();
@@ -7816,8 +7816,20 @@ function qaClean(d){
   d.items.forEach(function(q){q.answers=Array.isArray(q.answers)?q.answers:[];q.votes=q.votes&&typeof q.votes==='object'?q.votes:{};q.options=Array.isArray(q.options)?q.options:[];});
   return d;
 }
+function qaNetErr(e){var m=String((e&&e.message)||e||'');return (e instanceof TypeError)||m.indexOf('Failed to fetch')>=0||m.indexOf('NetworkError')>=0||m.indexOf('Network request failed')>=0;}
+async function qaFetchRetry(url,opts,tries){
+  var last=null;tries=tries||3;
+  for(var i=0;i<tries;i++){
+    if(i)await new Promise(function(r){setTimeout(r,600*i+Math.floor(Math.random()*300));});
+    try{return await fetch(url,opts);}catch(e){last=e;if(!qaNetErr(e))throw e;}
+  }
+  throw new Error('Нет связи с GitHub — проверьте интернет и попробуйте ещё раз'+(last&&last.message?' · '+last.message:''));
+}
+function qaCacheKey(){return 'reciesQaCache:v1';}
+function qaCacheSave(db){try{var copy=JSON.parse(JSON.stringify(qaClean(db)));copy.items.forEach(function(q){if(q.media)q.media.data=null;(q.answers||[]).forEach(function(a){if(a.photo)a.photo=null;});});localStorage.setItem(qaCacheKey(),JSON.stringify({at:Date.now(),db:copy}));}catch(e){}}
+function qaCacheLoad(){try{var raw=localStorage.getItem(qaCacheKey());if(!raw)return null;var p=JSON.parse(raw);return p&&p.db?qaClean(p.db):null;}catch(e){return null;}}
 async function qaRead(){
-  var r=await fetch(newsApiUrl()+'?ref='+encodeURIComponent(CONFIG.branch)+'&_='+Date.now(),{headers:Object.assign({},ghHeaders(),{'Cache-Control':'no-cache'}),cache:'no-store'});
+  var r=await qaFetchRetry(newsApiUrl()+'?ref='+encodeURIComponent(CONFIG.branch)+'&_='+Date.now(),{headers:Object.assign({},ghHeaders(),{'Cache-Control':'no-cache'}),cache:'no-store'});
   if(r.status===404)return {db:qaDefault(),sha:null};
   if(!r.ok)throw new Error('GitHub voprosa: HTTP '+r.status);
   var j=await r.json(),raw={};try{raw=JSON.parse(newsDecodeBase64(j.content));}catch(e){raw=qaDefault();}
@@ -7826,7 +7838,7 @@ async function qaRead(){
 async function qaWrite(db,sha){
   var body={message:'Recies: вопросы, ответы, опросы и реклама',content:b64encode(JSON.stringify(qaClean(db))),branch:CONFIG.branch};
   if(sha)body.sha=sha;
-  var r=await fetch(newsApiUrl(),{method:'PUT',headers:Object.assign({},ghHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify(body)});
+  var r=await qaFetchRetry(newsApiUrl(),{method:'PUT',headers:Object.assign({},ghHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify(body)},4);
   if(r.status===409||r.status===422)throw new Error('NEWS_CONFLICT');
   if(!r.ok)throw new Error('Не удалось сохранить voprosa: HTTP '+r.status);
 }
@@ -7835,7 +7847,7 @@ async function qaUpdate(fn){
   var last;
   for(var i=0;i<5;i++){
     var got=await qaRead(),db=qaClean(got.db);fn(db);db.updatedAt=Date.now();
-    try{await qaWrite(db,got.sha);NEWS_DB=db;return db;}
+    try{await qaWrite(db,got.sha);NEWS_DB=db;qaCacheSave(db);return db;}
     catch(e){last=e;if(e.message!=='NEWS_CONFLICT')throw e;}
   }
   throw last||new Error('Не удалось сохранить изменения');
@@ -7844,8 +7856,8 @@ async function newsReadRemote(){var x=await qaRead();NEWS_DB=x.db;NEWS_MOD_LOADE
 async function newsUpdate(fn){var d=await qaUpdate(fn);return d;}
 async function newsSyncOnOpen(){
   if(NEWS_SYNCING)return;NEWS_SYNCING=true;NEWS_ERROR='';
-  try{var x=await qaRead();NEWS_DB=x.db;NEWS_MOD_LOADED=true;}
-  catch(e){NEWS_ERROR=e.message||String(e);}
+  try{var x=await qaRead();NEWS_DB=x.db;NEWS_MOD_LOADED=true;qaCacheSave(NEWS_DB);}
+  catch(e){var cached=qaCacheLoad();if(cached){NEWS_DB=cached;NEWS_ERROR='GitHub недоступен, показаны сохранённые вопросы · '+(e.message||String(e));}else NEWS_ERROR=e.message||String(e);}
   finally{NEWS_SYNCING=false;if(S.view==='news')render();}
 }
 function qaEscapeFileName(s){return String(s||'file').replace(/[^\wа-яё.\- ()]/gi,'_').slice(0,90);}
@@ -7918,6 +7930,7 @@ function viewNews(){
     h+='<h3>Задать вопрос или создать опрос</h3><input id="qaTitle" maxlength="120" placeholder="Тема вопроса / название опроса"><textarea id="qaText" maxlength="2500" placeholder="Опишите вопрос подробнее…"></textarea><select id="qaType" onchange="document.getElementById(\'qaPollFields\').classList.toggle(\'hidden\',this.value!==\'poll\')"><option value="question">Вопрос</option><option value="poll">Опрос</option></select><div id="qaPollFields" class="hidden"><input id="qaOpt1" maxlength="90" placeholder="Вариант 1"><input id="qaOpt2" maxlength="90" placeholder="Вариант 2"><input id="qaOpt3" maxlength="90" placeholder="Вариант 3 (необязательно)"><input id="qaOpt4" maxlength="90" placeholder="Вариант 4 (необязательно)"></div><label class="qa-upload">📎 Фото или файл <input type="file" id="qaMedia" accept="image/*,.pdf,.txt,.doc,.docx,.zip"></label><div class="qa-promo"><label><input type="checkbox" id="qaPromote"> Продвигать вопрос в рецептах · 2 000 🪙</label><small>Платное продвижение — шанс 30%. Без него вопрос публикуется бесплатно и получает шанс 3%.</small></div><button class="btn primary" onclick="qaPublish()">Опубликовать</button>';
   }else h+='<p class="news-muted">Войдите, чтобы задать вопрос или ответить.</p>';
   h+='</div><div class="qa-list">';
+  if(NEWS_ERROR)h+='<div class="news-warning">⚠ Не удалось обновить вопросы: '+esc(NEWS_ERROR)+' <button class="btn outline small" onclick="newsSyncOnOpen()">↻ Обновить</button></div>';
   if(!items.length)h+='<div class="news-empty"><div>❔</div><b>Пока нет вопросов</b><span>Станьте первым, кто задаст вопрос!</span></div>';
   items.forEach(function(q){h+=qaQuestionCard(q);});
   h+='</div></div>'+qaSidebarAd()+'</div></section>';
@@ -7937,6 +7950,7 @@ async function qaPublish(){
     if(cost&&S.me!==MOD_OWNER){await saveDB(function(d){var u=d.users[S.me];if(!u||Number(u.coins||0)<cost)throw new Error('Недостаточно коинов');u.coins-=cost;});charged=true;}
     await qaUpdate(function(d){
       var blocked=d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0;if(blocked)throw new Error('Вам запрещено публиковать вопросы');
+      if(d.items.some(function(z){return z.id===id;}))return;
       d.items.push({id:id,author:S.me,title:title,text:text,type:type,options:options,votes:{},answers:[],media:media,promoted:promote,promoChance:promote?30:3,created:new Date().toISOString()});
     });
     toast(promote?'Вопрос опубликован и продвигается за 2 000 коинов':'Вопрос опубликован бесплатно');renderUserchip();render();
@@ -7947,11 +7961,13 @@ async function qaAnswer(id){
   if(!text){toast('Напишите текст ответа');return;}
   try{if(input&&input.files&&input.files[0])photo=await qaReadFile(input.files[0],2*1024*1024).then(function(x){if((x.type||'').indexOf('image/')!==0)throw new Error('К ответу можно приложить только фото');return x.data;});}
   catch(e){toast(e.message);return;}
-  try{await qaUpdate(function(d){if(d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0)throw new Error('Вам запрещено отвечать');var q=d.items.find(function(x){return x.id===id;});if(!q)throw new Error('Вопрос не найден');q.answers.push({id:'a'+Date.now().toString(36),author:S.me,text:text,photo:photo,created:new Date().toISOString()});});REC_QA_OPEN[id]=true;render();}
+  var aid='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  try{await qaUpdate(function(d){if(d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0)throw new Error('Вам запрещено отвечать');var q=d.items.find(function(x){return x.id===id;});if(!q)throw new Error('Вопрос не найден');if(q.answers.some(function(z){return z.id===aid;}))return;q.answers.push({id:aid,author:S.me,text:text,photo:photo,created:new Date().toISOString()});});REC_QA_OPEN[id]=true;render();}
   catch(e){toast(e.message||String(e));}
 }
 async function qaVote(id,index){
-  try{await qaUpdate(function(d){if(d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0)throw new Error('Вам запрещено участвовать в опросах');var q=d.items.find(function(x){return x.id===id;});if(!q||q.type!=='poll')throw new Error('Опрос не найден');if(q.votes[S.me]!==undefined)throw new Error('Вы уже голосовали');if(index<0||index>=q.options.length)throw new Error('Вариант не найден');q.votes[S.me]=index;});render();}
+  try{await qaUpdate(function(d){if(d.blockedUsers.indexOf(String(S.me).toLowerCase())>=0)throw new Error('Вам запрещено участвовать в опросах');var q=d.items.find(function(x){return x.id===id;});if(!q||q.type!=='poll')throw new Error('Опрос не найден');if(q.votes[S.me]===index)return;
+if(q.votes[S.me]!==undefined)throw new Error('Вы уже голосовали');if(index<0||index>=q.options.length)throw new Error('Вариант не найден');q.votes[S.me]=index;});render();}
   catch(e){toast(e.message||String(e));}
 }
 async function qaDeleteQuestion(id){
@@ -8009,7 +8025,8 @@ window.qaAdSubmit=async function(){
   var charged=false;
   try{
     if(S.me!==MOD_OWNER){await saveDB(function(d){var u=d.users[S.me];if(!u||Number(u.coins||0)<plan.price)throw new Error('Недостаточно коинов');u.coins-=plan.price;});charged=true;}
-    await qaUpdate(function(d){d.ads.push({id:'qaad'+Date.now(),author:S.me,text:text_,url:url,created:Date.now(),until:Date.now()+plan.ms,active:true});});
+    var adid='qaad'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    await qaUpdate(function(d){if(d.ads.some(function(z){return z.id===adid;}))return;d.ads.push({id:adid,author:S.me,text:text_,url:url,created:Date.now(),until:Date.now()+plan.ms,active:true});});
     toast('Реклама в ответах размещена');renderUserchip();render();
   }catch(e){if(charged){try{await saveDB(function(d){if(d.users[S.me])d.users[S.me].coins=(Number(d.users[S.me].coins)||0)+plan.price;});}catch(re){toast('Не удалось вернуть коины: '+re.message);}}toast('Ошибка размещения: '+e.message);}
 };

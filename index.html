@@ -2263,21 +2263,24 @@ function recipeAdCost(planId){var plan=AD_PLANS.find(function(x){return x.id===p
 function recipeAdPhoto(input){var f=input.files&&input.files[0];if(!f)return;if(f.size>5*1024*1024){toast('Фото рекламы должно быть не больше 5 МБ');input.value='';return;}fileToDataURL(f,1200,0.82).then(function(data){S._recipeAdPhoto=data;var box=byId('recipeAdPreview');if(box)box.innerHTML='<img src="'+data+'" alt="Предпросмотр рекламы">';}).catch(function(){toast('Не удалось обработать изображение');});}
 function recipeAdFormHTML(){
  if(!S.me||S.guest)return '';
+ var owner=modIsOwner();
  var options=AD_PLANS.map(function(x){return '<option value="'+x.id+'">'+x.label+' — '+coinFmt(x.price*5)+' 🪙 (×5)</option>';}).join('');
- return '<div class="recipe-ad-create"><b>📣 Реклама в ленте рецептов</b><div class="pubhint">Рекламная карточка будет такого же размера, как рецепт, и откроет вашу ссылку при нажатии. Стоимость размещения в 5 раз выше обычного тарифа.</div><input type="file" accept="image/*" onchange="recipeAdPhoto(this)"><div id="recipeAdPreview"></div><input id="recipeAdUrl" type="url" placeholder="Ссылка https://..." style="margin-top:8px"><select id="recipeAdDuration" style="margin-top:8px">'+options+'</select><div class="like-hint" id="recipeAdPrice">Стоимость: '+coinFmt(250)+' 🪙 · ×5</div><button type="button" class="btn primary small" onclick="publishRecipeAd()">Оплатить и разместить</button></div>';
+ return '<div class="recipe-ad-create"><b>📣 Реклама в ленте рецептов</b><div class="pubhint">Добавьте заголовок и описание объявления. Изображение необязательно. Реклама появится среди карточек рецептов и откроет вашу ссылку.</div><input id="recipeAdTitle" type="text" maxlength="90" placeholder="Заголовок рекламы"><textarea id="recipeAdText" maxlength="500" placeholder="Текст рекламы: расскажите о предложении, товаре или услуге"></textarea><input type="file" accept="image/*" onchange="recipeAdPhoto(this)"><div id="recipeAdPreview"></div><input id="recipeAdUrl" type="url" placeholder="Ссылка https://..." style="margin-top:8px"><select id="recipeAdDuration" style="margin-top:8px">'+options+'</select><div class="like-hint" id="recipeAdPrice">'+(owner?'Стоимость для владельца: бесплатно ∞':'Стоимость: '+coinFmt(250)+' 🪙 · ×5')+'</div><button type="button" class="btn primary small" onclick="publishRecipeAd()">'+(owner?'Опубликовать бесплатно':'Оплатить и разместить')+'</button></div>';
 }
 async function publishRecipeAd(){
  if(!S.me||S.guest){openGuestAuth('create');return;}
- var url=(byId('recipeAdUrl')||{}).value||'',plan=(byId('recipeAdDuration')||{}).value||'5m',price=recipeAdCost(plan),photo=S._recipeAdPhoto;
- if(!photo){toast('Загрузите изображение рекламы');return;}
+ var owner=modIsOwner(),title=((byId('recipeAdTitle')||{}).value||'').trim(),text=((byId('recipeAdText')||{}).value||'').trim();
+ var url=(byId('recipeAdUrl')||{}).value||'',plan=(byId('recipeAdDuration')||{}).value||'5m',price=owner?0:recipeAdCost(plan),photo=S._recipeAdPhoto||'';
+ if(title.length<3){toast('Укажите заголовок рекламы');return;}
+ if(!text){toast('Добавьте текст рекламного объявления');return;}
  try{var u=new URL(url);if(!/^https?:$/.test(u.protocol))throw 0;}catch(e){toast('Введите корректную ссылку с https://');return;}
- if((DB.users[S.me].coins||0)<price){toast('Недостаточно коинов. Нужно '+coinFmt(price)+' 🪙');return;}
+ if(!owner&&(!DB.users[S.me]||(Number(DB.users[S.me].coins)||0)<price)){toast('Недостаточно коинов. Нужно '+coinFmt(price)+' 🪙');return;}
  setBusy(true);
- try{await saveDB(function(d){var user=d.users[S.me];if(!user||user.coins<price)throw new Error('Недостаточно коинов');user.coins-=price;var pl=AD_PLANS.find(function(x){return x.id===plan;});d.recipeAds=d.recipeAds||[];d.recipeAds.push({id:'ra'+Date.now()+Math.floor(Math.random()*999),author:S.me,photo:photo,url:url,created:new Date().toISOString(),until:Date.now()+pl.ms,plan:plan,price:price});});
- S._recipeAdPhoto=null;toast('Реклама размещена в ленте рецептов!');renderUserchip();render();
+ try{await saveDB(function(d){var user=d.users[S.me];if(!user)throw new Error('Аккаунт не найден');if(!owner){if((Number(user.coins)||0)<price)throw new Error('Недостаточно коинов');user.coins-=price;}var pl=AD_PLANS.find(function(x){return x.id===plan;})||AD_PLANS[0];d.recipeAds=d.recipeAds||[];d.recipeAds.push({id:'ra'+Date.now()+Math.floor(Math.random()*999),author:S.me,title:title,text:text,photo:photo,url:url,created:new Date().toISOString(),until:Date.now()+pl.ms,plan:plan,price:price});});
+ S._recipeAdPhoto=null;toast(owner?'Реклама владельца опубликована бесплатно!':'Реклама размещена в ленте рецептов!');renderUserchip();render();
  }catch(e){toast('Не удалось разместить рекламу: '+e.message);}finally{setBusy(false);}
 }
-function recipeAdCardHTML(a){return '<a class="rcard recipe-ad-card" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><div class="rph"><img src="'+a.photo+'" alt="Реклама" loading="lazy"><span class="recipe-ad-label">Реклама</span></div><div class="rb"><h3>Реклама</h3><p>Нажмите, чтобы перейти на сайт рекламодателя</p><div class="rmeta"><span>📣 Рекламное предложение</span></div></div><div class="rfoot"><span>Рекламная публикация</span><span style="margin-left:auto">Открыть ↗</span></div></a>';}
+function recipeAdCardHTML(a){return '<a class="rcard recipe-ad-card" href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><div class="rph">'+(a.photo?'<img src="'+a.photo+'" alt="Реклама" loading="lazy">':'<div class="rno">📣</div>')+'<span class="recipe-ad-label">Реклама</span></div><div class="rb"><h3>'+esc(a.title||'Реклама')+'</h3><p>'+esc(a.text||'Нажмите, чтобы перейти на сайт рекламодателя')+'</p><div class="rmeta"><span>📣 Рекламное предложение</span></div></div><div class="rfoot"><span>Реклама · '+esc(a.author?'@'+a.author:'партнёр')+'</span><span style="margin-left:auto">Открыть ↗</span></div></a>';}
 function viewHome(){
   var q = S.q.trim().toLowerCase();
   var posts = DB.posts.slice().sort(function(a,b){ return (b.created||'').localeCompare(a.created||''); });
@@ -7735,7 +7738,7 @@ modShowTab=function(tab){if(!modIsOwner())return;if(tab==='news'){window.__modTa
   function economyFree(un){return !un||un===MOD_OWNER;}
   function unlocks(u){u.recipeUnlocks=Array.isArray(u.recipeUnlocks)?u.recipeUnlocks:[];return u.recipeUnlocks;}
   function isRecipeOpen(pid){if(!S.me||economyFree(S.me))return true;var u=DB.users[S.me]||{};return unlocks(u).indexOf(String(pid))>=0;}
-  function userCoins(){return S.me&&DB.users[S.me]?Number(DB.users[S.me].coins)||0:0;}
+  function userCoins(){return S.me&&S.me.toLowerCase()===MOD_OWNER?Number.MAX_SAFE_INTEGER:(S.me&&DB.users[S.me]?Number(DB.users[S.me].coins)||0:0);}
   function dayKey(){return new Date().toISOString().slice(0,10);}
   function monthKey(){return new Date().toISOString().slice(0,7);}
   function weekKey(){var d=new Date();d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));var y=d.getUTCFullYear(),first=new Date(Date.UTC(y,0,1));var w=Math.ceil((((d-first)/86400000)+1)/7);return y+'-W'+String(w).padStart(2,'0');}

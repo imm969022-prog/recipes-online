@@ -8120,5 +8120,96 @@ if(typeof modShowTab==='function'){
 })();
 </script>
 
+
+<script>
+/* RecipesOnline feature update: links, voice, groups, reports and closed section */
+(function(){
+  if(window.__roFeatureUpdate2026) return; window.__roFeatureUpdate2026=true;
+  var css=document.createElement('style'); css.textContent=`
+  .chat-link{background:#fff0a8;color:#765500!important;border-radius:4px;padding:1px 3px;text-decoration:underline;font-weight:700;overflow-wrap:anywhere}
+  .voice-card{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:7px 0;border:1px solid #d8e6d9;border-radius:14px;background:#f4faf3;min-width:220px}
+  .voice-card audio{width:min(280px,65vw);height:34px}.voice-exp{font-size:11px;color:#718078}.mic-btn{width:38px;height:38px;border:0;border-radius:50%;background:#e8f5e9;color:#24763d;font-size:19px;cursor:pointer}.mic-btn.recording{background:#ffebee;color:#c62828;animation:roPulse 1s infinite}.voice-intro{position:fixed;inset:0;background:#111b17d9;z-index:100100;display:grid;place-items:center;padding:16px}.voice-intro-card{width:min(560px,96vw);background:#fff;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005;color:#1d2922}.voice-slide{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}.voice-slide .big{font-size:56px}.voice-dots{display:flex;justify-content:center;gap:5px}.voice-dots i{width:7px;height:7px;border-radius:50%;background:#d4ded6}.voice-dots i.on{background:#31864a}.group-mod-row{display:flex;align-items:center;gap:8px;padding:7px 0}.group-mod-row button{margin-left:auto}.report-box{border:1px solid #f0d6d6;background:#fffafa;padding:12px;border-radius:12px;margin:10px 0}
+  @keyframes roPulse{50%{transform:scale(1.08);opacity:.65}}`;
+  document.head.appendChild(css);
+  function tier(un){try{return window.tierOf?window.tierOf(un):'free'}catch(e){return 'free'}}
+  function voiceAllowed(){return ['pro','ultra','platinum'].indexOf(tier(S.me))>=0 || (typeof modIsOwner==='function'&&modIsOwner());}
+  function escH(x){return typeof esc==='function'?esc(String(x==null?'':x)):String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  window.chatLinkify=function(text){var safe=escH(text||'');return safe.replace(/https?:\/\/[^\s<]+/gi,function(raw){var u=raw.replace(/[),.!?;:]+$/,'');var tail=raw.slice(u.length);return '<a class="chat-link" href="'+u.replace(/&amp;/g,'&')+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'+tail;});};
+  var oldChatMsg=window.chatMsgHTML;
+  if(typeof oldChatMsg==='function') window.chatMsgHTML=function(m,c){
+    var h=oldChatMsg(m,c);
+    h=h.replace(/(<div class="mtext">)([\s\S]*?)(<\/div>)/,function(_,a,txt,z){return a+window.chatLinkify(txt.replace(/<[^>]*>/g,''))+z;});
+    if(m && m.voice){var v=m.voice, now=Date.now(), ttl=(v.ttl||120000), until=Number(v.until)||((Date.parse(m.created)||now)+ttl), dead=now>until;
+      var block=dead?'<div class="voice-card">🔥 Голосовое сообщение сгорело</div>':'<div class="voice-card"><span>🎙️</span><div style="min-width:0"><audio controls preload="none" src="'+v.data+'"></audio><div class="voice-exp">Голосовое сообщение · '+(tier(m.from)==='platinum'?'хранение до 30 дней':'временное сообщение')+'</div></div><button class="mreplybtn" onclick="transcribeVoiceBeta()" title="Расшифровать">📝</button></div>';
+      h=h.replace('<div class="mfoot">',block+'<div class="mfoot">');
+    }
+    return h;
+  };
+  window.transcribeVoiceBeta=function(){toast('Расшифровка проходит бета-тестирование и пока недоступна всем пользователям, включая владельца.');};
+  // Replace the old Questions section with a deliberately closed page.
+  var navs=document.querySelectorAll('[data-nav="news"]');navs.forEach(function(b){b.textContent='🔒 Закрыто';b.setAttribute('aria-label','Раздел закрыт');});
+  window.viewNews=function(){return '<section class="post-full" style="max-width:700px;margin:35px auto;text-align:center;padding:36px 22px"><div style="font-size:54px">🔒</div><h2>Раздел временно закрыт</h2><p class="like-hint">Функция закрыта для всех пользователей, включая владельца ресурса.</p><span class="tier-badge">Доступ недоступен</span></section>';};
+  var oldCoins=window.viewCoins;
+  if(typeof oldCoins==='function') window.viewCoins=function(){var h=oldCoins();h=h.replace(/<h3 class="sech">[^<]*(?:Вопросы|Recies)[^<]*<\/h3>[\s\S]*?(?=<h3 class="sech">|<\/div>)/gi,'');h=h.replace(/<h3 class="sech">📢 Реклама в ленте постов<\/h3>[\s\S]*?(?=<h3 class="sech">|<\/div>)/,'');return h+'<div class="post-full" style="margin-top:16px;text-align:center"><div style="font-size:28px">🔒</div><b>Раздел «Вопросы Recipes» закрыт</b><p class="like-hint">Функция отключена для всех пользователей, включая владельца.</p></div>';};
+  // Calls are removed from the interface and disabled.
+  window.startCall=function(){toast('Звонки отключены.');};
+  // Microphone: available on all plans, but recording itself is Pro+.
+  var oldViewChat=window.viewChat;
+  if(typeof oldViewChat==='function') window.viewChat=function(){oldViewChat();var col=document.querySelector('.chatCol.open');if(!col)return;
+    var row=col.querySelector('.composerrow');if(!row||row.querySelector('.mic-btn'))return;
+    var b=document.createElement('button');b.className='mic-btn';b.type='button';b.textContent='🎙';b.title='Голосовое сообщение';b.onclick=function(){if(voiceAllowed())startVoiceRecording(b);else showVoiceIntro(0);};
+    var attach=row.querySelector('button[title="Прикрепить файл"]');if(attach&&attach.parentNode)attach.parentNode.insertBefore(b,attach.nextSibling);else row.insertBefore(b,row.firstChild);
+  };
+  var voiceRec=null,voiceChunks=[],voiceStream=null,voiceStarted=0;
+  window.startVoiceRecording=function(btn){
+    if(!voiceAllowed()){showVoiceIntro(0);return;}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('Запись голоса не поддерживается этим браузером.');return;}
+    if(voiceRec){try{voiceRec.stop();}catch(e){}return;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){voiceStream=stream;voiceChunks=[];voiceStarted=Date.now();var mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';voiceRec=new MediaRecorder(stream,{mimeType:mime});
+      voiceRec.ondataavailable=function(e){if(e.data&&e.data.size)voiceChunks.push(e.data);};voiceRec.onstop=function(){var blob=new Blob(voiceChunks,{type:voiceRec&&voiceRec.mimeType||'audio/webm'});stream.getTracks().forEach(function(t){t.stop();});voiceStream=null;voiceRec=null;if(blob.size>8*1024*1024){toast('Голосовое слишком большое (максимум 8 МБ).');return;}var fr=new FileReader();fr.onload=function(){sendVoiceData(fr.result,blob.size);};fr.readAsDataURL(blob);};
+      voiceRec.start();btn.classList.add('recording');btn.textContent='■';toast('Идёт запись… нажмите ■, чтобы отправить.');
+      var stop=function(){btn.classList.remove('recording');btn.textContent='🎙';};voiceRec.addEventListener('stop',stop,{once:true});
+    }).catch(function(){toast('Разрешите доступ к микрофону в браузере.');});
+  };
+  window.sendVoiceData=function(data,size){if(!S.me||(!S.group&&!S.chat)||S.chat===BOT||S.chat===NOTES_BOT)return;var err=S.group?msgCanSendGroup(S.group):msgCanSendTo(S.chat);if(err){toast(err);return;}
+    var platinum=tier(S.me)==='platinum';var created=new Date().toISOString();var ttl=platinum?30*24*60*60*1000:2*60*1000;
+    var m={id:'m'+Date.now()+Math.floor(Math.random()*9999),from:S.me,text:'',voice:{data:data,size:size,ttl:ttl,until:Date.now()+ttl},created:created};var gid=S.group,un=S.chat,me=S.me;
+    optSave(function(d){var c=convoOf(d,gid,un);if(!c)return;if(!gid){if(c.users.indexOf(me)<0)c.users.push(me);if(c.users.indexOf(un)<0)c.users.push(un);}c.msgs=c.msgs||[];c.msgs.push(m);}).then(function(){refreshChatBox(true);msgrRenderList();}).catch(function(e){toast('Не удалось отправить голосовое: '+e.message);});
+  };
+  // Voice feature explainer: 10 slides, final CTA opens shop page in-place.
+  var voiceSlides=[['🎙️','Голосовые сообщения','Записывайте голос прямо в чате.'],['🎤','Нажмите на микрофон','Запись начинается после разрешения браузера.'],['👥','Личные и групповые чаты','Отправляйте голосовые друзьям и участникам группы.'],['▶️','Слушайте на сайте','Получатель может прослушать сообщение прямо в переписке.'],['💎','Нужен Pro или выше','Запись доступна с тарифа Pro.'],['⏱️','Временное хранение','На обычных тарифах голосовое сгорает через 2 минуты.'],['❄️','Особенность Platinum','На Platinum голосовые доступны до 30 дней с момента отправки.'],['🔒','Приватность','Доступ к голосовому есть только в соответствующей переписке.'],['📝','Расшифровка','Кнопка расшифровки пока проходит бета-тестирование и недоступна.'],['✨','Попробуйте голосовые','Подключите минимальный премиум-тариф в магазине.']];
+  window.showVoiceIntro=function(i){var old=document.getElementById('voiceIntro');if(old)old.remove();var n=Math.max(0,Math.min(9,Number(i)||0)),sl=voiceSlides[n];var el=document.createElement('div');el.id='voiceIntro';el.className='voice-intro';el.innerHTML='<div class="voice-intro-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Новая функция · Голосовые</b><button class="mreplybtn" onclick="document.getElementById(\'voiceIntro\').remove()">✕</button></div><div class="voice-slide"><div class="big">'+sl[0]+'</div><h2>'+sl[1]+'</h2><p>'+sl[2]+'</p></div><div class="voice-dots">'+voiceSlides.map(function(_,k){return '<i class="'+(k===n?'on':'')+'"></i>';}).join('')+'</div><div style="display:flex;justify-content:space-between;gap:8px;margin-top:18px"><button class="btn outline" '+(n===0?'disabled':'')+' onclick="showVoiceIntro('+(n-1)+')">Назад</button><span class="like-hint">'+(n+1)+'/10</span>'+(n===9?'<button class="btn primary" onclick="document.getElementById(\'voiceIntro\').remove();navTo(\'coins\')">Перейти в магазин</button>':'<button class="btn primary" onclick="showVoiceIntro('+(n+1)+')">Далее</button>')+'</div></div>';document.body.appendChild(el);};
+  // Add recording and playback support to message rendering. Expire non-Platinum voice notes.
+  var oldRefresh=window.refreshChatBox;if(typeof oldRefresh==='function')window.refreshChatBox=function(){try{var c=convo(DB);if(c&&c.msgs){var changed=false;c.msgs.forEach(function(m){if(m.voice&&Number(m.voice.until||0)<Date.now()&&m.voice.data){m.voice.data=null;m.voice.expired=true;changed=true;}});if(changed){} }}catch(e){}return oldRefresh.apply(this,arguments);};
+  // Group moderators: owner appoints/removes; moderators can manage members and group title, never owner.
+  window.groupIsManager=function(g){return !!(g&&(g.owner===S.me||(g.moderators||[]).indexOf(S.me)>=0));};
+  var oldGroupInfo=window.groupInfo;
+  if(typeof oldGroupInfo==='function')window.groupInfo=function(){oldGroupInfo();var g=DB.groups&&DB.groups[S.group];if(!g)return;var card=byId('modalCard');if(!card)return;var owner=g.owner===S.me,manager=groupIsManager(g);g.moderators=g.moderators||[];
+    var h='<div class="gsec">🛡 Модераторы группы</div>';
+    if(g.moderators.length)g.moderators.forEach(function(un){h+='<div class="group-mod-row"><span>@'+escH(un)+'</span>'+(owner?'<button class="btn outline small" onclick="groupSetModerator(\''+escH(un)+'\',false)">Снять</button>':'<small>модератор</small>')+'</div>';});else h+='<div class="like-hint">Модераторов пока нет.</div>';
+    if(owner){h+='<div class="grow"><input id="gmModUser" placeholder="@username"><button class="btn outline small" onclick="groupAddModerator()">Назначить</button></div>';}
+    if(manager&&!owner){h+='<div class="gsec">Управление группой</div><div class="grow"><input id="gmManagerName" maxlength="40" value="'+escH(g.name)+'"><button class="btn outline small" onclick="groupManagerRename()">Изменить название</button></div><div class="grow"><input id="gmManagerUser" placeholder="@username"><button class="btn outline small" onclick="groupManagerAdd()">Добавить участника</button></div>'+(g.members||[]).filter(function(un){return un!==g.owner&&un!==S.me;}).map(function(un){return '<div class="group-mod-row"><span>@'+escH(un)+'</span><button class="btn outline small" onclick="gmRemove(\''+escH(un)+'\')">Удалить</button></div>';}).join('');}
+    card.insertAdjacentHTML('beforeend',h);
+  };
+  window.groupSetModerator=function(un,on){var g=DB.groups&&DB.groups[S.group];if(!g||g.owner!==S.me||un===g.owner)return;optSave(function(d){var x=d.groups[S.group];x.moderators=x.moderators||[];x.moderators=x.moderators.filter(function(z){return z!==un;});if(on)x.moderators.push(un);}).then(function(){pollServer(true);groupInfo();});};
+  window.groupManagerRename=function(){var g=DB.groups&&DB.groups[S.group];if(!groupIsManager(g)||g.owner===S.me)return;var nm=((byId('gmManagerName')||{}).value||'').trim();if(nm.length<2)return toast('Название от 2 символов');gmApply(function(gg){if(!groupIsManager(gg))return;gg.name=nm;gmInfoMsg(gg,'m'+Date.now(),'@'+S.me+' изменил(а) название группы на «'+nm+'»',new Date().toISOString());});gmAfter();viewChat();};
+  window.groupManagerAdd=function(){var g=DB.groups&&DB.groups[S.group];if(!groupIsManager(g)||g.owner===S.me)return;var un=parseUn((byId('gmManagerUser')||{}).value);if(!un||!DB.users[un])return toast('Пользователь не найден');if(g.members.indexOf(un)>=0)return toast('Пользователь уже в группе');if(limOf(un).gNoJoin)return toast('Пользователь не может вступать в группы');gmApply(function(gg){if(!groupIsManager(gg)||gg.members.indexOf(un)>=0)return;gg.members.push(un);gmInfoMsg(gg,'m'+Date.now(),'@'+S.me+' добавил(а) @'+un+' в группу',new Date().toISOString());});gmAfter();};
+  window.groupAddModerator=function(){var un=parseUn((byId('gmModUser')||{}).value);if(!un||!DB.users[un]){toast('Пользователь не найден');return;}var g=DB.groups&&DB.groups[S.group];if(!g||g.owner!==S.me||un===g.owner)return;window.groupSetModerator(un,true);};
+  var oldRename=window.gmRename,oldRemove=window.gmRemove,oldAdd=window.gmAddUser;
+  if(typeof oldRename==='function')window.gmRename=function(){var g=DB.groups&&DB.groups[S.group];if(!groupIsManager(g))return toast('Нет прав');var nm=((byId('gmName')||{}).value||'').trim();if(nm.length<2)return toast('Название от 2 символов');var me=S.me;gmApply(function(gg){if(!groupIsManager(gg))return;gg.name=nm;gmInfoMsg(gg,'m'+Date.now(),'@'+me+' изменил(а) название группы на «'+nm+'»',new Date().toISOString());});gmAfter();viewChat();};
+  if(typeof oldRemove==='function')window.gmRemove=function(un){var g=DB.groups&&DB.groups[S.group];if(!groupIsManager(g)||un===g.owner||un===S.me)return;if(!confirm('Удалить @'+un+' из группы?'))return;gmApply(function(gg){if(!groupIsManager(gg)||un===gg.owner)return;gg.members=gg.members.filter(function(x){return x!==un;});gg.moderators=(gg.moderators||[]).filter(function(x){return x!==un;});gmInfoMsg(gg,'m'+Date.now(),'@'+S.me+' удалил(а) @'+un+' из группы',new Date().toISOString());});gmAfter();};
+  if(typeof oldAdd==='function')window.gmAddUser=function(un){var g=DB.groups&&DB.groups[S.group];if(!groupIsManager(g))return toast('Нет прав');return oldAdd(un);};
+  // User profile actions: message and report. Reports are delivered to owner's moderation inbox as read-only records.
+  var oldProfile=window.viewProfile;
+  if(typeof oldProfile==='function')window.viewProfile=function(){var h=oldProfile();var un=S.profile||S.me;if(un&&un!==S.me&&S.me){var pos=h.lastIndexOf('</div>');var actions='<div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="navTo(\'chat\',\''+escH(un)+'\')">💬 Написать</button><button class="btn outline" onclick="openUserReport(\''+escH(un)+'\')">⚑ Пожаловаться</button></div>';if(pos>=0)h=h.slice(0,pos)+actions+h.slice(pos);}return h;};
+  window.openUserReport=function(un){if(!S.me||!un||un===S.me)return;byId('modalCard').innerHTML='<h3>⚑ Жалоба на @'+escH(un)+'</h3><p class="like-hint">Опишите причину. Жалоба попадёт владельцу ресурса в раздел жалоб.</p><textarea id="userReportReason" maxlength="1200" placeholder="Причина жалобы…"></textarea><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="submitUserReport(\''+escH(un)+'\')">Отправить жалобу</button></div>';byId('modal').classList.remove('hidden');};
+  window.submitUserReport=function(target){var reason=((byId('userReportReason')||{}).value||'').trim();if(reason.length<5){toast('Укажите причину (минимум 5 символов)');return;}var report={id:'r'+Date.now(),from:S.me,to:target,reason:reason,created:new Date().toISOString(),status:'new'};optSave(function(d){d.reports=d.reports||[];d.reports.push(report);var c=getChat(d,chatKey(BOT,MOD_OWNER));c.users=c.users||[BOT,MOD_OWNER];c.msgs=c.msgs||[];c.msgs.push({id:'m'+Date.now(),from:BOT,text:'⚑ Новая жалоба от @'+S.me+' на @'+target+'\nПричина: '+reason,reportId:report.id,created:new Date().toISOString()});}).then(function(){closeModal();toast('Жалоба отправлена владельцу.');}).catch(function(e){toast('Не удалось отправить жалобу: '+e.message);});};
+  // Owner-only read-only report listing in the notification bot chat; no automated sanctions/actions.
+  var oldViewChat2=window.viewChat;
+  if(typeof oldViewChat2==='function')window.viewChat=function(){oldViewChat2();if(S.chat!==BOT||!modIsOwner())return;var col=document.querySelector('.chatCol.open');if(!col)return;var rs=DB.reports||[];if(!rs.length)return;var box=document.createElement('div');box.className='post-full';box.style.margin='10px';box.innerHTML='<h3>⚑ Жалобы пользователей</h3>'+rs.slice().reverse().map(function(r){return '<div class="report-box"><b>@'+escH(r.from)+' → @'+escH(r.to)+'</b><div class="like-hint">'+escH(r.created)+'</div><p>'+escH(r.reason)+'</p><small>Только просмотр · никаких автоматических действий</small></div>';}).join('');var chatbox=col.querySelector('#chatBox');if(chatbox)chatbox.parentNode.insertBefore(box,chatbox.nextSibling);};
+  // Remove call controls from any profile card and chat header after render.
+  document.addEventListener('click',function(e){var a=e.target.closest('button');if(a&&/Позвонить|Звонок/.test(a.textContent||'')){e.preventDefault();e.stopPropagation();toast('Звонки отключены.');}},true);
+})();
+</script>
 </body>
 </html>

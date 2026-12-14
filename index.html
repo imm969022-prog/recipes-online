@@ -8266,6 +8266,40 @@ if(typeof modShowTab==='function'){
   var oldModShow=modShowTab;
   modShowTab=function(tab){if(tab==='promos'){if(!modIsOwner())return toast('Раздел доступен только владельцу');window.__modTab='promos';render();return;}return oldModShow(tab);};
 
+
+  // Final promo navigation fix: append the owner-only tab to the actual moderation HTML.
+  var __promoViewFinal = viewMod;
+  viewMod = function(){
+    if(window.__modTab === 'promos'){
+      return '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+'</div></div>'
+        + '<div style="max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">'
+        + '<button class="btn outline" onclick="modShowTab(\'main\')">Основная модерация</button>'
+        + '<button class="btn outline" onclick="modShowTab(\'security\')">🌍 IP-защита</button>'
+        + '<button class="btn outline" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button>'
+        + '<button class="btn outline" onclick="modShowTab(\'news\')">📰 Вопросы и ответы</button>'
+        + '<button class="btn primary" onclick="modShowTab(\'promos\')">🎟 Промокоды</button></div>'
+        + promoAdminHTML();
+    }
+    var html = __promoViewFinal();
+    if(modIsOwner() && html.indexOf("modShowTab('promos')") < 0){
+      var promoButton = "<button class=\"btn outline\" onclick=\"modShowTab('promos')\">🎟 Промокоды</button>";
+      if(html.indexOf('Вопросы и ответы</button>') >= 0) html = html.replace('Вопросы и ответы</button>', 'Вопросы и ответы</button>'+promoButton);
+      else {
+        var firstClose = html.indexOf('</div>');
+        if(firstClose >= 0) html = html.slice(0, firstClose) + promoButton + html.slice(firstClose);
+      }
+    }
+    return html;
+  };
+  var __promoShowFinal = modShowTab;
+  modShowTab = function(tab){
+    if(tab === 'promos'){
+      if(!modIsOwner()) return toast('Раздел доступен только владельцу');
+      window.__modTab = 'promos'; render(); return;
+    }
+    return __promoShowFinal(tab);
+  };
+
 })();
 </script>
 </body>

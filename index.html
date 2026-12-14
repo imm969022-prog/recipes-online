@@ -1148,11 +1148,16 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 </ol>
 </div>
 </div>
-<div class="screen hidden" id="fatalScreen">
-<div class="fatal-card" style="background:#fff;border-radius:22px;padding:28px;max-width:420px;width:100%;text-align:center">
+<div class="screen hidden" id="fatalScreen" role="alert" aria-live="assertive">
+<div class="fatal-card" style="background:#fff;border-radius:22px;padding:28px;max-width:440px;width:100%;text-align:center">
 <div style="font-size:44px">😕</div>
 <h1 style="font-size:20px;margin:10px 0;color:#c62828">Не удалось подключиться</h1>
-<p id="fatalMsg" style="color:#6b7a70;font-size:14px"></p>
+<p id="fatalMsg" style="color:#6b7a70;font-size:14px;overflow-wrap:anywhere"></p>
+<p style="color:#6b7a70;font-size:13px;margin-top:12px">Проверьте интернет-соединение. Если GitHub временно недоступен, попробуйте ещё раз через несколько секунд.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px">
+<button class="btn primary" type="button" onclick="retryDBConnection()">↻ Повторить подключение</button>
+<button class="btn outline" type="button" onclick="location.reload()">Перезагрузить страницу</button>
+</div>
 </div>
 </div>
 
@@ -1942,8 +1947,18 @@ document.addEventListener('submit',function(ev){if(S.guest){ev.preventDefault();
 /* ══════════ ЗАПУСК ══════════ */
 function showSetup(){ document.getElementById('setupScreen').classList.remove('hidden'); }
 function showFatal(msg){
-  document.getElementById('fatalScreen').classList.remove('hidden');
-  document.getElementById('fatalMsg').textContent = msg;
+  var loading=document.getElementById('dbLoadingScreen');
+  var auth=document.getElementById('authScreen');
+  var app=document.getElementById('app');
+  var setup=document.getElementById('setupScreen');
+  if(loading)loading.classList.add('hidden');
+  if(auth)auth.classList.add('hidden');
+  if(app)app.classList.add('hidden');
+  if(setup)setup.classList.add('hidden');
+  var fatal=document.getElementById('fatalScreen');
+  var message=document.getElementById('fatalMsg');
+  if(message)message.textContent=String(msg||'Неизвестная ошибка подключения');
+  if(fatal)fatal.classList.remove('hidden');
 }
 var __dbLoadTimer = null;
 var __dbLoadStarted = 0;
@@ -1977,7 +1992,7 @@ function hideDBLoading(){
   clearTimeout(__dbTimeoutTimer);
   var el=document.getElementById('dbLoadingScreen');if(el)el.classList.add('hidden');
 }
-async function retryDBConnection(){ hideDBLoading(); await init(); }
+async function retryDBConnection(){ var f=document.getElementById('fatalScreen');if(f)f.classList.add('hidden');hideDBLoading();await init(); }
 async function init(){
   detectDeviceClass();
   if(!CONFIG.owner || CONFIG.owner.indexOf('ВАШ_ЛОГИН') !== -1 || !CONFIG.repo){ showSetup(); return; }

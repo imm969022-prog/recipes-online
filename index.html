@@ -467,6 +467,11 @@ span[data-feat]{display:contents}
   body.chatopen{overflow:hidden}
   /* Открытый чат должен быть выше нижней навигации: иначе она перекрывает поле ввода. */
   body.chatopen #app>.bottomnav{display:none!important;pointer-events:none!important}
+  /* Mobile: conversation picker is its own vertical scroll area. */
+  .msgwrap2 .msgrLeft{min-height:0;min-width:0}
+  .msgwrap2 .msgrLeft #msgrList{max-height:calc(100vh - 245px);max-height:calc(100dvh - 245px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-y}
+  .msgwrap2 .msgrLeft #msgrList .dlglist{display:grid;gap:8px}
+  .msgwrap2 .msgrLeft #msgrList .dlg{min-width:0}
   .chatCol.open{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;z-index:1200;border-radius:0;border:none;box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}
   .chatCol.open .chatbox{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden}
   .chathead{padding:8px;gap:8px;flex:none}

@@ -8257,5 +8257,33 @@ if(typeof modShowTab==='function'){
 
 })();
 </script>
+<script>
+/* v8 visibility fix: mount Bank and Promo Codes directly after the page renderer. */
+(function(){
+  var baseRenderVisibleFix = window.render;
+  function bankVisibleHTML(){
+    var u=(window.DB&&DB.users&&DB.users[window.S&&S.me])||{};
+    var hist=Array.isArray(u.bankHistory)?u.bankHistory.slice().reverse().slice(0,40):[];
+    var out=`<section class="pcard" id="bankVisiblePanel" style="display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:2;max-width:760px;margin:18px auto;padding:18px;border:1px solid var(--line,#ddd);border-radius:16px">
+      <h2 style="margin:0 0 8px">🏦 Банк</h2><div style="font-size:28px;font-weight:900;margin:8px 0">${typeof coinFmt==='function'?coinFmt(Number(u.bankBalance)||0):(Number(u.bankBalance)||0)} 🪙</div>
+      <p class="like-hint">Вносите коины из кошелька. Банк начисляет +20% за каждый полный месяц хранения.</p>
+      <div class="editline"><label for="bankAmount">Количество коинов</label><input id="bankAmount" type="number" min="1" step="1" value="100"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="bankDepositWithdraw('deposit')">Внести в банк</button><button class="btn outline" onclick="bankDepositWithdraw('withdraw')">Снять из банка</button></div>
+      <hr><h3>💸 Перевод коинов</h3><p class="like-hint">Перевод выполняется из кошелька.</p><div class="editline"><label for="bankTo">Получатель @username</label><input id="bankTo" placeholder="username"></div><div class="editline"><label for="bankTransferAmount">Количество</label><input id="bankTransferAmount" type="number" min="1" value="100"></div><button class="btn primary" onclick="bankTransfer()">Перевести коины</button>
+      <hr><h3>🎟 Активировать промокод</h3><div class="editline"><label for="promoRedeemCode">Промокод</label><input id="promoRedeemCode" maxlength="32" placeholder="Введите код"></div><button class="btn primary" onclick="redeemPromo()">Активировать</button>
+      <hr><h3>📜 История операций</h3>`;
+    if(!hist.length) out+='<p class="like-hint">Операций пока нет.</p>';
+    hist.forEach(function(x){var label=typeof bankHistoryText==='function'?bankHistoryText(x):x.type;out+='<div class="support-ticket" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>'+escp(label)+'<small style="display:block">'+new Date(x.at||Date.now()).toLocaleString('ru-RU')+(x.details?' · '+escp(x.details):'')+'</small></span><b>'+(x.type==='deposit'||x.type==='interest'||x.type==='transfer_in'?'+':'−')+(typeof coinFmt==='function'?coinFmt(x.amount||0):(x.amount||0))+' 🪙</b></div>';});
+    return out+'</section>';
+  }
+  function ensurePromoTab(root){
+    var nav=root.querySelector('.mod-tabs,.moderation-tabs,.modnav,.tabs');
+    if(nav && !root.querySelector('[data-promo-visible-tab]')){var b=document.createElement('button');b.className='btn outline';b.textContent='🎟 Промокоды';b.setAttribute('data-promo-visible-tab','1');b.onclick=function(){window.__modTab='promos';window.render();};nav.appendChild(b);}
+    if(window.__modTab==='promos' && !root.querySelector('#promoVisiblePanel')){var panel=document.createElement('div');panel.id='promoVisiblePanel';panel.innerHTML=typeof promoAdminHTML==='function'?promoAdminHTML():'<h2>🎟 Промокоды</h2><p>Панель промокодов загружается.</p>';root.appendChild(panel);}
+  }
+  window.render=function(){if(typeof baseRenderVisibleFix==='function')baseRenderVisibleFix();var root=document.getElementById('view');if(!root)return;if(window.S&&S.view==='coins'&&S.me&&!root.querySelector('#bankVisiblePanel'))root.insertAdjacentHTML('beforeend',bankVisibleHTML());if(window.S&&S.view==='mod'&&typeof modIsOwner==='function'&&modIsOwner())ensurePromoTab(root);};
+  window.modShowTab=function(tab){if(tab==='promos'){window.__modTab='promos';window.render();return;}window.__modTab=tab;window.render();};
+})();
+</script>
 </body>
 </html>

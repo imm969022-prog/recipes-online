@@ -632,7 +632,7 @@ span[data-feat]{display:contents}
  #app .topnav{display:none!important}
  #app>aside#sidenav{display:none!important}
  #app main#view{display:block;width:100%;margin:0;padding:14px 12px calc(88px + env(safe-area-inset-bottom))}
- #app .bottomnav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;justify-content:stretch;gap:0;width:100%;box-sizing:border-box;overflow:visible;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+ #app .bottomnav{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;align-items:stretch;justify-content:stretch;gap:0;width:100%;box-sizing:border-box;overflow:visible;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
  #app .bottomnav button{display:flex;flex:initial;width:100%;min-width:0;min-height:58px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 1px;white-space:normal;overflow:visible;font-size:clamp(9px,2.7vw,11px);line-height:1.1;font-weight:650}
  #app .bottomnav button svg{display:block;flex:none;width:22px;height:22px}
  #app .bottomnav button[data-nav="msgr"]{font-size:clamp(9px,2.7vw,11px)}
@@ -655,7 +655,7 @@ span[data-feat]{display:contents}
 
 .guest-auth-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}
 .guest-auth-actions button{width:100%}
-#app.guest-mode .topnav [data-nav="msgr"],#app.guest-mode .bottomnav [data-nav="msgr"]{display:none!important}
+#app.guest-mode .topnav [data-nav="msgr"],#app.guest-mode .bottomnav [data-nav="msgr"],#app.guest-mode [data-nav="bank"]{display:none!important}
 #app.guest-mode .userchip{cursor:default}
 
 
@@ -923,7 +923,7 @@ body::after{content:"";position:fixed;inset:0;z-index:99998;pointer-events:none;
 #app>.bottomnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:900!important;width:100%!important;max-width:100vw!important}
 @media(max-width:700px){
   #app main#view{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
-  #app>.bottomnav{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:stretch;gap:0;padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important;min-height:64px}
+  #app>.bottomnav{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;align-items:stretch;gap:0;padding:5px 3px calc(5px + env(safe-area-inset-bottom))!important;min-height:64px}
   #app>.bottomnav button{min-width:0!important;width:100%;padding:5px 0!important;font-size:clamp(8px,2.6vw,10px)!important;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
   #app>.bottomnav button svg{width:20px;height:20px}
   #authScreen.screen{min-height:100vh;min-height:100svh;min-height:100dvh;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));}
@@ -936,27 +936,25 @@ html.ban-active,html.ban-active body,body.ban-active{overflow:hidden!important;o
 #banOverlay{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:none!important;z-index:99999!important}
 
 
-/* Новогодний экран подключения к базе */
-#dbLoadingScreen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden;background:radial-gradient(circle at 15% 15%,#fff 0 2px,transparent 3px),radial-gradient(circle at 80% 22%,#d9f2ff 0 3px,transparent 4px),linear-gradient(145deg,#fffaf2 0%,#eef8ff 52%,#fff1f2 100%);background-size:110px 110px,150px 150px,auto}
+/* Экран подключения к базе (простой, без анимаций-снеговиков) */
+#dbLoadingScreen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#f6faf4 0%,#eef6ff 100%)}
 #dbLoadingScreen.hidden{display:none!important}
-.db-holiday-card{position:relative;width:min(100%,440px);padding:34px 26px 28px;border:1px solid rgba(255,255,255,.9);border-radius:30px;background:rgba(255,255,255,.88);box-shadow:0 22px 70px rgba(91,113,139,.18);text-align:center;backdrop-filter:blur(12px);overflow:hidden}
-.db-holiday-card:before{content:"❄  ✦  ❄  ✧  ❄";display:block;color:#b7dced;letter-spacing:14px;font-size:19px;margin-bottom:13px}
-.db-holiday-title{margin:0;color:#bd3038;font-size:clamp(25px,6vw,34px);font-weight:900;letter-spacing:-.7px}
-.db-holiday-sub{margin:9px 0 20px;color:#657482;font-size:15px;line-height:1.5}
-.db-snowmen{display:flex;justify-content:center;align-items:flex-end;gap:24px;margin:10px 0 18px;font-size:clamp(54px,13vw,76px);filter:drop-shadow(0 7px 5px rgba(80,100,120,.12))}
-.db-snowman{display:inline-block;animation:dbSnowBob 2.2s ease-in-out infinite}
-.db-snowman:nth-child(2){animation-delay:.35s;font-size:1.12em}
-.db-snowman:nth-child(3){animation-delay:.7s}
-@keyframes dbSnowBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
-.db-loading-line{height:11px;border-radius:20px;background:#f0e8e7;overflow:hidden;margin:20px 2px 10px;box-shadow:inset 0 1px 3px #d9d2d2}
-.db-loading-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#ef9b9d,#c92f3b,#efb2a5);transition:width .2s linear}
-.db-loading-caption{font-size:13px;color:#77818b;min-height:20px}
-.db-retry{margin-top:17px;width:100%;border:0;border-radius:16px;padding:14px 20px;background:linear-gradient(100deg,#c92f3b,#e77e83);color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 18px rgba(201,47,59,.2);cursor:pointer}
+.db-card{width:min(100%,400px);padding:30px 24px 24px;border-radius:24px;background:#fff;box-shadow:0 18px 60px rgba(60,90,70,.16);text-align:center}
+.db-spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid #e3ece0;border-top-color:#4a8a3c;animation:dbSpin .9s linear infinite}
+.db-card.err .db-spin{animation:none;border-color:#f0c9c9;border-top-color:#c62828}
+@keyframes dbSpin{to{transform:rotate(360deg)}}
+.db-title{margin:0 0 6px;font-size:22px;font-weight:900;color:#2f5d2a}
+.db-status{font-weight:750;color:#3d4a40;font-size:15px}
+.db-card.err .db-status{color:#b3261e}
+.db-loading-line{position:relative;height:6px;border-radius:20px;background:#e8efe6;overflow:hidden;margin:16px 2px 10px}
+.db-loading-fill{position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:20px;background:linear-gradient(90deg,#8fc47f,#4a8a3c);animation:dbSlide 1.3s ease-in-out infinite}
+.db-card.err .db-loading-line{display:none}
+@keyframes dbSlide{0%{left:-40%}100%{left:100%}}
+.db-loading-caption{font-size:13px;color:#6b7a70;min-height:18px;line-height:1.4}
+.db-error-text{font-size:12px;color:#8a949c;line-height:1.4;margin:10px 0 0;overflow-wrap:anywhere}
+.db-retry{margin-top:16px;width:100%;border:0;border-radius:14px;padding:13px 18px;background:#4a8a3c;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
 .db-retry:active{transform:scale(.98)}
-.db-error-title{color:#c52f3a;font-size:19px;font-weight:850;margin:0 0 6px}
-.db-error-text{font-size:14px;color:#6e7780;line-height:1.5;margin:0}
-.db-holiday-footer{font-size:12px;color:#9aa5ad;margin-top:17px}
-@media(max-width:520px){#dbLoadingScreen{padding:16px}.db-holiday-card{padding:28px 20px 23px;border-radius:25px}.db-snowmen{gap:14px}}
+.db-reload{margin-top:8px;width:100%;border:1px solid #cfd8cc;border-radius:14px;padding:11px 18px;background:#fff;color:#3d4a40;font-size:14px;font-weight:700;cursor:pointer}
 
 /* Мобильное раскрывающееся меню владельца для публикации уведомлений */
 .notify-mobile-wrap{min-width:0}
@@ -1116,6 +1114,42 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 .bank-panel .editline{margin:10px 0}
 .bank-history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #eee8dc;background:#fffefa;border-radius:12px;margin-top:7px}
 @media(max-width:520px){.bank-panel{padding:14px;border-radius:16px}.bank-panel .btn{flex:1}.bank-panel .editline{width:100%}}
+/* ── Вкладка «Банк» ── */
+.bk{max-width:820px;margin:0 auto;padding-bottom:20px}
+.bk-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.bk-card{background:#fff;border:1px solid #eadfbd;border-radius:18px;padding:14px 14px 12px;box-shadow:0 4px 14px rgba(120,90,20,.06);min-width:0}
+.bk-card small{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:4px}
+.bk-card b{display:block;font-size:clamp(19px,4.6vw,27px);color:#8a5a00;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.15}
+.bk-card.main{background:linear-gradient(135deg,#fff3c9,#fffaf0);border-color:#f0d37a}
+.bk-card em{display:block;font-style:normal;color:var(--muted);font-size:11.5px;margin-top:5px;line-height:1.3}
+.bk-bar{height:6px;border-radius:9px;background:#f1e8cf;overflow:hidden;margin-top:8px}
+.bk-bar i{display:block;height:100%;background:linear-gradient(90deg,#e8b94a,#c98a00)}
+.bk-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.bk-tabs::-webkit-scrollbar{display:none}
+.bk-tab{flex:1 0 auto;border:1px solid #e3d9b8;background:#fffdf5;color:#6b5a2a;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
+.bk-tab.on{background:#c98a00;border-color:#c98a00;color:#fff;box-shadow:0 4px 12px rgba(201,138,0,.28)}
+.bk-panel{background:#fff;border:1px solid #eadfbd;border-radius:20px;padding:clamp(14px,3.4vw,22px);box-shadow:0 6px 20px rgba(120,90,20,.06)}
+.bk-panel h3{margin:0 0 6px;color:#496b42;font-size:18px}
+.bk-note{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 12px}
+.bk-field{display:grid;gap:5px;margin:10px 0}
+.bk-field label{font-size:13px;font-weight:800;color:#5b6a5f}
+.bk-field input{width:100%;box-sizing:border-box}
+.bk-quick{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.bk-quick button{border:1px solid #e3d9b8;background:#fffdf5;border-radius:20px;padding:6px 12px;font-size:12.5px;font-weight:800;color:#8a5a00;cursor:pointer}
+.bk-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bk-actions .btn{width:100%}
+.bk-proj{margin-top:16px;border-top:1px dashed #e6dcc0;padding-top:12px}
+.bk-proj-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f4eedb;font-size:14px}
+.bk-proj-row b{color:#8a5a00;font-variant-numeric:tabular-nums}
+.bk-hist{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #f1ecdc}
+.bk-hist .ic{flex:none;width:36px;height:36px;border-radius:12px;background:#f6f1df;display:flex;align-items:center;justify-content:center;font-size:18px}
+.bk-hist .tx{flex:1;min-width:0;font-weight:700;font-size:14px}
+.bk-hist .tx small{display:block;color:var(--muted);font-weight:500;font-size:12px;overflow-wrap:anywhere}
+.bk-hist .am{flex:none;font-weight:900;font-variant-numeric:tabular-nums}
+.bk-hist .am.plus{color:#2e7d32}.bk-hist .am.minus{color:#c62828}
+.bk-empty{text-align:center;color:var(--muted);padding:26px 10px}
+@media(max-width:600px){.bk-hero{grid-template-columns:1fr 1fr}.bk-card.main{grid-column:1 / -1}.bk-actions{grid-template-columns:1fr}}
+
 
 </style>
 <style>
@@ -1178,19 +1212,17 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 </div>
 
 <div class="screen hidden" id="dbLoadingScreen" aria-live="polite">
-  <div class="db-holiday-card">
-    <h1 class="db-holiday-title">С наступающим!</h1>
-    <p class="db-holiday-sub">Пусть новый год принесёт тепло,<br>радость и самые вкусные рецепты!</p>
-    <div class="db-snowmen" id="dbSnowmen" aria-hidden="true"><span class="db-snowman">⛄</span><span class="db-snowman">☃️</span><span class="db-snowman">⛄</span></div>
-    <div id="dbLoadingStatus" style="font-weight:750;color:#a9343d">Подключаемся к базе рецептов…</div>
+  <div class="db-card" id="dbCard">
+    <div class="db-spin" aria-hidden="true"></div>
+    <h1 class="db-title">РецептыOnline</h1>
+    <div id="dbLoadingStatus" class="db-status">Подключаемся к базе рецептов…</div>
     <div class="db-loading-line"><div class="db-loading-fill" id="dbLoadingFill"></div></div>
-    <div class="db-loading-caption" id="dbLoadingCaption">Проверяем соединение · 15 секунд</div>
+    <div class="db-loading-caption" id="dbLoadingCaption"></div>
     <div id="dbLoadingError" class="hidden">
-      <p class="db-error-title">Пока нет ответа от сервера</p>
-      <p class="db-error-text">Снеговики загрустили 😔 Проверьте интернет и попробуйте подключиться ещё раз.</p>
+      <p class="db-error-text" id="dbLoadingDetail"></p>
       <button class="db-retry" type="button" onclick="retryDBConnection()">↻ Повторить подключение</button>
+      <button class="db-reload" type="button" onclick="location.reload()">Перезагрузить страницу</button>
     </div>
-    <div class="db-holiday-footer">РецептыOnline · зимнее настроение ❄</div>
   </div>
 </div>
 <!-- Авторизация -->
@@ -1234,6 +1266,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <button data-nav="bookmarks" onclick="navTo('bookmarks')">🔖 Закладки</button>
 <button data-nav="news" onclick="navTo('news')">📰 Вопросы Recies</button>
 <button data-nav="coins" onclick="navTo('coins')">🪙 Коины</button>
+<button data-nav="bank" onclick="navTo('bank')">🏦 Банк</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')">+ Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')">Профиль</button>
 <button data-nav="msgr" onclick="navTo('msgr')">💬 Сообщения<span class="navbadge hidden" id="msgrBadgeTop"></span></button>
@@ -1252,7 +1285,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <button data-nav="news" onclick="navTo('news')"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg>Вопросы</button>
 <button data-feathide="rec_pub" data-nav="create" onclick="navTo('create')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>Рецепт</button>
 <button data-nav="profile" onclick="navTo('profile')"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"></path></svg>Профиль</button>
-<button data-nav="msgr" onclick="navTo('msgr')"><svg viewbox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg>Сообщения</button><button data-nav="coins" onclick="navTo('coins')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M15 9.5c-.7-1-1.7-1.5-3-1.5-1.6 0-2.7.8-2.7 2s1.1 1.8 2.7 2 2.7.8 2.7 2-1.1 2-2.7 2c-1.3 0-2.4-.5-3.1-1.5M12 6v12"></path></svg>Коины</button></nav>
+<button data-nav="msgr" onclick="navTo('msgr')"><svg viewbox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></svg>Сообщения</button><button data-nav="coins" onclick="navTo('coins')"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M15 9.5c-.7-1-1.7-1.5-3-1.5-1.6 0-2.7.8-2.7 2s1.1 1.8 2.7 2 2.7.8 2.7 2-1.1 2-2.7 2c-1.3 0-2.4-.5-3.1-1.5M12 6v12"></path></svg>Коины</button><button data-nav="bank" onclick="navTo('bank')"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"></path><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"></path><path d="M3 21h18"></path></svg>Банк</button></nav>
 </div>
 <!-- Оверлей достижения -->
 <div class="ach hidden" id="achOverlay">
@@ -1495,7 +1528,91 @@ var BASE = null;            /* последняя известная копия 
 var PEND = [];              /* изменения, показанные сразу, но ещё не сохранённые на сервере */
 var __saveQueue = [], __saveRunning = false;
 function dbStamp(d){ return (d && d.meta && d.meta.updated) || ''; }
-async function fetchRemote(cond, signal){
+/* SHA блоба git считаем сами: так базу можно качать ОДНИМ запросом (raw),
+   без двойной загрузки JSON+raw, которая на телефоне не успевала. */
+async function gitBlobSha(text){
+  try{
+    if(!window.crypto || !crypto.subtle || typeof TextEncoder === 'undefined') return null;
+    var enc = new TextEncoder();
+    var body = enc.encode(text);
+    var head = enc.encode('blob '+body.length+'\0');
+    var all = new Uint8Array(head.length + body.length);
+    all.set(head, 0); all.set(body, head.length);
+    var h = new Uint8Array(await crypto.subtle.digest('SHA-1', all));
+    var out = '';
+    for(var i=0;i<h.length;i++){ out += (h[i] < 16 ? '0' : '') + h[i].toString(16); }
+    return out;
+  }catch(e){ return null; }
+}
+async function fetchRemote(cond, signal, exact){
+  if(exact) return fetchRemoteExact(cond, signal);
+  var h = ghHeaders();
+  h['Accept'] = 'application/vnd.github.v3.raw';
+  if(cond && S._etag) h['If-None-Match'] = S._etag;
+  var o = {headers:h, cache:'no-store'};
+  if(signal) o.signal = signal;
+  var res = await fetch(apiUrl()+'?ref='+CONFIG.branch+(cond ? '' : '&_t='+Date.now()), o);
+  if(res.status === 304) return null;
+  if(res.status === 404) return {data: dbMigrate(emptyDB()), sha:null, text:null, etag:null};
+  if(!res.ok){
+    var er = new Error('GitHub API: HTTP '+res.status);
+    er.status = res.status;
+    throw er;
+  }
+  var etag = res.headers.get('ETag');
+  var text = await res.text();
+  var sha = await gitBlobSha(text);
+  if(!sha) return fetchRemoteExact(false, signal);
+  var pc0 = __purgeCount;
+  var dd = dbMigrate(JSON.parse(text));
+  __purgeNeeded = __purgeCount > pc0;
+  return {data: dd, sha: sha, text: text, etag: etag};
+}
+/* запасной канал: тот же файл через raw.githubusercontent.com (другой хост, без токена) */
+async function fetchRawCdn(signal){
+  var o = {cache:'no-store'};
+  if(signal) o.signal = signal;
+  var res = await fetch('https://raw.githubusercontent.com/'+CONFIG.owner+'/'+CONFIG.repo+'/'+CONFIG.branch+'/'+CONFIG.file+'?_t='+Date.now(), o);
+  if(!res.ok){ var er = new Error('raw: HTTP '+res.status); er.status = res.status; throw er; }
+  var text = await res.text();
+  var sha = await gitBlobSha(text);
+  var pc0 = __purgeCount;
+  var dd = dbMigrate(JSON.parse(text));
+  __purgeNeeded = __purgeCount > pc0;
+  return {data: dd, sha: sha, text: text, etag: null};
+}
+/* Старт: основной канал + запасной (если основной молчит 6 секунд). Берём то, что ответило первым. */
+function loadDBResilient(){
+  return new Promise(function(resolve, reject){
+    var done = false, ctls = [], errs = [], pending = 0, started = {}, deadline, late;
+    function finish(ok, val){
+      if(done) return; done = true;
+      clearTimeout(deadline); clearTimeout(late);
+      ctls.forEach(function(c){ try{ c.abort(); }catch(e){} });
+      if(ok) resolve(val); else reject(val);
+    }
+    function launch(name, fn){
+      if(started[name] || done) return;
+      started[name] = true; pending++;
+      var c = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      if(c) ctls.push(c);
+      Promise.resolve().then(function(){ return fn(c ? c.signal : null); }).then(function(g){
+        if(g){ try{ noteRemote(g, false); }catch(e){} finish(true, g); } else fail(name, 'пустой ответ');
+      }, function(e){ fail(name, (e && e.message) || String(e)); });
+    }
+    function fail(name, msg){
+      if(done) return;
+      errs.push((name === 'api' ? 'GitHub API' : 'raw') + ': ' + msg);
+      pending--;
+      if(name === 'api') launch('cdn', fetchRawCdn);
+      if(pending <= 0 && started.api && started.cdn) finish(false, new Error(errs.join(' · ')));
+    }
+    deadline = setTimeout(function(){ finish(false, new Error('Нет ответа 45 с. ' + errs.join(' · '))); }, 45000);
+    late = setTimeout(function(){ launch('cdn', fetchRawCdn); }, 6000);
+    launch('api', function(sig){ return fetchRemote(false, sig); });
+  });
+}
+async function fetchRemoteExact(cond, signal){
   var h = ghHeaders();
   if(cond && S._etag) h['If-None-Match'] = S._etag;
   var reqOpts = {headers:h, cache:'no-store'};
@@ -1534,8 +1651,8 @@ function noteRemote(g, withEtag){
   if(!BASE || st >= BASE.stamp) BASE = {text:g.text, sha:g.sha, stamp:st};
   if(withEtag && g.etag) S._etag = g.etag;
 }
-async function loadDB(signal){
-  var g = await fetchRemote(false, signal);
+async function loadDB(signal, exact){
+  var g = await fetchRemote(false, signal, exact);
   noteRemote(g, false);
   return g;
 }
@@ -1604,7 +1721,7 @@ async function __saveBatch(batch){
     try{
       var got;
       if(attempt === 0 && BASE){ got = {data: dbMigrate(JSON.parse(BASE.text)), sha: BASE.sha}; }
-      else { got = await loadDB(); }
+      else { got = await loadDB(null, true); }
       var results = [], errs = [];
       batch.forEach(function(it, i){
         try{ results[i] = it.m(got.data); }catch(e){ errs[i] = e; }
@@ -1976,75 +2093,59 @@ function showFatal(msg){
   if(message)message.textContent=String(msg||'Неизвестная ошибка подключения');
   if(fatal)fatal.classList.remove('hidden');
 }
-var __dbLoadTimer = null;
-var __dbLoadStarted = 0;
-var __dbTimeoutTimer = null;
+var __dbTick = null, __dbLoadStarted = 0, __initBusy = false;
 function showDBLoading(){
   var screen=document.getElementById('dbLoadingScreen');
-  var error=document.getElementById('dbLoadingError');
-  var fill=document.getElementById('dbLoadingFill');
+  var card=document.getElementById('dbCard');
   var status=document.getElementById('dbLoadingStatus');
   var caption=document.getElementById('dbLoadingCaption');
-  var snow=document.getElementById('dbSnowmen');
-  screen.classList.remove('hidden');
-  error.classList.add('hidden');
-  snow.innerHTML='<span class="db-snowman">⛄</span><span class="db-snowman">☃️</span><span class="db-snowman">⛄</span>';
+  if(card) card.classList.remove('err');
+  document.getElementById('dbLoadingError').classList.add('hidden');
   status.textContent='Подключаемся к базе рецептов…';
-  caption.textContent='Проверяем соединение · до 20 секунд';
-  fill.style.transition='none';fill.style.width='0%';
-  requestAnimationFrame(function(){fill.style.transition='width 20s linear';fill.style.width='100%';});
+  caption.textContent='';
+  screen.classList.remove('hidden');
   __dbLoadStarted=Date.now();
-  clearTimeout(__dbLoadTimer);
-  __dbLoadTimer=setTimeout(function(){
-    status.textContent='Сервер отвечает медленно';
-    caption.textContent='Прошло 20 секунд ожидания';
-    snow.innerHTML='<span class="db-snowman">☃️</span><span class="db-snowman">☃️</span><span class="db-snowman">☃️</span>';
-    snow.querySelectorAll('.db-snowman').forEach(function(x){x.style.animation='none';});
-    error.classList.remove('hidden');
-  },20000);
+  clearInterval(__dbTick);
+  __dbTick=setInterval(function(){
+    var sec=Math.round((Date.now()-__dbLoadStarted)/1000);
+    if(sec>=40) caption.textContent='Почти время ожидания вышло… '+sec+' с';
+    else if(sec>=6) caption.textContent='Соединение медленное, пробуем запасной канал… '+sec+' с';
+  },1000);
 }
 function hideDBLoading(){
-  clearTimeout(__dbLoadTimer);
-  clearTimeout(__dbTimeoutTimer);
+  clearInterval(__dbTick);
   var el=document.getElementById('dbLoadingScreen');if(el)el.classList.add('hidden');
 }
-async function retryDBConnection(){ var f=document.getElementById('fatalScreen');if(f)f.classList.add('hidden');hideDBLoading();await init(); }
+function showDBLoadError(detail){
+  clearInterval(__dbTick);
+  var card=document.getElementById('dbCard'); if(card) card.classList.add('err');
+  document.getElementById('dbLoadingStatus').textContent='Не удалось подключиться';
+  document.getElementById('dbLoadingCaption').textContent='Проверьте интернет (Wi-Fi или мобильные данные) и нажмите «Повторить подключение».';
+  var d=document.getElementById('dbLoadingDetail'); if(d) d.textContent=String(detail||'');
+  document.getElementById('dbLoadingError').classList.remove('hidden');
+  document.getElementById('dbLoadingScreen').classList.remove('hidden');
+}
+async function retryDBConnection(){ var f=document.getElementById('fatalScreen');if(f)f.classList.add('hidden');await init(); }
 async function init(){
+  if(__initBusy) return;
+  __initBusy = true;
+  try{ await __initInner(); }
+  finally{ __initBusy = false; }
+}
+async function __initInner(){
   detectDeviceClass();
   if(!CONFIG.owner || CONFIG.owner.indexOf('ВАШ_ЛОГИН') !== -1 || !CONFIG.repo){ showSetup(); return; }
   showDBLoading();
   document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=true;});
-  var __dbAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  var __dbAbortTimer = setTimeout(function(){
-    if(__dbAbort) __dbAbort.abort();
-  },21000);
-  clearTimeout(__dbTimeoutTimer);
   try{
-    var __g0 = await Promise.race([
-      loadDB(__dbAbort ? __dbAbort.signal : null),
-      new Promise(function(_,reject){
-        __dbTimeoutTimer=setTimeout(function(){reject(new Error('TIMEOUT_20S'));},20000);
-      })
-    ]);
-    clearTimeout(__dbAbortTimer);
-    clearTimeout(__dbTimeoutTimer);
+    var __g0 = await loadDBResilient();
     DB = __g0.data;
     if(__g0.etag) S._etag = __g0.etag;
     dbMigrate(DB);
     hideDBLoading();
     document.querySelectorAll('#regForm button[type=submit],#logForm button[type=submit]').forEach(function(b){b.disabled=false;});
   }catch(e){
-    clearTimeout(__dbAbortTimer);
-    clearTimeout(__dbTimeoutTimer);
-    if(e && (e.message==='TIMEOUT_20S' || e.name==='AbortError')){
-      var er=document.getElementById('dbLoadingError'); if(er) er.classList.remove('hidden');
-      var st=document.getElementById('dbLoadingStatus'); if(st) st.textContent='Не удалось подключиться';
-      var cp=document.getElementById('dbLoadingCaption'); if(cp) cp.textContent='Проверьте мобильный интернет и нажмите «Повторить подключение»';
-      return;
-    }
-    hideDBLoading();
-    document.getElementById('authScreen').classList.add('hidden');
-    showFatal('Проверьте логин GitHub в настройках файла (owner), имя репозитория и доступ к сети. ' + e.message);
+    showDBLoadError((e && e.message) || e);
     return;
   }
   var sess = null;
@@ -2225,6 +2326,7 @@ function navTo(v, param){
   }
   if(v === 'create' && S.view !== 'create' && !S._pendingRecipeDraft){ S._editingRecipeDraftId=null; S._publishDraftAfterRestore=false; }
   if(S.guest && v === 'create'){ openGuestAuth('create'); return; }
+  if(S.guest && v === 'bank'){ openGuestAuth('bank'); return; }
   if(S.guest && (v === 'msgr' || v === 'chat' || v === 'group')){ openGuestAuth('msgr'); return; }
   if(S.guest && v === 'profile' && !param){ openGuestAuth('profile'); return; }
   if(v === 'mod' && !modIsOwner()){ navTo('home'); return; }
@@ -2267,6 +2369,7 @@ function render(){
     else if(S.view === 'chat') viewChat();
     else if(S.view === 'feed') v.innerHTML = viewFeed();
     else if(S.view === 'coins') v.innerHTML = viewCoins();
+    else if(S.view === 'bank') v.innerHTML = viewBank();
     else v.innerHTML = viewHome();
   }catch(e){
     v.innerHTML = '<div class="card" style="text-align:center;padding:30px">'
@@ -8123,7 +8226,7 @@ if(typeof modShowTab==='function'){
   // Remove ads from the obsolete posts feed and from recipe-card insertions. Keep question/community cards separate.
   var feed0=feedListHTML;feedListHTML=function(){var posts=(DB.feed||[]).slice().sort(function(a,b){return (b.created||'').localeCompare(a.created||'');});return posts.length?posts.map(function(p){return feedPostHTML(p);}).join(''):'<div class="empty-state"><div class="big">📰</div><div>Пока нет публикаций.</div></div>';};
   // Coin center: clear sections and quick navigation on desktop and foldable/mobile layouts.
-  var coins0=viewCoins;viewCoins=function(){var html=coins0();var box=document.createElement('div');box.innerHTML=html;var root=box.querySelector('div[style*="max-width:760px"]')||box.firstElementChild;if(!root)return html;var sections=Array.from(root.querySelectorAll(':scope > h3.sech'));var nav='<div class="coin-hub-nav"><button onclick="coinHubGo(\'ads\')">📢 Реклама</button><button onclick="coinHubGo(\'plans\')">👑 Тарифы</button><button onclick="coinHubGo(\'shop\')">🛍 Улучшения</button><button onclick="coinHubGo(\'bonus\')">🎁 Бонусы</button><button onclick="coinHubGo(\'support\')">🎧 Поддержка</button></div>';
+  var coins0=viewCoins;viewCoins=function(){var html=coins0();var box=document.createElement('div');box.innerHTML=html;var root=box.querySelector('div[style*="max-width:760px"]')||box.firstElementChild;if(!root)return html;var sections=Array.from(root.querySelectorAll(':scope > h3.sech'));var nav='<div class="coin-hub-nav"><button onclick="navTo(\'bank\')">🏦 Банк</button><button onclick="coinHubGo(\'ads\')">📢 Реклама</button><button onclick="coinHubGo(\'plans\')">👑 Тарифы</button><button onclick="coinHubGo(\'shop\')">🛍 Улучшения</button><button onclick="coinHubGo(\'bonus\')">🎁 Бонусы</button><button onclick="coinHubGo(\'support\')">🎧 Поддержка</button></div>';
     root.insertAdjacentHTML('afterbegin',nav);var all=root.querySelectorAll('h3');all.forEach(function(h){var t=h.textContent||'',id=t.indexOf('Реклама')>=0?'ads':t.indexOf('Тариф')>=0?'plans':t.indexOf('Улучшения')>=0?'shop':t.indexOf('Бонус')>=0?'bonus':t.indexOf('Поддержка')>=0?'support':'';if(id)h.id='coin-sec-'+id;});var forms=root.querySelectorAll('.recipe-ad-create');forms.forEach(function(f){var h=f.previousElementSibling;if(h&&h.tagName==='H3')h.id='coin-sec-ads';});var plan=root.querySelector('.plan-showcase');if(plan)plan.id='coin-sec-plans';var bonus=root.querySelector('.econ-bonus-grid');if(bonus){var h=bonus.previousElementSibling;if(h)h.id='coin-sec-bonus';}var shop=root.querySelector('.shopgrid');if(shop){var h=shop.previousElementSibling;if(h)h.id='coin-sec-shop';}var support=root.querySelector('textarea#supportText');if(support){var sec=support.closest('section');if(sec)sec.id='coin-sec-support';}return box.innerHTML;};
   window.coinHubGo=function(id){var el=document.getElementById('coin-sec-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
   // Restrict legacy ad creation endpoints to the owner.
@@ -8246,26 +8349,173 @@ if(typeof modShowTab==='function'){
   document.addEventListener('click',function(e){var a=e.target.closest('button');if(a&&/Позвонить|Звонок/.test(a.textContent||'')){e.preventDefault();e.stopPropagation();toast('Звонки отключены.');}},true);
 
   /* BANK + PROMO CODES */
-  function bankEnsure(d,un){var u=d.users[un];if(!u)return null;u.bankBalance=Math.max(0,Number(u.bankBalance)||0);u.bankLastInterestAt=Number(u.bankLastInterestAt)||Date.now();u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];return u;}
-  function bankSettle(un){var u=DB.users[un];if(!u)return;var now=Date.now(),last=Number(u.bankLastInterestAt)||now,period=30*86400000,months=Math.floor(Math.max(0,now-last)/period);if(!months)return;u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];for(var i=0;i<months;i++){var before=Math.max(0,Number(u.bankBalance)||0),after=Math.floor(before*1.2),gain=after-before;u.bankBalance=after;if(gain>0)u.bankHistory.push({type:'interest',amount:gain,at:last+(i+1)*period,details:'+20% за месяц'});}u.bankLastInterestAt=last+months*period;var balance=u.bankBalance,settledAt=u.bankLastInterestAt,history=u.bankHistory.slice();saveDB(function(d){var x=bankEnsure(d,un);if(!x)return;x.bankBalance=balance;x.bankLastInterestAt=settledAt;x.bankHistory=history;}).catch(function(){});}
-  function bankHistoryText(x){return x.type==='deposit'?'Пополнение':x.type==='withdraw'?'Снятие':x.type==='transfer_in'?'Перевод от @'+(x.from||'?'):x.type==='transfer_out'?'Перевод пользователю @'+(x.to||'?'):x.type==='interest'?'Проценты банка':x.type==='promo'?'Промокод':'Операция';}
-  window.bankDepositWithdraw=async function(mode){var n=Math.floor(Number((byId('bankAmount')||{}).value));if(!Number.isFinite(n)||n<1)return toast('Укажите положительное количество коинов');try{await saveDB(function(d){var u=bankEnsure(d,S.me);if(!u)throw new Error('Аккаунт не найден');if(mode==='deposit'){if((Number(u.coins)||0)<n)throw new Error('Недостаточно коинов в кошельке');u.coins-=n;u.bankBalance+=n;u.bankLastInterestAt=Date.now();}else{if(u.bankBalance<n)throw new Error('Недостаточно коинов в банке');u.bankBalance-=n;u.coins=(Number(u.coins)||0)+n;u.bankLastInterestAt=Date.now();}u.bankHistory.push({type:mode==='deposit'?'deposit':'withdraw',amount:n,at:Date.now()});});toast(mode==='deposit'?'Коины внесены в банк':'Коины сняты из банка');render();}catch(e){toast(e.message);}};
-  window.bankTransfer=async function(){var to=((byId('bankTo')||{}).value||'').trim().replace(/^@/,'').toLowerCase(),n=Math.floor(Number((byId('bankTransferAmount')||{}).value));if(!to||!DB.users[to])return toast('Получатель не найден');if(to===S.me)return toast('Нельзя переводить самому себе');if(!Number.isFinite(n)||n<1)return toast('Укажите количество коинов');try{await saveDB(function(d){var a=bankEnsure(d,S.me),b=bankEnsure(d,to);if(!a||!b)throw new Error('Аккаунт не найден');if((Number(a.coins)||0)<n)throw new Error('Недостаточно коинов в кошельке');a.coins-=n;b.coins=(Number(b.coins)||0)+n;a.bankHistory.push({type:'transfer_out',amount:n,to:to,at:Date.now()});b.bankHistory.push({type:'transfer_in',amount:n,from:S.me,at:Date.now()});});toast('Перевод отправлен @'+to);render();}catch(e){toast(e.message);}};
-  window.redeemPromo=async function(){var code=((byId('promoRedeemCode')||{}).value||'').trim().toUpperCase();if(!code)return toast('Введите промокод');try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];var p=d.promoCodes.find(function(x){return x.code===code;});if(!p)throw new Error('Промокод не найден');var now=Date.now();if(p.until&&now>p.until)throw new Error('Срок действия промокода истёк');p.usedBy=Array.isArray(p.usedBy)?p.usedBy:[];if(p.usedBy.indexOf(S.me)>=0)throw new Error('Вы уже активировали этот промокод');if(p.limit>0&&p.usedBy.length>=p.limit)throw new Error('Лимит активаций исчерпан');var u=d.users[S.me];if(!u)throw new Error('Аккаунт не найден');if(p.type==='coins'){u.coins=(Number(u.coins)||0)+p.value;}else if(p.type==='subscription'){var old=u.subscription&&u.subscription.until>Date.now()?u.subscription.until:Date.now();u.subscription={tier:p.tier==='any'?'go':p.tier,until:old+p.duration,grantedBy:'promo:'+code,grantedAt:now};}else if(p.type==='discount'){tierDB(d);u.promoDiscounts=u.promoDiscounts||{};var keys=p.tier==='any'?['go','silver','gold','pro','ultra','platinum']:[p.tier];keys.forEach(function(k){u.promoDiscounts[k]=Math.max(Number(u.promoDiscounts[k])||0,p.value);});}p.usedBy.push(S.me);p.used=(p.used||0)+1;u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];u.bankHistory.push({type:'promo',amount:p.type==='coins'?p.value:0,at:now,details:code});});toast('Промокод успешно активирован!');render();}catch(e){toast(e.message);}};
+  /* ═════ БАНК: логика ═════ */
+  var BANK_RATE=1.2, BANK_PERIOD=30*86400000, BANK_HIST_MAX=200, BANK_MAX=9007199254740991;
+  function bq(x){return esc(String(x==null?'':x));}
+  function bankEnsure(d,un){var u=d.users[un];if(!u)return null;u.bankBalance=Math.max(0,Math.floor(Number(u.bankBalance)||0));u.bankLastInterestAt=Number(u.bankLastInterestAt)||Date.now();u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];return u;}
+  function bankPush(u,rec){u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];u.bankHistory.push(rec);if(u.bankHistory.length>BANK_HIST_MAX)u.bankHistory=u.bankHistory.slice(-BANK_HIST_MAX);}
+  /* Начисляет проценты за все полные месяцы ПРЯМО в переданном объекте пользователя
+     (вызывается внутри saveDB, поэтому работает с актуальными данными, а не со старым снимком). */
+  function bankSettleIn(u){
+    if(!u)return 0;
+    u.bankBalance=Math.max(0,Math.floor(Number(u.bankBalance)||0));
+    u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];
+    var now=Date.now(),last=Number(u.bankLastInterestAt)||now,months=Math.floor(Math.max(0,now-last)/BANK_PERIOD),total=0;
+    if(months>0){
+      for(var i=0;i<Math.min(months,120);i++){
+        var before=u.bankBalance,after=Math.min(BANK_MAX,Math.floor(before*BANK_RATE)),gain=after-before;
+        if(gain>0){u.bankBalance=after;total+=gain;bankPush(u,{type:'interest',amount:gain,at:last+(i+1)*BANK_PERIOD,details:'+20% за месяц'});}
+      }
+      u.bankLastInterestAt=last+months*BANK_PERIOD;
+    }else if(!Number(u.bankLastInterestAt)){u.bankLastInterestAt=now;}
+    return total;
+  }
+  function bankPreview(u){
+    var c={bankBalance:u.bankBalance,bankLastInterestAt:u.bankLastInterestAt,bankHistory:[]};
+    var gain=bankSettleIn(c),last=Number(c.bankLastInterestAt)||Date.now();
+    return {balance:c.bankBalance,gain:gain,nextAt:last+BANK_PERIOD};
+  }
+  /* Фоновое начисление процентов при открытии банка: один раз, не при каждой перерисовке. */
+  function bankAutoSettle(){
+    if(S._bankSettling||!S.me||S.guest||modIsOwner())return;
+    if(S._bankSettleFail&&Date.now()-S._bankSettleFail<30000)return;
+    var u=DB.users[S.me];if(!u)return;
+    var last=Number(u.bankLastInterestAt)||0;
+    if(!(Number(u.bankBalance)>0)||!last||Date.now()-last<BANK_PERIOD)return;
+    S._bankSettling=true;
+    saveDB(function(d){var x=bankEnsure(d,S.me);if(x)bankSettleIn(x);}).then(function(){S._bankSettling=false;if(S.view==='bank')render();}).catch(function(){S._bankSettling=false;S._bankSettleFail=Date.now();});
+  }
+  function bankHistoryText(x){return x.type==='deposit'?'Пополнение вклада':x.type==='withdraw'?'Снятие со вклада':x.type==='transfer_in'?'Перевод от @'+(x.from||'?'):x.type==='transfer_out'?'Перевод для @'+(x.to||'?'):x.type==='interest'?'Проценты банка':x.type==='promo'?'Промокод':'Операция';}
+  window.bankTab=function(t){S._bankTab=t;render();};
+  window.bankQuick=function(mode,frac){var u=DB.users[S.me]||{};var base=mode==='deposit'?(Number(u.coins)||0):bankPreview(u).balance;var n=Math.floor(base*frac);var el=byId('bankAmount');if(el)el.value=n>0?n:1;};
+  window.bankDepositWithdraw=async function(mode){
+    if(S._bankBusy)return;
+    if(modIsOwner())return toast('У владельца коины безлимитны — вклад не нужен');
+    var n=Math.floor(Number((byId('bankAmount')||{}).value));
+    if(!Number.isSafeInteger(n)||n<1)return toast('Укажите целое число коинов от 1');
+    S._bankBusy=true;
+    try{
+      await saveDB(function(d){
+        var u=bankEnsure(d,S.me);if(!u)throw new Error('Аккаунт не найден');
+        bankSettleIn(u);
+        if(mode==='deposit'){
+          if((Number(u.coins)||0)<n)throw new Error('Недостаточно коинов в кошельке');
+          u.coins=(Number(u.coins)||0)-n;u.bankBalance=Math.min(BANK_MAX,u.bankBalance+n);
+        }else{
+          if(u.bankBalance<n)throw new Error('Недостаточно коинов на вкладе');
+          u.bankBalance-=n;u.coins=(Number(u.coins)||0)+n;
+        }
+        u.bankLastInterestAt=Date.now();
+        bankPush(u,{type:mode==='deposit'?'deposit':'withdraw',amount:n,at:Date.now()});
+      });
+      toast(mode==='deposit'?'Коины внесены на вклад':'Коины сняты со вклада');
+      try{renderCoinChip();}catch(e){}
+      render();
+    }catch(e){toast((e&&e.message)||'Не удалось выполнить операцию');}
+    finally{S._bankBusy=false;}
+  };
+  window.bankTransfer=async function(){
+    if(S._bankBusy)return;
+    var raw=((byId('bankTo')||{}).value||'').trim().replace(/^@/,'').toLowerCase();
+    var n=Math.floor(Number((byId('bankTransferAmount')||{}).value));
+    var note=((byId('bankTransferNote')||{}).value||'').trim().slice(0,80);
+    var toKey=Object.keys(DB.users||{}).find(function(k){return k.toLowerCase()===raw;});
+    if(!raw||!toKey)return toast('Получатель не найден');
+    if(toKey.toLowerCase()===String(S.me).toLowerCase())return toast('Нельзя переводить самому себе');
+    if(!Number.isSafeInteger(n)||n<1)return toast('Укажите целое число коинов от 1');
+    var owner=modIsOwner();
+    S._bankBusy=true;
+    try{
+      await saveDB(function(d){
+        var a=bankEnsure(d,S.me),b=bankEnsure(d,toKey);
+        if(!a||!b)throw new Error('Аккаунт не найден');
+        if(!owner){
+          if((Number(a.coins)||0)<n)throw new Error('Недостаточно коинов в кошельке');
+          a.coins=(Number(a.coins)||0)-n;
+        }
+        b.coins=(Number(b.coins)||0)+n;
+        bankPush(a,{type:'transfer_out',amount:n,to:toKey,at:Date.now(),details:note});
+        bankPush(b,{type:'transfer_in',amount:n,from:S.me,at:Date.now(),details:note});
+        sysNotifyIn(d,toKey,'💸 Вам перевели '+n+' коинов 🪙 от @'+S.me+(note?'. Комментарий: '+note:'')+'.');
+      });
+      toast('Перевод отправлен @'+toKey);
+      try{renderCoinChip();}catch(e){}
+      render();
+    }catch(e){toast((e&&e.message)||'Не удалось выполнить перевод');}
+    finally{S._bankBusy=false;}
+  };
+
+  window.redeemPromo=async function(){var code=((byId('promoRedeemCode')||{}).value||'').trim().toUpperCase();if(!code)return toast('Введите промокод');try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];var p=d.promoCodes.find(function(x){return x.code===code;});if(!p)throw new Error('Промокод не найден');var now=Date.now();if(p.until&&now>p.until)throw new Error('Срок действия промокода истёк');p.usedBy=Array.isArray(p.usedBy)?p.usedBy:[];if(p.usedBy.indexOf(S.me)>=0)throw new Error('Вы уже активировали этот промокод');if(p.limit>0&&p.usedBy.length>=p.limit)throw new Error('Лимит активаций исчерпан');var u=d.users[S.me];if(!u)throw new Error('Аккаунт не найден');if(p.type==='coins'){u.coins=(Number(u.coins)||0)+p.value;}else if(p.type==='subscription'){var old=u.subscription&&u.subscription.until>Date.now()?u.subscription.until:Date.now();u.subscription={tier:p.tier==='any'?'go':p.tier,until:old+p.duration,grantedBy:'promo:'+code,grantedAt:now};}else if(p.type==='discount'){tierDB(d);u.promoDiscounts=u.promoDiscounts||{};var keys=p.tier==='any'?['go','silver','gold','pro','ultra','platinum']:[p.tier];keys.forEach(function(k){u.promoDiscounts[k]=Math.max(Number(u.promoDiscounts[k])||0,p.value);});}p.usedBy.push(S.me);p.used=(p.used||0)+1;u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];u.bankHistory.push({type:'promo',amount:p.type==='coins'?p.value:0,at:now,details:code});if(u.bankHistory.length>200)u.bankHistory=u.bankHistory.slice(-200);});toast('Промокод успешно активирован!');render();}catch(e){toast(e.message);}};
   window.ownerCreatePromo=async function(){if(!modIsOwner())return;var code=((byId('promoNewCode')||{}).value||'').trim().toUpperCase().replace(/\s+/g,''),type=(byId('promoType')||{}).value,tier=(byId('promoTier')||{}).value,value=Number((byId('promoValue')||{}).value),limit=Math.floor(Number((byId('promoLimit')||{}).value)||0),date=((byId('promoExpiry')||{}).value||'').trim(),amount=Number((byId('promoDuration')||{}).value),unit=(byId('promoUnit')||{}).value,mul={second:1000,minute:60000,hour:3600000,day:86400000,month:30*86400000,year:365*86400000,century:100*365*86400000}[unit]||86400000;if(!/^[A-Z0-9_-]{3,32}$/.test(code))return toast('Код: 3–32 символа A–Z, 0–9, _ или -');if(type==='coins'&&(!Number.isFinite(value)||value<1))return toast('Укажите количество коинов');if(type==='discount'&&(!Number.isFinite(value)||value<1||value>100))return toast('Скидка должна быть от 1 до 100%');if(type==='subscription'&&(!Number.isFinite(amount)||amount<=0))return toast('Укажите срок подписки');if(type==='subscription'&&tier==='any')return toast('Для бесплатной подписки выберите конкретный тариф');if(!Number.isInteger(limit)||limit<0)return toast('Лимит активаций должен быть целым числом от 0');var until=0;if(date){var m=date.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);if(!m)return toast('Дата должна быть в формате ГГГГ.ММ.ДД');var yy=Number(m[1]),mm=Number(m[2]),dd=Number(m[3]),check=new Date(yy,mm-1,dd,23,59,59,999);if(check.getFullYear()!==yy||check.getMonth()!==mm-1||check.getDate()!==dd)return toast('Укажите существующую дату в формате ГГГГ.ММ.ДД');until=check.getTime();if(until<=Date.now())return toast('Дата окончания должна быть в будущем');}try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];if(d.promoCodes.some(function(x){return x.code===code;}))throw new Error('Такой промокод уже существует');d.promoCodes.push({id:'pc'+Date.now(),code:code,type:type,tier:tier,value:type==='subscription'?0:Math.floor(value),duration:type==='subscription'?amount*mul:0,tierForDiscount:tier,limit:Math.max(0,limit),used:0,usedBy:[],until:until,created:Date.now(),createdBy:S.me});});toast('Промокод '+code+' создан');render();}catch(e){toast(e.message);}};
   window.ownerDeletePromo=async function(id){if(!modIsOwner())return;try{await saveDB(function(d){d.promoCodes=(d.promoCodes||[]).filter(function(x){return x.id!==id;});});render();}catch(e){toast(e.message);}};
   function promoAdminHTML(){var a=DB.promoCodes||[],h='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>🎟 Создание промокода</h3><div class="editline"><label>Промокод</label><input id="promoNewCode" maxlength="32" placeholder="WELCOME2027"></div><div class="editline"><label>Что выдаёт промокод</label><select id="promoType"><option value="discount">Скидка на тариф</option><option value="coins">Получение коинов</option><option value="subscription">Бесплатная подписка</option></select></div><div class="editline"><label>Тариф (для скидки или подписки)</label><select id="promoTier"><option value="any">Любой тариф (только скидка)</option><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="platinum">Platinum</option></select></div><div class="editline"><label>Количество коинов / размер скидки в %</label><input id="promoValue" type="number" min="1" value="500"></div><div class="editline"><label>Срок бесплатной подписки (для типа «Бесплатная подписка»)</label><input id="promoDuration" type="number" min="1" value="1"><select id="promoUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="hour">Часы</option><option value="day" selected>Дни</option><option value="month">Месяцы</option><option value="year">Годы</option><option value="century">Века</option></select></div><div class="editline"><label>Лимит активаций (0 — без лимита)</label><input id="promoLimit" type="number" min="0" value="100"></div><div class="editline"><label>Дата окончания действия (ГГГГ.ММ.ДД, пусто — без срока)</label><input id="promoExpiry" placeholder="2027.12.31" pattern="\\d{4}\\.\\d{2}\\.\\d{2}"></div><button class="btn primary" onclick="ownerCreatePromo()">Создать промокод</button><h3 style="margin-top:18px">Активные и завершённые промокоды</h3>';
     if(!a.length)h+='<p class="like-hint">Промокодов пока нет.</p>';a.slice().reverse().forEach(function(x){h+='<div class="support-ticket"><b>'+escp(x.code)+'</b> · '+(x.type==='coins'?'🪙 '+x.value+' коинов':x.type==='discount'?'Скидка '+x.value+'% · '+(x.tier==='any'?'любой тариф':x.tier):'Подписка '+tierLabel(x.tier)+' · '+Math.round(x.duration/86400000*10)/10+' дн.')+'<div class="like-hint">Активаций: '+(x.used||0)+' / '+(x.limit||'∞')+' · '+(x.until?new Date(x.until).toLocaleDateString('ru-RU'):'Без срока')+'</div><button class="btn danger small" onclick="ownerDeletePromo(\''+escp(x.id)+'\')">Удалить</button></div>';});return h+'</div>';}
-  var bankBaseViewCoins=viewCoins;
-  viewCoins=function(){if(!S.me)return bankBaseViewCoins();bankSettle(S.me);var u=DB.users[S.me]||{},h=bankBaseViewCoins();var hist=(u.bankHistory||[]).slice().reverse().slice(0,40);var b='<section class="bank-panel"><h3>🏦 Банк</h3><div class="bank-balance"><span>Накоплено на вкладе</span><strong>'+coinFmt(Number(u.bankBalance)||0)+' 🪙</strong></div><p class="like-hint">Вносите коины из кошелька и получайте +20% за каждый полный месяц хранения. Проценты начисляются автоматически при открытии банка.</p><div class="editline"><label>Количество коинов</label><input id="bankAmount" type="number" min="1" step="1" value="100"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" onclick="bankDepositWithdraw(\'deposit\')">Внести в банк</button><button class="btn outline small" onclick="bankDepositWithdraw(\'withdraw\')">Снять из банка</button></div><hr><h3>💸 Перевод коинов пользователю</h3><p class="like-hint">Перевод выполняется из кошелька, не из банковского вклада.</p><div class="editline"><label>Получатель @username</label><input id="bankTo" placeholder="username"></div><div class="editline"><label>Количество</label><input id="bankTransferAmount" type="number" min="1" value="100"></div><button class="btn primary small" onclick="bankTransfer()">Перевести коины</button><hr><h3>🎟 Активировать промокод</h3><div class="editline"><label>Промокод</label><input id="promoRedeemCode" maxlength="32" placeholder="Введите код"></div><button class="btn primary small" onclick="redeemPromo()">Активировать</button><hr><h3>📜 История банка и переводов</h3>';
-    if(!hist.length)b+='<p class="like-hint">Операций пока нет.</p>';hist.forEach(function(x){b+='<div class="bank-history-row"><span>'+escp(bankHistoryText(x))+'<small style="display:block">'+new Date(x.at||Date.now()).toLocaleString('ru-RU')+(x.details?' · '+escp(x.details):'')+'</small></span><b>'+(x.type==='deposit'||x.type==='interest'||x.type==='transfer_in'?'+':'−')+coinFmt(x.amount||0)+' 🪙</b></div>';});b+='</section>';var box=document.createElement('div');box.innerHTML=h;var plan=box.querySelector('.plan-showcase');if(plan)plan.insertAdjacentHTML('afterend',b);else{var headings=Array.from(box.querySelectorAll('h3'));var tariff=headings.find(function(x){return /тариф/i.test(x.textContent||'');});if(tariff&&tariff.parentNode)tariff.insertAdjacentHTML('afterend',b);else box.insertAdjacentHTML('beforeend',b);}return box.innerHTML;};
-  var oldModWithPromos=viewMod;
-  viewMod=function(){if(window.__modTab==='promos'){var head='<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+'</div></div>'+moderationTabsHTML('promos');return head+promoAdminHTML();}return oldModWithPromos();};
-  var oldModTabs=moderationTabsHTML;
-  moderationTabsHTML=function(tab){var base=oldModTabs(tab);return modIsOwner()?base.replace('</div>','<button class="btn '+(tab==='promos'?'primary':'outline')+'" onclick="modShowTab(\'promos\')">🎟 Промокоды</button></div>'):base;};
-  var oldModShow=modShowTab;
-  modShowTab=function(tab){if(tab==='promos'){if(!modIsOwner())return toast('Раздел доступен только владельцу');window.__modTab='promos';render();return;}return oldModShow(tab);};
-
+  /* ═════ БАНК: отдельная вкладка ═════ */
+  var BANK_ICONS={deposit:'⬇️',withdraw:'⬆️',transfer_in:'📥',transfer_out:'📤',interest:'📈',promo:'🎟'};
+  function bankProjection(balance){var rows=[1,3,6,12],out=[],b=balance,m=0;for(var i=0;i<rows.length;i++){while(m<rows[i]){b=Math.min(BANK_MAX,Math.floor(b*BANK_RATE));m++;}out.push({m:rows[i],v:b});}return out;}
+  function bankMonthWord(m){return m===1?'1 месяц':(m<5?m+' месяца':m+' месяцев');}
+  window.viewBank=function(){
+    if(!S.me||S.guest)return '<div class="bk"><div class="bk-panel bk-empty"><div style="font-size:42px">🏦</div>Банк доступен после входа в аккаунт.</div></div>';
+    bankAutoSettle();
+    var owner=modIsOwner(),u=DB.users[S.me]||{},pv=bankPreview(u),tab=S._bankTab||'deposit';
+    if(['deposit','transfer','promo','history'].indexOf(tab)<0)tab='deposit';
+    var wallet=owner?Infinity:(Number(u.coins)||0);
+    var h='<div class="pagehead"><h2>🏦 Банк</h2></div><div class="bk">';
+    var nextTxt='—',nextSub=owner?'Для владельца вклад не нужен':'Внесите коины, чтобы копить проценты',pct=0;
+    if(!owner&&pv.balance>0){
+      var left=pv.nextAt-Date.now();
+      nextTxt='+'+coinFmt(Math.floor(pv.balance*(BANK_RATE-1)))+' 🪙';
+      nextSub='через '+Math.max(0,Math.ceil(left/86400000))+' дн. · '+new Date(pv.nextAt).toLocaleDateString('ru-RU');
+      pct=Math.max(0,Math.min(100,100-left/BANK_PERIOD*100));
+    }
+    h+='<div class="bk-hero">'
+      +'<div class="bk-card"><small>👛 Кошелёк</small><b>'+coinFmt(wallet)+' 🪙</b></div>'
+      +'<div class="bk-card main"><small>🏦 На вкладе</small><b>'+(owner?'—':coinFmt(pv.balance)+' 🪙')+'</b>'+(pv.gain>0?'<em>Проценты за прошедшие месяцы: +'+coinFmt(pv.gain)+'</em>':'')+'</div>'
+      +'<div class="bk-card"><small>📈 Следующие проценты</small><b>'+nextTxt+'</b><em>'+nextSub+'</em>'+(!owner&&pv.balance>0?'<div class="bk-bar"><i style="width:'+pct+'%"></i></div>':'')+'</div>'
+      +'</div>';
+    var tabs=[['deposit','🏦 Вклад'],['transfer','💸 Переводы'],['promo','🎟 Промокод'],['history','📜 История']];
+    h+='<div class="bk-tabs">'+tabs.map(function(t){return '<button class="bk-tab'+(t[0]===tab?' on':'')+'" onclick="bankTab(\''+t[0]+'\')">'+t[1]+'</button>';}).join('')+'</div><div class="bk-panel">';
+    if(tab==='deposit'){
+      if(owner){
+        h+='<h3>Вклад</h3><p class="bk-note">У владельца @'+bq(MOD_OWNER)+' коины безлимитны, поэтому вклад не нужен. Переводы пользователям и промокоды доступны на соседних вкладках.</p>';
+      }else{
+        h+='<h3>Вклад под 20% в месяц</h3><p class="bk-note">Каждые 30 полных дней к сумме вклада автоматически добавляется +20%. Месячный таймер запускается заново при каждом пополнении или снятии, а уже набежавшие проценты при этом сохраняются.</p>'
+          +'<div class="bk-field"><label for="bankAmount">Сколько коинов</label><input id="bankAmount" type="number" inputmode="numeric" min="1" step="1" value="100"></div>'
+          +'<div class="bk-quick"><span class="like-hint" style="align-self:center">Из кошелька:</span><button onclick="bankQuick(\'deposit\',0.25)">25%</button><button onclick="bankQuick(\'deposit\',0.5)">50%</button><button onclick="bankQuick(\'deposit\',1)">Всё</button></div>'
+          +'<div class="bk-quick"><span class="like-hint" style="align-self:center">Со вклада:</span><button onclick="bankQuick(\'withdraw\',0.25)">25%</button><button onclick="bankQuick(\'withdraw\',0.5)">50%</button><button onclick="bankQuick(\'withdraw\',1)">Всё</button></div>'
+          +'<div class="bk-actions"><button class="btn primary" onclick="bankDepositWithdraw(\'deposit\')">⬇️ Внести на вклад</button><button class="btn outline" onclick="bankDepositWithdraw(\'withdraw\')">⬆️ Снять со вклада</button></div>';
+        if(pv.balance>0){
+          h+='<div class="bk-proj"><b>Прогноз вклада</b><p class="bk-note" style="margin:4px 0 6px">Если ничего не снимать и не добавлять:</p>';
+          bankProjection(pv.balance).forEach(function(r){h+='<div class="bk-proj-row"><span>Через '+bankMonthWord(r.m)+'</span><b>'+coinFmt(r.v)+' 🪙</b></div>';});
+          h+='</div>';
+        }
+      }
+    }else if(tab==='transfer'){
+      h+='<h3>Перевод коинов</h3><p class="bk-note">'+(owner?'Как владелец вы переводите коины без списания со своего баланса.':'Перевод идёт из кошелька, не со вклада. Получатель увидит уведомление от бота.')+'</p>'
+        +'<div class="bk-field"><label for="bankTo">Получатель @username</label><input id="bankTo" placeholder="username" autocapitalize="off" autocomplete="off"></div>'
+        +'<div class="bk-field"><label for="bankTransferAmount">Сколько коинов</label><input id="bankTransferAmount" type="number" inputmode="numeric" min="1" step="1" value="100"></div>'
+        +'<div class="bk-field"><label for="bankTransferNote">Комментарий (необязательно)</label><input id="bankTransferNote" maxlength="80" placeholder="Например: спасибо за рецепт"></div>'
+        +'<div class="bk-actions" style="grid-template-columns:1fr"><button class="btn primary" onclick="bankTransfer()">💸 Перевести</button></div>';
+    }else if(tab==='promo'){
+      h+='<h3>Активировать промокод</h3><p class="bk-note">Промокод может дать коины, скидку на тариф или бесплатную подписку. Каждый код можно использовать один раз.</p>'
+        +'<div class="bk-field"><label for="promoRedeemCode">Промокод</label><input id="promoRedeemCode" maxlength="32" placeholder="Введите код" autocapitalize="characters" autocomplete="off"></div>'
+        +'<div class="bk-actions" style="grid-template-columns:1fr"><button class="btn primary" onclick="redeemPromo()">🎟 Активировать</button></div>'
+        +(owner?'<p class="bk-note" style="margin-top:12px">Создавать и удалять промокоды можно в «Модерации» → «🎟 Промокоды».</p>':'');
+    }else{
+      var hist=(Array.isArray(u.bankHistory)?u.bankHistory:[]).slice().reverse().slice(0,60);
+      h+='<h3>История операций</h3>';
+      if(!hist.length)h+='<div class="bk-empty">Операций пока нет.</div>';
+      hist.forEach(function(x){
+        var amt=Number(x.amount)||0,cls='',sign='';
+        if(x.type==='interest'||x.type==='transfer_in'||(x.type==='promo'&&amt>0)){cls=' plus';sign='+';}
+        else if(x.type==='transfer_out'){cls=' minus';sign='−';}
+        else if(x.type==='deposit'){sign='→ ';}
+        else if(x.type==='withdraw'){sign='← ';}
+        h+='<div class="bk-hist"><div class="ic">'+(BANK_ICONS[x.type]||'🏦')+'</div><div class="tx">'+bq(bankHistoryText(x))+'<small>'+new Date(x.at||Date.now()).toLocaleString('ru-RU')+(x.details?' · '+bq(x.details):'')+'</small></div>'+(amt>0||x.type!=='promo'?'<div class="am'+cls+'">'+sign+coinFmt(amt)+' 🪙</div>':'')+'</div>';
+      });
+    }
+    return h+'</div></div>';
+  };
 
   // Final promo navigation fix: append the owner-only tab to the actual moderation HTML.
   var __promoViewFinal = viewMod;

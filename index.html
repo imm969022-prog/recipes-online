@@ -1138,7 +1138,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 .pl-item{display:flex;align-items:center;justify-content:space-between;gap:10px}.pl-item.promo{border-color:#f0d37a;background:#fffaf0}
 .pl-q{border:1px solid #edf1e8;border-radius:14px;padding:12px;margin:10px 0;display:grid;gap:8px}.pl-q input[type=text],.pl-q input:not([type]),.pl-q select,.pl-q textarea{width:100%;box-sizing:border-box}
 .pl-qt{font-weight:800}.pl-req{color:#c62828}
-.pl-opt{display:flex;gap:8px;align-items:flex-start;padding:6px 2px;cursor:pointer}.pl-opt input{margin-top:3px;flex:none}
+.pl-opt{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;padding:7px 2px;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}.pl-opt input[type=checkbox],.pl-opt input[type=radio]{width:20px!important;min-width:20px;height:20px;margin:1px 0 0!important;padding:0;flex:none}.pl-opt span{flex:1;min-width:0;overflow-wrap:anywhere}.pl-q.bad{border-color:#e53935;background:#fff5f5}
 .pl-scale{display:flex;gap:8px}.pl-scale label{flex:1;cursor:pointer}.pl-scale input{display:none}.pl-scale span{display:block;text-align:center;padding:10px 0;border:1px solid #d8e2cf;border-radius:12px;font-weight:800}.pl-scale input:checked+span{background:#4a8a3c;color:#fff;border-color:#4a8a3c}
 .pl-hint{color:var(--muted);font-size:13px;margin:4px 0}.pl-empty{text-align:center;color:var(--muted);padding:24px 10px}
 .pl-tools{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -8664,12 +8664,13 @@ if(typeof modShowTab==='function'){
     plSync();var d=st.draft;if(!d||st.busy)return;
     var title=d.title.trim();if(title.length<3)return toast('Название опроса — от 3 символов');
     var qs=[];
+    function bad(i,msg){var el=byId('plqc_'+i);if(el){el.classList.add('bad');try{el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}toast(msg);}
     for(var i=0;i<d.qs.length;i++){
-      var x=d.qs[i],t=x.text.trim();if(!t)return toast('Заполните текст вопроса '+(i+1));
+      var x=d.qs[i],t=x.text.trim();if(!t)return bad(i,'Вопрос '+(i+1)+': введите текст вопроса');
       var o={id:'q'+(i+1),type:x.type,text:t.slice(0,200),req:!!x.req};
       if(x.type==='radio'||x.type==='check'){
         o.opts=x.opts.map(function(v){return v.trim().slice(0,100);}).filter(Boolean).slice(0,20);
-        if(o.opts.length<2)return toast('В вопросе '+(i+1)+' нужно минимум 2 варианта (по одному в строке)');
+        if(o.opts.length<2)return bad(i,'Вопрос '+(i+1)+': впишите минимум 2 варианта ответа, каждый с новой строки');
       }
       qs.push(o);
     }
@@ -8783,7 +8784,7 @@ if(typeof modShowTab==='function'){
       +'<div class="bk-field"><label>Название</label><input id="plTitle" maxlength="120" value="'+q(d.title)+'" placeholder="Например: Какие рецепты вам нужны?"></div>'
       +'<div class="bk-field"><label>Описание (необязательно)</label><textarea id="plDesc" maxlength="800" rows="2">'+q(d.desc)+'</textarea></div>';
     d.qs.forEach(function(x,i){
-      h+='<div class="pl-q"><div class="pl-qt">Вопрос '+(i+1)+' <button class="btn danger small" style="float:right" onclick="plDelQ('+i+')">✕</button></div>'
+      h+='<div class="pl-q" id="plqc_'+i+'"><div class="pl-qt">Вопрос '+(i+1)+' <button class="btn danger small" style="float:right" onclick="plDelQ('+i+')">✕</button></div>'
         +'<input id="plqt_'+i+'" maxlength="200" placeholder="Текст вопроса" value="'+q(x.text)+'">'
         +'<select id="plqy_'+i+'">'+TYPES.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===x.type?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>'
         +((x.type==='radio'||x.type==='check')?'<textarea id="plqo_'+i+'" rows="4" placeholder="Варианты ответа — по одному в строке">'+q(x.opts.join('\n'))+'</textarea>':'')

@@ -7514,7 +7514,7 @@ function parseItems(raw){
     ultra:{name:'Ultra',price:5000,days:14,priority:1,features:['Всё из Pro','Приоритет очереди поддержки — уровень 1','Переливающийся радужный текст','Расширенный выбор шрифтов и цветов'],discount:0,description:'Максимальные возможности и поддержка уровня 1'},
     platinum:{name:'Platinum',price:8000,days:14,priority:0,features:['Всё из Ultra','Новогодний стиль текста: эффект леденцовой карамели','Гирлянда: буквы светятся по очереди, мигают или горят постоянно','10 циклов анимации гирлянды с переключением режима нажатием','Без рекламы на всём сайте'],discount:0,description:'Праздничные эффекты текста, гирлянда и сайт без рекламы'}
   };
-  function escp(x){return typeof esc==='function'?esc(String(x==null?'':x)):String(x||'');}
+  function escp(x){return bq(x);}
   function tierDB(d){d.tierPlans=d.tierPlans||JSON.parse(JSON.stringify(PLAN_DEFAULTS));Object.keys(PLAN_DEFAULTS).forEach(function(k){if(!d.tierPlans[k])d.tierPlans[k]=JSON.parse(JSON.stringify(PLAN_DEFAULTS[k]));var p=d.tierPlans[k];p.name=p.name||PLAN_DEFAULTS[k].name;p.price=Math.max(0,Number(p.price)||0);p.days=Math.max(1,Number(p.days)||14);p.priority=(p.priority===0||p.priority)?Number(p.priority):PLAN_DEFAULTS[k].priority;p.features=Array.isArray(p.features)?p.features:PLAN_DEFAULTS[k].features;p.discount=Math.max(0,Math.min(90,Number(p.discount)||0));});d.stories=d.stories||[];d.supportTickets=d.supportTickets||[];d.storyAccess=d.storyAccess||{};d.userTierOverrides=d.userTierOverrides||{};d.users=d.users||{};return d;}
   var oldMigrate=dbMigrate;
   dbMigrate=function(d){d=oldMigrate(d);return tierDB(d);};
@@ -8385,6 +8385,8 @@ if(typeof modShowTab==='function'){
   /* ═════ БАНК: логика ═════ */
   var BANK_RATE=1.2, BANK_PERIOD=30*86400000, BANK_HIST_MAX=200, BANK_MAX=9007199254740991;
   function bq(x){return esc(String(x==null?'':x));}
+  // Локальный экранировщик для панели промокодов: escp объявлялся в другом IIFE и был недоступен здесь.
+  function escp(x){return bq(x);}
   function bankEnsure(d,un){var u=d.users[un];if(!u)return null;u.bankBalance=Math.max(0,Math.floor(Number(u.bankBalance)||0));u.bankLastInterestAt=Number(u.bankLastInterestAt)||Date.now();u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];return u;}
   function bankPush(u,rec){u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];u.bankHistory.push(rec);if(u.bankHistory.length>BANK_HIST_MAX)u.bankHistory=u.bankHistory.slice(-BANK_HIST_MAX);}
   /* Начисляет проценты за все полные месяцы ПРЯМО в переданном объекте пользователя

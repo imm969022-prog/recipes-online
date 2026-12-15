@@ -7590,7 +7590,7 @@ function parseItems(raw){
   window.ownerRevokeTier=async function(){if(!modIsOwner())return;var un=((byId('tierUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){delete d.users[un].subscription;});toast('Подписка отозвана');render();}catch(e){toast(e.message);}};
   window.ownerGrantStories=async function(){if(!modIsOwner())return;var un=((byId('storyGrantUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase();if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){d.storyAccess[un]=true;});toast('Доступ к историям выдан');}catch(e){toast(e.message);}};
   window.closeSupportTicket=async function(id){if(!modIsOwner())return;await saveDB(function(d){var t=(d.supportTickets||[]).find(function(x){return x.id===id;});if(t)t.status='closed';});render();};
-  var oldViewMod=viewMod;
+  var oldViewMod=viewMod;window.__viewModBase=oldViewMod;
   // One persistent moderation navigation with three genuinely separate panels.
   viewMod=function(){
     var tab=window.__modTab||'main';
@@ -8650,7 +8650,7 @@ if(typeof modShowTab==='function'){
     if(tab==='plans') return head+nav+planAdminHTML();
     if(tab==='promos') return head+nav+promoAdminHTML();
     // Основная модерация: сохраняем исходное тело без старой навигации.
-    var old=oldViewMod();
+    var old=window.__viewModBase();
     var secCall=old.indexOf("onclick=\"modShowTab('security')\"");
     var navEnd=secCall>=0?old.indexOf('</div>',secCall):-1;
     var bodyStart=navEnd>=0?navEnd+6:old.indexOf('</div></div>')+12;

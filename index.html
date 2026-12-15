@@ -8483,8 +8483,41 @@ if(typeof modShowTab==='function'){
   window.redeemPromo=async function(){var code=((byId('promoRedeemCode')||{}).value||'').trim().toUpperCase();if(!code)return toast('Введите промокод');try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];var p=d.promoCodes.find(function(x){return x.code===code;});if(!p)throw new Error('Промокод не найден');var now=Date.now();if(p.until&&now>p.until)throw new Error('Срок действия промокода истёк');p.usedBy=Array.isArray(p.usedBy)?p.usedBy:[];if(p.usedBy.indexOf(S.me)>=0)throw new Error('Вы уже активировали этот промокод');if(p.limit>0&&p.usedBy.length>=p.limit)throw new Error('Лимит активаций исчерпан');var u=d.users[S.me];if(!u)throw new Error('Аккаунт не найден');if(p.type==='coins'){u.coins=(Number(u.coins)||0)+p.value;}else if(p.type==='subscription'){var old=u.subscription&&u.subscription.until>Date.now()?u.subscription.until:Date.now();u.subscription={tier:p.tier==='any'?'go':p.tier,until:old+p.duration,grantedBy:'promo:'+code,grantedAt:now};}else if(p.type==='discount'){tierDB(d);u.promoDiscounts=u.promoDiscounts||{};var keys=p.tier==='any'?['go','silver','gold','pro','ultra','platinum']:[p.tier];keys.forEach(function(k){u.promoDiscounts[k]=Math.max(Number(u.promoDiscounts[k])||0,p.value);});}p.usedBy.push(S.me);p.used=(p.used||0)+1;u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];u.bankHistory.push({type:'promo',amount:p.type==='coins'?p.value:0,at:now,details:code});if(u.bankHistory.length>200)u.bankHistory=u.bankHistory.slice(-200);});toast('Промокод успешно активирован!');render();}catch(e){toast(e.message);}};
   window.ownerCreatePromo=async function(){if(!modIsOwner())return;var code=((byId('promoNewCode')||{}).value||'').trim().toUpperCase().replace(/\s+/g,''),type=(byId('promoType')||{}).value,tier=(byId('promoTier')||{}).value,value=Number((byId('promoValue')||{}).value),limit=Math.floor(Number((byId('promoLimit')||{}).value)||0),date=((byId('promoExpiry')||{}).value||'').trim(),amount=Number((byId('promoDuration')||{}).value),unit=(byId('promoUnit')||{}).value,mul={second:1000,minute:60000,hour:3600000,day:86400000,month:30*86400000,year:365*86400000,century:100*365*86400000}[unit]||86400000;if(!/^[A-Z0-9_-]{3,32}$/.test(code))return toast('Код: 3–32 символа A–Z, 0–9, _ или -');if(type==='coins'&&(!Number.isFinite(value)||value<1))return toast('Укажите количество коинов');if(type==='discount'&&(!Number.isFinite(value)||value<1||value>100))return toast('Скидка должна быть от 1 до 100%');if(type==='subscription'&&(!Number.isFinite(amount)||amount<=0))return toast('Укажите срок подписки');if(type==='subscription'&&tier==='any')return toast('Для бесплатной подписки выберите конкретный тариф');if(!Number.isInteger(limit)||limit<0)return toast('Лимит активаций должен быть целым числом от 0');var until=0;if(date){var m=date.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);if(!m)return toast('Дата должна быть в формате ГГГГ.ММ.ДД');var yy=Number(m[1]),mm=Number(m[2]),dd=Number(m[3]),check=new Date(yy,mm-1,dd,23,59,59,999);if(check.getFullYear()!==yy||check.getMonth()!==mm-1||check.getDate()!==dd)return toast('Укажите существующую дату в формате ГГГГ.ММ.ДД');until=check.getTime();if(until<=Date.now())return toast('Дата окончания должна быть в будущем');}try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];if(d.promoCodes.some(function(x){return x.code===code;}))throw new Error('Такой промокод уже существует');d.promoCodes.push({id:'pc'+Date.now(),code:code,type:type,tier:tier,value:type==='subscription'?0:Math.floor(value),duration:type==='subscription'?amount*mul:0,tierForDiscount:tier,limit:Math.max(0,limit),used:0,usedBy:[],until:until,created:Date.now(),createdBy:S.me});});toast('Промокод '+code+' создан');render();}catch(e){toast(e.message);}};
   window.ownerDeletePromo=async function(id){if(!modIsOwner())return;try{await saveDB(function(d){d.promoCodes=(d.promoCodes||[]).filter(function(x){return x.id!==id;});});render();}catch(e){toast(e.message);}};
-  function promoAdminHTML(){var a=DB.promoCodes||[],h='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>🎟 Создание промокода</h3><div class="editline"><label>Промокод</label><input id="promoNewCode" maxlength="32" placeholder="WELCOME2027"></div><div class="editline"><label>Что выдаёт промокод</label><select id="promoType"><option value="discount">Скидка на тариф</option><option value="coins">Получение коинов</option><option value="subscription">Бесплатная подписка</option></select></div><div class="editline"><label>Тариф (для скидки или подписки)</label><select id="promoTier"><option value="any">Любой тариф (только скидка)</option><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="platinum">Platinum</option></select></div><div class="editline"><label>Количество коинов / размер скидки в %</label><input id="promoValue" type="number" min="1" value="500"></div><div class="editline"><label>Срок бесплатной подписки (для типа «Бесплатная подписка»)</label><input id="promoDuration" type="number" min="1" value="1"><select id="promoUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="hour">Часы</option><option value="day" selected>Дни</option><option value="month">Месяцы</option><option value="year">Годы</option><option value="century">Века</option></select></div><div class="editline"><label>Лимит активаций (0 — без лимита)</label><input id="promoLimit" type="number" min="0" value="100"></div><div class="editline"><label>Дата окончания действия (ГГГГ.ММ.ДД, пусто — без срока)</label><input id="promoExpiry" placeholder="2027.12.31" pattern="\\d{4}\\.\\d{2}\\.\\d{2}"></div><button class="btn primary" onclick="ownerCreatePromo()">Создать промокод</button><h3 style="margin-top:18px">Активные и завершённые промокоды</h3>';
-    if(!a.length)h+='<p class="like-hint">Промокодов пока нет.</p>';a.slice().reverse().forEach(function(x){h+='<div class="support-ticket"><b>'+escp(x.code)+'</b> · '+(x.type==='coins'?'🪙 '+x.value+' коинов':x.type==='discount'?'Скидка '+x.value+'% · '+(x.tier==='any'?'любой тариф':x.tier):'Подписка '+tierLabel(x.tier)+' · '+Math.round(x.duration/86400000*10)/10+' дн.')+'<div class="like-hint">Активаций: '+(x.used||0)+' / '+(x.limit||'∞')+' · '+(x.until?new Date(x.until).toLocaleDateString('ru-RU'):'Без срока')+'</div><button class="btn danger small" onclick="ownerDeletePromo(\''+escp(x.id)+'\')">Удалить</button></div>';});return h+'</div>';}
+  function promoAdminHTML(){
+    // Не доверяем старым/частично сохранённым записям: одна повреждённая запись
+    // не должна ломать открытие всей вкладки модерации.
+    var raw=DB&&DB.promoCodes, a=Array.isArray(raw)?raw:[], h='';
+    function ptxt(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function ptier(t){var m={go:'GO',silver:'Silver',gold:'Gold',pro:'Pro',ultra:'Ultra',platinum:'Platinum',any:'любой тариф'};return m[String(t||'').toLowerCase()]||'Бесплатный';}
+    function pdate(v){var n=Number(v)||0;return n>0?new Date(n).toLocaleDateString('ru-RU'):'Без срока';}
+    h='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>🎟 Создание промокода</h3>'
+      +'<div class="editline"><label>Промокод</label><input id="promoNewCode" maxlength="32" placeholder="WELCOME2027"></div>'
+      +'<div class="editline"><label>Что выдаёт промокод</label><select id="promoType"><option value="discount">Скидка на тариф</option><option value="coins">Получение коинов</option><option value="subscription">Бесплатная подписка</option></select></div>'
+      +'<div class="editline"><label>Тариф (для скидки или подписки)</label><select id="promoTier"><option value="any">Любой тариф (только скидка)</option><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="platinum">Platinum</option></select></div>'
+      +'<div class="editline"><label>Количество коинов / размер скидки в %</label><input id="promoValue" type="number" min="1" value="500"></div>'
+      +'<div class="editline"><label>Срок бесплатной подписки (для типа «Бесплатная подписка»)</label><input id="promoDuration" type="number" min="1" value="1"><select id="promoUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="hour">Часы</option><option value="day" selected>Дни</option><option value="month">Месяцы</option><option value="year">Годы</option><option value="century">Века</option></select></div>'
+      +'<div class="editline"><label>Лимит активаций (0 — без лимита)</label><input id="promoLimit" type="number" min="0" value="100"></div>'
+      +'<div class="editline"><label>Дата окончания действия (ГГГГ.ММ.ДД, пусто — без срока)</label><input id="promoExpiry" placeholder="2027.12.31" pattern="\\d{4}\\.\\d{2}\\.\\d{2}"></div>'
+      +'<button class="btn primary" onclick="ownerCreatePromo()">Создать промокод</button><h3 style="margin-top:18px">Активные и завершённые промокоды</h3>';
+    if(!a.length){h+='<p class="like-hint">Промокодов пока нет.</p>';}
+    else{
+      a.slice().reverse().forEach(function(x){
+        if(!x||typeof x!=='object')return;
+        var code=ptxt(x.code||'Без названия'),id=String(x.id==null?'':x.id),type=String(x.type||'').toLowerCase();
+        var detail='';
+        if(type==='coins')detail='🪙 '+ptxt(Number(x.value)||0)+' коинов';
+        else if(type==='discount')detail='Скидка '+ptxt(Number(x.value)||0)+'% · '+ptier(x.tier||x.tierForDiscount);
+        else if(type==='subscription')detail='Подписка '+ptier(x.tier)+' · '+(Math.round((Number(x.duration)||0)/86400000*10)/10)+' дн.';
+        else detail='Промокод';
+        var used=Math.max(0,Number(x.used)||0),limit=Math.max(0,Number(x.limit)||0);
+        h+='<div class="support-ticket"><b>'+code+'</b> · '+detail
+          +'<div class="like-hint">Активаций: '+used+' / '+(limit||'∞')+' · '+pdate(x.until)+'</div>'
+          +(id?'<button class="btn danger small" onclick="ownerDeletePromo(decodeURIComponent(\''+encodeURIComponent(id)+'\'))">Удалить</button>':'<span class="like-hint">Нет ID — удаление недоступно</span>')
+          +'</div>';
+      });
+    }
+    return h+'</div>';
+  }
   /* ═════ БАНК: отдельная вкладка ═════ */
   var BANK_ICONS={deposit:'⬇️',withdraw:'⬆️',transfer_in:'📥',transfer_out:'📤',interest:'📈',promo:'🎟'};
   function bankProjection(balance){var rows=[1,3,6,12],out=[],b=balance,m=0;for(var i=0;i<rows.length;i++){while(m<rows[i]){b=Math.min(BANK_MAX,Math.floor(b*BANK_RATE));m++;}out.push({m:rows[i],v:b});}return out;}
@@ -8584,6 +8617,48 @@ if(typeof modShowTab==='function'){
     }
     return __promoShowFinal(tab);
   };
+
+  // Единый диспетчер вкладок модерации. Ранее несколько независимых патчей
+  // оборачивали modShowTab/viewMod друг в друга; здесь все вкладки маршрутизируются явно.
+  var __moderationViewBeforeUnified = __promoViewFinal;
+  function __moderationTabsUnified(tab){
+    return '<div style="max-width:900px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button class="btn '+(tab==='main'?'primary':'outline')+'" onclick="modShowTab(\'main\')">Основная модерация</button>'
+      +'<button class="btn '+(tab==='security'?'primary':'outline')+'" onclick="modShowTab(\'security\')">🌍 IP-защита</button>'
+      +'<button class="btn '+(tab==='plans'?'primary':'outline')+'" onclick="modShowTab(\'plans\')">👑 Тарифы и поддержка</button>'
+      +'<button class="btn '+(tab==='news'?'primary':'outline')+'" onclick="modShowTab(\'news\')">📰 Вопросы и ответы</button>'
+      +'<button class="btn '+(tab==='promos'?'primary':'outline')+'" onclick="modShowTab(\'promos\')">🎟 Промокоды</button></div>';
+  }
+  modShowTab = function(tab){
+    if(!modIsOwner()) return toast('Раздел доступен только владельцу');
+    var allowed=['main','security','plans','news','promos'];
+    if(allowed.indexOf(tab)<0) tab='main';
+    window.__modTab=tab;
+    render();
+  };
+  viewMod = function(){
+    var tab=window.__modTab||'main';
+    if(['main','security','plans','news','promos'].indexOf(tab)<0) tab='main';
+    window.__modTab=tab;
+    if(tab==='news') return __moderationViewBeforeUnified();
+    var head='<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users||{}).length+'</div></div>';
+    var nav=__moderationTabsUnified(tab);
+    if(tab==='security'){
+      securitySettings();
+      return head+nav+securityPanelHTML();
+    }
+    if(tab==='plans') return head+nav+planAdminHTML();
+    if(tab==='promos') return head+nav+promoAdminHTML();
+    // Основная модерация: сохраняем исходное тело без старой навигации.
+    var old=oldViewMod();
+    var secCall=old.indexOf("onclick=\"modShowTab('security')\"");
+    var navEnd=secCall>=0?old.indexOf('</div>',secCall):-1;
+    var bodyStart=navEnd>=0?navEnd+6:old.indexOf('</div></div>')+12;
+    if(bodyStart<12||bodyStart>old.length) bodyStart=old.length;
+    return head+nav+old.slice(bodyStart);
+  };
+  window.modShowTab=modShowTab;
+  window.viewMod=viewMod;
 
 })();
 

@@ -8940,7 +8940,7 @@ if(typeof modShowTab==='function'){
 <script id="owner-ad-removal">
 /* ═════ Модерация: владелец удаляет любую опубликованную рекламу ═════ */
 (function(){
-  var POLLS='oprosy/index.json', polls=[], state='', list=[], busy=false;
+  var POLLS='oprosy/index.json', polls=[], state='', list=[], busy=false, armed=null, fail='';
   function pollUrl(){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+POLLS;}
   async function pollRead(){
     var r=await fetch(pollUrl()+'?ref='+encodeURIComponent(CONFIG.branch)+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
@@ -8981,13 +8981,14 @@ if(typeof modShowTab==='function'){
     if(state==='loading')h+='<div class="like-hint">Загружаю рекламу вопросов и опросов…</div>';
     if(state==='error')h+='<div class="like-hint">Часть рекламы не загрузилась. Нажмите «Обновить список».</div>';
     if(!list.length&&state==='ready')h+='<div class="like-hint">Опубликованной рекламы нет.</div>';
+    if(fail)h+='<div role="alert" style="color:#c62828;font-weight:700;margin-bottom:8px">'+esc(fail)+'</div>';
     list.forEach(function(a,i){
       h+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0">'
         +(a.photo?'<img src="'+esc(a.photo)+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px">':'')
         +'<div style="flex:1;min-width:160px;overflow-wrap:anywhere"><b>'+esc(a.title||String(a.text||'Реклама').slice(0,60))+'</b>'
         +'<div class="like-hint">'+a.where+' · @'+esc(a.author||'неизвестно')+'</div>'
         +(a.title&&a.text?'<div class="like-hint">'+esc(String(a.text).slice(0,90))+'</div>':'')+'</div>'
-        +'<button class="btn danger small" onclick="ownerDeleteAd('+i+')">Удалить</button></div>';
+        +'<button class="btn danger small" onclick="ownerDeleteAd('+i+',this)">Удалить</button></div>';
     });
     return h+'<button class="btn outline small" onclick="ownerReloadAds()">Обновить список</button></div></div>';
   }
@@ -8995,10 +8996,15 @@ if(typeof modShowTab==='function'){
     if(a.author&&a.author!==MOD_OWNER&&d.users&&d.users[a.author])sysNotifyIn(d,a.author,'Ваша реклама («'+a.where+'») удалена владельцем.');
   }
   window.ownerReloadAds=function(){if(!modIsOwner())return;state='';render();};
-  window.ownerDeleteAd=async function(i){
+  window.ownerDeleteAd=async function(i,btn){
     var a=list[i];
     if(!modIsOwner()||!a||busy)return;
-    if(!confirm('Удалить рекламу «'+(a.title||String(a.text||'').slice(0,40))+'» без возможности восстановления?'))return;
+    /* без confirm(): встроенные браузеры его блокируют, поэтому второе нажатие */
+    if(armed!==btn){
+      if(armed)armed.textContent='Удалить';
+      armed=btn;btn.textContent='Точно удалить?';return;
+    }
+    armed=null;fail='';btn.textContent='Удаляю…';btn.disabled=true;
     busy=true;
     try{
       var key={r:'recipeAds',f:'ads',m:'marketAds'}[a.k];
@@ -9022,7 +9028,7 @@ if(typeof modShowTab==='function'){
         try{await saveDB(function(d){notify(d,a);});}catch(e){}
       }
       toast('Реклама удалена');render();
-    }catch(e){toast('Не удалось удалить рекламу: '+e.message);}
+    }catch(e){fail='Не удалось удалить рекламу: '+e.message;toast(fail);render();}
     finally{busy=false;}
   };
   var baseView=viewMod, baseShow=modShowTab;

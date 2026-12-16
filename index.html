@@ -8956,7 +8956,7 @@ if(typeof modShowTab==='function'){
     try{NEWS_DB=(await qaRead()).db;}catch(e){failed=true;}
     try{var p=await pollRead();polls=p?(p.data.surveys||[]):[];}catch(e){failed=true;}
     state=failed?'error':'ready';
-    if(window.__modTab==='main')render();
+    if(window.__modTab==='ads')render();
   }
   function collect(){
     var out=[];
@@ -9025,14 +9025,25 @@ if(typeof modShowTab==='function'){
     }catch(e){toast('Не удалось удалить рекламу: '+e.message);}
     finally{busy=false;}
   };
-  var baseView=viewMod;
+  var baseView=viewMod, baseShow=modShowTab;
+  modShowTab=function(tab){
+    if(tab!=='ads')return baseShow(tab);
+    if(!modIsOwner())return;
+    window.__modTab='ads';state='';render();
+  };
+  window.modShowTab=modShowTab;
+  function button(on){return '<button class="btn '+(on?'primary':'outline')+'" onclick="modShowTab(\'ads\')">📢 Реклама</button>';}
   viewMod=function(){
+    if(!modIsOwner())return baseView();
+    var on=window.__modTab==='ads';
+    if(on)window.__modTab='main';
     var html=baseView();
-    if(!modIsOwner()||(window.__modTab||'main')!=='main')return html;
-    var mark='🎟 Промокоды</button></div>', at=html.indexOf(mark);
-    if(at<0)return html+panel();
-    at+=mark.length;
-    return html.slice(0,at)+panel()+html.slice(at);
+    if(on)window.__modTab='ads';
+    var mark='🎟 Промокоды</button>', at=html.indexOf(mark);
+    if(at<0){mark='Вопросы и ответы</button>';at=html.indexOf(mark);}
+    if(!on)return at<0?button(false)+html:html.slice(0,at+mark.length)+button(false)+html.slice(at+mark.length);
+    var head=at<0?button(true):html.slice(0,at+mark.length).replace('btn primary','btn outline')+button(true)+'</div>';
+    return head+panel();
   };
   window.viewMod=viewMod;
 })();

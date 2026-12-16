@@ -8937,6 +8937,106 @@ if(typeof modShowTab==='function'){
   window.recipeSidebarAdHTML=function(){return '';}; /* служебная реклама теперь тоже в общей плитке */
 })();
 </script>
+<script id="owner-ad-removal">
+/* ═════ Модерация: владелец удаляет любую опубликованную рекламу ═════ */
+(function(){
+  var POLLS='oprosy/index.json', polls=[], state='', list=[], busy=false;
+  function pollUrl(){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+POLLS;}
+  async function pollRead(){
+    var r=await fetch(pollUrl()+'?ref='+encodeURIComponent(CONFIG.branch)+'&_='+Date.now(),{headers:ghHeaders(),cache:'no-store'});
+    if(r.status===404)return null;
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var j=await r.json();
+    return {data:JSON.parse(newsDecodeBase64(j.content)),sha:j.sha};
+  }
+  /* реклама вопросов и опросов лежит в отдельных файлах — подгружаем их */
+  async function load(){
+    state='loading';
+    var failed=false;
+    try{NEWS_DB=(await qaRead()).db;}catch(e){failed=true;}
+    try{var p=await pollRead();polls=p?(p.data.surveys||[]):[];}catch(e){failed=true;}
+    state=failed?'error':'ready';
+    if(window.__modTab==='main')render();
+  }
+  function collect(){
+    var out=[];
+    (DB.recipeAds||[]).forEach(function(a){
+      if(!a.ownerService&&(a.status==='pending'||a.status==='rejected'))return;
+      out.push({k:'r',id:a.id,where:'Рецепты',author:a.author,title:a.title,text:a.text,photo:a.photo});
+    });
+    (DB.ads||[]).forEach(function(a){
+      if(a.status==='pending'||a.status==='rejected')return;
+      out.push({k:'f',id:a.id,where:'Лента постов',author:a.author,text:a.text,photo:a.photo});
+    });
+    (DB.marketAds||[]).forEach(function(a){out.push({k:'m',id:a.id,where:'Биржа рекламы',author:a.author,title:a.title,text:a.description,photo:a.photo});});
+    ((typeof NEWS_DB!=='undefined'&&NEWS_DB&&NEWS_DB.ads)||[]).forEach(function(a){out.push({k:'q',id:a.id||a.url,where:'Вопросы и ответы',author:a.author,text:a.text});});
+    polls.forEach(function(s){if(s.promotedUntil>Date.now())out.push({k:'p',id:s.id,where:'Продвижение опроса',author:s.owner,title:s.title});});
+    return out;
+  }
+  function panel(){
+    if(!state)load();
+    list=collect();
+    var h='<div style="max-width:760px;margin:0 auto 14px"><div class="post-full" style="border:2px solid #c62828"><h3 style="margin-bottom:6px">🗑 Вся опубликованная реклама ('+list.length+')</h3>'
+      +'<div class="like-hint" style="margin-bottom:8px">Удаление насовсем, коины автору не возвращаются.</div>';
+    if(state==='loading')h+='<div class="like-hint">Загружаю рекламу вопросов и опросов…</div>';
+    if(state==='error')h+='<div class="like-hint">Часть рекламы не загрузилась. Нажмите «Обновить список».</div>';
+    if(!list.length&&state==='ready')h+='<div class="like-hint">Опубликованной рекламы нет.</div>';
+    list.forEach(function(a,i){
+      h+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:10px 0">'
+        +(a.photo?'<img src="'+esc(a.photo)+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px">':'')
+        +'<div style="flex:1;min-width:160px;overflow-wrap:anywhere"><b>'+esc(a.title||String(a.text||'Реклама').slice(0,60))+'</b>'
+        +'<div class="like-hint">'+a.where+' · @'+esc(a.author||'неизвестно')+'</div>'
+        +(a.title&&a.text?'<div class="like-hint">'+esc(String(a.text).slice(0,90))+'</div>':'')+'</div>'
+        +'<button class="btn danger small" onclick="ownerDeleteAd('+i+')">Удалить</button></div>';
+    });
+    return h+'<button class="btn outline small" onclick="ownerReloadAds()">Обновить список</button></div></div>';
+  }
+  function notify(d,a){
+    if(a.author&&a.author!==MOD_OWNER&&d.users&&d.users[a.author])sysNotifyIn(d,a.author,'Ваша реклама («'+a.where+'») удалена владельцем.');
+  }
+  window.ownerReloadAds=function(){if(!modIsOwner())return;state='';render();};
+  window.ownerDeleteAd=async function(i){
+    var a=list[i];
+    if(!modIsOwner()||!a||busy)return;
+    if(!confirm('Удалить рекламу «'+(a.title||String(a.text||'').slice(0,40))+'» без возможности восстановления?'))return;
+    busy=true;
+    try{
+      var key={r:'recipeAds',f:'ads',m:'marketAds'}[a.k];
+      if(key){
+        await saveDB(function(d){d[key]=(d[key]||[]).filter(function(x){return x.id!==a.id;});notify(d,a);});
+      }else{
+        if(a.k==='q'){
+          await qaUpdate(function(d){d.ads=d.ads.filter(function(x){return (x.id||x.url)!==a.id;});});
+        }else{
+          var done=false;
+          for(var n=0;n<5&&!done;n++){
+            var p=await pollRead();if(!p)break;
+            (p.data.surveys||[]).forEach(function(s){if(s.id===a.id)s.promotedUntil=0;});
+            var head=ghHeaders();head['Content-Type']='application/json';
+            var r=await fetch(pollUrl(),{method:'PUT',headers:head,body:JSON.stringify({message:'Снято продвижение опроса',content:b64encode(JSON.stringify(p.data)),sha:p.sha,branch:CONFIG.branch})});
+            if(r.ok){done=true;polls=p.data.surveys||[];if(window.__pl)window.__pl.idx=null;}
+            else if(r.status!==409&&r.status!==422)throw new Error('HTTP '+r.status);
+          }
+          if(!done)throw new Error('не удалось сохранить, попробуйте ещё раз');
+        }
+        try{await saveDB(function(d){notify(d,a);});}catch(e){}
+      }
+      toast('Реклама удалена');render();
+    }catch(e){toast('Не удалось удалить рекламу: '+e.message);}
+    finally{busy=false;}
+  };
+  var baseView=viewMod;
+  viewMod=function(){
+    var html=baseView();
+    if(!modIsOwner()||(window.__modTab||'main')!=='main')return html;
+    var mark='🎟 Промокоды</button></div>', at=html.indexOf(mark);
+    if(at<0)return html+panel();
+    at+=mark.length;
+    return html.slice(0,at)+panel()+html.slice(at);
+  };
+  window.viewMod=viewMod;
+})();
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

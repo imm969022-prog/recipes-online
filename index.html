@@ -1247,6 +1247,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
   <div class="db-card" id="dbCard">
     <div class="db-spin" aria-hidden="true"></div>
     <h1 class="db-title">РецептыOnline</h1>
+    <div class="ny-hello">🎄 С новым годом! ❄️</div>
     <div id="dbLoadingStatus" class="db-status">Подключаемся к базе рецептов…</div>
     <div class="db-loading-line"><div class="db-loading-fill" id="dbLoadingFill"></div></div>
     <div class="db-loading-caption" id="dbLoadingCaption"></div>
@@ -2487,7 +2488,7 @@ function viewHome(){
       var a = DB.users[p.author], n = String(p.ing||'').split('\n').map(ingParse).filter(function(x){ return x && !x.h; }).length, pr = portClamp(p.portions||1);
       html += '<div class="rcard" onclick="navTo(\'post\',\''+p.id+'\')"><div class="rph">'+(p.photo ? '<img src="'+p.photo+'" alt="" loading="lazy">' : '<div class="rno">🥗</div>')
         + '<span class="rcat">'+esc(p.category||'—')+'</span>'+(p.paid ? '<span class="rpaid">🪙 '+coinFmt(p.price||0)+'</span>' : '')+'</div>'
-        + '<div class="rb"><h3>'+esc(p.title)+'</h3>'+(p.aiMade ? '<div style="margin:5px 0 7px"><span class="ai-recipe-badge '+esc(p.aiBadgeStyle||'')+'">'+esc(p.aiBadgeText||'🤖 ИИ сделано')+'</span></div>' : '')+'<p>'+esc(p.desc)+'</p><div class="rmeta"><span>🍽 '+pr+' '+portWord(pr)+'</span>'+(n?'<span>🧂 '+n+'</span>':'')+'<span>👍 '+Math.max(0,sc(p))+'</span></div></div>'
+        + '<div class="rb"><h3>'+esc(p.title)+'</h3>'+(p.aiMade ? '<div style="margin:5px 0 7px"><span class="ai-recipe-badge '+esc(p.aiBadgeStyle||'')+'">'+esc(p.aiBadgeText||'🤖 ИИ сделано')+'</span></div>' : '')+'<p>'+esc(p.desc)+'</p><div class="rmeta"><span>🍽 '+pr+' '+portWord(pr)+'</span>'+(n?'<span>🧂 '+n+'</span>':'')+'<span>❄️ '+Math.max(0,sc(p))+'</span></div></div>'
         + '<div class="rfoot">'+avatarHTML(a,'sm')+'<span>@'+esc(p.author)+verBadge(p.author)+'</span><span style="margin-left:auto">'+timeStr(p.created)+'</span></div></div>';
       if(postIndex===Math.min(3,posts.length-1)){html+=window.adTileHTML('home');}
     });
@@ -2640,8 +2641,8 @@ function viewPost(){
   var myVote = 0;
   if(S.me){ if(L.up.indexOf(S.me) >= 0) myVote = 1; else if(L.down.indexOf(S.me) >= 0) myVote = -1; }
   html += '<div class="likebar">'
-       + '<button class="like-btn'+(myVote===1?' on':'')+'" onclick="vote(\''+p.id+'\',1)">👍 <span>'+L.up.length+'</span></button>'
-       + '<button class="like-btn down'+(myVote===-1?' on':'')+'" onclick="vote(\''+p.id+'\',-1)">👎 <span>'+L.down.length+'</span></button>'
+       + '<button class="like-btn'+(myVote===1?' on':'')+'" title="Снежинка: рецепт нравится" onclick="vote(\''+p.id+'\',1)">❄️ <span>'+L.up.length+'</span></button>'
+       + '<button class="like-btn down'+(myVote===-1?' on':'')+'" title="Ёлка: рецепт не нравится" onclick="vote(\''+p.id+'\',-1)">🎄 <span>'+L.down.length+'</span></button>'
        + (S.me ? '' : '<span class="like-hint">Войдите, чтобы оценить рецепт</span>')
        + '</div>';
   if(S.me && (S.me === p.author || modIsOwner())){
@@ -2688,7 +2689,7 @@ function vote(pid, val){
     }
   }).then(function(){
     render();
-    toast('Оценка учтена 👍');
+    toast(val>0?'❄️ Снежинка означает «Мне нравится»':'🎄 Ёлка означает «Мне не нравится»');
   }).catch(function(e){
     toast('Не удалось сохранить: ' + e.message);
   });
@@ -3202,6 +3203,7 @@ function viewProfile(){
   }
   if(mine){
     html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:12px">⚙️ Настройки отображения</h3>'
+      + '<label class="editline" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto" '+(readUiSettings().newUi?'checked ':'')+'onchange="setNewUi(this.checked)">Новый интерфейс</label>'
       + '<div class="editline"><label>Яркость интерфейса</label><input id="uiBright" type="range" min="75" max="120" value="100" oninput="applyUiSetting(\'brightness\',this.value)"></div>'
       + '<div class="editline"><label>Фон приложения</label><select id="uiBg" onchange="applyUiSetting(\'background\',this.value)"><option value="default">Стандартный</option><option value="warm">Тёплый кремовый</option><option value="white">Светлый</option><option value="sage">Мягкий зелёный</option><option value="night">Тёмный</option></select></div>'
       + '<div class="editline"><label>Масштаб интерфейса</label><input id="uiZoom" type="range" min="85" max="115" value="100" oninput="applyUiSetting(\'zoom\',this.value)"><small class="like-hint">Можно увеличить или уменьшить элементы приложения.</small></div>';
@@ -7552,8 +7554,8 @@ var planAdminHTML;
       +'<div class="plan-carousel"><button class="plan-arrow" aria-label="Предыдущий тариф" onclick="stepPlan(-1)">‹</button>'
       +'<article class="plan-feature-card '+theme+'"><div class="plan-feature-head"><div><span class="plan-tier-label">'+(isFree?'БЕСПЛАТНО':escp(p.name||tierLabel(theme)))+'</span><h2>'+ (isFree?'Бесплатный':escp(p.name||tierLabel(theme))) +'</h2></div>'+(active?'<span class="plan-active">Ваш тариф</span>':'')+'</div>'
       +'<p class="plan-description">'+escp(isFree?'Начни пользоваться сайтом без подписки.':(p.description||''))+'</p>'
-      +'<div class="plan-price">'+(isFree?'0':(owner?'БЕСПЛАТНО':coinFmt(cost)+' 🪙'))+'<small>'+(isFree?'навсегда':' / '+(p.days||14)+' дней')+'</small></div>'
-      +'<ul class="plan-benefits">'+features.map(function(f){return '<li><span>✓</span>'+escp(f)+'</li>';}).join('')+'</ul>'
+      +'<div class="plan-price">'+(isFree?'0':planPrice(p,cost,owner))+'<small>'+(isFree?'навсегда':' / '+(p.days||14)+' дней')+'</small></div>'
+      +(!isFree&&p.note?'<div class="sale-note">💬 '+escp(p.note)+'</div>':'')+'<ul class="plan-benefits">'+features.map(function(f){return '<li><span>✓</span>'+escp(f)+'</li>';}).join('')+'</ul>'
       +(owner?'<div class="plan-owner-note">У владельца безлимитный Ultra. Изменить цены и описание можно в Модерации → Тарифы и поддержка.</div>':(active?'<div class="plan-current-note">Тариф уже подключён'+(DB.users[S.me]&&DB.users[S.me].subscription&&DB.users[S.me].subscription.until?' до '+new Date(DB.users[S.me].subscription.until).toLocaleString('ru-RU'):'')+'</div>':(isFree?'<div class="plan-current-note">Базовый тариф доступен всем.</div>':'<button class="btn primary plan-buy" onclick="buyTier(\''+theme+'\')">Подключить '+escp(p.name||tierLabel(theme))+' · '+coinFmt(cost)+' 🪙</button>')))
       +'</article><button class="plan-arrow" aria-label="Следующий тариф" onclick="stepPlan(1)">›</button></div>'
       +'<div class="plan-dots">'+keys.map(function(k,i){return '<button class="plan-dot '+(i===slide?'active':'')+'" aria-label="Показать '+(k==='free'?'Бесплатный':k.toUpperCase())+'" onclick="showPlan('+i+')"></button>';}).join('')+'</div>'
@@ -7577,7 +7579,7 @@ var planAdminHTML;
     if(!modIsOwner())return '';
     var html='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>👑 Управление тарифами</h3><p class="like-hint">Редактируйте цены, сроки, скидки и список преимуществ. Изменения применяются к новым покупкам.</p>';
     var plans=tierDB(DB).tierPlans;
-    ['go','silver','gold','pro','ultra','platinum'].forEach(function(k){var p=plans[k];html+='<div class="tier-card '+k+'"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3><div class="editline"><label>Название</label><input id="tpName_'+k+'" value="'+escp(p.name)+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Цена в коинах</label><input id="tpPrice_'+k+'" type="number" min="0" value="'+p.price+'"></div><div class="editline" style="flex:1"><label>Срок (дней)</label><input id="tpDays_'+k+'" type="number" min="1" value="'+p.days+'"></div><div class="editline" style="flex:1"><label>Скидка (%)</label><input id="tpDiscount_'+k+'" type="number" min="0" max="90" value="'+p.discount+'"></div></div><div class="editline"><label>Описание</label><input id="tpDesc_'+k+'" value="'+escp(p.description||'')+'"></div><div class="editline"><label>Преимущества — по одному на строку</label><textarea id="tpFeatures_'+k+'" rows="4">'+escp((p.features||[]).join('\n'))+'</textarea></div><button class="btn primary small" onclick="saveTierPlan(\''+k+'\')">Сохранить '+escp(p.name)+'</button></div>';});
+    ['go','silver','gold','pro','ultra','platinum'].forEach(function(k){var p=plans[k];html+='<div class="tier-card '+k+'"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3><div class="editline"><label>Комментарий к скидке (виден под ценой)</label><input id="tpNote_'+k+'" maxlength="200" value="'+escp(p.note||'')+'"></div><div class="editline"><label>Название</label><input id="tpName_'+k+'" value="'+escp(p.name)+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Цена в коинах</label><input id="tpPrice_'+k+'" type="number" min="0" value="'+p.price+'"></div><div class="editline" style="flex:1"><label>Срок (дней)</label><input id="tpDays_'+k+'" type="number" min="1" value="'+p.days+'"></div><div class="editline" style="flex:1"><label>Скидка (%)</label><input id="tpDiscount_'+k+'" type="number" min="0" max="90" value="'+p.discount+'"></div></div><div class="editline"><label>Описание</label><input id="tpDesc_'+k+'" value="'+escp(p.description||'')+'"></div><div class="editline"><label>Преимущества — по одному на строку</label><textarea id="tpFeatures_'+k+'" rows="4">'+escp((p.features||[]).join('\n'))+'</textarea></div><button class="btn primary small" onclick="saveTierPlan(\''+k+'\')">Сохранить '+escp(p.name)+'</button></div>';});
     html+='<h3 style="margin-top:18px">🎟 Выдать / забрать подписку</h3><div class="editline"><label>Пользователь @username</label><input id="tierUser" placeholder="username"></div><div class="editline"><label>Тариф</label><select id="tierUserPlan"><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="free">Бесплатный — забрать</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:2"><label>Количество (минус — сократить срок)</label><input id="tierUserDuration" type="number" step="any" value="14"></div><div class="editline" style="flex:1"><label>Единица времени</label><select id="tierUserUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="day" selected>Дни</option><option value="month">Месяцы (30 дней)</option><option value="year">Годы (365 дней)</option></select></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="ownerSetTier()">Выдать / изменить</button><button class="btn danger small" onclick="ownerRevokeTier()">Забрать</button></div><hr><h3>🎁 Персональная скидка и цена</h3><p class="like-hint">Настройки применяются только к одному указанному пользователю и выбранному тарифу. Остальные пользователи видят обычную цену.</p><div class="editline"><label>Один пользователь @username</label><input id="tierDealUser" placeholder="username"></div><div class="editline"><label>Тариф для этого пользователя</label><select id="tierDealPlan"><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Персональная скидка (%)</label><input id="tierDealDiscount" type="number" min="0" max="100" value="0"></div><div class="editline" style="flex:1"><label>Индивидуальная цена (коины, необязательно)</label><input id="tierDealPrice" type="number" min="0" placeholder="Пусто — цена со скидкой"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" onclick="ownerSaveTierDeal()">Сохранить только этому пользователю</button><button class="btn danger small" onclick="ownerClearTierDeal()">Убрать персональные условия</button></div><div class="editline" style="margin-top:14px"><label>Разрешить создавать истории пользователю (даже без тарифа Pro)</label><input id="storyGrantUser" placeholder="username"><button class="btn outline small" onclick="ownerGrantStories()">Выдать доступ к историям</button></div></div>';
     html+='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>📨 Очередь поддержки</h3><p class="like-hint">Сначала идут запросы уровня 1, затем 2, 3, 4 (GO) и 5. При одинаковом уровне — более ранний запрос.</p>';
     var tickets=(DB.supportTickets||[]).filter(function(x){return x.status!=='closed';}).slice().sort(function(a,b){return tierPriority(a.user)-tierPriority(b.user)||(a.created||0)-(b.created||0);});
@@ -7586,7 +7588,7 @@ var planAdminHTML;
     return html+'</div>';
   };
   window.planAdminHTML=planAdminHTML;
-  window.saveTierPlan=async function(k){if(!modIsOwner())return;var name=(byId('tpName_'+k)||{}).value||k,price=Number((byId('tpPrice_'+k)||{}).value),days=Number((byId('tpDays_'+k)||{}).value),discount=Number((byId('tpDiscount_'+k)||{}).value),desc=(byId('tpDesc_'+k)||{}).value||'',features=((byId('tpFeatures_'+k)||{}).value||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);if(!Number.isFinite(price)||price<0||!Number.isInteger(days)||days<1||!Number.isFinite(discount)||discount<0||discount>90){toast('Проверьте цену, срок и скидку');return;}try{await saveDB(function(d){tierDB(d);d.tierPlans[k]={name:name,price:Math.floor(price),days:days,priority:PLAN_DEFAULTS[k].priority,discount:discount,description:desc,features:features};});toast('Тариф сохранён');render();}catch(e){toast(e.message);}};
+  window.saveTierPlan=async function(k){if(!modIsOwner())return;var name=(byId('tpName_'+k)||{}).value||k,price=Number((byId('tpPrice_'+k)||{}).value),days=Number((byId('tpDays_'+k)||{}).value),discount=Number((byId('tpDiscount_'+k)||{}).value),desc=(byId('tpDesc_'+k)||{}).value||'',features=((byId('tpFeatures_'+k)||{}).value||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);if(!Number.isFinite(price)||price<0||!Number.isInteger(days)||days<1||!Number.isFinite(discount)||discount<0||discount>90){toast('Проверьте цену, срок и скидку');return;}try{await saveDB(function(d){tierDB(d);d.tierPlans[k]={name:name,price:Math.floor(price),days:days,priority:PLAN_DEFAULTS[k].priority,discount:discount,description:desc,features:features,note:((byId('tpNote_'+k)||{}).value||'').trim()};});toast('Тариф сохранён');render();}catch(e){toast(e.message);}};
   window.ownerSetTier=async function(){if(!modIsOwner())return;var un=((byId('tierUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase(),k=(byId('tierUserPlan')||{}).value,amount=Number((byId('tierUserDuration')||{}).value),unit=(byId('tierUserUnit')||{}).value,mul={second:1000,minute:60000,day:86400000,month:30*86400000,year:365*86400000}[unit]||86400000;if(!DB.users[un]){toast('Пользователь не найден');return;}if(k!=='free'&&(!Number.isFinite(amount)||amount===0)){toast('Укажите срок подписки');return;}try{await saveDB(function(d){var u=d.users[un];if(k==='free'){delete u.subscription;return;}var old=u.subscription&&u.subscription.until>Date.now()?u.subscription.until:Date.now(),until=old+amount*mul;if(until<=Date.now()){delete u.subscription;return;}u.subscription={tier:k,until:until,grantedBy:S.me,grantedAt:Date.now()};});toast('Подписка обновлена для @'+un);render();}catch(e){toast(e.message);}};
   window.ownerSaveTierDeal=async function(){if(!modIsOwner())return;var un=((byId('tierDealUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase(),k=(byId('tierDealPlan')||{}).value,discount=Number((byId('tierDealDiscount')||{}).value),raw=(byId('tierDealPrice')||{}).value,price=raw===''?null:Number(raw);if(!DB.users[un]){toast('Пользователь не найден');return;}if(!Number.isFinite(discount)||discount<0||discount>100||(price!==null&&(!Number.isFinite(price)||price<0))){toast('Проверьте скидку и индивидуальную цену');return;}try{await saveDB(function(d){tierDB(d);d.userTierOverrides[un]=d.userTierOverrides[un]||{};d.userTierOverrides[un][k]={discount:discount,price:price,updatedAt:Date.now(),updatedBy:S.me};});toast('Персональные условия сохранены только для @'+un);render();}catch(e){toast(e.message);}};
   window.ownerClearTierDeal=async function(){if(!modIsOwner())return;var un=((byId('tierDealUser')||{}).value||'').trim().replace(/^@/,'').toLowerCase(),k=(byId('tierDealPlan')||{}).value;if(!DB.users[un]){toast('Пользователь не найден');return;}try{await saveDB(function(d){if(d.userTierOverrides&&d.userTierOverrides[un]){delete d.userTierOverrides[un][k];if(!Object.keys(d.userTierOverrides[un]).length)delete d.userTierOverrides[un];}});toast('Персональная скидка и цена удалены для @'+un);render();}catch(e){toast(e.message);}};
@@ -9055,5 +9057,71 @@ if(typeof modShowTab==='function'){
 })();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<style>
+.ny-hello{font-size:22px;font-weight:800;text-align:center;margin:10px 0}
+.plan-price s{opacity:.55;font-size:.6em;margin-right:8px}
+.sale-note{margin:8px 0;padding:9px 12px;border:1px dashed #c62828;border-radius:10px;font-size:14px}
+#snowGame{position:fixed;inset:0;z-index:200;background:#10284a;color:#fff;overflow:hidden;touch-action:manipulation}
+#snowGame b{display:block;text-align:center;margin-top:calc(20px + env(safe-area-inset-top,0px));font-size:18px}
+#snowGame button{position:absolute;border:0;background:none;font-size:38px;cursor:pointer;padding:6px}
+/* новый интерфейс */
+html.ui2 body{background:#e8f1fb!important;color:#14263f}
+html.ui2 #app header{background:#14325c}
+html.ui2 #app .hwrap{flex-direction:row-reverse}
+html.ui2 #app button:not(.plan-dot){border-radius:999px}
+html.ui2 #app .btn{border:2px solid #14325c;min-height:44px}
+html.ui2 #app .btn.primary{background:#b3263a;border-color:#b3263a;color:#fff}
+html.ui2 #app .likebar,html.ui2 #app .delbar,html.ui2 #app .plan-carousel{flex-direction:row-reverse}
+html.ui2 #app .like-btn{font-size:19px;padding:10px 22px}
+html.ui2 #app main button.btn{order:-1}
+html.ui2 #app .topnav{position:fixed;top:auto;bottom:12px;left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:96vw;flex-direction:row-reverse;flex-wrap:wrap;justify-content:center;background:#14325c;padding:8px;border-radius:26px;box-shadow:0 8px 24px #0005}
+html.ui2 #app main#view{padding-bottom:150px}
+html.ui2 #app .bottomnav{left:8px;right:8px;bottom:8px;flex-direction:row-reverse;border-radius:24px;overflow-x:auto;box-shadow:0 8px 24px #0004}
+</style>
+<script>
+function planPrice(p,cost,owner){
+  var full=Number(p.price)||0, now=owner?Math.ceil(full*(100-(Number(p.discount)||0))/100):cost;
+  if(now<full)return '<s>'+coinFmt(full)+' 🪙</s>'+coinFmt(now)+' 🪙';
+  return owner?'БЕСПЛАТНО':coinFmt(cost)+' 🪙';
+}
+function setNewUi(on){
+  var q=readUiSettings();q.newUi=!!on;
+  try{localStorage.setItem('recipesOnlineUiSettings',JSON.stringify(q))}catch(e){}
+  document.documentElement.classList.toggle('ui2',!!on);
+}
+document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
+(function(){
+  var oldReset=window.resetUiSettings;
+  window.resetUiSettings=function(){oldReset();document.documentElement.classList.remove('ui2');var c=document.querySelector('[onchange^="setNewUi"]');if(c)c.checked=false;};
+  var old=window.viewCoins;
+  window.viewCoins=function(){
+    var h=old();if(!S.me||S.guest)return h;
+    return '<section class="pcard" style="max-width:760px;margin:14px auto"><h3>❄️ Поймай снежинки</h3><p class="like-hint">20 секунд, 1 снежинка = 1 коин, до 30 коинов. Одна награда в день.</p><button class="btn primary" onclick="startSnow()">Играть</button></section>'+h;
+  };
+  var running=false;
+  window.startSnow=function(){
+    if(running)return;
+    var u=DB.users[S.me],today=new Date().toDateString(),name=S.me;
+    if(u.snowDay===today){toast('Сегодня награда уже получена. Приходите завтра!');return;}
+    running=true;
+    var box=document.createElement('div'),score=0,left=20;box.id='snowGame';box.innerHTML='<b></b>';document.body.appendChild(box);
+    function label(){box.firstChild.textContent='Поймано: '+score+' · осталось '+left+' с';}
+    label();
+    var spawn=setInterval(function(){
+      var f=document.createElement('button');f.textContent='❄️';f.style.left=Math.random()*85+'%';f.style.top='70px';box.appendChild(f);
+      var y=70,fall=setInterval(function(){y+=6;f.style.top=y+'px';if(y>innerHeight||!f.isConnected){clearInterval(fall);f.remove();}},30);
+      f.onpointerdown=function(){if(score<30)score++;f.remove();label();};
+    },450);
+    var timer=setInterval(function(){
+      left--;label();if(left>0)return;
+      clearInterval(timer);clearInterval(spawn);box.remove();running=false;
+      if(!score){toast('Ни одной снежинки — попробуйте ещё раз');return;}
+      saveDB(function(d){var x=d.users[name];if(!x||x.snowDay===today)throw new Error('Награда уже получена');x.coins=(Number(x.coins)||0)+score;x.snowDay=today;})
+        .then(function(){toast('Начислено коинов: '+score);renderUserchip();render();})
+        .catch(function(e){toast('Не удалось начислить: '+e.message);});
+    },1000);
+  };
+})();
+</script>
 </body>
 </html>

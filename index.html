@@ -9212,8 +9212,9 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   function field(l,h){return '<div class="editline"><label>'+l+'</label>'+h+'</div>';}
   function btn(t,f,c){return '<button type="button" class="btn small '+(c||'outline')+'" onclick="'+f+'">'+t+'</button>';}
   function userOptions(){return names().map(function(n){return '<option value="'+esc(n)+'"'+'>@'+esc(n)+'</option>';}).join('');}
-  var DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],day=0;
+  var DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],day=Math.max(0,new Date().getDay()-1)%6;
   function clock(m){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+  function blur(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
   var edit=null,draft={},KEEP=['scLesson','scStart','scLen','scBrk','scTopic'];
   function remember(ev){if(KEEP.indexOf(ev.target.id)>-1)draft[ev.target.id]=ev.target.value;}
   document.addEventListener('input',remember);document.addEventListener('change',remember);
@@ -9228,21 +9229,21 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   }
   function schedule(own){
     var all=lessons(sc().schedule||{}),td='border:1px solid #9aa9bd;padding:8px;text-align:left';
-    var rows=DAYS.map(function(name,i){
-      var list=all.filter(function(l){return l.day===i;}).sort(function(a,b){return a.start.localeCompare(b.start);});if(!list.length)return '';
-      return '<tr><th colspan="'+(own?6:5)+'" style="'+td+';background:#14325c;color:#fff">'+name+'</th></tr>'+list.map(function(l,n){
-        return '<tr><td style="'+td+'">'+(n+1)+'</td><td style="'+td+';white-space:nowrap">'+esc(l.start)+'–'+clock(mins(l.start)+l.len)+'</td><td style="'+td+'"><b>'+esc(l.subject)+'</b></td><td style="'+td+'">'+esc(l.topic||'—')+'</td><td style="'+td+'">'+l.brk+' мин</td>'
-          +(own?'<td style="'+td+';white-space:nowrap">'+btn('✎',"school.editLesson('"+l.id+"')")+btn('✕',"school.dropLesson('"+l.id+"')")+'</td>':'')+'</tr>';
-      }).join('');
+    var e=all.find(function(l){return l.id===edit;});
+    var tabs='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'+DAYS.map(function(n,i){return btn(n,'school.day('+i+')',i===day?'primary':'outline');}).join('')+'</div>';
+    var rows=all.filter(function(l){return l.day===day;}).sort(function(a,b){return a.start.localeCompare(b.start);}).map(function(l,n){
+      return '<tr><td style="'+td+'">'+(n+1)+'</td><td style="'+td+';white-space:nowrap">'+esc(l.start)+'–'+clock(mins(l.start)+l.len)+'</td><td style="'+td+'"><b>'+esc(l.subject)+'</b></td><td style="'+td+'">'+esc(l.topic||'—')+'</td><td style="'+td+'">'+l.brk+' мин</td>'
+        +(own?'<td style="'+td+';white-space:nowrap">'+btn('✎',"school.editLesson('"+l.id+"')")+btn('✕',"school.dropLesson('"+l.id+"')")+'</td>':'')+'</tr>';
     }).join('');
-    var h=rows?'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><tr>'+['№','Время','Урок','Тема','Перемена'].concat(own?['']:[]).map(function(x){return '<th style="'+td+'">'+x+'</th>';}).join('')+'</tr>'+rows+'</table></div>':'<p>Расписание пока пустое.</p>';
+    var h=rows?'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><tr>'+['№','Время','Урок','Тема','Перемена'].concat(own?['']:[]).map(function(x){return '<th style="'+td+'">'+x+'</th>';}).join('')+'</tr>'+rows+'</table></div>':'<p style="text-align:center"><b>Нет расписания</b></p>';
+    h=tabs+h;
     if(own){
       if(!subjects().length)return card('🗓 Расписание уроков',h+'<p>Чтобы добавить урок, сначала создайте предмет.</p>');
-      var e=all.find(function(l){return l.id===edit;});if(e)day=e.day;
+      
       var prev=all.filter(function(l){return l.day===day;}).sort(function(a,b){return a.start.localeCompare(b.start);}).pop();
       var f=e||{subject:subj,start:prev?clock(mins(prev.start)+prev.len+prev.brk):'08:30',len:prev?prev.len:45,brk:10,topic:''};
       h+='<h4>'+(e?'Изменить урок':'Новый урок')+'</h4>'
-        +field('День','<select id="scDay" onchange="school.day(this.value)">'+DAYS.map(function(x,i){return '<option value="'+i+'"'+(i===day?' selected':'')+'>'+x+'</option>';}).join('')+'</select>')
+        +(e?field('День','<select id="scDay">'+DAYS.map(function(x,i){return '<option value="'+i+'"'+(i===e.day?' selected':'')+'>'+x+'</option>';}).join('')+'</select>'):'<p>День: <b>'+DAYS[day]+'</b></p>')
         +field('Урок','<select id="scLesson">'+subjects().map(function(x){return '<option'+(x===f.subject?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>')
         +field('Начало','<input id="scStart" type="time" value="'+esc(f.start)+'">')
         +field('Длительность, мин','<input id="scLen" type="number" min="5" max="180" value="'+f.len+'">')
@@ -9253,6 +9254,14 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     return card('🗓 Расписание уроков',h);
   }
   function editSchedule(fn,msg){write(function(x){x.schedule=Object.assign({lessons:[]},x.schedule);x.schedule.lessons=lessons(x.schedule);fn(x.schedule);},msg);}
+  function changeSubject(old,n,msg){
+    blur();delete draft.scLesson;
+    write(function(x){
+      x.subjects=(x.subjects||[]).map(function(v){return v===old?n:v;}).filter(Boolean);
+      ['tasks','marks'].forEach(function(k){x[k]=x[k].filter(function(i){return n||i.subject!==old;}).map(function(i){return i.subject===old?Object.assign({},i,{subject:n}):i;});});
+      if(x.schedule){x.schedule=Object.assign({},x.schedule);x.schedule.lessons=lessons(x.schedule).filter(function(i){return n||i.subject!==old;}).map(function(i){return i.subject===old?Object.assign({},i,{subject:n}):i;});}
+    },msg);
+  }
   function view(){
     if(!allowed())return card('🔒 Доступ закрыт','');
     var d=sc(),own=modIsOwner(),h='<h2 style="text-align:center">📚 ДЗ / контрольные '+esc(d.name)+'</h2>';
@@ -9261,7 +9270,7 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
       if(subjects().indexOf(subj)<0)subj=subjects()[0]||'';
       h+=card('👥 Ученики',field('Ник пользователя','<input id="scUser" maxlength="40">')+btn('Добавить','school.add()','primary')
         +names().map(function(n){return '<p>@'+esc(n)+' <button class="btn small outline" data-u="'+esc(n)+'" onclick="school.remove(this.dataset.u)">Удалить</button></p>';}).join(''));
-      h+=card('📘 Предметы',field('Новый предмет','<input id="scNewSubj" maxlength="40">')+btn('Создать предмет','school.addSubject()','primary'));
+      h+=card('📘 Предметы',field('Новый предмет','<input id="scNewSubj" maxlength="40">')+btn('Создать предмет','school.addSubject()','primary')+(subj?'<p>Выбран: <b>'+esc(subj)+'</b></p>'+btn('✎ Переименовать','school.renameSubject()')+' '+btn('🗑 Удалить','school.dropSubject()'):''));
       if(subj)h+=card('📎 Выдать задание по предмету «'+esc(subj)+'»',field('Тип','<select id="scType"><option>ДЗ</option><option>Контрольная</option></select>')
         +field('Что сделать','<textarea id="scText"></textarea>')+field('Срок','<input id="scDue" type="date">')
         +field('Файл (до 200 КБ)','<input id="scFile" type="file">')
@@ -9295,20 +9304,29 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     return h;
   }
   window.school={
-    day:function(v){day=Number(v);render();},
+    day:function(v){blur();day=Number(v);if(edit){edit=null;draft={};}render();},
     lesson:function(){
-      var id=edit||uid(),l={id:id,day:Number(val('scDay')),subject:val('scLesson'),start:val('scStart'),len:Number(val('scLen')),brk:Math.max(0,Number(val('scBrk'))||0),topic:val('scTopic')};
+      var id=edit||uid(),l={id:id,day:edit&&document.getElementById('scDay')?Number(val('scDay')):day,subject:val('scLesson'),start:val('scStart'),len:Number(val('scLen')),brk:Math.max(0,Number(val('scBrk'))||0),topic:val('scTopic')};
       if(!l.start||!(l.len>=5&&l.len<=180))return toast('Проверьте начало и длительность урока');
       day=l.day;edit=null;draft={};if(document.activeElement)document.activeElement.blur();
       editSchedule(function(c){c.lessons=c.lessons.filter(function(i){return i.id!==id;}).concat(l);},'Сохранено: '+l.subject+' в '+l.start);
     },
-    editLesson:function(id){edit=id||null;draft={};render();var f=document.getElementById('scStart');if(edit&&f)f.scrollIntoView({block:'center'});},
+    editLesson:function(id){blur();edit=id||null;draft={};render();var f=document.getElementById('scStart');if(edit&&f)f.scrollIntoView({block:'center'});},
     dropLesson:function(id){if(edit===id)edit=null;editSchedule(function(c){c.lessons=c.lessons.filter(function(i){return i.id!==id;});});},
     create:function(){var n=val('scName');if(!n)return toast('Введите название');write(function(x){x.name=n;},'Класс создан, чат «Классный час» готов');},
     add:function(){var q=val('scUser').replace(/^@/,'').toLowerCase(),n=Object.keys(DB.users).find(function(u){return u.toLowerCase()===q;});
       if(!n)return toast('Такого пользователя нет');write(function(x){x.members[n]=true;},'Ученик добавлен, доступ открыт');},
     remove:function(n){write(function(x){delete x.members[n];},'Ученик удалён, доступ закрыт');},
-    subject:function(n){subj=n;render();},
+    subject:function(n){blur();subj=n;render();},
+    renameSubject:function(){
+      var old=subj,n=(prompt('Новое название предмета',old)||'').trim().slice(0,40);
+      if(!n||n===old)return;if(subjects().indexOf(n)>-1)return toast('Такой предмет уже есть');
+      subj=n;changeSubject(old,n,'Название изменено');
+    },
+    dropSubject:function(){
+      var old=subj;if(!confirm('Удалить предмет «'+old+'» вместе с его ДЗ, оценками и уроками в расписании?'))return;
+      subj='';changeSubject(old,null,'Предмет удалён');
+    },
     addSubject:function(){var n=val('scNewSubj');if(!n)return toast('Введите название предмета');subj=n;
       write(function(x){x.subjects=x.subjects||[];if(x.subjects.indexOf(n)<0)x.subjects.push(n);},'Предмет создан');},
     addDate:function(){var v=val('scDate');if(!v)return toast('Выберите дату');(extra[subj]=extra[subj]||[]).push(v);document.getElementById('scDate').value='';render();},

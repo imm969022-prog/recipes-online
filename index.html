@@ -3204,6 +3204,7 @@ function viewProfile(){
   if(mine){
     html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:12px">⚙️ Настройки отображения</h3>'
       + '<label class="editline" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto" '+(readUiSettings().newUi?'checked ':'')+'onchange="setNewUi(this.checked)">Новый интерфейс</label>'
+      + '<div class="editline"><label>Язык рецептов</label><select onchange="setRecipeLang(this.value)">'+langOptions()+'</select></div>'
       + '<div class="editline"><label>Яркость интерфейса</label><input id="uiBright" type="range" min="75" max="120" value="100" oninput="applyUiSetting(\'brightness\',this.value)"></div>'
       + '<div class="editline"><label>Фон приложения</label><select id="uiBg" onchange="applyUiSetting(\'background\',this.value)"><option value="default">Стандартный</option><option value="warm">Тёплый кремовый</option><option value="white">Светлый</option><option value="sage">Мягкий зелёный</option><option value="night">Тёмный</option></select></div>'
       + '<div class="editline"><label>Масштаб интерфейса</label><input id="uiZoom" type="range" min="85" max="115" value="100" oninput="applyUiSetting(\'zoom\',this.value)"><small class="like-hint">Можно увеличить или уменьшить элементы приложения.</small></div>';
@@ -9121,6 +9122,69 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
         .catch(function(e){toast('Не удалось начислить: '+e.message);});
     },1000);
   };
+})();
+</script>
+<script>
+(function(){
+  var LANGS=[['ru','Русский'],['en','English'],['zh-CN','Китайский (упрощённый)'],['zh-TW','Китайский (традиционный)'],['ko','Корейский'],['de','Немецкий']];
+  var cache=new Map(),done=new WeakMap(),queue=[],active=0,warned=false;
+  function lang(){return readUiSettings().lang||'ru';}
+  window.langOptions=function(){return LANGS.map(function(l){return '<option value="'+l[0]+'"'+(l[0]===lang()?' selected':'')+'>'+l[1]+'</option>';}).join('');};
+  function pump(){
+    while(active<4&&queue.length){active++;queue.shift()().finally(function(){active--;pump();});}
+  }
+  function request(text,to){
+    var key=to+'|'+text;
+    if(!cache.has(key))cache.set(key,new Promise(function(ok,no){
+      queue.push(function(){
+        return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+to+'&dt=t&q='+encodeURIComponent(text))
+          .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+          .then(function(j){ok(j[0].map(function(x){return x[0];}).join(''));})
+          .catch(function(e){cache.delete(key);no(e);});
+      });pump();
+    }));
+    return cache.get(key);
+  }
+  function translate(text,to){
+    var parts=text.match(/[\s\S]{1,900}(?:\n|[.!?。]\s|\s|$)|[\s\S]{1,900}/g)||[text];
+    return Promise.all(parts.map(function(x){
+      if(!x.trim())return x;
+      return request(x.trim(),to).then(function(t){return x.match(/^\s*/)[0]+t+x.match(/\s*$/)[0];});
+    })).then(function(r){return r.join('');});
+  }
+  function scan(){
+    var to=lang();
+    document.querySelectorAll('#view .rcard h3, #view .rcard .rcat, #view .post-full').forEach(function(root){
+      var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+      while((n=w.nextNode())){
+        (function(node){
+          var text=node.nodeValue;
+          if(done.get(node)===text||!/\p{L}/u.test(text))return;
+          if(node.parentElement.closest('textarea,input,select,script,style,.author-row,.au,.an,[contenteditable]'))return;
+          if(to==='ru'&&/[а-яё]/i.test(text)&&!/[a-zäöüß\u3040-\u9fff\uac00-\ud7af]/i.test(text))return;
+          done.set(node,text);
+          translate(text,to).then(function(t){
+            if(lang()!==to||node.nodeValue!==text)return;
+            done.set(node,t);node.nodeValue=t;
+          }).catch(function(){
+            done.delete(node);
+            if(!warned){warned=true;toast('Перевод сейчас недоступен, показан оригинал');}
+          });
+        })(n);
+      }
+    });
+  }
+  window.setRecipeLang=function(v){
+    var q=readUiSettings();q.lang=v;warned=false;
+    try{localStorage.setItem('recipesOnlineUiSettings',JSON.stringify(q))}catch(e){}
+    render();setTimeout(scan,50);
+  };
+  var oldReset=window.resetUiSettings;
+  window.resetUiSettings=function(){oldReset();done=new WeakMap();render();};
+  var timer;
+  new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(scan,150);})
+    .observe(document.getElementById('view'),{childList:true,subtree:true,characterData:true});
+  scan();
 })();
 </script>
 </body>

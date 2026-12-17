@@ -9214,27 +9214,43 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   function userOptions(){return names().map(function(n){return '<option value="'+esc(n)+'"'+'>@'+esc(n)+'</option>';}).join('');}
   var DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],day=0;
   function clock(m){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+  var edit=null;
+  function mins(v){return Number(v.slice(0,2))*60+Number(v.slice(3,5));}
+  function lessons(c){
+    var next={};
+    return (c.lessons||[]).map(function(l){
+      var len=Number(l.len||c.len||45),start=l.start||clock(next[l.day]!=null?next[l.day]:mins(c.start||'08:30'));
+      next[l.day]=mins(start)+len+Number(l.brk||0);
+      return Object.assign({},l,{start:start,len:len,brk:Number(l.brk||0)});
+    });
+  }
   function schedule(own){
-    var c=Object.assign({start:'08:30',len:45,lessons:[]},sc().schedule),td='border:1px solid #9aa9bd;padding:8px;text-align:left';
+    var all=lessons(sc().schedule||{}),td='border:1px solid #9aa9bd;padding:8px;text-align:left';
     var rows=DAYS.map(function(name,i){
-      var list=c.lessons.filter(function(l){return l.day===i;});if(!list.length)return '';
-      var t=Number(c.start.slice(0,2))*60+Number(c.start.slice(3));
+      var list=all.filter(function(l){return l.day===i;}).sort(function(a,b){return a.start.localeCompare(b.start);});if(!list.length)return '';
       return '<tr><th colspan="'+(own?6:5)+'" style="'+td+';background:#14325c;color:#fff">'+name+'</th></tr>'+list.map(function(l,n){
-        var from=t,to=t+Number(c.len),last=n===list.length-1;t=to+Number(l.brk);
-        return '<tr><td style="'+td+'">'+(n+1)+'</td><td style="'+td+';white-space:nowrap">'+clock(from)+'–'+clock(to)+'</td><td style="'+td+'"><b>'+esc(l.subject)+'</b></td><td style="'+td+'">'+esc(l.topic||'—')+'</td><td style="'+td+'">'+(last?'—':Number(l.brk)+' мин')+'</td>'
-          +(own?'<td style="'+td+';white-space:nowrap">'+btn('✎',"school.topic('"+l.id+"')")+btn('✕',"school.dropLesson('"+l.id+"')")+'</td>':'')+'</tr>';
+        return '<tr><td style="'+td+'">'+(n+1)+'</td><td style="'+td+';white-space:nowrap">'+esc(l.start)+'–'+clock(mins(l.start)+l.len)+'</td><td style="'+td+'"><b>'+esc(l.subject)+'</b></td><td style="'+td+'">'+esc(l.topic||'—')+'</td><td style="'+td+'">'+l.brk+' мин</td>'
+          +(own?'<td style="'+td+';white-space:nowrap">'+btn('✎',"school.editLesson('"+l.id+"')")+btn('✕',"school.dropLesson('"+l.id+"')")+'</td>':'')+'</tr>';
       }).join('');
     }).join('');
     var h=rows?'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><tr>'+['№','Время','Урок','Тема','Перемена'].concat(own?['']:[]).map(function(x){return '<th style="'+td+'">'+x+'</th>';}).join('')+'</tr>'+rows+'</table></div>':'<p>Расписание пока пустое.</p>';
     if(own){
-      h+=field('Начало первого урока','<input id="scStart" type="time" value="'+esc(c.start)+'">')+field('Длительность урока, мин','<input id="scLen" type="number" min="5" max="180" value="'+Number(c.len)+'">')+btn('Сохранить время','school.times()');
-      h+=subjects().length?field('День','<select id="scDay" onchange="school.day(this.value)">'+DAYS.map(function(x,i){return '<option value="'+i+'"'+(i===day?' selected':'')+'>'+x+'</option>';}).join('')+'</select>')
-        +field('Урок','<select id="scLesson">'+subjects().map(function(x){return '<option'+(x===subj?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>')
-        +field('Тема','<input id="scTopic" maxlength="100" placeholder="Дроби">')+field('Перемена после урока, мин','<input id="scBrk" type="number" min="0" max="90" value="10">')+btn('Добавить урок','school.lesson()','primary'):'<p>Чтобы добавить урок, сначала создайте предмет.</p>';
+      if(!subjects().length)return card('🗓 Расписание уроков',h+'<p>Чтобы добавить урок, сначала создайте предмет.</p>');
+      var e=all.find(function(l){return l.id===edit;});if(e)day=e.day;
+      var prev=all.filter(function(l){return l.day===day;}).sort(function(a,b){return a.start.localeCompare(b.start);}).pop();
+      var f=e||{subject:subj,start:prev?clock(mins(prev.start)+prev.len+prev.brk):'08:30',len:prev?prev.len:45,brk:10,topic:''};
+      h+='<h4>'+(e?'Изменить урок':'Новый урок')+'</h4>'
+        +field('День','<select id="scDay" onchange="school.day(this.value)">'+DAYS.map(function(x,i){return '<option value="'+i+'"'+(i===day?' selected':'')+'>'+x+'</option>';}).join('')+'</select>')
+        +field('Урок','<select id="scLesson">'+subjects().map(function(x){return '<option'+(x===f.subject?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>')
+        +field('Начало','<input id="scStart" type="time" value="'+esc(f.start)+'">')
+        +field('Длительность, мин','<input id="scLen" type="number" min="5" max="180" value="'+f.len+'">')
+        +field('Перемена после, мин','<input id="scBrk" type="number" min="0" max="90" value="'+f.brk+'">')
+        +field('Тема','<input id="scTopic" maxlength="100" placeholder="Дроби" value="'+esc(f.topic||'')+'">')
+        +btn(e?'Сохранить':'Добавить урок','school.lesson()','primary')+(e?' '+btn('Отмена','school.editLesson()'):'');
     }
     return card('🗓 Расписание уроков',h);
   }
-  function editSchedule(fn,msg){write(function(x){x.schedule=Object.assign({start:'08:30',len:45,lessons:[]},x.schedule);fn(x.schedule);},msg);}
+  function editSchedule(fn,msg){write(function(x){x.schedule=Object.assign({lessons:[]},x.schedule);x.schedule.lessons=lessons(x.schedule);fn(x.schedule);},msg);}
   function view(){
     if(!allowed())return card('🔒 Доступ закрыт','');
     var d=sc(),own=modIsOwner(),h='<h2 style="text-align:center">📚 ДЗ / контрольные '+esc(d.name)+'</h2>';
@@ -9277,14 +9293,15 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     return h;
   }
   window.school={
-    day:function(v){day=Number(v);},
-    times:function(){var a=val('scStart'),n=Number(val('scLen'));if(!a||!(n>=5&&n<=180))return toast('Проверьте время и длительность');editSchedule(function(c){c.start=a;c.len=n;},'Сохранено');},
-    lesson:function(){var l={id:uid(),day:day,subject:val('scLesson'),topic:val('scTopic'),brk:Math.max(0,Number(val('scBrk'))||0)};document.getElementById('scTopic').value='';
-      editSchedule(function(c){if(!c.lessons.some(function(i){return i.id===l.id;}))c.lessons=c.lessons.concat(l);},'Урок добавлен');},
-    dropLesson:function(id){editSchedule(function(c){c.lessons=c.lessons.filter(function(i){return i.id!==id;});});},
-    topic:function(id){
-      var v=val('scTopic');if(!v)return toast('Впишите новую тему в поле «Тема» и нажмите ✎ ещё раз');document.getElementById('scTopic').value='';
-      editSchedule(function(c){c.lessons=c.lessons.map(function(i){return i.id===id?Object.assign({},i,{topic:v}):i;});},'Тема изменена');},
+    day:function(v){day=Number(v);var st=document.getElementById('scStart');if(!edit&&st){st.value=st.defaultValue;render();}},
+    lesson:function(){
+      var id=edit||uid(),l={id:id,day:Number(val('scDay')),subject:val('scLesson'),start:val('scStart'),len:Number(val('scLen')),brk:Math.max(0,Number(val('scBrk'))||0),topic:val('scTopic')};
+      if(!l.start||!(l.len>=5&&l.len<=180))return toast('Проверьте начало и длительность урока');
+      day=l.day;edit=null;
+      editSchedule(function(c){c.lessons=c.lessons.filter(function(i){return i.id!==id;}).concat(l);},'Сохранено: '+l.subject+' в '+l.start);
+    },
+    editLesson:function(id){edit=id||null;render();var f=document.getElementById('scStart');if(edit&&f)f.scrollIntoView({block:'center'});},
+    dropLesson:function(id){if(edit===id)edit=null;editSchedule(function(c){c.lessons=c.lessons.filter(function(i){return i.id!==id;});});},
     create:function(){var n=val('scName');if(!n)return toast('Введите название');write(function(x){x.name=n;},'Класс создан, чат «Классный час» готов');},
     add:function(){var q=val('scUser').replace(/^@/,'').toLowerCase(),n=Object.keys(DB.users).find(function(u){return u.toLowerCase()===q;});
       if(!n)return toast('Такого пользователя нет');write(function(x){x.members[n]=true;},'Ученик добавлен, доступ открыт');},

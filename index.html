@@ -9187,5 +9187,106 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   scan();
 })();
 </script>
+<script>
+(function(){
+  var KINDS={grade:'Оценка',absent:'Пропуск',truancy:'Прогул',sick:'Болел',late:'Опоздание'};
+  var last='',sel='';
+  function blank(){return {open:true,name:'',members:{},tasks:[],marks:[],chat:[]};}
+  function sc(){return Object.assign(blank(),DB&&DB.school);}
+  function names(){return Object.keys(sc().members);}
+  function allowed(){return !!S.me&&!S.guest&&(modIsOwner()||(sc().open&&!!sc().members[S.me]));}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+  function write(fn,msg,ownerOnly){
+    if(ownerOnly!==false&&!modIsOwner())return;
+    optSave(function(d){d.school=Object.assign(blank(),d.school);fn(d.school,d);})
+      .then(function(){if(msg)toast(msg);}).catch(function(e){toast('Не удалось сохранить: '+e.message);});
+    render();
+  }
+  function card(h,b){return '<section class="pcard" style="max-width:760px;margin:12px auto"><h3>'+h+'</h3>'+b+'</section>';}
+  function field(l,h){return '<div class="editline"><label>'+l+'</label>'+h+'</div>';}
+  function btn(t,f,c){return '<button type="button" class="btn small '+(c||'outline')+'" onclick="'+f+'">'+t+'</button>';}
+  function userOptions(){return names().map(function(n){return '<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>@'+esc(n)+'</option>';}).join('');}
+  function view(){
+    if(!allowed())return card('🔒 Доступ закрыт','');
+    var d=sc(),own=modIsOwner(),h='<h2 style="text-align:center">📚 ДЗ / контрольные '+esc(d.name)+'</h2>';
+    if(own){
+      if(!d.name)return h+card('Создать класс',field('Название','<input id="scName" maxlength="30" placeholder="7 «Б»">')+btn('Создать','school.create()','primary'));
+      h+=card('👥 Ученики',field('Ник пользователя','<input id="scUser" maxlength="40">')+btn('Добавить','school.add()','primary')
+        +names().map(function(n){return '<p>@'+esc(n)+' <button class="btn small outline" data-u="'+esc(n)+'" onclick="school.remove(this.dataset.u)">Удалить</button></p>';}).join(''));
+      h+=card('📎 Выдать задание',field('Тип','<select id="scType"><option>ДЗ</option><option>Контрольная</option></select>')
+        +field('Предмет','<input id="scSubj">')+field('Что сделать','<textarea id="scText"></textarea>')+field('Срок','<input id="scDue" type="date">')
+        +field('Файл (до 200 КБ)','<input id="scFile" type="file">')
+        +field('Кому (ничего не выбрано — всем)','<select id="scTo" multiple>'+userOptions()+'</select>')+btn('Отправить','school.task()','primary'));
+    }
+    var tasks=d.tasks.filter(function(t){return own||!t.to.length||t.to.indexOf(S.me)>-1;}).slice().reverse();
+    h+=card('📝 Задания',tasks.map(function(t){
+      return '<p><b>'+esc(t.type)+' · '+esc(t.subject)+'</b>'+(t.due?' · до '+esc(t.due):'')+(own?' · '+esc(t.to.length?t.to.join(', '):'всем'):'')+'<br>'+esc(t.text)
+        +(t.file&&/^data:/.test(t.file.data)?'<br><a href="'+esc(t.file.data)+'" download="'+esc(t.file.name)+'">⬇️ '+esc(t.file.name)+'</a>':'')
+        +(own?'<br>'+btn('Удалить',"school.del('tasks','"+t.id+"')"):'')+'</p>';}).join('')||'Пока заданий нет.');
+    var who=own?(d.members[sel]?sel:names()[0]):S.me;
+    var marks=d.marks.filter(function(m){return m.user===who;}).sort(function(a,b){return b.date.localeCompare(a.date);});
+    var grades=marks.filter(function(m){return m.kind==='grade';});
+    var sum=Object.keys(KINDS).slice(1).map(function(k){return KINDS[k]+': '+marks.filter(function(m){return m.kind===k;}).length;}).join(' · ');
+    var dia=own?field('Ученик','<select id="scWho" onchange="school.pick(this.value)">'+userOptions()+'</select>')
+      +field('Запись','<select id="scKind">'+Object.keys(KINDS).map(function(k){return '<option value="'+k+'">'+KINDS[k]+'</option>';}).join('')+'</select>')
+      +field('Оценка (для типа «Оценка»)','<select id="scVal"><option>5</option><option>4</option><option>3</option><option>2</option></select>')
+      +field('Дата','<input id="scDate" type="date">')+field('Предмет','<input id="scMSubj">')+field('Комментарий','<input id="scNote">')+btn('Записать','school.mark()','primary'):'';
+    dia+='<p><b>Средний балл: '+(grades.length?(grades.reduce(function(a,m){return a+Number(m.value);},0)/grades.length).toFixed(2):'—')+'</b><br>'+sum+'</p>'
+      +marks.map(function(m){return '<p>'+esc(m.date)+' · '+esc(m.subject)+' · <b>'+(m.kind==='grade'?esc(m.value):KINDS[m.kind])+'</b> '+esc(m.note)+(own?' '+btn('✕',"school.del('marks','"+m.id+"')"):'')+'</p>';}).join('');
+    h+=card('📔 Электронный дневник',dia);
+    h+=card('💬 Классный час','<div style="max-height:260px;overflow:auto">'+d.chat.map(function(m){return '<p><b>@'+esc(m.from)+':</b> '+esc(m.text)+'</p>';}).join('')+'</div>'
+      +'<div class="editline"><input id="scMsg" maxlength="500" placeholder="Сообщение классу"></div>'+btn('Отправить','school.say()','primary'));
+    return h;
+  }
+  window.school={
+    create:function(){var n=val('scName');if(!n)return toast('Введите название');write(function(x){x.name=n;},'Класс создан, чат «Классный час» готов');},
+    add:function(){var q=val('scUser').replace(/^@/,'').toLowerCase(),n=Object.keys(DB.users).find(function(u){return u.toLowerCase()===q;});
+      if(!n)return toast('Такого пользователя нет');write(function(x){x.members[n]=true;},'Ученик добавлен, доступ открыт');},
+    remove:function(n){write(function(x){delete x.members[n];},'Ученик удалён, доступ закрыт');},
+    pick:function(n){sel=n;render();},
+    del:function(list,id){write(function(x){x[list]=x[list].filter(function(i){return i.id!==id;});});},
+    task:function(){
+      var t={id:uid(),type:val('scType'),subject:val('scSubj'),text:val('scText'),due:val('scDue'),to:Array.from(document.getElementById('scTo').selectedOptions).map(function(o){return o.value;})};
+      var f=document.getElementById('scFile').files[0];
+      if(!t.subject)return toast('Укажите предмет');
+      function send(){write(function(x){if(!x.tasks.some(function(i){return i.id===t.id;}))x.tasks.push(t);},'Задание отправлено');}
+      if(!f)return send();
+      if(f.size>200*1024)return toast('Файл больше 200 КБ');
+      var r=new FileReader();r.onload=function(){t.file={name:f.name,data:r.result};send();};r.readAsDataURL(f);
+    },
+    mark:function(){
+      var m={id:uid(),user:val('scWho'),kind:val('scKind'),value:val('scVal'),date:val('scDate')||new Date().toLocaleDateString('sv'),subject:val('scMSubj'),note:val('scNote')};
+      if(!m.user)return toast('Сначала добавьте ученика');sel=m.user;
+      write(function(x){if(!x.marks.some(function(i){return i.id===m.id;}))x.marks.push(m);},'Записано в дневник');
+    },
+    say:function(){var m={id:uid(),from:S.me,text:val('scMsg')};if(!m.text||!allowed())return;
+      write(function(x){if(!x.members[m.from]&&!modIsOwner())return;if(!x.chat.some(function(i){return i.id===m.id;}))x.chat=x.chat.concat(m).slice(-100);},'',false);},
+    toggle:function(){var o=!sc().open;write(function(x){x.open=o;},o?'Доступ открыт':'Доступ закрыт');}
+  };
+  var oldRender=window.render;
+  window.render=function(){
+    if(S.view!=='school')return oldRender.apply(this,arguments);
+    last=JSON.stringify(sc());document.getElementById('view').innerHTML=view();applyUiSettings();modBanCheck();
+  };
+  var oldMod=window.viewMod;
+  window.viewMod=function(){
+    var h=oldMod.apply(this,arguments);if(!modIsOwner())return h;
+    return card('📚 ДЗ и контрольные','<p>Доступ ученикам: <b>'+(sc().open?'открыт':'закрыт')+'</b></p>'+btn(sc().open?'Закрыть доступ':'Открыть доступ','school.toggle()','primary')+' '+btn('Открыть вкладку',"navTo('school')"))+h;
+  };
+  setInterval(function(){
+    if(!DB)return;var ok=allowed();
+    ['topnav','bnav','sidenav'].forEach(function(id){
+      var nav=document.getElementById(id);if(!nav)return;var b=nav.querySelector('[data-nav="school"]');
+      if(ok&&!b){b=document.createElement('button');b.setAttribute('data-nav','school');b.textContent='📚 ДЗ/контрольные';b.onclick=function(){navTo('school');};nav.appendChild(b);}
+      else if(!ok&&b)b.remove();
+    });
+    if(S.view!=='school')return;
+    if(!ok)return navTo('home');
+    var typing=Array.from(document.querySelectorAll('#view input,#view textarea')).some(function(e){return e===document.activeElement||(e.type==='date'?false:e.value);});
+    if(!typing&&JSON.stringify(sc())!==last)render();
+  },3000);
+})();
+</script>
 </body>
 </html>

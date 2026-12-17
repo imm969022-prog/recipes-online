@@ -9214,7 +9214,9 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   function userOptions(){return names().map(function(n){return '<option value="'+esc(n)+'"'+'>@'+esc(n)+'</option>';}).join('');}
   var DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],day=0;
   function clock(m){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
-  var edit=null;
+  var edit=null,draft={},KEEP=['scLesson','scStart','scLen','scBrk','scTopic'];
+  function remember(ev){if(KEEP.indexOf(ev.target.id)>-1)draft[ev.target.id]=ev.target.value;}
+  document.addEventListener('input',remember);document.addEventListener('change',remember);
   function mins(v){return Number(v.slice(0,2))*60+Number(v.slice(3,5));}
   function lessons(c){
     var next={};
@@ -9293,14 +9295,14 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     return h;
   }
   window.school={
-    day:function(v){day=Number(v);var st=document.getElementById('scStart');if(!edit&&st){st.value=st.defaultValue;render();}},
+    day:function(v){day=Number(v);render();},
     lesson:function(){
       var id=edit||uid(),l={id:id,day:Number(val('scDay')),subject:val('scLesson'),start:val('scStart'),len:Number(val('scLen')),brk:Math.max(0,Number(val('scBrk'))||0),topic:val('scTopic')};
       if(!l.start||!(l.len>=5&&l.len<=180))return toast('Проверьте начало и длительность урока');
-      day=l.day;edit=null;
+      day=l.day;edit=null;draft={};if(document.activeElement)document.activeElement.blur();
       editSchedule(function(c){c.lessons=c.lessons.filter(function(i){return i.id!==id;}).concat(l);},'Сохранено: '+l.subject+' в '+l.start);
     },
-    editLesson:function(id){edit=id||null;render();var f=document.getElementById('scStart');if(edit&&f)f.scrollIntoView({block:'center'});},
+    editLesson:function(id){edit=id||null;draft={};render();var f=document.getElementById('scStart');if(edit&&f)f.scrollIntoView({block:'center'});},
     dropLesson:function(id){if(edit===id)edit=null;editSchedule(function(c){c.lessons=c.lessons.filter(function(i){return i.id!==id;});});},
     create:function(){var n=val('scName');if(!n)return toast('Введите название');write(function(x){x.name=n;},'Класс создан, чат «Классный час» готов');},
     add:function(){var q=val('scUser').replace(/^@/,'').toLowerCase(),n=Object.keys(DB.users).find(function(u){return u.toLowerCase()===q;});
@@ -9345,7 +9347,9 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   var oldRender=window.render;
   window.render=function(){
     if(S.view!=='school')return oldRender.apply(this,arguments);
-    last=JSON.stringify(sc());document.getElementById('view').innerHTML=view();applyUiSettings();modBanCheck();
+    var a=document.activeElement;if(a&&(a.type==='time'||a.type==='date')&&a.closest('#view'))return;
+    last=JSON.stringify(sc());document.getElementById('view').innerHTML=view();
+    KEEP.forEach(function(id){var e=document.getElementById(id);if(e&&draft[id]!==undefined)e.value=draft[id];});applyUiSettings();modBanCheck();
   };
   var oldMod=window.viewMod;
   window.viewMod=function(){

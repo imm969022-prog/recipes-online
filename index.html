@@ -9426,7 +9426,7 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     if(!DB)return;var ok=allowed();
     ['topnav','bnav','sidenav'].forEach(function(id){
       var nav=document.getElementById(id);if(!nav)return;var b=nav.querySelector('[data-nav="school"]');
-      if(ok&&!b){b=document.createElement('button');b.setAttribute('data-nav','school');b.textContent='📚 ДЗ/контрольные';b.onclick=function(){navTo('school');};nav.appendChild(b);}
+      if(ok&&!b){b=document.createElement('button');b.setAttribute('data-nav','school');b.textContent='📚 ДЗ/кр';b.onclick=function(){navTo('school');};nav.appendChild(b);}
       else if(!ok&&b)b.remove();
     });
     if(S.view!=='school')return;

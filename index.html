@@ -9214,6 +9214,9 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   function userOptions(){return names().map(function(n){return '<option value="'+esc(n)+'"'+'>@'+esc(n)+'</option>';}).join('');}
   var DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],day=Math.max(0,new Date().getDay()-1)%6;
   function clock(m){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+  var MAXMB=25;
+  function fileUrl(path){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/');}
+  function ghFetch(path,opt){opt=opt||{};opt.headers=Object.assign(ghHeaders(),opt.headers||{});return fetch(fileUrl(path),opt);}
   function blur(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
   var edit=null,draft={},KEEP=['scLesson','scStart','scLen','scBrk','scTopic'];
   function remember(ev){if(KEEP.indexOf(ev.target.id)>-1)draft[ev.target.id]=ev.target.value;}
@@ -9273,7 +9276,7 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
       h+=card('📘 Предметы',field('Новый предмет','<input id="scNewSubj" maxlength="40">')+btn('Создать предмет','school.addSubject()','primary')+(subj?'<p>Выбран: <b>'+esc(subj)+'</b></p>'+btn('✎ Переименовать','school.renameSubject()')+' '+btn('🗑 Удалить','school.dropSubject()'):''));
       if(subj)h+=card('📎 Выдать задание по предмету «'+esc(subj)+'»',field('Тип','<select id="scType"><option>ДЗ</option><option>Контрольная</option></select>')
         +field('Что сделать','<textarea id="scText"></textarea>')+field('Срок','<input id="scDue" type="date">')
-        +field('Файл (до 200 КБ)','<input id="scFile" type="file">')
+        +field('Файл (до '+MAXMB+' МБ)','<input id="scFile" type="file">')
         +field('Кому (ничего не выбрано — всем)','<select id="scTo" multiple>'+userOptions()+'</select>')+btn('Отправить','school.task()','primary'));
     }
     if(subjects().indexOf(subj)<0)subj=subjects()[0]||'';
@@ -9282,7 +9285,7 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     h+=schedule(own);
     h+=card('📝 Задания',tasks.map(function(t){
       return '<p><b>'+esc(t.type)+' · '+esc(t.subject)+'</b>'+(t.due?' · до '+esc(t.due):'')+(own?' · '+esc(t.to.length?t.to.join(', '):'всем'):'')+'<br>'+esc(t.text)
-        +(t.file&&/^data:/.test(t.file.data)?'<br><a href="'+esc(t.file.data)+'" download="'+esc(t.file.name)+'">⬇️ '+esc(t.file.name)+'</a>':'')
+        +(t.file?'<br>'+(t.file.path?'<a href="#" data-id="'+esc(t.id)+'" onclick="school.get(this.dataset.id);return false">⬇️ '+esc(t.file.name)+'</a>':(/^data:/.test(t.file.data||'')?'<a href="'+esc(t.file.data)+'" download="'+esc(t.file.name)+'">⬇️ '+esc(t.file.name)+'</a>':'')):'')
         +(own?'<br>'+btn('Удалить',"school.del('tasks','"+t.id+"')"):'')+'</p>';}).join('')||'Пока заданий нет.');
     function table(list,key,beh){
       var people=own?names():[S.me],k=beh?'behavior':'grade';
@@ -9364,15 +9367,32 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
       var close=el('button','Готово',function(){box.remove();},'btn small primary');close.style.margin='4px';inner.appendChild(close);
       box.appendChild(inner);document.body.appendChild(box);
     },
-    del:function(list,id){write(function(x){x[list]=x[list].filter(function(i){return i.id!==id;});});},
+    get:function(id){
+      var t=sc().tasks.find(function(i){return i.id===id;});if(!t||!t.file||!t.file.path||!allowed())return;
+      toast('Скачиваю…');
+      ghFetch(t.file.path,{headers:{Accept:'application/vnd.github.raw'}}).then(function(r){if(!r.ok)throw new Error('GitHub '+r.status);return r.blob();})
+        .then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=t.file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},10000);})
+        .catch(function(e){toast('Не скачалось: '+e.message);});
+    },
+    del:function(list,id){
+      var t=list==='tasks'?sc().tasks.find(function(i){return i.id===id;}):null;
+      if(t&&t.file&&t.file.path&&modIsOwner())ghFetch(t.file.path).then(function(r){return r.ok?r.json():null;}).then(function(j){
+        if(j&&j.sha)ghFetch(t.file.path,{method:'DELETE',body:JSON.stringify({message:'Удалён файл задания',sha:j.sha,branch:CONFIG.branch})});}).catch(function(){});
+      write(function(x){x[list]=x[list].filter(function(i){return i.id!==id;});});},
     task:function(){
       var t={id:uid(),type:val('scType'),subject:subj,text:val('scText'),due:val('scDue'),to:Array.from(document.getElementById('scTo').selectedOptions).map(function(o){return o.value;})};
       var f=document.getElementById('scFile').files[0];
       if(!t.subject)return toast('Сначала создайте предмет');
       function send(){write(function(x){if(!x.tasks.some(function(i){return i.id===t.id;}))x.tasks.push(t);},'Задание отправлено');}
       if(!f)return send();
-      if(f.size>200*1024)return toast('Файл больше 200 КБ');
-      var r=new FileReader();r.onload=function(){t.file={name:f.name,data:r.result};send();};r.readAsDataURL(f);
+      if(f.size>MAXMB*1048576)return toast('Файл больше '+MAXMB+' МБ');
+      var ext=(f.name.match(/\.([A-Za-z0-9]{1,8})$/)||[])[1],path='school-files/'+t.id+(ext?'.'+ext.toLowerCase():'');
+      toast('Загружаю файл…');
+      var r=new FileReader();r.onload=function(){
+        ghFetch(path,{method:'PUT',body:JSON.stringify({message:'Файл задания',content:String(r.result).split(',')[1],branch:CONFIG.branch})})
+          .then(function(x){if(!x.ok)throw new Error('GitHub '+x.status);t.file={name:f.name,path:path,size:f.size};send();})
+          .catch(function(e){toast('Файл не загружен: '+e.message);});
+      };r.onerror=function(){toast('Не удалось прочитать файл');};r.readAsDataURL(f);
     },
     say:function(){var m={id:uid(),from:S.me,text:val('scMsg')};if(!m.text||!allowed())return;
       write(function(x){if(!x.members[m.from]&&!modIsOwner())return;if(!x.chat.some(function(i){return i.id===m.id;}))x.chat=x.chat.concat(m).slice(-100);},'',false);},

@@ -9195,6 +9195,11 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   function today(){return new Date().toLocaleDateString('sv');}
   function subjects(){var d=sc(),a=(d.subjects||[]).slice();d.tasks.concat(d.marks).forEach(function(i){if(i.subject&&a.indexOf(i.subject)<0)a.push(i.subject);});return a;}
   function avg(list,k){var g=list.filter(function(m){return m.kind===(k||'grade');});return g.length?(g.reduce(function(a,m){return a+Number(m.value);},0)/g.length).toFixed(2):'—';}
+  function badge(m){var g=m.kind==='grade'||m.kind==='behavior';return '<span class="gr '+(g?'g'+esc(m.value):'gx')+'">'+(g?esc(m.value):SHORT[m.kind]||'')+'</span>';}
+  function cellHTML(ms){
+    var gr=ms.filter(function(m){return m.kind==='grade'||m.kind==='behavior';}),ot=ms.filter(function(m){return gr.indexOf(m)<0;});
+    return gr.slice(0,2).map(badge).join('')+ot.map(badge).join('')+(gr.length>2?'<div class="more">+'+(gr.length-2)+'</div>':'');
+  }
   function cellText(m){return m.kind==='grade'||m.kind==='behavior'?esc(m.value):SHORT[m.kind]||'';}
   function blank(){return {open:true,name:'',subjects:[],members:{},tasks:[],marks:[],chat:[]};}
   function sc(){return Object.assign(blank(),DB&&DB.school);}
@@ -9214,7 +9219,8 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   function userOptions(){return names().map(function(n){return '<option value="'+esc(n)+'"'+'>@'+esc(n)+'</option>';}).join('');}
   var DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],day=Math.max(0,new Date().getDay()-1)%6;
   function clock(m){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
-  var MAXMB=25;
+  var MAXMB=25,MAXG=50;
+  (function(){var st=document.createElement('style');st.textContent='.sch-tbl{border-collapse:collapse;width:100%;font-size:15px}.sch-tbl th,.sch-tbl td{border:1px solid #c5d0de;padding:7px;text-align:center;white-space:nowrap}.sch-tbl tr:nth-child(even) td{background:#f3f7fc}.sch-tbl th:first-child{position:sticky;left:0;background:#e6eef8;text-align:left;z-index:1}.sch-tbl th{background:#e6eef8}.sch-tbl td.cl:hover{outline:2px solid #b3263a;outline-offset:-2px}.gr{display:inline-block;min-width:24px;border-radius:7px;color:#fff;font-weight:700;margin:1px;padding:1px 4px}.g5{background:#2e9e4f}.g4{background:#8bbf3f}.g3{background:#e59a1d}.g2{background:#d43f3f}.gx{background:#6b7a90}.more{font-size:11px;color:#b3263a;font-weight:700}.sch-sum{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}.sch-sum span{background:#e6eef8;border-radius:12px;padding:6px 12px}';document.head.appendChild(st);})();
   function fileUrl(path){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/');}
   function ghFetch(path,opt){opt=opt||{};opt.headers=Object.assign(ghHeaders(),opt.headers||{});return fetch(fileUrl(path),opt);}
   function blur(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
@@ -9291,18 +9297,23 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
       var people=own?names():[S.me],k=beh?'behavior':'grade';
       var dates=list.filter(function(m){return own||m.user===S.me;}).map(function(m){return m.date;}).concat(extra[key]||[],today());
       dates=dates.filter(function(x,i){return dates.indexOf(x)===i;}).sort();
-      var td='border:1px solid #9aa9bd;padding:6px;text-align:center;min-width:46px;white-space:nowrap';
-      return '<div style="overflow-x:auto"><table style="border-collapse:collapse"><tr><th style="'+td+'">Ученик</th>'+dates.map(function(x){return '<th style="'+td+'">'+esc(x.slice(8)+'.'+x.slice(5,7))+'</th>';}).join('')+'<th style="'+td+'">Средний</th></tr>'
+      var td='';
+      return '<div style="overflow-x:auto"><table class="sch-tbl"><tr><th>Ученик</th>'+dates.map(function(x){return '<th>'+esc(x.slice(8)+'.'+x.slice(5,7))+'</th>';}).join('')+'<th>Средний</th></tr>'
         +people.map(function(u){
           var mine=list.filter(function(m){return m.user===u;});
-          return '<tr><th style="'+td+';text-align:left">@'+esc(u)+'</th>'+dates.map(function(x){
-            var t=mine.filter(function(m){return m.date===x;}).map(cellText).join(' ');
-            return '<td style="'+td+(own?';cursor:pointer':'')+'"'+(own?' data-u="'+esc(u)+'" data-d="'+esc(x)+'" data-b="'+(beh?1:'')+'" onclick="school.cell(this.dataset.u,this.dataset.d,this.dataset.b)"':'')+'>'+t+'</td>';
-          }).join('')+'<td style="'+td+'"><b>'+avg(mine,k)+'</b></td></tr>';
+          return '<tr><th>@'+esc(u)+'</th>'+dates.map(function(x){
+            var ms=mine.filter(function(m){return m.date===x;}),t=cellHTML(ms);
+            return '<td'+(own?' class="cl"':'')+' title="'+esc(ms.map(cellText).join(', '))+'"'+(own?' data-u="'+esc(u)+'" data-d="'+esc(x)+'" data-b="'+(beh?1:'')+'" onclick="school.cell(this.dataset.u,this.dataset.d,this.dataset.b)"':'')+'>'+t+'</td>';
+          }).join('')+'<td><b>'+avg(mine,k)+'</b></td></tr>';
         }).join('')+'</table></div>'
         +(own?field('Добавить дату в сетку','<input id="scDate'+(beh?'B':'')+'" type="date">')+btn('Добавить дату',"school.addDate('"+key+"')"):'');
     }
-    h+=card('📔 Дневник'+(subj?': '+esc(subj):''),subj?table(d.marks.filter(function(m){return m.subject===subj&&m.kind!=='behavior';}),subj,false)+'<p class="like-hint">До 3 оценок в клетке. Н — пропуск, П — прогул, Б — болел, Оп — опоздал</p>':'Сначала создайте предмет.');
+    h+=card('📔 Дневник'+(subj?': '+esc(subj):''),subj?table(d.marks.filter(function(m){return m.subject===subj&&m.kind!=='behavior';}),subj,false)+'<p class="like-hint">До 50 оценок в клетке, показываются две и «+N». Нажмите на клетку, чтобы увидеть все и убрать лишние. Н — пропуск, П — прогул, Б — болел, Оп — опоздал</p>':'Сначала создайте предмет.');
+    var pe=own?names():[S.me],sub=subjects();
+    h+=card('📊 Итоги',pe.length&&sub.length?'<div style="overflow-x:auto"><table class="sch-tbl"><tr><th>Ученик</th>'+sub.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'<th>Поведение</th><th>Н</th><th>П</th></tr>'+pe.map(function(u){
+      var mine=d.marks.filter(function(m){return m.user===u;});
+      return '<tr><th>@'+esc(u)+'</th>'+sub.map(function(x){return '<td><b>'+avg(mine.filter(function(m){return m.subject===x;}))+'</b></td>';}).join('')+'<td><b>'+avg(mine,'behavior')+'</b></td><td>'+mine.filter(function(m){return m.kind==='absent';}).length+'</td><td>'+mine.filter(function(m){return m.kind==='truancy';}).length+'</td></tr>';
+    }).join('')+'</table></div><p class="like-hint">Средние оценки по предметам, пропуски (Н) и прогулы (П)</p>':'Пока нечего показывать.');
     h+=card('😇 Поведение',table(d.marks.filter(function(m){return m.kind==='behavior';}),'_beh',true)+'<p class="like-hint">Одна оценка за поведение в день</p>');
     h+=card('💬 Классный час','<div style="max-height:260px;overflow:auto">'+d.chat.map(function(m){return '<p><b>@'+esc(m.from)+':</b> '+esc(m.text)+'</p>';}).join('')+'</div>'
       +'<div class="editline"><input id="scMsg" maxlength="500" placeholder="Сообщение классу"></div>'+btn('Отправить','school.say()','primary'));
@@ -9346,7 +9357,7 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
       function el(t,txt,fn,c){var b=document.createElement(t);b.textContent=txt;if(c)b.className=c;if(fn)b.onclick=fn;return b;}
       inner.appendChild(el('p','@'+u+' · '+(beh?'Поведение':sb)+' · '+date));
       var row=el('p','Сейчас: '+(cur.length?'':'пусто'));
-      cur.forEach(function(m){row.appendChild(el('button',cellText(m)+' ✕',function(){
+      cur.forEach(function(m){row.style.maxHeight='120px';row.style.overflow='auto';row.appendChild(el('button',cellText(m)+' ✕',function(){
         write(function(x){x.marks=x.marks.filter(function(i){return i.id!==m.id;});});window.school.cell(u,date,beh);},'btn small outline'));});
       inner.appendChild(row);
       function add(label,kind,value){
@@ -9355,15 +9366,16 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
           write(function(x){
             if(x.marks.some(function(i){return i.id===m.id;}))return;
             var cell=x.marks.filter(function(i){return i.user===u&&i.date===date&&(beh?i.kind==='behavior':(i.subject===sb&&i.kind!=='behavior'));});
-            if(kind==='grade'){if(cell.filter(function(i){return i.kind==='grade';}).length>=3)return;}
+            if(kind==='grade'){if(cell.filter(function(i){return i.kind==='grade';}).length>=MAXG)return;}
             else x.marks=x.marks.filter(function(i){return cell.indexOf(i)<0||(kind!=='behavior'&&i.kind==='grade');});
             x.marks.push(m);
           });window.school.cell(u,date,beh);
         },'btn small outline');b.style.margin='4px';
-        if(kind==='grade'&&grades>=3)b.disabled=true;inner.appendChild(b);
+        if(kind==='grade'&&grades>=MAXG)b.disabled=true;inner.appendChild(b);
       }
       ['5','4','3','2'].forEach(function(v){add(v,beh?'behavior':'grade',v);});
       if(!beh)[['Пропуск','absent'],['Прогул','truancy'],['Болел','sick'],['Опоздал','late']].forEach(function(o){add(o[0],o[1],'');});
+      if(cur.length)inner.appendChild(el('button','Очистить клетку',function(){write(function(x){x.marks=x.marks.filter(function(i){return !(i.user===u&&i.date===date&&(beh?i.kind==='behavior':(i.subject===sb&&i.kind!=='behavior')));});});window.school.cell(u,date,beh);},'btn small outline'));
       var close=el('button','Готово',function(){box.remove();},'btn small primary');close.style.margin='4px';inner.appendChild(close);
       box.appendChild(inner);document.body.appendChild(box);
     },
@@ -9403,7 +9415,7 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     if(S.view!=='school')return oldRender.apply(this,arguments);
     var a=document.activeElement;if(a&&(a.type==='time'||a.type==='date')&&a.closest('#view'))return;
     last=JSON.stringify(sc());document.getElementById('view').innerHTML=view();
-    KEEP.forEach(function(id){var e=document.getElementById(id);if(e&&draft[id]!==undefined)e.value=draft[id];});applyUiSettings();modBanCheck();
+    KEEP.forEach(function(id){var e=document.getElementById(id);if(e&&draft[id]!==undefined)e.value=draft[id];});var cb=document.querySelector('#view div[style*=max-height]');if(cb)cb.scrollTop=cb.scrollHeight;applyUiSettings();modBanCheck();
   };
   var oldMod=window.viewMod;
   window.viewMod=function(){

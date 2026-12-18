@@ -9194,8 +9194,8 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   var SHORT={absent:'Н',truancy:'П',sick:'Б',late:'Оп'};
   function today(){return new Date().toLocaleDateString('sv');}
   function subjects(){var d=sc(),a=(d.subjects||[]).slice();d.tasks.concat(d.marks).forEach(function(i){if(i.subject&&a.indexOf(i.subject)<0)a.push(i.subject);});return a;}
-  function avg(list){var g=list.filter(function(m){return m.kind==='grade';});return g.length?(g.reduce(function(a,m){return a+Number(m.value);},0)/g.length).toFixed(2):'—';}
-  function cellText(m){return m.kind==='grade'?esc(m.value):SHORT[m.kind]||'';}
+  function avg(list,k){var g=list.filter(function(m){return m.kind===(k||'grade');});return g.length?(g.reduce(function(a,m){return a+Number(m.value);},0)/g.length).toFixed(2):'—';}
+  function cellText(m){return m.kind==='grade'||m.kind==='behavior'?esc(m.value):SHORT[m.kind]||'';}
   function blank(){return {open:true,name:'',subjects:[],members:{},tasks:[],marks:[],chat:[]};}
   function sc(){return Object.assign(blank(),DB&&DB.school);}
   function names(){return Object.keys(sc().members);}
@@ -9284,21 +9284,23 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
       return '<p><b>'+esc(t.type)+' · '+esc(t.subject)+'</b>'+(t.due?' · до '+esc(t.due):'')+(own?' · '+esc(t.to.length?t.to.join(', '):'всем'):'')+'<br>'+esc(t.text)
         +(t.file&&/^data:/.test(t.file.data)?'<br><a href="'+esc(t.file.data)+'" download="'+esc(t.file.name)+'">⬇️ '+esc(t.file.name)+'</a>':'')
         +(own?'<br>'+btn('Удалить',"school.del('tasks','"+t.id+"')"):'')+'</p>';}).join('')||'Пока заданий нет.');
-    var list=d.marks.filter(function(m){return m.subject===subj;});
-    var people=own?names():[S.me];
-    var dates=list.filter(function(m){return own||m.user===S.me;}).map(function(m){return m.date;}).concat(extra[subj]||[],today());
-    dates=dates.filter(function(x,i){return dates.indexOf(x)===i;}).sort();
-    var td='border:1px solid #9aa9bd;padding:6px;text-align:center;min-width:46px;white-space:nowrap';
-    var grid='<div style="overflow-x:auto"><table style="border-collapse:collapse"><tr><th style="'+td+'">Ученик</th>'+dates.map(function(x){return '<th style="'+td+'">'+esc(x.slice(8)+'.'+x.slice(5,7))+'</th>';}).join('')+'<th style="'+td+'">Средний</th></tr>'
-      +people.map(function(u){
-        var mine=list.filter(function(m){return m.user===u;});
-        return '<tr><th style="'+td+';text-align:left">@'+esc(u)+'</th>'+dates.map(function(x){
-          var t=mine.filter(function(m){return m.date===x;}).map(cellText).join(' ');
-          return '<td style="'+td+(own?';cursor:pointer':'')+'"'+(own?' data-u="'+esc(u)+'" data-d="'+esc(x)+'" onclick="school.cell(this.dataset.u,this.dataset.d)"':'')+'>'+t+'</td>';
-        }).join('')+'<td style="'+td+'"><b>'+avg(mine)+'</b></td></tr>';
-      }).join('')+'</table></div><p class="like-hint">Н — пропуск, П — прогул, Б — болел, Оп — опоздал</p>';
-    if(own)grid+=field('Добавить дату в сетку','<input id="scDate" type="date">')+btn('Добавить дату','school.addDate()');
-    h+=card('📔 Дневник'+(subj?': '+esc(subj):''),subj?grid:'Сначала создайте предмет.');
+    function table(list,key,beh){
+      var people=own?names():[S.me],k=beh?'behavior':'grade';
+      var dates=list.filter(function(m){return own||m.user===S.me;}).map(function(m){return m.date;}).concat(extra[key]||[],today());
+      dates=dates.filter(function(x,i){return dates.indexOf(x)===i;}).sort();
+      var td='border:1px solid #9aa9bd;padding:6px;text-align:center;min-width:46px;white-space:nowrap';
+      return '<div style="overflow-x:auto"><table style="border-collapse:collapse"><tr><th style="'+td+'">Ученик</th>'+dates.map(function(x){return '<th style="'+td+'">'+esc(x.slice(8)+'.'+x.slice(5,7))+'</th>';}).join('')+'<th style="'+td+'">Средний</th></tr>'
+        +people.map(function(u){
+          var mine=list.filter(function(m){return m.user===u;});
+          return '<tr><th style="'+td+';text-align:left">@'+esc(u)+'</th>'+dates.map(function(x){
+            var t=mine.filter(function(m){return m.date===x;}).map(cellText).join(' ');
+            return '<td style="'+td+(own?';cursor:pointer':'')+'"'+(own?' data-u="'+esc(u)+'" data-d="'+esc(x)+'" data-b="'+(beh?1:'')+'" onclick="school.cell(this.dataset.u,this.dataset.d,this.dataset.b)"':'')+'>'+t+'</td>';
+          }).join('')+'<td style="'+td+'"><b>'+avg(mine,k)+'</b></td></tr>';
+        }).join('')+'</table></div>'
+        +(own?field('Добавить дату в сетку','<input id="scDate'+(beh?'B':'')+'" type="date">')+btn('Добавить дату',"school.addDate('"+key+"')"):'');
+    }
+    h+=card('📔 Дневник'+(subj?': '+esc(subj):''),subj?table(d.marks.filter(function(m){return m.subject===subj&&m.kind!=='behavior';}),subj,false)+'<p class="like-hint">До 3 оценок в клетке. Н — пропуск, П — прогул, Б — болел, Оп — опоздал</p>':'Сначала создайте предмет.');
+    h+=card('😇 Поведение',table(d.marks.filter(function(m){return m.kind==='behavior';}),'_beh',true)+'<p class="like-hint">Одна оценка за поведение в день</p>');
     h+=card('💬 Классный час','<div style="max-height:260px;overflow:auto">'+d.chat.map(function(m){return '<p><b>@'+esc(m.from)+':</b> '+esc(m.text)+'</p>';}).join('')+'</div>'
       +'<div class="editline"><input id="scMsg" maxlength="500" placeholder="Сообщение классу"></div>'+btn('Отправить','school.say()','primary'));
     return h;
@@ -9329,23 +9331,37 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
     },
     addSubject:function(){var n=val('scNewSubj');if(!n)return toast('Введите название предмета');subj=n;
       write(function(x){x.subjects=x.subjects||[];if(x.subjects.indexOf(n)<0)x.subjects.push(n);},'Предмет создан');},
-    addDate:function(){var v=val('scDate');if(!v)return toast('Выберите дату');(extra[subj]=extra[subj]||[]).push(v);document.getElementById('scDate').value='';render();},
-    cell:function(u,date){
+    addDate:function(key){var id=key==='_beh'?'scDateB':'scDate',v=val(id);if(!v)return toast('Выберите дату');(extra[key]=extra[key]||[]).push(v);document.getElementById(id).value='';render();},
+    cell:function(u,date,beh){
       if(!modIsOwner())return;
-      var sb=subj,old=document.getElementById('scPick');if(old)old.remove();
+      var sb=beh?'':subj,old=document.getElementById('scPick');if(old)old.remove();
+      function inCell(){return sc().marks.filter(function(m){return m.user===u&&m.date===date&&(beh?m.kind==='behavior':(m.subject===sb&&m.kind!=='behavior'));});}
       var box=document.createElement('div');box.id='scPick';
       box.style.cssText='position:fixed;inset:0;z-index:210;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px';
-      var inner=document.createElement('div');inner.className='pcard';inner.style.maxWidth='320px';
-      var title=document.createElement('p');title.textContent='@'+u+' · '+sb+' · '+date;inner.appendChild(title);
-      [['5','grade'],['4','grade'],['3','grade'],['2','grade'],['Пропуск','absent'],['Прогул','truancy'],['Болел','sick'],['Опоздал','late'],['Очистить',''],['Отмена',null]].forEach(function(o){
-        var b=document.createElement('button');b.className='btn small outline';b.style.margin='4px';b.textContent=o[0];
-        b.onclick=function(){
-          box.remove();if(o[1]===null)return;
-          var m={id:uid(),user:u,subject:sb,date:date,kind:o[1],value:o[1]==='grade'?o[0]:'',note:''};
-          write(function(x){x.marks=x.marks.filter(function(i){return !(i.user===u&&i.subject===sb&&i.date===date);});if(m.kind)x.marks.push(m);});
-        };
-        inner.appendChild(b);
-      });
+      var inner=document.createElement('div');inner.className='pcard';inner.style.maxWidth='340px';
+      var cur=inCell(),grades=cur.filter(function(m){return m.kind==='grade';}).length;
+      function el(t,txt,fn,c){var b=document.createElement(t);b.textContent=txt;if(c)b.className=c;if(fn)b.onclick=fn;return b;}
+      inner.appendChild(el('p','@'+u+' · '+(beh?'Поведение':sb)+' · '+date));
+      var row=el('p','Сейчас: '+(cur.length?'':'пусто'));
+      cur.forEach(function(m){row.appendChild(el('button',cellText(m)+' ✕',function(){
+        write(function(x){x.marks=x.marks.filter(function(i){return i.id!==m.id;});});window.school.cell(u,date,beh);},'btn small outline'));});
+      inner.appendChild(row);
+      function add(label,kind,value){
+        var b=el('button',label,function(){
+          var m={id:uid(),user:u,subject:sb,date:date,kind:kind,value:value,note:''};
+          write(function(x){
+            if(x.marks.some(function(i){return i.id===m.id;}))return;
+            var cell=x.marks.filter(function(i){return i.user===u&&i.date===date&&(beh?i.kind==='behavior':(i.subject===sb&&i.kind!=='behavior'));});
+            if(kind==='grade'){if(cell.filter(function(i){return i.kind==='grade';}).length>=3)return;}
+            else x.marks=x.marks.filter(function(i){return cell.indexOf(i)<0||(kind!=='behavior'&&i.kind==='grade');});
+            x.marks.push(m);
+          });window.school.cell(u,date,beh);
+        },'btn small outline');b.style.margin='4px';
+        if(kind==='grade'&&grades>=3)b.disabled=true;inner.appendChild(b);
+      }
+      ['5','4','3','2'].forEach(function(v){add(v,beh?'behavior':'grade',v);});
+      if(!beh)[['Пропуск','absent'],['Прогул','truancy'],['Болел','sick'],['Опоздал','late']].forEach(function(o){add(o[0],o[1],'');});
+      var close=el('button','Готово',function(){box.remove();},'btn small primary');close.style.margin='4px';inner.appendChild(close);
       box.appendChild(inner);document.body.appendChild(box);
     },
     del:function(list,id){write(function(x){x[list]=x[list].filter(function(i){return i.id!==id;});});},

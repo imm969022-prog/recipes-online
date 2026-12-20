@@ -10543,5 +10543,832 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
 })();
 </script>
 
+<style id="roVideo2026Css">
+/* ═════ ВИДЕО / ПОДПИСКИ / GOOGLE ═════ */
+.pname-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.pname-actions .btn{min-width:130px}
+.pfollow-stats{font-size:13px;color:var(--muted,#6b7a70);margin-top:6px}
+.gsep{display:flex;align-items:center;gap:10px;color:#8a978f;font-size:12px;margin:12px 0 8px}
+.gsep:before,.gsep:after{content:"";flex:1;height:1px;background:#dfe6e0}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.gbtn b{font-size:17px;background:conic-gradient(from -45deg,#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.vwrap{max-width:1180px;margin:0 auto;padding:0 4px}
+.vhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.vhead h2{margin:0;flex:1 1 140px}
+.vhead .search-inp{flex:2 1 200px;min-width:0}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.vtabs button{border:1px solid var(--line,#dce4dd);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;font-weight:600;color:#33433a}
+.vtabs button.on{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.vnote{font-size:12.5px;color:var(--muted,#6b7a70);margin:4px 0 10px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px 14px}
+.vcard{cursor:pointer;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(60,80,60,.09);transition:transform .15s}
+.vcard:hover{transform:translateY(-2px)}
+.vthumb{position:relative;aspect-ratio:16/9;background:#1d2b22 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px}
+.vdur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;padding:1px 6px;border-radius:6px}
+.vkind{position:absolute;left:6px;top:6px;background:#1565c0;color:#fff;font-size:11px;padding:1px 7px;border-radius:6px}
+.vinfo{padding:9px 11px 11px}
+.vtitle{font-weight:700;font-size:14.5px;line-height:1.25;max-height:2.5em;overflow:hidden;margin-bottom:4px;overflow-wrap:anywhere}
+.vmeta{font-size:12px;color:var(--muted,#6b7a70);line-height:1.4}
+.vcard-act{display:flex;gap:6px;margin-top:6px}
+.vcard-act button{border:1px solid var(--line,#dce4dd);background:#fff;border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer}
+.vempty{padding:40px 10px;text-align:center;color:var(--muted,#6b7a70)}
+
+.vwatch{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.vmain{flex:1 1 560px;min-width:0}
+.vside{flex:0 0 340px;max-width:100%;display:grid;gap:12px}
+@media(max-width:900px){.vside{flex:1 1 100%}}
+.vp{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;width:100%}
+.vp video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.vp-start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0008 center/cover no-repeat;cursor:pointer}
+.vp-start button{width:76px;height:76px;border-radius:50%;border:0;background:#e53935;color:#fff;font-size:32px;cursor:pointer;box-shadow:0 6px 24px #0008}
+.vp-ad{position:absolute;inset:0;background:#0b0f0d;color:#fff;display:flex;flex-direction:column;z-index:5}
+.vp-ad.hidden{display:none}
+.vp-ad-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;background:#0009;z-index:2}
+.vp-ad-badge{background:#fbc02d;color:#222;font-weight:800;border-radius:5px;padding:1px 7px;font-size:11.5px}
+.vp-ad-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:12px;text-align:center}
+.vp-ad-body video,.vp-ad-body img{max-width:100%;max-height:100%;object-fit:contain}
+.vp-ad-body .vp-ad-t{font-size:clamp(17px,3.4vw,30px);font-weight:800}
+.vp-ad-body .vp-ad-x{font-size:clamp(13px,2.2vw,18px);opacity:.9;max-width:560px;overflow-wrap:anywhere}
+.vp-ad-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#0009}
+.vp-ad-bot .btn{padding:6px 12px;font-size:13px}
+.vp-ad-bot button[disabled]{opacity:.55}
+.vp-ad-bar{position:absolute;left:0;bottom:0;height:3px;background:#fbc02d;width:0;z-index:3}
+.vp-wait{align-items:center;justify-content:center;text-align:center;gap:8px;padding:16px}
+.vp-wait b{font-size:42px}
+.vp-wait a{color:#ffd54f;cursor:pointer;text-decoration:underline}
+.vh1{font-size:20px;font-weight:800;margin:12px 0 6px;overflow-wrap:anywhere}
+.vrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.vauth{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;cursor:pointer}
+.vauth .avatar{width:42px;height:42px;font-size:18px}
+.vauth small{display:block;color:var(--muted,#6b7a70)}
+.vact{border:1px solid var(--line,#dce4dd);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.vact.on{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
+.vdesc{background:#f4f7f3;border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:8px 0}
+.vcm{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #edf1ed}
+.vcm .avatar{width:34px;height:34px;font-size:14px;flex:none}
+.vcm-b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
+.vcm-b small{color:var(--muted,#6b7a70)}
+.vcm-b button{border:0;background:none;color:#c62828;cursor:pointer;font-size:12px}
+.vrec{display:flex;gap:9px;cursor:pointer}
+.vrec .vthumb{flex:0 0 140px;border-radius:10px;font-size:22px}
+.vrec .vinfo{padding:0}
+.vmod-card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(60,80,60,.09);margin-bottom:14px}
+.vmod-card h3{margin:0 0 10px;color:#2e7d32}
+.vmod-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.vmod-row input,.vmod-row select{padding:7px 9px;border:1px solid var(--line,#dce4dd);border-radius:9px;font-size:13px;min-width:0}
+.vad-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid #e3eae3;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}
+.vad-item img{width:64px;height:40px;object-fit:cover;border-radius:6px}
+.vtag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:700;background:#eceff1}
+.vtag.ok{background:#c8e6c9;color:#1b5e20}.vtag.wait{background:#fff3cd;color:#8a6d00}.vtag.bad{background:#ffcdd2;color:#b71c1c}
+.vu-prev{width:100%;max-height:220px;border-radius:10px;background:#000;margin:6px 0}
+.vu-cover{width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin:4px 0}
+
+/* видеомонтаж */
+.vm{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.vm-left{flex:1 1 360px;min-width:0}
+.vm-right{flex:1 1 420px;min-width:0;position:sticky;top:70px}
+.vm-slide{background:#fff;border:2px solid #e3eae3;border-radius:14px;padding:10px;margin-bottom:10px}
+.vm-slide.sel{border-color:#2e7d32}
+.vm-slide textarea{width:100%;min-height:58px;resize:vertical}
+.vm-line{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px}
+.vm-line input[type=number]{width:70px}
+.vm-line input[type=color]{width:38px;height:30px;padding:0;border:1px solid #ccd;border-radius:6px}
+.vm canvas{width:100%;border-radius:12px;background:#000;display:block}
+.vm-bar{height:8px;background:#e3eae3;border-radius:6px;overflow:hidden;margin:8px 0}
+.vm-bar i{display:block;height:100%;width:0;background:#2e7d32;transition:width .2s}
+.vm-steps{margin:0;padding-left:20px;line-height:1.55;font-size:14px}
+.vm-steps li{margin-bottom:6px}
+.vm-ex{background:#f4f7f3;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
+
+</style>
+<script id="roVideo2026Js">
+/* ═════ РецептыOnline: подписки, вход через Google, ВИДЕО ═════ */
+(function(){
+'use strict';
+if(window.__roVideo2026) return; window.__roVideo2026 = true;
+
+/* ───── настройки ───── */
+var GOOGLE_CLIENT_ID = '';              /* ← вставьте сюда Client ID из Google Cloud Console (тип «Веб-приложение») */
+var VID_FOLDER = 'vidio';               /* папка в репозитории; создаётся GitHub сама при первой загрузке */
+var VID_TTL = 72*3600*1000;             /* видео хранится 72 часа */
+var VID_MAX_SEC = 15*60;                /* максимум 15 минут (по времени, не по размеру) */
+var AD_MAX_SEC = 120;                   /* видеореклама — до 2 минут */
+var AD_LIST_MAX = 20;                   /* в списке рекламы не больше 20 */
+var AD_PRICE_X = 10;                    /* реклама в видео в 10 раз дороже обычной */
+var WAIT_SEC = 10;                      /* тайм-аут, если рекламы нет */
+var GH_LIMIT = 95*1048576;              /* GitHub API не принимает файлы крупнее ~100 МБ */
+
+function $(id){ return document.getElementById(id); }
+function E(s){ return esc(s==null?'':String(s)); }
+function uid(p){ return (p||'v')+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function pad(n){ return n<10?'0'+n:''+n; }
+function fmtDur(s){ s=Math.max(0,Math.round(s||0)); var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60; return h?(h+':'+pad(m)+':'+pad(x)):(m+':'+pad(x)); }
+function fmtLeft(ms){ if(ms<=0) return '0 мин'; var h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000); return h?h+' ч '+m+' мин':m+' мин'; }
+function ago(ts){ var s=Math.floor((Date.now()-ts)/1000); if(s<60) return 'только что'; if(s<3600) return Math.floor(s/60)+' мин назад'; if(s<86400) return Math.floor(s/3600)+' ч назад'; return Math.floor(s/86400)+' дн назад'; }
+function pl(n,a,b,c){ n=Math.abs(n)%100; var d=n%10; if(n>10&&n<20) return c; if(d>1&&d<5) return b; if(d===1) return a; return c; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)),t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function guestStop(){ if(!S.me||S.guest){ toast('Войдите в аккаунт, чтобы это сделать'); if(typeof openGuestAuth==='function') openGuestAuth('profile'); return true; } return false; }
+function userName(un){ var u=DB&&DB.users&&DB.users[un]; return (u&&u.name)||un; }
+
+/* ───── база: заготовки ───── */
+var _mig = dbMigrate;
+dbMigrate = function(d){
+  d = _mig(d);
+  d.videos = d.videos || []; d.videoAds = d.videoAds || [];
+  d.videoCfg = d.videoCfg || {adMode:'exact', adCount:2, pubOff:false, pubReason:''};
+  if(d.tierPlans){ ['pro','ultra','platinum'].forEach(function(k){ var p=d.tierPlans[k]; if(!p) return; p.features = Array.isArray(p.features)?p.features:[]; if(!p.features.some(function(f){ return /тайм-аут/i.test(f); })) p.features.push('🎬 Отключение рекламы и тайм-аутов в видео'); }); }
+  return d;
+};
+
+/* ═════════════ ПОДПИСКИ ═════════════ */
+window.followingOf = function(un){ var u=DB&&DB.users&&DB.users[un]; return (u&&u.following)||[]; };
+window.followersCount = function(un){ var n=0; for(var k in DB.users){ var f=DB.users[k]&&DB.users[k].following; if(f&&f.indexOf(un)>=0) n++; } return n; };
+window.isFollowing = function(a,b){ return followingOf(a).indexOf(b)>=0; };
+window.toggleFollow = function(target){
+  if(guestStop()) return;
+  if(!target||target===S.me||!DB.users[target]) return;
+  var me=S.me;
+  optSave(function(d){ var u=d.users[me]; if(!u) return; u.following=u.following||[]; var i=u.following.indexOf(target); if(i>=0) u.following.splice(i,1); else u.following.push(target); })
+    .catch(function(e){ toast('Не удалось: '+e.message); });
+  if(S.view==='profile') render(); else if(S.view==='video') vDyn();
+};
+var _vp0 = window.viewProfile;
+window.viewProfile = function(){
+  var h = _vp0();
+  var un = S.profile || S.me;
+  if(!un || !DB.users[un] || un===BOT || un===NOTES_BOT) return h;
+  var mine = un===S.me, extra = '<div class="pfollow-stats">👥 Подписчиков: <b>'+followersCount(un)+'</b> · Подписок: <b>'+followingOf(un).length+'</b></div>';
+  if(!mine){
+    var on = isFollowing(S.me,un);
+    extra += '<div class="pname-actions"><button class="btn '+(on?'outline':'primary')+' small" onclick="toggleFollow(\''+E(un)+'\')">'+(on?'✓ Вы подписаны':'➕ Подписаться')+'</button>'
+      + '<button class="btn outline small" onclick="'+(S.me?'navTo(\'chat\',\''+E(un)+'\')':'openGuestAuth(\'msgr\')')+'">💬 Написать</button></div>';
+    h = h.replace(/<button class="btn primary" onclick="navTo\('chat',[^)]*\)">💬 Написать<\/button>/, '');
+  }
+  return h.replace(/(<div class="puser">[\s\S]*?<\/div>)/, '$1'+extra);
+};
+
+/* ═════════════ ВХОД ЧЕРЕЗ GOOGLE ═════════════ */
+(function(){
+  var box=$('authMsg');
+  if(box && !$('googleBtn')) box.insertAdjacentHTML('beforebegin','<div class="gsep">или</div><button type="button" class="btn outline gbtn" id="googleBtn" onclick="googleSignIn()"><b>G</b> Войти через Google</button>');
+})();
+function loadGsi(){
+  return new Promise(function(res,rej){
+    if(window.google&&google.accounts&&google.accounts.oauth2) return res();
+    var s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true;
+    s.onload=function(){ res(); }; s.onerror=function(){ rej(new Error('Не удалось загрузить Google. Проверьте интернет.')); };
+    document.head.appendChild(s);
+  });
+}
+window.googleSignIn = async function(){
+  var cid = GOOGLE_CLIENT_ID; try{ cid = cid || localStorage.getItem('ro_google_cid') || ''; }catch(e){}
+  if(!cid){
+    cid = (prompt('Вход через Google ещё не настроен.\nВставьте Client ID из Google Cloud Console (Веб-приложение).\nПостоянно его нужно вписать в код: GOOGLE_CLIENT_ID.')||'').trim();
+    if(!cid) return;
+    try{ localStorage.setItem('ro_google_cid',cid); }catch(e){}
+  }
+  try{
+    await loadGsi();
+    var client = google.accounts.oauth2.initTokenClient({
+      client_id: cid, scope: 'openid email profile',
+      callback: function(r){
+        if(!r || r.error){ authMsg('Google: '+((r&&r.error)||'вход отменён'),'err'); return; }
+        fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})
+          .then(function(x){ return x.json(); })
+          .then(googleDone)
+          .catch(function(e){ authMsg('Google: '+e.message,'err'); });
+      },
+      error_callback: function(){ authMsg('Окно Google закрыто','err'); }
+    });
+    client.requestAccessToken({prompt:'select_account'});
+  }catch(e){ authMsg('Ошибка: '+e.message,'err'); }
+};
+async function googleDone(info){
+  if(!info || !info.email){ authMsg('Google не вернул почту','err'); return; }
+  if(S.busy) return;
+  var email = String(info.email).toLowerCase();
+  setBusy(true);
+  try{
+    var fresh = await loadDB();
+    var users = fresh.data.users, found = null;
+    Object.keys(users).forEach(function(k){ if((users[k].googleEmail||'')===email) found = k; });
+    var isNew = false;
+    if(!found){
+      isNew = true;
+      var name = (info.name||email.split('@')[0]).slice(0,40);
+      await saveDB(function(data){
+        var base = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'_').replace(/^_+|_+$/g,'');
+        if(base.length<3) base = 'user'+base; base = base.slice(0,16);
+        var n = base, i = 0, bad = [BOT,NOTES_BOT,'ai_bot'];
+        while(data.users[n] || bad.indexOf(n)>=0 || Object.keys(data.users).some(function(k){ return k.toLowerCase()===n; })) n = base+(++i);
+        found = n;
+        data.users[n] = {username:n, name:name, phone:'', ph:pwHash('g'+Math.random()+Date.now()), avatar:null, about:'', created:new Date().toISOString(), postCount:0, achievements:[], coins:150, securityPending:true, googleEmail:email, email:email};
+      });
+    }
+    if(!DB) DB = (await loadDB()).data;
+    S.me = found; S.guest = false;
+    await storeAuthSession(found,'');
+    try{ if(isNew && typeof guest2StartAccount==='function') await guest2StartAccount(found); else if(typeof guest2LoadAccount==='function') await guest2LoadAccount(found); }catch(e2){}
+    if(isNew) toast('Добро пожаловать, '+(info.name||found)+'! Вам начислено 150 коинов 🪙');
+    showApp(); navTo('home');
+  }catch(e){ authMsg('Ошибка: '+e.message,'err'); }
+  finally{ setBusy(false); }
+}
+
+/* ═════════════ GITHUB: загрузка/удаление файлов ═════════════ */
+function ghApi(path){ return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/'); }
+function ghx(path,opt){ opt=opt||{}; opt.headers=Object.assign(ghHeaders(),opt.headers||{}); return fetch(ghApi(path),opt); }
+function rawUrl(path){ return 'https://raw.githubusercontent.com/'+CONFIG.owner+'/'+CONFIG.repo+'/'+CONFIG.branch+'/'+path; }
+function cdnUrl(path){ return 'https://cdn.jsdelivr.net/gh/'+CONFIG.owner+'/'+CONFIG.repo+'@'+CONFIG.branch+'/'+path; }
+function fileB64(file){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(String(r.result).split(',')[1]); }; r.onerror=function(){ rej(new Error('Не удалось прочитать файл')); }; r.readAsDataURL(file); }); }
+async function ghUpload(path,file){
+  if(file.size>GH_LIMIT) throw new Error('Файл слишком большой для GitHub (больше ~95 МБ). Сожмите видео.');
+  var content = await fileB64(file);
+  var r = await ghx(path,{method:'PUT',body:JSON.stringify({message:'Видео '+path,content:content,branch:CONFIG.branch})});
+  if(!r.ok){ var t=''; try{ t=(await r.json()).message; }catch(e){} throw new Error('GitHub '+r.status+(t?': '+t:'')); }
+}
+async function ghDelete(path){
+  try{
+    var r = await ghx(path+'?ref='+encodeURIComponent(CONFIG.branch));
+    if(r.status===404) return true;
+    if(!r.ok) return false;
+    var j = await r.json();
+    var d = await ghx(path,{method:'DELETE',body:JSON.stringify({message:'Удалено: '+path,sha:j.sha,branch:CONFIG.branch})});
+    return d.ok || d.status===404 || d.status===422;
+  }catch(e){ return false; }
+}
+function extOf(file){ var m=(file.name||'').match(/\.([A-Za-z0-9]{2,5})$/); if(m) return m[1].toLowerCase(); var t=file.type||''; if(t.indexOf('webm')>=0) return 'webm'; if(t.indexOf('quicktime')>=0) return 'mov'; return 'mp4'; }
+function srcs(path){ return [rawUrl(path), cdnUrl(path)]; }
+
+/* ───── метаданные видео ───── */
+function probeDuration(url){
+  return new Promise(function(res,rej){
+    var v=document.createElement('video'); v.preload='metadata'; v.muted=true;
+    var done=false; function fin(x,e){ if(done) return; done=true; clearTimeout(tm); v.removeAttribute('src'); v.load(); e?rej(e):res(x); }
+    var tm=setTimeout(function(){ fin(0,new Error('Не удалось прочитать видео (формат не поддерживается браузером)')); },15000);
+    v.onerror=function(){ fin(0,new Error('Не удалось прочитать видео (формат не поддерживается браузером)')); };
+    v.onloadedmetadata=function(){
+      if(v.duration===Infinity){ v.currentTime=1e7; v.ontimeupdate=function(){ v.ontimeupdate=null; fin(v.duration); }; }
+      else fin(v.duration);
+    };
+    v.src=url;
+  });
+}
+function grabFrame(url,t,w){
+  return new Promise(function(res){
+    var v=document.createElement('video'); v.preload='auto'; v.muted=true; v.playsInline=true;
+    var done=false; function fin(x){ if(done) return; done=true; clearTimeout(tm); v.removeAttribute('src'); v.load(); res(x); }
+    var tm=setTimeout(function(){ fin(null); },9000);
+    v.onerror=function(){ fin(null); };
+    v.onloadeddata=function(){ try{ v.currentTime=t; }catch(e){ fin(null); } };
+    v.onseeked=function(){
+      try{ var sc=(w||480)/(v.videoWidth||480), c=document.createElement('canvas'); c.width=Math.round((v.videoWidth||480)*sc); c.height=Math.round((v.videoHeight||270)*sc);
+        c.getContext('2d').drawImage(v,0,0,c.width,c.height); fin(c.toDataURL('image/jpeg',.7)); }catch(e){ fin(null); }
+    };
+    v.src=url;
+  });
+}
+
+/* ═════════════ ЛОГИКА ВИДЕО ═════════════ */
+var vs = {tab:'rec', q:'', vid:null, sub:null, force:false};
+function liveVideos(){ var now=Date.now(); return (DB.videos||[]).filter(function(v){ return v&&v.expires>now; }); }
+function vById(id){ return (DB.videos||[]).find(function(v){ return v.id===id; }); }
+function banOf(un,kind){ var u=DB&&DB.users&&DB.users[un]; var b=u&&u.videoBan&&u.videoBan[kind]; if(!b) return null; if(b.until&&b.until<=Date.now()) return null; return b; }
+function pubBlock(){ if(modIsOwner()) return null; var c=DB.videoCfg||{}; if(c.pubOff) return {reason:c.pubReason||'Публикация видео временно закрыта владельцем'}; return banOf(S.me,'pub'); }
+function banText(b){ return 'Причина: '+(b.reason||'не указана')+(b.until?' · до '+new Date(b.until).toLocaleString('ru-RU'):' · бессрочно'); }
+function canManage(v){ return !!S.me && (modIsOwner() || v.author===S.me); }
+function adFree(){ return modIsOwner() || (!!S.me && window.tierCan && window.tierCan(S.me,'pro')); }
+function activeAds(){ var now=Date.now(); return (DB.videoAds||[]).filter(function(a){ return a.status==='active' && (!a.until||a.until>now); }); }
+
+function tokens(s){ return String(s||'').toLowerCase().match(/[a-zа-яё0-9]{3,}/g)||[]; }
+function overlap(a,b){ var n=0,m={}; b.forEach(function(x){ m[x]=1; }); a.forEach(function(x){ if(m[x]) n++; }); return Math.min(n,3); }
+function rank(list,ref){
+  var me=S.me, fol=me?followingOf(me):[], likedAuth={}, likedTok=[];
+  if(me) liveVideos().forEach(function(v){ if((v.likes||[]).indexOf(me)>=0){ likedAuth[v.author]=1; likedTok=likedTok.concat(tokens(v.title)); } });
+  var rt = ref?tokens(ref.title+' '+(ref.desc||'')):[];
+  return list.map(function(v){
+    var t=tokens(v.title+' '+(v.desc||''));
+    var sc=(fol.indexOf(v.author)>=0?4:0)+(likedAuth[v.author]?2:0)+overlap(t,likedTok)*.8+(ref?((ref.author===v.author?2:0)+overlap(t,rt)*1.5):0)
+      +Math.log10((v.views||0)+1)*1.2+((v.likes||[]).length-(v.dislikes||[]).length)*.3+(1-(Date.now()-v.created)/VID_TTL)*1.5+(hashStr(v.id)%100)/125;
+    return {v:v,s:sc};
+  }).sort(function(a,b){ return b.s-a.s; }).map(function(x){ return x.v; });
+}
+function listFor(){
+  var all=liveVideos(), q=(vs.q||'').trim().toLowerCase(), me=S.me, out;
+  if(q) all=all.filter(function(v){ return (v.title+' '+(v.desc||'')+' '+v.author+' '+userName(v.author)).toLowerCase().indexOf(q)>=0; });
+  if(vs.tab==='new') out=all.slice().sort(function(a,b){ return b.created-a.created; });
+  else if(vs.tab==='top') out=all.slice().sort(function(a,b){ return (b.views||0)+(b.likes||[]).length*5-((a.views||0)+(a.likes||[]).length*5); });
+  else if(vs.tab==='subs'){ var f=me?followingOf(me):[]; out=all.filter(function(v){ return f.indexOf(v.author)>=0; }).sort(function(a,b){ return b.created-a.created; }); }
+  else if(vs.tab==='text') out=all.filter(function(v){ return v.kind==='text'; }).sort(function(a,b){ return b.created-a.created; });
+  else if(vs.tab==='mine') out=all.filter(function(v){ return v.author===me; }).sort(function(a,b){ return b.created-a.created; });
+  else out=rank(all,null);
+  return out;
+}
+function cardHTML(v,mine){
+  var act = canManage(v) ? '<div class="vcard-act"><button onclick="event.stopPropagation();vidEdit(\''+v.id+'\')">✎ Изменить</button><button onclick="event.stopPropagation();vidDel(\''+v.id+'\')">🗑 Удалить</button></div>' : '';
+  return '<div class="vcard" onclick="videoOpen(\''+v.id+'\')"><div class="vthumb"'+(v.cover?' style="background-image:url('+v.cover+')"':'')+'>'+(v.cover?'':'🎬')
+    +'<span class="vdur">'+fmtDur(v.dur)+'</span>'+(v.kind==='text'?'<span class="vkind">Текстовое</span>':'')+'</div>'
+    +'<div class="vinfo"><div class="vtitle">'+E(v.title)+'</div><div class="vmeta">'+E(userName(v.author))+'<br>👁 '+(v.views||0)+' · 👍 '+(v.likes||[]).length+' · '+ago(v.created)+'<br>⏳ осталось '+fmtLeft(v.expires-Date.now())+'</div>'+act+'</div></div>';
+}
+var TABS=[['rec','✨ Рекомендации'],['new','🆕 Новые'],['top','🔥 Популярные'],['subs','👥 Подписки'],['text','📝 Текстовые'],['mine','🎞 Мои']];
+function gridHTML(){
+  var l=listFor();
+  if(!l.length) return '<div class="vempty">'+(vs.tab==='subs'?'Здесь появятся видео авторов, на которых вы подписаны.':'Пока здесь нет видео. Загрузите первое! 🎬')+'</div>';
+  return '<div class="vgrid">'+l.map(function(v){ return cardHTML(v); }).join('')+'</div>';
+}
+window.vidTab=function(t){ vs.tab=t; vs.force=true; render(); };
+window.vidSearch=function(val){ vs.q=val; var g=$('vGrid'); if(g) g.innerHTML=gridHTML(); };
+
+function viewBanned(b){ return '<div class="vwrap"><div class="post-full" style="text-align:center;border:2px solid #e53935"><div style="font-size:40px">🚫</div><h2>Просмотр видео закрыт</h2><div>'+E(banText(b))+'</div></div></div>'; }
+
+function viewList(){
+  var vb=banOf(S.me,'view'); if(vb&&!modIsOwner()) return viewBanned(vb);
+  var pb=pubBlock();
+  var h='<div class="vwrap"><div class="vhead"><h2>🎬 Видео</h2><input class="search-inp" id="vSearch" placeholder="Поиск видео и авторов" value="'+E(vs.q)+'" oninput="vidSearch(this.value)">'
+   +'<button class="btn primary small" onclick="vidUploadModal()">➕ Загрузить</button>'
+   +'<button class="btn outline small" onclick="vmOpen()">🎞 Видеомонтаж</button>'
+   +'<button class="btn outline small" onclick="vidAdModal()">📣 Реклама</button>'
+   +(modIsOwner()?'<button class="btn outline small" onclick="vidModOpen()">🛡 Видео-модерация</button>':'')+'</div>';
+  if(pb) h+='<div class="vnote" style="color:#c62828">🚫 Публикация видео вам закрыта. '+E(banText(pb))+'</div>';
+  h+='<div class="vnote">Каждое видео — до 15 минут, хранится 72 часа, затем удаляется автоматически. Подписка Pro и выше отключает рекламу и тайм-ауты.</div>';
+  h+='<div class="vtabs">'+TABS.map(function(t){ return '<button class="'+(vs.tab===t[0]?'on':'')+'" onclick="vidTab(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>';
+  h+='<div id="vGrid">'+gridHTML()+'</div></div>';
+  return h;
+}
+
+/* ───── страница просмотра ───── */
+function metaHTML(v){
+  var me=S.me, liked=me&&(v.likes||[]).indexOf(me)>=0, dis=me&&(v.dislikes||[]).indexOf(me)>=0, a=DB.users[v.author]||{name:v.author};
+  var sub = v.author===me ? '' : '<button class="btn '+(isFollowing(me,v.author)?'outline':'primary')+' small" onclick="toggleFollow(\''+E(v.author)+'\')">'+(isFollowing(me,v.author)?'✓ Вы подписаны':'🔔 Подписаться')+'</button>';
+  return '<div class="vh1">'+E(v.title)+'</div><div class="vmeta" style="margin-bottom:4px">👁 '+(v.views||0)+' '+pl(v.views||0,'просмотр','просмотра','просмотров')+' · '+ago(v.created)+' · ⏳ удалится через '+fmtLeft(v.expires-Date.now())+'</div>'
+   +'<div class="vrow"><div class="vauth" onclick="navTo(\'profile\',\''+E(v.author)+'\')">'+avatarHTML(a,'')+'<div><b>'+E(a.name||v.author)+'</b>'+verBadge(v.author)+'<small>👥 '+followersCount(v.author)+' '+pl(followersCount(v.author),'подписчик','подписчика','подписчиков')+'</small></div></div>'+sub
+   +'<button class="vact'+(liked?' on':'')+'" onclick="vidReact(\''+v.id+'\',1)">👍 '+(v.likes||[]).length+'</button><button class="vact'+(dis?' on':'')+'" onclick="vidReact(\''+v.id+'\',-1)">👎 '+(v.dislikes||[]).length+'</button>'
+   +(canManage(v)?'<button class="vact" onclick="vidEdit(\''+v.id+'\')">✎</button><button class="vact" onclick="vidDel(\''+v.id+'\')">🗑</button>':'')+'</div>'
+   +(v.desc?'<div class="vdesc">'+E(v.desc)+'</div>':'');
+}
+function commentsHTML(v){
+  var cs=(v.comments||[]).slice(-150).reverse();
+  if(!cs.length) return '<div class="vnote">Комментариев пока нет — будьте первым.</div>';
+  return cs.map(function(c){ var u=DB.users[c.from]||{name:c.from};
+    return '<div class="vcm">'+avatarHTML(u,'')+'<div class="vcm-b"><b>'+E(u.name||c.from)+'</b> <small>'+ago(c.created)+'</small><div>'+E(c.text).replace(/\n/g,'<br>')+'</div>'
+     +((c.from===S.me||canManage(v))?'<button onclick="vidDelComment(\''+v.id+'\',\''+c.id+'\')">Удалить</button>':'')+'</div></div>'; }).join('');
+}
+function sideHTML(v){
+  var l=rank(liveVideos().filter(function(x){ return x.id!==v.id; }),v).slice(0,12);
+  if(!l.length) return '<div class="vnote">Других видео пока нет.</div>';
+  return '<h3 style="margin:0">Рекомендуем</h3>'+l.map(function(x){ return '<div class="vrec" onclick="videoOpen(\''+x.id+'\')"><div class="vthumb"'+(x.cover?' style="background-image:url('+x.cover+')"':'')+'>'+(x.cover?'':'🎬')+'<span class="vdur">'+fmtDur(x.dur)+'</span></div><div class="vinfo"><div class="vtitle">'+E(x.title)+'</div><div class="vmeta">'+E(userName(x.author))+'<br>👁 '+(x.views||0)+' · '+ago(x.created)+'</div></div></div>'; }).join('');
+}
+function viewWatch(){
+  var vb=banOf(S.me,'view'); if(vb&&!modIsOwner()) return viewBanned(vb);
+  var v=vById(vs.vid);
+  if(!v||v.expires<=Date.now()) return '<div class="vwrap"><div class="vempty">Видео не найдено или уже удалено.<br><br><button class="btn primary" onclick="videoOpen(null)">← К списку видео</button></div></div>';
+  return '<div class="vwrap" id="vpWrap" data-vid="'+v.id+'"><button class="btn outline small" style="margin-bottom:10px" onclick="videoOpen(null)">← Все видео</button><div class="vwatch"><div class="vmain">'
+   +'<div class="vp" id="vp"><video id="vpV" playsinline controls controlsList="nodownload"'+(v.cover?' poster="'+v.cover+'"':'')+'></video>'
+   +'<div class="vp-start" id="vpStart"'+(v.cover?' style="background-image:url('+v.cover+')"':'')+' onclick="vidPlay()"><button aria-label="Смотреть">▶</button></div><div class="vp-ad hidden" id="vpAd"></div></div>'
+   +'<div id="vMeta">'+metaHTML(v)+'</div>'
+   +'<h3 style="margin:14px 0 6px">💬 Комментарии ('+(v.comments||[]).length+')</h3>'
+   +(S.me&&!S.guest?'<div class="vrow"><textarea id="vcText" maxlength="400" rows="2" placeholder="Напишите комментарий…" style="flex:1;min-width:0"></textarea><button class="btn primary small" onclick="vidComment()">Отправить</button></div>':'<div class="vnote">Войдите, чтобы ставить лайки и писать комментарии.</div>')
+   +'<div id="vComments">'+commentsHTML(v)+'</div></div><div class="vside" id="vSide">'+sideHTML(v)+'</div></div></div>';
+}
+function vDyn(){
+  var v=vById(vs.vid), m=$('vMeta'); if(!v||!m) return;
+  m.innerHTML=metaHTML(v); var c=$('vComments'); if(c) c.innerHTML=commentsHTML(v);
+}
+window.vidReact=function(id,val){
+  if(guestStop()) return; var me=S.me;
+  optSave(function(d){ var v=(d.videos||[]).find(function(x){ return x.id===id; }); if(!v) return; v.likes=v.likes||[]; v.dislikes=v.dislikes||[];
+    var a=val>0?v.likes:v.dislikes, b=val>0?v.dislikes:v.likes, i=a.indexOf(me); if(i>=0) a.splice(i,1); else{ a.push(me); var j=b.indexOf(me); if(j>=0) b.splice(j,1); } })
+    .catch(function(e){ toast('Не удалось: '+e.message); });
+  vDyn();
+};
+window.vidComment=function(){
+  if(guestStop()) return; var ta=$('vcText'); if(!ta) return; var t=ta.value.trim(); if(!t) return;
+  var err = typeof msgPunErr==='function' ? msgPunErr() : null; if(err){ toast(err); return; }
+  var c={id:uid('c'),from:S.me,text:t.slice(0,400),created:Date.now()}, id=vs.vid;
+  optSave(function(d){ var v=(d.videos||[]).find(function(x){ return x.id===id; }); if(!v) return; v.comments=v.comments||[]; if(v.comments.some(function(x){ return x.id===c.id; })) return; if(v.comments.length>=300) v.comments.shift(); v.comments.push(c); })
+    .catch(function(e){ toast('Не удалось отправить: '+e.message); });
+  ta.value=''; vDyn();
+};
+window.vidDelComment=function(id,cid){
+  optSave(function(d){ var v=(d.videos||[]).find(function(x){ return x.id===id; }); if(!v) return; v.comments=(v.comments||[]).filter(function(c){ return !(c.id===cid && (c.from===S.me||v.author===S.me||modIsOwner())); }); })
+    .catch(function(e){ toast('Не удалось: '+e.message); });
+  vDyn();
+};
+
+/* ───── плеер с рекламой ───── */
+var P=null;
+function stopTimers(){ if(!P) return; (P.timers||[]).forEach(function(t){ clearInterval(t); clearTimeout(t); }); P.timers=[]; }
+window.vidStop=function(){ stopTimers(); var a=$('vpAdV'); if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} } var v=$('vpV'); if(v){ try{ v.pause(); }catch(e){} } P=null; };
+function planBreaks(v){
+  if(adFree()) return {list:[],wait:false};
+  var ads=shuffle(activeAds()), cfg=DB.videoCfg||{}, n=Math.max(0,Math.min(AD_LIST_MAX,parseInt(cfg.adCount,10)||0));
+  if(cfg.adMode==='random') n=n?1+Math.floor(Math.random()*n):0;
+  if(!ads.length) return {list:[],wait:true};
+  var mb=Math.max(1,Math.floor(v.dur/120)+1), k=Math.min(n,ads.length,mb), list=[];
+  for(var i=0;i<k;i++) list.push({t:i===0?0:Math.floor(v.dur*i/k),ad:ads[i],done:false,n:i+1});
+  return {list:list,wait:false,total:k};
+}
+window.vidPlay=function(){
+  var v=vById(vs.vid); if(!v) return;
+  vidStop(); P={v:v,plan:planBreaks(v),timers:[],adBusy:false,srcIx:0,counted:false};
+  var st=$('vpStart'); if(st) st.style.display='none';
+  var el=$('vpV'); var s=srcs(v.path);
+  el.onerror=function(){ P.srcIx++; if(P.srcIx<s.length){ var t=el.currentTime; el.src=s[P.srcIx]; el.currentTime=t; el.play().catch(function(){}); } else { toast('Не удалось загрузить видео. Возможно, оно уже удалено.'); } };
+  el.src=s[0];
+  el.ontimeupdate=function(){
+    if(!P||P.adBusy) return; var t=el.currentTime;
+    var due=P.plan.list.filter(function(x){ return !x.done && x.t>0 && t>=x.t; });
+    if(due.length){ due.forEach(function(x){ x.done=true; }); el.pause(); showAd(due[0].ad,due[0].n,P.plan.total,playMain); }
+  };
+  if(P.plan.wait){ showWait(WAIT_SEC,playMain); }
+  else if(P.plan.list.length){ var f=P.plan.list[0]; f.done=true; showAd(f.ad,1,P.plan.total,playMain); }
+  else playMain();
+};
+function playMain(){
+  var el=$('vpV'); if(!el||!P) return; P.adBusy=false;
+  var p=el.play(); if(p&&p.catch) p.catch(function(){ var st=$('vpStart'); if(st){ st.style.display='flex'; st.onclick=function(){ st.style.display='none'; el.play(); }; } });
+  if(!P.counted){ P.counted=true; countView(P.v); }
+}
+function countView(v){
+  if(!S.me||S.guest) return; var k='ro_vv_'+v.id+'_'+S.me; try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); }catch(e){}
+  optSave(function(d){ var x=(d.videos||[]).find(function(z){ return z.id===v.id; }); if(x) x.views=(x.views||0)+1; }).catch(function(){});
+}
+function showWait(sec,done){
+  var box=$('vpAd'), el=$('vpV'); if(!box) return; P.adBusy=true; el.pause();
+  box.className='vp-ad vp-wait'; var left=sec;
+  function draw(){ box.innerHTML='<b>'+left+'</b><div>Видео начнётся через '+left+' '+pl(left,'секунду','секунды','секунд')+'</div><div style="font-size:12px;opacity:.85">Тайм-ауты и реклама отключены в подписке Pro и выше — <a onclick="vidStop();navTo(\'coins\')">посмотреть тарифы</a></div>'; }
+  draw();
+  var iv=setInterval(function(){ left--; if(left<=0){ clearInterval(iv); box.className='vp-ad hidden'; box.innerHTML=''; done(); } else draw(); },1000);
+  P.timers.push(iv);
+}
+function showAd(ad,i,n,done){
+  var box=$('vpAd'), el=$('vpV'); if(!box){ done(); return; } P.adBusy=true; el.pause();
+  var len=ad.kind==='video'?(ad.dur||15):(ad.show||8);
+  var skipAfter=ad.skipAfter>0?ad.skipAfter:5, noSkip=ad.skipAfter>0 && ad.skipAfter>=len;
+  box.className='vp-ad'; var body='';
+  if(ad.kind==='video') body='<video id="vpAdV" playsinline autoplay></video>'+(ad.title?'<div class="vp-ad-x" style="position:absolute;left:12px;bottom:56px;background:#0009;padding:3px 9px;border-radius:8px">'+E(ad.title)+'</div>':'');
+  else body=(ad.kind==='photo'&&ad.img?'<img src="'+ad.img+'" alt="">':'')+(ad.title?'<div class="vp-ad-t">'+E(ad.title)+'</div>':'')+(ad.text?'<div class="vp-ad-x">'+E(ad.text)+'</div>':'');
+  box.innerHTML='<div class="vp-ad-top"><span><span class="vp-ad-badge">Реклама</span> '+i+' из '+n+(ad.kind==='video'?' · со звуком':'')+'</span><span>'+(ad.link?'<a class="btn outline small" style="color:#fff;border-color:#fff8" target="_blank" rel="noopener" href="'+E(ad.link)+'">Подробнее ↗</a>':'')+'</span></div>'
+    +'<div class="vp-ad-body">'+body+'</div><div class="vp-ad-bot"><span id="vpAdInfo" style="font-size:12px;opacity:.9"></span><button class="btn outline small" id="vpAdSkip" style="color:#fff;border-color:#fff8" disabled></button></div><div class="vp-ad-bar" id="vpAdBar"></div>';
+  var skip=$('vpAdSkip'), info=$('vpAdInfo'), bar=$('vpAdBar'), av=$('vpAdV'), finished=false, t0=Date.now(), sIx=0, ss=ad.kind==='video'?srcs(ad.path):[];
+  function fin(){ if(finished) return; finished=true; clearInterval(iv); if(av){ try{ av.pause(); av.removeAttribute('src'); av.load(); }catch(e){} } box.className='vp-ad hidden'; box.innerHTML=''; if(P) done(); }
+  skip.onclick=fin;
+  if(av){ av.onerror=function(){ sIx++; if(sIx<ss.length){ av.src=ss[sIx]; av.play().catch(function(){}); } else fin(); }; av.onended=fin; av.src=ss[0]; var pr=av.play(); if(pr&&pr.catch) pr.catch(function(){ info.innerHTML='Нажмите ▶, чтобы смотреть рекламу'; av.controls=true; }); }
+  var iv=setInterval(function(){
+    var el_=av?(av.currentTime||0):(Date.now()-t0)/1000;
+    if(!av && el_>=len){ fin(); return; }
+    bar.style.width=Math.min(100,el_/len*100)+'%';
+    if(noSkip){ skip.style.display='none'; info.textContent='Эту рекламу нельзя пропустить · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
+    else if(el_<skipAfter){ skip.disabled=true; skip.textContent='Пропустить через '+Math.ceil(skipAfter-el_); info.textContent='Реклама · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
+    else { skip.disabled=false; skip.textContent='Пропустить ⏭'; info.textContent='Реклама · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
+  },250);
+  P.timers.push(iv);
+}
+
+/* ───── публикация / загрузка ───── */
+async function publishVideo(o){
+  var id=uid('v'), path=VID_FOLDER+'/'+id+'.'+extOf(o.file);
+  await ghUpload(path,o.file);
+  var ent={id:id,author:S.me,title:(o.title||'Без названия').slice(0,100),desc:(o.desc||'').slice(0,1000),kind:o.kind||'video',path:path,size:o.file.size,dur:Math.round(o.dur),cover:o.cover||null,created:Date.now(),expires:Date.now()+VID_TTL,views:0,likes:[],dislikes:[],comments:[]};
+  try{ await optSave(function(d){ d.videos=d.videos||[]; if(!d.videos.some(function(x){ return x.id===id; })) d.videos.push(ent); }); }
+  catch(e){ ghDelete(path); throw e; }
+  return ent;
+}
+var U=null;
+window.vidUploadModal=function(){
+  if(guestStop()) return;
+  var b=pubBlock(); if(b){ toast('Публикация видео закрыта. '+banText(b)); return; }
+  U={file:null,dur:0,cover:null,coverOwn:false};
+  byId('modalCard').innerHTML='<h3>➕ Загрузить видео</h3><div class="vnote">До 15 минут · хранится 72 часа · любой формат, который открывает браузер (mp4, webm, mov).</div>'
+   +'<input type="file" id="vuFile" accept="video/*" onchange="vidPicked(this)"><video id="vuPrev" class="vu-prev hidden" controls playsinline></video><div id="vuInfo" class="vnote"></div>'
+   +'<div class="editline"><label>Название</label><input id="vuTitle" maxlength="100" placeholder="Название видео"></div>'
+   +'<div class="editline"><label>Описание</label><textarea id="vuDesc" maxlength="1000" placeholder="О чём видео"></textarea></div>'
+   +'<div class="editline"><label>Обложка (необязательно — иначе возьмём кадр из видео)</label><input type="file" id="vuCoverF" accept="image/*" onchange="vidCoverPicked(this)"><img id="vuCover" class="vu-cover hidden" alt=""></div>'
+   +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" id="vuGo" onclick="vidUploadGo()">Опубликовать</button></div>';
+  byId('modal').classList.remove('hidden');
+};
+window.vidPicked=async function(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return; var info=$('vuInfo'); U.file=null; info.textContent='Проверяю видео…';
+  var url=URL.createObjectURL(f);
+  try{
+    var dur=await probeDuration(url);
+    if(dur>VID_MAX_SEC){ info.textContent='❌ Видео длится '+fmtDur(dur)+' — максимум 15 минут.'; inp.value=''; return; }
+    if(f.size>GH_LIMIT){ info.textContent='❌ Файл больше ~95 МБ — GitHub его не примет. Сожмите видео.'; inp.value=''; return; }
+    U.file=f; U.dur=dur; info.textContent='✅ Длительность '+fmtDur(dur)+' · '+(f.size/1048576).toFixed(1)+' МБ';
+    var pv=$('vuPrev'); pv.src=url; pv.classList.remove('hidden');
+    var t=$('vuTitle'); if(t&&!t.value) t.value=f.name.replace(/\.[^.]+$/,'').slice(0,100);
+    if(!U.coverOwn){ var c=await grabFrame(url,Math.min(1,dur/2),480); U.cover=c; var im=$('vuCover'); if(c&&im){ im.src=c; im.classList.remove('hidden'); } }
+  }catch(e){ info.textContent='❌ '+e.message; inp.value=''; }
+};
+window.vidCoverPicked=async function(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return; var c=await fileToDataURL(f,480,.7); if(!c){ toast('Не удалось обработать картинку'); return; }
+  U.cover=c; U.coverOwn=true; var im=$('vuCover'); im.src=c; im.classList.remove('hidden');
+};
+window.vidUploadGo=async function(){
+  if(!U||!U.file){ toast('Сначала выберите видео'); return; }
+  var b=pubBlock(); if(b){ toast('Публикация видео закрыта. '+banText(b)); return; }
+  var btn=$('vuGo'); btn.disabled=true; btn.textContent='Загружаю… не закрывайте страницу';
+  try{
+    var ent=await publishVideo({file:U.file,dur:U.dur,cover:U.cover,title:($('vuTitle')||{}).value,desc:($('vuDesc')||{}).value,kind:'video'});
+    closeModal(); toast('Видео опубликовано ✅'); videoOpen(ent.id);
+  }catch(e){ btn.disabled=false; btn.textContent='Опубликовать'; toast('Не удалось опубликовать: '+e.message); }
+};
+window.vidEdit=function(id){
+  var v=vById(id); if(!v||!canManage(v)) return; U={cover:v.cover,editId:id,coverChanged:false};
+  byId('modalCard').innerHTML='<h3>✎ Изменить видео</h3><div class="editline"><label>Название</label><input id="veTitle" maxlength="100" value="'+E(v.title)+'"></div>'
+   +'<div class="editline"><label>Описание</label><textarea id="veDesc" maxlength="1000">'+E(v.desc||'')+'</textarea></div>'
+   +'<div class="editline"><label>Обложка</label><img id="vuCover" class="vu-cover'+(v.cover?'':' hidden')+'" src="'+(v.cover||'')+'" alt=""><input type="file" accept="image/*" onchange="vidCoverEdit(this)"></div>'
+   +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="vidEditSave()">Сохранить</button></div>';
+  byId('modal').classList.remove('hidden');
+};
+window.vidCoverEdit=async function(inp){ var f=inp.files&&inp.files[0]; if(!f) return; var c=await fileToDataURL(f,480,.7); if(!c) return toast('Не удалось обработать картинку'); U.cover=c; U.coverChanged=true; var im=$('vuCover'); im.src=c; im.classList.remove('hidden'); };
+window.vidEditSave=function(){
+  var id=U&&U.editId, t=($('veTitle')||{}).value.trim(), ds=($('veDesc')||{}).value.trim(), cov=U.cover, ch=U.coverChanged; if(!t){ toast('Введите название'); return; }
+  optSave(function(d){ var v=(d.videos||[]).find(function(x){ return x.id===id; }); if(!v||!(v.author===S.me||modIsOwner())) return; v.title=t.slice(0,100); v.desc=ds.slice(0,1000); if(ch) v.cover=cov; })
+    .then(function(){ closeModal(); toast('Сохранено'); vs.force=true; render(); }).catch(function(e){ toast('Не удалось: '+e.message); });
+};
+window.vidDel=async function(id){
+  var v=vById(id); if(!v||!canManage(v)) return; if(!confirm('Удалить видео «'+v.title+'»? Это нельзя отменить.')) return;
+  toast('Удаляю…'); var ok=await ghDelete(v.path);
+  if(!ok){ toast('Не удалось удалить файл на GitHub — попробуйте ещё раз'); return; }
+  optSave(function(d){ d.videos=(d.videos||[]).filter(function(x){ return x.id!==id; }); })
+    .then(function(){ toast('Видео удалено'); if(vs.vid===id){ videoOpen(null); } else { vs.force=true; render(); } }).catch(function(e){ toast('Не удалось: '+e.message); });
+};
+
+/* ───── автоудаление через 72 часа ───── */
+var cleaning=false;
+async function cleanup(){
+  if(cleaning||!DB||!S.me||S.guest) return; cleaning=true;
+  try{
+    var now=Date.now(), vids=(DB.videos||[]).filter(function(v){ return v.expires<=now; }), ads=(DB.videoAds||[]).filter(function(a){ return a.status==='active'&&a.until&&a.until<=now; });
+    var okV=[],okA=[];
+    for(var i=0;i<vids.length;i++){ if(await ghDelete(vids[i].path)) okV.push(vids[i].id); }
+    for(var j=0;j<ads.length;j++){ if(!ads[j].path||await ghDelete(ads[j].path)) okA.push(ads[j].id); }
+    if(okV.length||okA.length) await optSave(function(d){ d.videos=(d.videos||[]).filter(function(v){ return okV.indexOf(v.id)<0; }); d.videoAds=(d.videoAds||[]).filter(function(a){ return okA.indexOf(a.id)<0; }); });
+  }catch(e){} finally{ cleaning=false; }
+}
+setInterval(function(){ cleanup(); },5*60000); setTimeout(cleanup,8000);
+
+/* ═════════════ РЕКЛАМА В ВИДЕО ═════════════ */
+var AU=null;
+function adPrice(planId){ var p=AD_PLANS.find(function(x){ return x.id===planId; }); return p?p.price*AD_PRICE_X:0; }
+window.vidAdModal=function(){
+  if(guestStop()) return; var own=modIsOwner();
+  AU={img:null,file:null,dur:0};
+  var opts=AD_PLANS.map(function(p){ return '<option value="'+p.id+'">'+p.label+' — '+(own?'бесплатно':coinFmt(p.price*AD_PRICE_X)+' 🪙')+'</option>'; }).join('');
+  byId('modalCard').innerHTML='<h3>📣 Реклама в видео</h3><div class="vnote">Цена в '+AD_PRICE_X+' раз выше обычной рекламы. '+(own?'Для владельца — бесплатно и без модерации. ':'Сначала объявление проверит владелец @recepty_vk; если откажет — коины вернутся. ')+'В списке рекламы не больше '+AD_LIST_MAX+' объявлений.</div>'
+   +'<div class="editline"><label>Что показывать</label><select id="vaKind" onchange="vidAdKind()"><option value="text">Текст</option><option value="photo">Фото + текст</option><option value="video">Видео (до 2 минут, со звуком)</option></select></div>'
+   +'<div class="editline"><label>Заголовок</label><input id="vaTitle" maxlength="60"></div>'
+   +'<div class="editline" id="vaTextW"><label>Текст</label><textarea id="vaText" maxlength="300"></textarea></div>'
+   +'<div class="editline hidden" id="vaPhotoW"><label>Фото</label><input type="file" accept="image/*" onchange="vidAdPhoto(this)"></div>'
+   +'<div class="editline hidden" id="vaVideoW"><label>Видео (до 2 минут)</label><input type="file" accept="video/*" onchange="vidAdVideo(this)"><div id="vaVInfo" class="vnote"></div></div>'
+   +'<div class="editline" id="vaShowW"><label>Сколько секунд показывать (5–15)</label><input id="vaShow" type="number" min="5" max="15" value="8"></div>'
+   +'<div class="editline"><label>Нельзя пропустить первые … секунд (пусто — будет кнопка «Пропустить» через 5 с; равно длине — пропустить нельзя совсем)</label><input id="vaSkip" type="number" min="0" max="120" placeholder="например 10"></div>'
+   +'<div class="editline"><label>Ссылка (необязательно)</label><input id="vaLink" placeholder="https://…"></div>'
+   +'<div class="editline"><label>Срок размещения</label><select id="vaPlan">'+opts+'</select></div>'
+   +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" id="vaGo" onclick="vidAdSubmit()">Разместить</button></div>';
+  byId('modal').classList.remove('hidden');
+};
+window.vidAdKind=function(){ var k=$('vaKind').value; $('vaPhotoW').classList.toggle('hidden',k!=='photo'); $('vaVideoW').classList.toggle('hidden',k!=='video'); $('vaTextW').classList.toggle('hidden',k==='video'); $('vaShowW').classList.toggle('hidden',k==='video'); };
+window.vidAdPhoto=async function(inp){ var f=inp.files&&inp.files[0]; if(!f) return; AU.img=await fileToDataURL(f,900,.72); if(!AU.img) toast('Не удалось обработать фото'); };
+window.vidAdVideo=async function(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return; var info=$('vaVInfo'); AU.file=null; info.textContent='Проверяю…';
+  try{ var d=await probeDuration(URL.createObjectURL(f));
+    if(d>AD_MAX_SEC){ info.textContent='❌ '+fmtDur(d)+' — рекламное видео не длиннее 2 минут'; inp.value=''; return; }
+    if(f.size>GH_LIMIT){ info.textContent='❌ Файл больше ~95 МБ'; inp.value=''; return; }
+    AU.file=f; AU.dur=Math.round(d); info.textContent='✅ '+fmtDur(d)+' · '+(f.size/1048576).toFixed(1)+' МБ';
+  }catch(e){ info.textContent='❌ '+e.message; inp.value=''; }
+};
+window.vidAdSubmit=async function(){
+  var own=modIsOwner(), kind=$('vaKind').value, title=$('vaTitle').value.trim(), text=($('vaText')||{}).value.trim(), link=$('vaLink').value.trim(), planId=$('vaPlan').value;
+  var plan=AD_PLANS.find(function(p){ return p.id===planId; }), price=own?0:adPrice(planId);
+  var skip=Math.max(0,Math.min(120,parseInt($('vaSkip').value,10)||0)), show=Math.max(5,Math.min(15,parseInt($('vaShow').value,10)||8));
+  if(link&&!/^https?:\/\//i.test(link)){ toast('Ссылка должна начинаться с http:// или https://'); return; }
+  if(kind==='text'&&!title&&!text){ toast('Введите заголовок или текст'); return; }
+  if(kind==='photo'&&!AU.img){ toast('Выберите фото'); return; }
+  if(kind==='video'&&!AU.file){ toast('Выберите видео до 2 минут'); return; }
+  if(!own&&(Number((DB.users[S.me]||{}).coins)||0)<price){ toast('Недостаточно коинов: нужно '+coinFmt(price)); return; }
+  var cnt=(DB.videoAds||[]).filter(function(a){ return a.status==='active'||a.status==='pending'; }).length;
+  if(cnt>=AD_LIST_MAX){ toast('Список рекламы заполнен (максимум '+AD_LIST_MAX+'). Попробуйте позже.'); return; }
+  var btn=$('vaGo'); btn.disabled=true; btn.textContent='Отправляю…';
+  var id=uid('a'), path=null;
+  try{
+    if(kind==='video'){ path=VID_FOLDER+'/ad_'+id+'.'+extOf(AU.file); await ghUpload(path,AU.file); }
+    var ad={id:id,owner:S.me,kind:kind,title:title,text:text,img:kind==='photo'?AU.img:null,path:path,dur:kind==='video'?AU.dur:0,show:show,skipAfter:skip,link:link,plan:planId,planMs:plan.ms,price:price,created:Date.now(),status:own?'active':'pending',until:own?Date.now()+plan.ms:0};
+    await saveDB(function(d){
+      d.videoAds=d.videoAds||[];
+      if(d.videoAds.filter(function(a){ return a.status==='active'||a.status==='pending'; }).length>=AD_LIST_MAX) throw new Error('Список рекламы заполнен');
+      if(!own){ var u=d.users[S.me]; if(!u||Number(u.coins||0)<price) throw new Error('Недостаточно коинов'); u.coins-=price; }
+      if(!d.videoAds.some(function(a){ return a.id===id; })) d.videoAds.push(ad);
+    });
+    closeModal(); toast(own?'Реклама запущена ✅':'Реклама отправлена на проверку владельцу ✅'); render();
+  }catch(e){ if(path) ghDelete(path); btn.disabled=false; btn.textContent='Разместить'; toast('Не удалось: '+e.message); }
+};
+/* раздел в «Коинах» */
+var _vc0 = viewCoins;
+viewCoins = function(){
+  var h=_vc0(); if(!S.me) return h;
+  var mine=(DB.videoAds||[]).filter(function(a){ return a.owner===S.me; });
+  var sec='<div class="pcard" id="coinsVideoAds" style="max-width:760px;margin:14px auto"><h3 style="color:#2e7d32">🎬 Реклама в видео</h3>'
+   +'<p style="font-size:14px">Показывается перед видео и в его середине. Можно рекламировать <b>текст, фото или видео</b> (до 2 минут, со звуком). Вы сами задаёте, сколько секунд рекламу нельзя пропустить — иначе появится кнопка «Пропустить». Цена в <b>10 раз выше</b> обычной рекламы:</p>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+AD_PLANS.map(function(p){ return '<span class="vtag ok">'+p.label+' — '+coinFmt(p.price*AD_PRICE_X)+' 🪙</span>'; }).join('')+'</div>'
+   +'<p class="like-hint">🛡 Отключить рекламу и тайм-ауты в видео можно подпиской <b>Pro и выше</b> (Pro, Ultra, Platinum).</p>'
+   +'<button class="btn primary" onclick="vidAdModal()">📣 Создать рекламу в видео</button>';
+  if(mine.length) sec+='<h4 style="margin:14px 0 4px">Ваши объявления</h4>'+mine.map(function(a){ return adRow(a,false); }).join('');
+  return h+sec+'</div>';
+};
+function adStatus(a){ return a.status==='active'?'<span class="vtag ok">Идёт · ещё '+fmtLeft(a.until-Date.now())+'</span>':a.status==='pending'?'<span class="vtag wait">На проверке</span>':'<span class="vtag bad">Отклонена</span>'; }
+function adRow(a,mod){
+  var kindT=a.kind==='video'?'🎬 Видео '+fmtDur(a.dur):a.kind==='photo'?'🖼 Фото':'📝 Текст';
+  return '<div class="vad-item">'+(a.img?'<img src="'+a.img+'" alt="">':'')+'<div style="flex:1;min-width:140px"><b>'+E(a.title||'(без заголовка)')+'</b><br><small>'+kindT+(mod?' · @'+E(a.owner):'')+' · пропуск через '+(a.skipAfter||'5 (кнопка)')+' с · '+(mod?(a.price?coinFmt(a.price)+' 🪙':'бесплатно'):'')+'</small></div>'+adStatus(a)
+   +(mod?(a.status==='pending'?'<button class="btn primary small" onclick="vidAdOk(\''+a.id+'\')">Принять</button><button class="btn outline small" onclick="vidAdNo(\''+a.id+'\')">Отклонить</button>':'')+'<button class="btn danger small" onclick="vidAdDel(\''+a.id+'\')">Удалить</button>':'')+'</div>';
+}
+window.vidAdOk=function(id){ if(!modIsOwner()) return; optSave(function(d){ var a=(d.videoAds||[]).find(function(x){ return x.id===id; }); if(a&&a.status==='pending'){ a.status='active'; a.until=Date.now()+a.planMs; } }).then(function(){ toast('Реклама запущена'); vs.force=true; render(); }).catch(function(e){ toast(e.message); }); };
+window.vidAdNo=async function(id){
+  if(!modIsOwner()) return; var a=(DB.videoAds||[]).find(function(x){ return x.id===id; }); if(!a) return;
+  if(a.path) await ghDelete(a.path);
+  optSave(function(d){ var x=(d.videoAds||[]).find(function(z){ return z.id===id; }); if(!x||x.status!=='pending') return; var u=d.users[x.owner]; if(u&&x.price&&x.owner!==MOD_OWNER) u.coins=(Number(u.coins)||0)+x.price; d.videoAds=d.videoAds.filter(function(z){ return z.id!==id; }); })
+    .then(function(){ toast('Отклонено, коины возвращены'); vs.force=true; render(); }).catch(function(e){ toast(e.message); });
+};
+window.vidAdDel=async function(id){
+  if(!modIsOwner()) return; var a=(DB.videoAds||[]).find(function(x){ return x.id===id; }); if(!a||!confirm('Удалить эту рекламу?')) return;
+  if(a.path) await ghDelete(a.path);
+  optSave(function(d){ d.videoAds=(d.videoAds||[]).filter(function(z){ return z.id!==id; }); }).then(function(){ toast('Реклама удалена'); vs.force=true; render(); }).catch(function(e){ toast(e.message); });
+};
+
+/* ═════════════ МОДЕРАЦИЯ ВИДЕО (владелец) ═════════════ */
+window.vidModOpen=function(){ if(!modIsOwner()) return; vs.sub='mod'; vs.force=true; render(); };
+function vModView(){
+  var c=DB.videoCfg||{}, ads=DB.videoAds||[], banned=[];
+  Object.keys(DB.users).forEach(function(k){ var u=DB.users[k]; if(u&&u.videoBan&&(banOf(k,'pub')||banOf(k,'view'))) banned.push(k); });
+  var h='<div class="vwrap"><button class="btn outline small" onclick="videoOpen(null)">← Видео</button><h2 style="margin:10px 0">🛡 Видео-модерация</h2>';
+  h+='<div class="vmod-card"><h3>Показ рекламы</h3><div class="vmod-row"><label>Режим:</label><select id="vmMode"><option value="exact"'+(c.adMode!=='random'?' selected':'')+'>Точное число реклам за видео</option><option value="random"'+(c.adMode==='random'?' selected':'')+'>Случайно от 1 до числа</option></select>'
+   +'<input id="vmCount" type="number" min="0" max="20" value="'+(parseInt(c.adCount,10)||0)+'" style="width:80px"><button class="btn primary small" onclick="vidModCfg()">Сохранить</button></div>'
+   +'<div class="vnote">До 20. Чем больше число, тем чаще прерывается видео — нормально 2–3. Одна и та же реклама в одном просмотре не повторяется; если реклам меньше, чем число, показывается сколько есть. Если рекламы нет совсем — тайм-аут 10 секунд (кроме Pro и выше). 0 — ничего не показывать.</div></div>';
+  h+='<div class="vmod-card"><h3>Публикация видео</h3><div class="vmod-row"><label><input type="checkbox" id="vmPubOff"'+(c.pubOff?' checked':'')+'> Запретить публиковать всем (кроме вас)</label><input id="vmPubReason" placeholder="Причина" value="'+E(c.pubReason||'')+'" style="flex:1"><button class="btn primary small" onclick="vidModPubOff()">Применить</button></div></div>';
+  h+='<div class="vmod-card"><h3>Запреты для пользователя</h3><div class="vmod-row"><input id="vmUser" placeholder="@username"><input id="vmReason" placeholder="Причина" style="flex:1"><input id="vmHours" type="number" min="1" placeholder="часов (пусто — навсегда)" style="width:170px"></div>'
+   +'<div class="vmod-row"><button class="btn danger small" onclick="vidModBan(\'pub\')">🚫 Запретить публикацию</button><button class="btn danger small" onclick="vidModBan(\'view\')">🙈 Запретить просмотр видео</button><button class="btn outline small" onclick="vidModBan(\'clear\')">Снять запреты</button></div>';
+  h+=banned.length?banned.map(function(k){ var p=banOf(k,'pub'),v=banOf(k,'view'); return '<div class="vad-item"><b>@'+E(k)+'</b>'+(p?'<span class="vtag bad">публикация: '+E(banText(p))+'</span>':'')+(v?'<span class="vtag bad">просмотр: '+E(banText(v))+'</span>':'')+'</div>'; }).join(''):'<div class="vnote">Запретов нет.</div>';
+  h+='</div><div class="vmod-card"><h3>Реклама в видео ('+ads.filter(function(a){ return a.status==='active'||a.status==='pending'; }).length+' из '+AD_LIST_MAX+')</h3><button class="btn primary small" onclick="vidAdModal()">➕ Создать бесплатную рекламу</button>'+(ads.length?ads.map(function(a){ return adRow(a,true); }).join(''):'<div class="vnote">Реклам пока нет.</div>')+'</div>';
+  h+='<div class="vmod-card"><h3>Все видео ('+liveVideos().length+')</h3><div class="vnote">Изменить или удалить любое видео можно в списке и на странице видео — вам доступны эти кнопки у всех роликов.</div><div class="vgrid">'+liveVideos().map(function(v){ return cardHTML(v); }).join('')+'</div></div></div>';
+  return h;
+}
+window.vidModCfg=function(){ if(!modIsOwner()) return; var m=$('vmMode').value, n=Math.max(0,Math.min(20,parseInt($('vmCount').value,10)||0));
+  optSave(function(d){ d.videoCfg=d.videoCfg||{}; d.videoCfg.adMode=m; d.videoCfg.adCount=n; }).then(function(){ toast('Сохранено'); }).catch(function(e){ toast(e.message); }); };
+window.vidModPubOff=function(){ if(!modIsOwner()) return; var on=$('vmPubOff').checked, r=$('vmPubReason').value.trim();
+  optSave(function(d){ d.videoCfg=d.videoCfg||{}; d.videoCfg.pubOff=on; d.videoCfg.pubReason=r; }).then(function(){ toast(on?'Публикация закрыта':'Публикация открыта'); }).catch(function(e){ toast(e.message); }); };
+window.vidModBan=function(kind){
+  if(!modIsOwner()) return; var un=$('vmUser').value.trim().replace(/^@/,'').toLowerCase(), r=$('vmReason').value.trim(), hrs=parseFloat($('vmHours').value);
+  if(!DB.users[un]){ toast('Пользователь не найден'); return; } if(un===MOD_OWNER){ toast('Себе нельзя'); return; }
+  var until=hrs>0?Date.now()+hrs*3600000:0;
+  optSave(function(d){ var u=d.users[un]; if(!u) return; u.videoBan=u.videoBan||{}; if(kind==='clear') delete u.videoBan.pub, delete u.videoBan.view; else u.videoBan[kind]={reason:r||'нарушение правил',until:until,by:MOD_OWNER,at:Date.now()}; })
+    .then(function(){ toast(kind==='clear'?'Запреты сняты':'Запрет выдан'); vs.force=true; render(); }).catch(function(e){ toast(e.message); });
+};
+
+/* ═════════════ ВИДЕОМОНТАЖ (офлайн, без ключа) ═════════════ */
+var vm=null;
+function vmNew(){ return {slides:[{text:'Привет!',delay:3,bg:'#1b5e20',color:'#ffffff',img:null}],sel:0,ratio:'16:9',result:null,busy:false,playing:null,imgs:{}}; }
+window.vmOpen=function(){ if(guestStop()) return; var b=pubBlock(); if(b){ toast('Публикация видео закрыта. '+banText(b)); return; } if(!vm) vm=vmNew(); vs.sub='montage'; vs.force=true; render(); var seen=false; try{ seen=localStorage.getItem('ro_vm_seen'); }catch(e){} if(!seen) vmHelp(true); };
+window.vmHelp=function(first){
+  byId('modalCard').innerHTML='<h3>🎞 Как сделать текстовое видео</h3><ol class="vm-steps"><li><b>Слайд 1.</b> Напишите текст, например «Привет!».</li><li><b>Задержка показа</b> — сколько секунд слайд будет на экране.</li><li><b>Скриншот.</b> Нажмите «Добавить картинку» или вставьте скриншот через Ctrl+V.</li><li><b>Ещё слайды.</b> «＋ Слайд» — и так сколько нужно (всего до 15 минут).</li><li><b>Конвертировать</b> — программа соберёт видео прямо в браузере, без интернета и ключей.</li><li><b>Опубликовать.</b> ⚠️ Пока не нажмёте «Опубликовать», сборка нигде не сохраняется — при выходе она пропадёт.</li></ol>'
+   +'<div class="vm-ex"><b>Пример:</b><br>Слайд 1 — «Привет!», 3 с<br>Слайд 2 — «Мой рецепт борща» + скриншот, 5 с<br>Слайд 3 — «Приятного аппетита!», 3 с</div>'
+   +'<div class="modal-actions"><button class="btn primary" onclick="vmHelpOk()">Понятно</button></div>';
+  byId('modal').classList.remove('hidden');
+};
+window.vmHelpOk=function(){ try{ localStorage.setItem('ro_vm_seen','1'); }catch(e){} closeModal(); };
+window.vmExit=function(){ if(vm&&(vm.result||vm.slides.length>1||vm.slides[0].text!=='Привет!'||vm.slides[0].img)&&!confirm('Сборка не сохранится, пока вы не нажмёте «Опубликовать». Выйти?')) return; vmStop(); vm=null; videoOpen(null); };
+function vmDims(){ return vm.ratio==='9:16'?[720,1280]:[1280,720]; }
+function vmTotal(){ return vm.slides.reduce(function(a,s){ return a+(s.delay||0); },0); }
+function vmView(){
+  var h='<div class="vwrap"><div class="vhead"><button class="btn outline small" onclick="vmExit()">← Назад</button><h2>🎞 Видеомонтаж</h2><button class="btn outline small" onclick="vmHelp()">❓ Инструкция</button></div><div class="vm"><div class="vm-left">'
+   +'<div id="vmSlides"></div><button class="btn outline" onclick="vmAdd()" style="width:100%">＋ Слайд</button></div>'
+   +'<div class="vm-right"><canvas id="vmCanvas"></canvas><div class="vm-line"><span>Формат:</span><select onchange="vmRatio(this.value)"><option value="16:9"'+(vm.ratio==='16:9'?' selected':'')+'>Горизонтальный 16:9</option><option value="9:16"'+(vm.ratio==='9:16'?' selected':'')+'>Вертикальный 9:16</option></select><span id="vmTotal"></span></div>'
+   +'<div class="vm-bar"><i id="vmProg"></i></div><div class="vm-line"><button class="btn outline small" onclick="vmPlay()">▶ Предпросмотр</button><button class="btn primary small" id="vmConv" onclick="vmConvert()">⚙ Конвертировать</button></div>'
+   +'<div class="vnote">Во время конвертации не сворачивайте вкладку. Вставить скриншот: Ctrl+V.</div><div id="vmResult"></div></div></div></div>';
+  return h;
+}
+function vmSlidesHTML(){
+  return vm.slides.map(function(s,i){
+    return '<div class="vm-slide'+(i===vm.sel?' sel':'')+'" onclick="vmSel('+i+')"><div style="display:flex;justify-content:space-between;align-items:center"><b>Слайд '+(i+1)+'</b><span><button class="btn outline small" onclick="event.stopPropagation();vmMove('+i+',-1)">↑</button> <button class="btn outline small" onclick="event.stopPropagation();vmMove('+i+',1)">↓</button> <button class="btn outline small" onclick="event.stopPropagation();vmDel('+i+')">🗑</button></div></div>'
+     +'<textarea maxlength="400" placeholder="Текст слайда" oninput="vmSet('+i+',\'text\',this.value)">'+E(s.text)+'</textarea>'
+     +'<div class="vm-line"><label>Задержка показа, с <input type="number" min="1" max="60" value="'+s.delay+'" oninput="vmSet('+i+',\'delay\',this.value)"></label><label>Фон <input type="color" value="'+s.bg+'" oninput="vmSet('+i+',\'bg\',this.value)"></label><label>Текст <input type="color" value="'+s.color+'" oninput="vmSet('+i+',\'color\',this.value)"></label></div>'
+     +'<div class="vm-line">'+(s.img?'<img src="'+s.img+'" style="height:44px;border-radius:6px" alt=""><button class="btn outline small" onclick="event.stopPropagation();vmImgDel('+i+')">Убрать картинку</button>':'<label class="btn outline small" style="cursor:pointer">🖼 Добавить картинку<input type="file" accept="image/*" style="display:none" onchange="vmImg('+i+',this)"></label>')+'</div></div>';
+  }).join('');
+}
+function vmRedraw(){ var el=$('vmSlides'); if(el) el.innerHTML=vmSlidesHTML(); vmTotalShow(); vmDrawIdle(); }
+function vmTotalShow(){ var t=$('vmTotal'); if(t){ var s=vmTotal(); t.innerHTML='Итого: <b>'+fmtDur(s)+'</b>'+(s>VID_MAX_SEC?' <span style="color:#c62828">— больше 15 минут!</span>':''); } }
+window.vmAdd=function(){ vm.slides.push({text:'',delay:3,bg:'#1b5e20',color:'#ffffff',img:null}); vm.sel=vm.slides.length-1; vmRedraw(); };
+window.vmDel=function(i){ if(vm.slides.length<2){ toast('Нужен хотя бы один слайд'); return; } vm.slides.splice(i,1); vm.sel=Math.min(vm.sel,vm.slides.length-1); vmRedraw(); };
+window.vmMove=function(i,d){ var j=i+d; if(j<0||j>=vm.slides.length) return; var t=vm.slides[i]; vm.slides[i]=vm.slides[j]; vm.slides[j]=t; vm.sel=j; vmRedraw(); };
+window.vmSel=function(i){ if(vm.sel===i) return; vm.sel=i; document.querySelectorAll('.vm-slide').forEach(function(el,k){ el.classList.toggle('sel',k===i); }); vmDrawIdle(); };
+window.vmSet=function(i,k,v){ var s=vm.slides[i]; if(!s) return; if(k==='delay'){ v=Math.max(1,Math.min(60,parseInt(v,10)||1)); } s[k]=v; vm.sel=i; vm.result=null; var r=$('vmResult'); if(r) r.innerHTML=''; vmTotalShow(); vmDrawIdle(); };
+window.vmRatio=function(r){ vm.ratio=r; vm.result=null; var rs=$('vmResult'); if(rs) rs.innerHTML=''; vmSetCanvas(); vmDrawIdle(); };
+async function vmLoadImg(i,dataUrl){ var s=vm.slides[i]; s.img=dataUrl; s._im=null; if(dataUrl){ s._im=await new Promise(function(r){ var im=new Image(); im.onload=function(){ r(im); }; im.onerror=function(){ r(null); }; im.src=dataUrl; }); } vm.result=null; }
+window.vmImg=async function(i,inp){ var f=inp.files&&inp.files[0]; if(!f) return; var d=await fileToDataURL(f,1280,.85); if(!d){ toast('Не удалось открыть картинку'); return; } await vmLoadImg(i,d); vm.sel=i; vmRedraw(); };
+window.vmImgDel=function(i){ vm.slides[i].img=null; vm.slides[i]._im=null; vm.result=null; vmRedraw(); };
+document.addEventListener('paste',async function(e){
+  if(vs.sub!=='montage'||!vm||S.view!=='video') return;
+  var items=(e.clipboardData&&e.clipboardData.items)||[]; for(var k=0;k<items.length;k++){ if(items[k].type.indexOf('image')===0){ var f=items[k].getAsFile(); if(!f) continue; e.preventDefault(); var d=await fileToDataURL(f,1280,.85); if(d){ await vmLoadImg(vm.sel,d); vmRedraw(); toast('Скриншот вставлен в слайд '+(vm.sel+1)); } return; } }
+});
+function vmSetCanvas(){ var c=$('vmCanvas'); if(!c) return; var d=vmDims(); c.width=d[0]; c.height=d[1]; c.style.maxHeight=vm.ratio==='9:16'?'520px':'none'; c.style.margin='0 auto'; }
+function wrapLines(ctx,text,maxW){
+  var out=[]; String(text||'').split('\n').forEach(function(par){ var words=par.split(/\s+/).filter(Boolean), line=''; if(!words.length){ out.push(''); return; }
+    words.forEach(function(w){ while(ctx.measureText(w).width>maxW){ var k=w.length; while(k>1&&ctx.measureText(w.slice(0,k)).width>maxW) k--; if(line){ out.push(line); line=''; } out.push(w.slice(0,k)); w=w.slice(k); }
+      var t=line?line+' '+w:w; if(ctx.measureText(t).width>maxW&&line){ out.push(line); line=w; } else line=t; }); out.push(line); }); return out;
+}
+function drawSlide(ctx,s,W,H,alpha){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=s.bg; ctx.fillRect(0,0,W,H);
+  var hasT=!!(s.text&&s.text.trim()), im=s._im, pad=W*.06, imgH=0, y0=0;
+  if(im){ var areaH=hasT?H*.58:H*.88, sc=Math.min((W-pad*2)/im.width,areaH/im.height), iw=im.width*sc, ih=im.height*sc; imgH=ih; y0=hasT?pad*.7:(H-ih)/2; ctx.drawImage(im,(W-iw)/2,y0,iw,ih); }
+  if(hasT){
+    var top=im?y0+imgH+pad*.5:0, avail=im?H-top-pad*.6:H, maxW=W-pad*2, size=Math.round(H*.12), lines;
+    for(;size>=14;size-=2){ ctx.font='700 '+size+'px system-ui,Arial,sans-serif'; lines=wrapLines(ctx,s.text,maxW); if(lines.length*size*1.25<=avail-(im?0:pad*2)) break; }
+    ctx.fillStyle=s.color; ctx.textAlign='center'; ctx.textBaseline='middle'; var lh=size*1.25, th=lines.length*lh, st=(im?top+(avail-th)/2:(H-th)/2)+lh/2;
+    lines.forEach(function(l,i){ ctx.fillText(l,W/2,st+i*lh); });
+  }
+  ctx.restore();
+}
+function vmDrawIdle(){ if(!vm||vm.busy||vm.playing) return; var c=$('vmCanvas'); if(!c) return; var s=vm.slides[vm.sel]||vm.slides[0]; drawSlide(c.getContext('2d'),s,c.width,c.height,1); }
+function drawAt(ctx,W,H,t){
+  var acc=0,i=0; for(;i<vm.slides.length;i++){ var d=vm.slides[i].delay*1000; if(t<acc+d) break; acc+=d; } if(i>=vm.slides.length){ i=vm.slides.length-1; acc=t; var l=vm.slides[i]; drawSlide(ctx,l,W,H,1); return; }
+  var local=t-acc, s=vm.slides[i];
+  if(i>0&&local<400){ drawSlide(ctx,vm.slides[i-1],W,H,1); drawSlide(ctx,s,W,H,local/400); } else drawSlide(ctx,s,W,H,1);
+}
+function vmStop(){ if(vm&&vm.playing){ clearInterval(vm.playing); vm.playing=null; } }
+window.vmPlay=function(){
+  if(vm.busy) return; vmStop(); var c=$('vmCanvas'), ctx=c.getContext('2d'), total=vmTotal()*1000, t0=performance.now();
+  vm.playing=setInterval(function(){ var t=performance.now()-t0; if(t>=total){ vmStop(); vmDrawIdle(); $('vmProg').style.width='0'; return; } drawAt(ctx,c.width,c.height,t); $('vmProg').style.width=(t/total*100)+'%'; },33);
+};
+window.vmConvert=function(){
+  if(vm.busy) return; vmStop(); var total=vmTotal();
+  if(total>VID_MAX_SEC){ toast('Видео длиннее 15 минут — сократите задержки'); return; }
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){ toast('Этот браузер не умеет собирать видео. Откройте сайт в Chrome, Edge или Firefox.'); return; }
+  var mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(function(m){ return MediaRecorder.isTypeSupported(m); }); if(!mime){ toast('Нет поддерживаемого формата записи'); return; }
+  var c=$('vmCanvas'), ctx=c.getContext('2d'), W=c.width, H=c.height, chunks=[], rec;
+  try{ rec=new MediaRecorder(c.captureStream(30),{mimeType:mime,videoBitsPerSecond:3000000}); }catch(e){ toast('Не удалось запустить запись: '+e.message); return; }
+  vm.busy=true; vm.result=null; $('vmResult').innerHTML=''; $('vmConv').disabled=true; $('vmConv').textContent='⏳ Собираю…';
+  rec.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+  rec.onstop=function(){
+    var blob=new Blob(chunks,{type:mime.split(';')[0]}), ext=mime.indexOf('mp4')>=0?'mp4':'webm', file=new File([blob],'text-video.'+ext,{type:blob.type});
+    var tc=document.createElement('canvas'); tc.width=480; tc.height=Math.round(480*H/W); drawSlide(tc.getContext('2d'),vm.slides[0],tc.width,tc.height,1);
+    vm.result={file:file,url:URL.createObjectURL(blob),dur:total,cover:tc.toDataURL('image/jpeg',.75)};
+    vm.busy=false; var cv=$('vmConv'); if(cv){ cv.disabled=false; cv.textContent='⚙ Конвертировать'; } var pg=$('vmProg'); if(pg) pg.style.width='100%'; vmResultShow(); vmDrawIdle();
+  };
+  rec.start(500); var t0=performance.now(), ms=total*1000, tail=500;
+  var iv=setInterval(function(){
+    var t=performance.now()-t0; $('vmProg') && ($('vmProg').style.width=Math.min(100,t/ms*100)+'%');
+    if(t<ms) drawAt(ctx,W,H,t); else { drawAt(ctx,W,H,ms-1); if(t>=ms+tail){ clearInterval(iv); rec.stop(); } }
+  },33);
+};
+function vmResultShow(){
+  var r=$('vmResult'); if(!r||!vm.result) return;
+  r.innerHTML='<div class="vmod-card" style="margin-top:10px"><h3>✅ Видео готово · '+fmtDur(vm.result.dur)+'</h3><video class="vu-prev" src="'+vm.result.url+'" controls playsinline></video>'
+   +'<div class="editline"><label>Название</label><input id="vmTitle" maxlength="100" value="Текстовое видео"></div><div class="editline"><label>Описание</label><textarea id="vmDesc" maxlength="1000"></textarea></div>'
+   +'<div class="vm-line"><button class="btn primary" id="vmPub" onclick="vmPublish()">⬆ Опубликовать</button><a class="btn outline" href="'+vm.result.url+'" download="'+vm.result.file.name+'">💾 Скачать</a></div><div class="vnote">Пока не нажмёте «Опубликовать», видео нигде не сохраняется.</div></div>';
+}
+window.vmPublish=async function(){
+  if(!vm||!vm.result) return; var b=pubBlock(); if(b){ toast('Публикация закрыта. '+banText(b)); return; }
+  var btn=$('vmPub'); btn.disabled=true; btn.textContent='Загружаю…';
+  try{ var ent=await publishVideo({file:vm.result.file,dur:vm.result.dur,cover:vm.result.cover,title:$('vmTitle').value,desc:$('vmDesc').value,kind:'text'}); vmStop(); vm=null; toast('Видео опубликовано ✅'); videoOpen(ent.id); }
+  catch(e){ btn.disabled=false; btn.textContent='⬆ Опубликовать'; toast('Не удалось опубликовать: '+e.message); }
+};
+
+/* ═════════════ ВХОД В РАЗДЕЛ, РЕНДЕР, НАВИГАЦИЯ ═════════════ */
+window.videoOpen=function(id){
+  vs.vid=id||null; vs.sub=null; vidStop();
+  if(S.view!=='video'){ vs.force=true; navTo('video','keep'); } else { vs.force=true; render(); window.scrollTo(0,0); }
+};
+var _nav=navTo;
+navTo=function(v,p){
+  if(v!=='video') vidStop();
+  if(v==='video'){ vs.force=true; if(p!=='keep'){ vs.vid=null; vs.sub=null; } }
+  return _nav(v,p);
+};
+var _render=render;
+render=function(){
+  if(S.view!=='video'){ if(P) vidStop(); return _render.apply(this,arguments); }
+  var view=$('view'), force=vs.force; vs.force=false;
+  if(vs.sub==='montage'){
+    if(!force&&$('vmCanvas')) return;
+    if(!vm) vm=vmNew(); view.innerHTML=vmView(); vmSetCanvas(); vm.slides.forEach(function(s,i){ if(s.img&&!s._im) vmLoadImg(i,s.img).then(vmDrawIdle); }); vmRedraw(); if(vm.result) vmResultShow(); return;
+  }
+  if(vs.sub==='mod'){ if(!force&&$('vmMode')) return; view.innerHTML=vModView(); return; }
+  if(vs.vid){
+    var w=$('vpWrap'); if(!force&&w&&w.getAttribute('data-vid')===vs.vid){ vDyn(); var sd=$('vSide'); return; }
+    vidStop(); view.innerHTML=viewWatch(); return;
+  }
+  if(!force&&$('vGrid')){ var g=$('vGrid'), nh=gridHTML(); if(g._h!==nh){ g.innerHTML=nh; g._h=nh; } return; }
+  vidStop(); view.innerHTML=viewList(); var g2=$('vGrid'); if(g2) g2._h=g2.innerHTML; cleanup();
+};
+/* кнопки «Видео» в меню */
+(function(){
+  var top=$('topnav'), bot=$('bnav');
+  if(top&&!top.querySelector('[data-nav="video"]')){ var b=document.createElement('button'); b.setAttribute('data-nav','video'); b.setAttribute('onclick',"navTo('video')"); b.textContent='🎬 Видео'; var ref=top.querySelector('[data-nav="polls"]'); ref?ref.insertAdjacentElement('afterend',b):top.appendChild(b); }
+  if(bot&&!bot.querySelector('[data-nav="video"]')){ var b2=document.createElement('button'); b2.setAttribute('data-nav','video'); b2.setAttribute('onclick',"navTo('video')"); b2.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9l5 3-5 3z"></path></svg>Видео'; var r2=bot.querySelector('[data-nav="polls"]'); r2?r2.insertAdjacentElement('afterend',b2):bot.appendChild(b2); }
+})();
+})();
+
+</script>
 </body>
 </html>

@@ -1183,6 +1183,34 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 @media(max-width:600px){.bk-hero{grid-template-columns:1fr 1fr}.bk-card.main{grid-column:1 / -1}.bk-actions{grid-template-columns:1fr}}
 
 
+
+/* FIX видео-рекламы: рекламный креатив занимает весь плеер, кнопки контрастные и всегда видны */
+.vp-ad{position:absolute!important;inset:0!important;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:#050505;color:#fff}
+.vp-ad-top,.vp-ad-bot{position:relative;z-index:20;flex:0 0 auto;min-height:42px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:7px 10px}
+.vp-ad-body{position:relative;z-index:1;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;padding:0!important;overflow:hidden;gap:0!important}
+.vp-ad-body video,.vp-ad-body img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;background:#000}
+.vp-ad-body .vp-ad-t,.vp-ad-body .vp-ad-x{position:absolute;left:10px;right:10px;bottom:12px;max-width:none;padding:7px 10px;border-radius:9px;background:rgba(0,0,0,.58);color:#fff;text-align:left;z-index:4}
+.vp-ad-body .vp-ad-t{bottom:54px}
+.vp-ad-bot{justify-content:space-between;gap:8px}
+.vp-ad-bot #vpAdSkip,.vp-ad-top a.btn{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  min-height:34px;padding:7px 13px!important;border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:10px!important;background:rgba(255,255,255,.20)!important;
+  color:#fff!important;font-size:13px!important;font-weight:800!important;
+  opacity:1!important;box-shadow:0 2px 10px rgba(0,0,0,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
+}
+.vp-ad-bot #vpAdSkip:disabled{opacity:.72!important;background:rgba(255,255,255,.12)!important;color:#fff!important}
+.vp-ad-bot #vpAdSkip:not(:disabled){background:rgba(255,255,255,.28)!important}
+.vp-ad-badge{flex:none}
+.vp-ad-top>span{min-width:0}
+.vp-ad-top a.btn{white-space:nowrap;text-decoration:none}
+@media(max-width:480px){
+ .vp-ad-top{padding:5px 7px;font-size:11px;gap:5px}
+ .vp-ad-bot{padding:5px 7px;gap:5px}
+ .vp-ad-bot #vpAdSkip,.vp-ad-top a.btn{min-height:31px;padding:5px 9px!important;font-size:11px!important}
+ .vp-ad-body .vp-ad-t,.vp-ad-body .vp-ad-x{font-size:12px}
+}
+
 </style>
 <style>
 /* Вопросы Recies */
@@ -10962,12 +10990,23 @@ function stopTimers(){ if(!P) return; (P.timers||[]).forEach(function(t){ clearI
 window.vidStop=function(){ stopTimers(); var a=$('vpAdV'); if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} } var v=$('vpV'); if(v){ try{ v.pause(); }catch(e){} } P=null; };
 function planBreaks(v){
   if(adFree()) return {list:[],wait:false};
-  var ads=shuffle(activeAds()), cfg=DB.videoCfg||{}, n=Math.max(0,Math.min(AD_LIST_MAX,parseInt(cfg.adCount,10)||0));
-  if(cfg.adMode==='random') n=n?1+Math.floor(Math.random()*n):0;
-  if(!ads.length) return {list:[],wait:true};
-  var mb=Math.max(1,Math.floor(v.dur/120)+1), k=Math.min(n,ads.length,mb), list=[];
-  for(var i=0;i<k;i++) list.push({t:i===0?0:Math.floor(v.dur*i/k),ad:ads[i],done:false,n:i+1});
-  return {list:list,wait:false,total:k};
+  var ads=shuffle(activeAds());
+  if(!ads.length) return {list:[],wait:false,total:0,start:null};
+  var duration=Math.max(0,Number(v.dur)||0), points=[];
+  /* Рекламный слот каждые 3 минуты: каждый слот с вероятностью 60%. */
+  for(var t=180;t<duration-10;t+=180){
+    if(Math.random()<0.60) points.push(t);
+  }
+  /* Дополнительный слот за 10 секунд до конца ролика — также с шансом 60%. */
+  if(duration>20 && Math.random()<0.60) points.push(Math.max(1,duration-10));
+  points.sort(function(a,b){return a-b;});
+  var list=[];
+  points.forEach(function(t,i){
+    if(!list.length || t-list[list.length-1].t>15){
+      list.push({t:t,ad:ads[list.length%ads.length],done:false,n:list.length+1});
+    }
+  });
+  return {list:list,wait:false,total:list.length+1,start:ads[0]};
 }
 window.vidPlay=function(){
   var v=vById(vs.vid); if(!v) return;
@@ -10981,9 +11020,12 @@ window.vidPlay=function(){
     var due=P.plan.list.filter(function(x){ return !x.done && x.t>0 && t>=x.t; });
     if(due.length){ due.forEach(function(x){ x.done=true; }); el.pause(); showAd(due[0].ad,due[0].n,P.plan.total,playMain); }
   };
-  if(P.plan.wait){ showWait(WAIT_SEC,playMain); }
-  else if(P.plan.list.length){ var f=P.plan.list[0]; f.done=true; showAd(f.ad,1,P.plan.total,playMain); }
-  else playMain();
+  if(P.plan.start){
+    var pre=Object.assign({},P.plan.start);
+    /* Стартовая реклама обязательная: кнопка пропуска отключена до конца креатива. */
+    pre.skipAfter=pre.kind==='video'?(pre.dur||15):(pre.show||8);
+    showAd(pre,1,P.plan.total,playMain);
+  } else playMain();
 };
 function playMain(){
   var el=$('vpV'); if(!el||!P) return; P.adBusy=false;

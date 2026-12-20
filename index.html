@@ -3260,7 +3260,8 @@ function viewProfile(){
     if(window.innerWidth>700){
       html += '<div class="editline"><label>Вид ингредиентов на компьютере и планшете</label><select id="uiCalc" onchange="applyUiSetting(\'calc\',this.value)"><option value="auto">Компактная таблица — ингредиенты в двух колонках</option><option value="list">Обычный список — друг под другом</option></select><small class="like-hint">Переключение работает при любой ширине окна компьютера. На телефоне сохраняется привычный список.</small></div>';
     }
-    html += '<button class="btn outline small" onclick="resetUiSettings()">↺ Сбросить настройки отображения</button><div class="like-hint">Настройки сохраняются только в этом браузере. На телефоне расположение калькулятора остаётся прежним.</div></div>';
+    html += '<button class="btn outline small" onclick="resetUiSettings()">↺ Сбросить настройки отображения</button><div class="like-hint">Настройки сохраняются только в этом браузере. На телефоне расположение калькулятора остаётся прежним.</div>'
+      + '<div class="editline" style="margin-top:14px"><button class="btn primary" style="width:100%" onclick="openSupportFounder()">💚 Поддержка основателя ресурса</button></div></div>';
   }
   /* достижения */
   html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:12px">🏆 Достижения</h3><div class="achgrid">';
@@ -11620,6 +11621,25 @@ render=function(){
   };
 })();
 
+
+/* ═════════ ПОДДЕРЖКА ОСНОВАТЕЛЯ РЕСУРСА ═════════ */
+(function(){
+  var URL='https://t.me/recepty_online_support',KEY='rpSupportNoticeSeen';
+  function go(){var w=null;try{w=window.open(URL,'_blank','noopener');}catch(e){}if(!w){location.href=URL;}}
+  window.supportOpenLink=function(){try{localStorage.setItem(KEY,'1');}catch(e){}var m=document.getElementById('modal');if(m)m.classList.add('hidden');go();};
+  window.openSupportFounder=function(){
+    var seen=false;try{seen=localStorage.getItem(KEY)==='1';}catch(e){}
+    if(seen){go();return;}
+    var m=document.getElementById('modal'),c=document.getElementById('modalCard');
+    if(!m||!c){go();return;}
+    c.innerHTML='<div style="text-align:center;padding:10px 4px"><div style="font-size:42px">💬</div><h2>Поддержка основателя ресурса</h2>'
+     +'<p style="text-align:left;line-height:1.5">Это <b>публичный чат</b> в Telegram. Здесь можно предлагать новые функции и идеи для сайта.</p>'
+     +'<p style="text-align:left;line-height:1.5">⚠️ В чате <b>банят за спам</b> и тех, кто пришёл не по делу.</p>'
+     +'<p style="text-align:left;line-height:1.5">Ответ разработчика <b>не гарантирован</b>.</p>'
+     +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="supportOpenLink()">Открыть</button></div></div>';
+    m.classList.remove('hidden');
+  };
+})();
 </script>
 </body>
 </html>

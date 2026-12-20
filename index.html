@@ -1282,6 +1282,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <div class="fgroup"><input id="logPass" placeholder="Пароль" required="" type="password"/></div>
 <button type="submit" class="btn primary" style="width:100%">Войти</button>
 </form>
+<div class="g-auth-wrap" id="gAuthWrap"><button type="button" class="g-auth-btn" id="gSignInBtn" onclick="startGoogleSignIn()"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Войти через Google</span></button><div id="gGsiContainer" style="display:flex;justify-content:center;margin-top:6px"></div></div>
 <div class="msg" id="authMsg"></div>
 <div class="guest-auth-actions">
 <button class="btn outline" type="button" id="guestEnterBtn" onclick="enterGuestMode()">👀 Продолжить как гость</button>
@@ -1456,6 +1457,8 @@ function dbMigrate(d){
   d.security.blocks = d.security.blocks || {};
   d.marketAds = d.marketAds || [];
   d.tasks = d.tasks || {};
+  d.userBlocks = d.userBlocks || {};
+  d.googleAuth = d.googleAuth || { clientId: '' };
   d.ads.forEach(function(a){
     if(a && a.video && a.status !== 'pending' && !(a.status === 'active' && a.until > Date.now())) a.video = null;
   });
@@ -2254,7 +2257,7 @@ async function doRegister(e){
   var p1 = document.getElementById('regPass').value;
   var p2 = document.getElementById('regPass2').value;
   if(!/^[a-z0-9_]{3,20}$/i.test(uname)){ authMsg('Юзернейм: латиница, цифры и «_», от 3 до 20 символов', 'err'); return false; }
-  if(uname === BOT){ authMsg('Этот юзернейм зарезервирован', 'err'); return false; }
+  if(uname === BOT || uname === NOTES_BOT || uname === 'ai_bot'){ authMsg('Этот юзернейм зарезервирован', 'err'); return false; }
   if(p1 !== p2){ authMsg('Пароли не совпадают', 'err'); return false; }
   setBusy(true);
   try{
@@ -2267,7 +2270,7 @@ async function doRegister(e){
       data.users[uname] = {
         username: uname, name: name, phone: phone, ph: pwHash(p1),
         avatar: null, about: '', created: new Date().toISOString(),
-        postCount: 0, achievements: [], securityPending: true
+        postCount: 0, achievements: [], coins: 150, securityPending: true
       };
     });
     S.me = uname; S.guest=false;
@@ -3139,7 +3142,7 @@ function viewProfile(){
 
   var html = '<div class="profile">';
   /* левая колонка */
-  html += '<div class="pcard center'+pbgClass(uname)+'">';
+  html += '<div class="profile-left-col"><div class="pcard center'+pbgClass(uname)+'">';
   html += '<div style="display:flex;justify-content:center" onclick="openStories(\''+esc(uname)+'\')" title="Нажмите, чтобы открыть истории">'+avatarHTML(u,'lg')+'</div>';
   html += '<div class="pname">'+esc(u.name)+'</div>';
   html += '<div class="puser">@'+esc(uname)+verBadge(uname)+'</div>';
@@ -3173,7 +3176,7 @@ function viewProfile(){
   } else {
     html += '<button class="btn danger small" style="margin-top:14px" onclick="logout()">Выйти из аккаунта</button>';
   }
-  html += '</div>';
+  html += '</div><!--RO_LEFT_ACTIONS--></div>';
 
   /* правая колонка */
   html += '<div style="display:grid;gap:14px">';
@@ -6101,7 +6104,7 @@ function chatMsgHTML(m, c){
     actions += '<button class="mreplybtn" onclick="mReply(\''+m.id+'\')" title="Ответить">↩</button>';
     if(mine || modIsOwner()) actions += '<button class="mreplybtn del" onclick="event.preventDefault();event.stopPropagation();delMsg(\''+m.id+'\')" title="Удалить">🗑</button>';
   }
-  return '<div class="msg '+(mine?'me':'them')+(isBotMsg?' botmsg':'')+(sending?' sending':'')+'">'
+  return '<div class="msg '+(mine?'me':'them')+(isBotMsg?' botmsg':'')+(sending?' sending':'')+'" data-mid="'+esc(m.id||'')+'">'
     + (showName ? '<div class="mfrom"'+(isBotMsg?'':' onclick="navTo(\'profile\',\''+esc(m.from)+'\')"')+'>'+(isBotMsg ? (isNotesMsg ? '📝 Заметки' : '🔔 Уведомления') : esc(u ? u.name : m.from)+verBadge(m.from))+'</div>' : '')
     + q
     + (m.text ? '<div class="mtext">'+mentionize(m.text)+'</div>' : '')
@@ -8303,7 +8306,7 @@ if(typeof modShowTab==='function'){
 (function(){
   if(window.__roFeatureUpdate2026) return; window.__roFeatureUpdate2026=true;
   var css=document.createElement('style'); css.textContent=`
-  .chat-link{background:#fff0a8;color:#765500!important;border-radius:4px;padding:1px 3px;text-decoration:underline;font-weight:700;overflow-wrap:anywhere}
+  .chat-link{background:rgba(25,118,210,.08);color:#1565c0!important;border-radius:4px;padding:0 3px;text-decoration:underline;font-weight:600;overflow-wrap:anywhere}.msg.me .chat-link{background:rgba(255,255,255,.18);color:#ccebff!important}
   .voice-card{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:7px 0;border:1px solid #d8e6d9;border-radius:14px;background:#f4faf3;min-width:220px}
   .voice-card audio{width:min(280px,65vw);height:34px}.voice-exp{font-size:11px;color:#718078}.mic-btn{width:38px;height:38px;border:0;border-radius:50%;background:#e8f5e9;color:#24763d;font-size:19px;cursor:pointer}.mic-btn.recording{background:#ffebee;color:#c62828;animation:roPulse 1s infinite}.voice-intro{position:fixed;inset:0;background:#111b17d9;z-index:100100;display:grid;place-items:center;padding:16px}.voice-intro-card{width:min(560px,96vw);background:#fff;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005;color:#1d2922}.voice-slide{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}.voice-slide .big{font-size:56px}.voice-dots{display:flex;justify-content:center;gap:5px}.voice-dots i{width:7px;height:7px;border-radius:50%;background:#d4ded6}.voice-dots i.on{background:#31864a}.group-mod-row{display:flex;align-items:center;gap:8px;padding:7px 0}.group-mod-row button{margin-left:auto}.report-box{border:1px solid #f0d6d6;background:#fffafa;padding:12px;border-radius:12px;margin:10px 0}
   @keyframes roPulse{50%{transform:scale(1.08);opacity:.65}}`;
@@ -8315,7 +8318,7 @@ if(typeof modShowTab==='function'){
   var oldChatMsg=window.chatMsgHTML;
   if(typeof oldChatMsg==='function') window.chatMsgHTML=function(m,c){
     var h=oldChatMsg(m,c);
-    h=h.replace(/(<div class="mtext">)([\s\S]*?)(<\/div>)/,function(_,a,txt,z){return a+window.chatLinkify(txt.replace(/<[^>]*>/g,''))+z;});
+    h=h.replace(/(<div class="mtext">)([\s\S]*?)(<\/div>)/,function(_,a,txt,z){return a+(window.roLinkifySafe?window.roLinkifySafe(txt):txt)+z;});
     if(m && m.voice){var v=m.voice, now=Date.now(), ttl=(v.ttl||120000), until=Number(v.until)||((Date.parse(m.created)||now)+ttl), dead=now>until;
       var block=dead?'<div class="voice-card">🔥 Голосовое сообщение сгорело</div>':'<div class="voice-card"><span>🎙️</span><div style="min-width:0"><audio controls preload="none" src="'+v.data+'"></audio><div class="voice-exp">Голосовое сообщение · '+(tier(m.from)==='platinum'?'хранение до 30 дней':'временное сообщение')+'</div></div><button class="mreplybtn" onclick="transcribeVoiceBeta()" title="Расшифровать">📝</button></div>';
       h=h.replace('<div class="mfoot">',block+'<div class="mfoot">');
@@ -8378,7 +8381,7 @@ if(typeof modShowTab==='function'){
   if(typeof oldAdd==='function')window.gmAddUser=function(un){var g=DB.groups&&DB.groups[S.group];if(!groupIsManager(g))return toast('Нет прав');return oldAdd(un);};
   // User profile actions: message and report. Reports are delivered to owner's moderation inbox as read-only records.
   var oldProfile=window.viewProfile;
-  if(typeof oldProfile==='function')window.viewProfile=function(){var h=oldProfile();var un=S.profile||S.me;if(un&&un!==S.me&&S.me){var pos=h.lastIndexOf('</div>');var actions='<div class="pcard" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="navTo(\'chat\',\''+escH(un)+'\')">💬 Написать</button><button class="btn outline" onclick="openUserReport(\''+escH(un)+'\')">⚑ Пожаловаться</button></div>';if(pos>=0)h=h.slice(0,pos)+actions+h.slice(pos);}return h;};
+  if(typeof oldProfile==='function')window.viewProfile=function(){return oldProfile();};
   window.openUserReport=function(un){if(!S.me||!un||un===S.me)return;byId('modalCard').innerHTML='<h3>⚑ Жалоба на @'+escH(un)+'</h3><p class="like-hint">Опишите причину. Жалоба попадёт владельцу ресурса в раздел жалоб.</p><textarea id="userReportReason" maxlength="1200" placeholder="Причина жалобы…"></textarea><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="submitUserReport(\''+escH(un)+'\')">Отправить жалобу</button></div>';byId('modal').classList.remove('hidden');};
   window.submitUserReport=function(target){var reason=((byId('userReportReason')||{}).value||'').trim();if(reason.length<5){toast('Укажите причину (минимум 5 символов)');return;}var report={id:'r'+Date.now(),from:S.me,to:target,reason:reason,created:new Date().toISOString(),status:'new'};optSave(function(d){d.reports=d.reports||[];d.reports.push(report);var c=getChat(d,chatKey(BOT,MOD_OWNER));c.users=c.users||[BOT,MOD_OWNER];c.msgs=c.msgs||[];c.msgs.push({id:'m'+Date.now(),from:BOT,text:'⚑ Новая жалоба от @'+S.me+' на @'+target+'\nПричина: '+reason,reportId:report.id,created:new Date().toISOString()});}).then(function(){closeModal();toast('Жалоба отправлена владельцу.');}).catch(function(e){toast('Не удалось отправить жалобу: '+e.message);});};
   // Owner-only read-only report listing in the notification bot chat; no automated sanctions/actions.
@@ -9436,5 +9439,1005 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   },3000);
 })();
 </script>
+
+<style id="roAddon2026Css">
+/* Left profile column wrapper (matches screenshot red box) */
+.profile-left-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.profile-actions-card{display:flex;flex-direction:column;gap:8px;padding:14px!important}
+.profile-actions-row{display:flex;gap:8px;flex-wrap:wrap}
+.profile-actions-row .btn{flex:1 1 120px;justify-content:center}
+.block-limit-hint{font-size:12px;color:var(--muted,#6b7a70);line-height:1.35}
+.ublock-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ublock-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line,#e2e8e3);border-radius:10px;background:var(--bg,#f8faf8)}
+.ublock-item b{font-size:13.5px}
+.ublock-item .btn{margin-left:auto}
+
+/* Google Sign-In button */
+.g-auth-wrap{margin:10px 0 4px}
+.g-auth-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;border:1px solid #dadce0;border-radius:10px;background:#fff;color:#3c4043;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,box-shadow .15s}
+.g-auth-btn:hover{background:#f7f9fc;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* Blue clickable links in chat (light & dark/green bubbles) */
+.chat-link{background:rgba(25,118,210,.09)!important;color:#1565c0!important;border-radius:4px;padding:0 3px;text-decoration:underline!important;font-weight:600;overflow-wrap:anywhere;cursor:pointer}
+.chat-link:hover{background:rgba(25,118,210,.18)!important}
+.msg.me .chat-link{background:rgba(255,255,255,.18)!important;color:#ccebff!important}
+.msg.me .chat-link:hover{background:rgba(255,255,255,.28)!important}
+
+/* Image download button in chat */
+.mimg-wrap{position:relative;display:inline-flex;flex-direction:column;gap:6px;max-width:100%;margin-top:4px}
+.mimg-wrap img{display:block;max-width:100%;border-radius:10px}
+.mimg-dl{display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:flex-start;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.92);color:#1f3b26;transition:opacity .15s,background .15s}
+.mimg-dl:hover{background:#fff}
+.msg.me .mimg-dl{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.35)}
+.msg.me .mimg-dl:hover{background:rgba(255,255,255,.3)}
+
+/* Reactions pills under messages */
+.mreacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mreact-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.85);color:#223026;font-size:12px;line-height:1.3;cursor:pointer;user-select:none}
+.mreact-pill.on{background:#e3f2fd;border-color:#64b5f6;color:#0d47a1;font-weight:700}
+.msg.me .mreact-pill{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
+.msg.me .mreact-pill.on{background:rgba(255,255,255,.35);border-color:#fff;color:#fff}
+
+/* Telegram-style floating message context menu */
+.ro-msg-menu-bg{position:fixed;inset:0;z-index:100250;background:transparent}
+.ro-msg-menu{position:fixed;z-index:100260;min-width:220px;max-width:92vw;background:#fff;border-radius:16px;box-shadow:0 12px 38px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.08);padding:8px;color:#1d2922;animation:roMenuIn .12s ease-out}
+@keyframes roMenuIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.ro-react-bar{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px 4px 8px;border-bottom:1px solid #eceff1;margin-bottom:4px}
+.ro-react-btn{border:0;background:transparent;font-size:21px;line-height:1;padding:5px;border-radius:50%;cursor:pointer;transition:transform .12s,background .12s}
+.ro-react-btn:hover{transform:scale(1.22);background:#f1f5f2}
+.ro-menu-item{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:10px;font-size:14px;font-weight:500;color:#1d2922;cursor:pointer;text-align:left}
+.ro-menu-item:hover{background:#f1f5f2}
+.ro-menu-item.danger{color:#c62828}
+.mtext{cursor:pointer}
+
+/* AI Bot badge & banner */
+.aichip{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.3px;background:linear-gradient(135deg,#1976d2,#5e35b1);color:#fff;vertical-align:middle}
+.ai-banner{margin:8px 12px;padding:10px 12px;border-radius:12px;background:#eef4ff;border:1px solid #c5dafc;color:#1a3a6b;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ai-avatar{background:linear-gradient(135deg,#1976d2,#7e57c2)!important;color:#fff!important}
+.fwd-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto;margin:10px 0}
+.fwd-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,#e2e8e3);border-radius:10px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.fwd-item:hover{background:#f1f8f2}
+</style>
+
+<script id="roAddon2026Js">
+(function(){
+  if(window.__roAddon2026) return;
+  window.__roAddon2026 = true;
+
+  var AI_BOT = 'ai_bot';
+  window.AI_BOT = AI_BOT;
+  var AI_BOT_USER = { username: AI_BOT, name: 'ИИ Помощник', avatar: null, isBot: true, isAi: true };
+  window.AI_BOT_USER = AI_BOT_USER;
+  var REACTION_EMOJIS = ['👍','❤️','😂','😮','😢','🔥','👏'];
+  var BLOCK_LIMITS = { free: 1, go: 2, silver: 3, gold: 4, pro: 5, ultra: 6, platinum: 7 };
+
+  function escA(s){
+    return typeof esc === 'function' ? esc(String(s==null?'':s)) : String(s==null?'':s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function tierName(t){
+    var m = {free:'Бесплатный',go:'Go',silver:'Silver',gold:'Gold',pro:'Pro',ultra:'Ultra',platinum:'Platinum'};
+    return m[t] || t || 'Бесплатный';
+  }
+  function curTier(un){
+    try{ return typeof window.tierOf === 'function' ? window.tierOf(un, DB) : 'free'; }catch(e){ return 'free'; }
+  }
+
+  /* ──────────────────────────────────────────────────────────
+   * 1. SAFE BLUE LINKIFY (preserves <br>, <strong>, .mention)
+   * ────────────────────────────────────────────────────────── */
+  window.roLinkifySafe = function(htmlStr){
+    if(!htmlStr) return '';
+    // Split by existing HTML tags so we only linkify text nodes
+    var parts = String(htmlStr).split(/(<[^>]+>)/g);
+    var inAnchor = false;
+    for(var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      if(!p) continue;
+      if(p.charAt(0) === '<'){
+        if(/^<a\b/i.test(p)) inAnchor = true;
+        else if(/^<\/a>/i.test(p)) inAnchor = false;
+        continue;
+      }
+      if(inAnchor) continue;
+      parts[i] = p.replace(/https?:\/\/[^\s<"'&]+(?:&amp;[^\s<"'&]+)*/gi, function(raw){
+        var clean = raw.replace(/[),.!?;:]+$/, '');
+        var tail = raw.slice(clean.length);
+        var href = clean.replace(/&amp;/g, '&');
+        return '<a class="chat-link" href="' + href + '" target="_blank" rel="noopener noreferrer">' + clean + '</a>' + tail;
+      });
+    }
+    return parts.join('');
+  };
+  window.chatLinkify = function(text){
+    return window.roLinkifySafe(escA(text || '').replace(/\n/g, '<br>'));
+  };
+
+  /* ──────────────────────────────────────────────────────────
+   * 2. USER-LEVEL DM BLOCKING (tier-based limits)
+   * ────────────────────────────────────────────────────────── */
+  window.userBlockLimit = function(un){
+    if(!un) return 1;
+    if(String(un).toLowerCase() === MOD_OWNER) return Infinity;
+    var t = curTier(un);
+    return BLOCK_LIMITS.hasOwnProperty(t) ? BLOCK_LIMITS[t] : 1;
+  };
+  window.userBlocksOf = function(un){
+    if(!DB) return [];
+    DB.userBlocks = DB.userBlocks || {};
+    var arr = DB.userBlocks[un];
+    return Array.isArray(arr) ? arr.slice() : [];
+  };
+  window.userIsBlocked = function(blocker, target){
+    if(!blocker || !target || !DB || !DB.userBlocks) return false;
+    var arr = DB.userBlocks[blocker];
+    return Array.isArray(arr) && arr.indexOf(target) >= 0;
+  };
+  window.toggleUserBlock = function(target){
+    if(!S.me){ toast('Сначала войдите в аккаунт'); return; }
+    if(!target || target === S.me || target === BOT || target === NOTES_BOT || target === AI_BOT) return;
+    var me = S.me;
+    var currentlyBlocked = window.userIsBlocked(me, target);
+    if(!currentlyBlocked){
+      var list = window.userBlocksOf(me);
+      var lim = window.userBlockLimit(me);
+      if(isFinite(lim) && list.length >= lim){
+        toast('Лимит блокировок в ЛС (' + lim + ' из ' + lim + ') на тарифе «' + tierName(curTier(me)) + '». Перейдите на тариф выше (+1 место за каждый тариф) или разблокируйте кого-то.');
+        return;
+      }
+    }
+    optSave(function(d){
+      d.userBlocks = d.userBlocks || {};
+      var arr = Array.isArray(d.userBlocks[me]) ? d.userBlocks[me].filter(function(x){ return x !== target; }) : [];
+      if(!currentlyBlocked) arr.push(target);
+      d.userBlocks[me] = arr;
+    }).then(function(){
+      toast(currentlyBlocked ? ('@' + target + ' разблокирован в ЛС') : ('@' + target + ' заблокирован в ЛС'));
+      if(typeof render === 'function') render();
+    }).catch(function(e){
+      toast('Ошибка сохранения блокировки: ' + (e && e.message || e));
+    });
+  };
+  window.blockUserByInput = function(){
+    var inp = byId('ublockAddInp');
+    if(!inp) return;
+    var raw = (inp.value || '').trim().replace(/^@+/, '').toLowerCase();
+    if(!raw){ toast('Введите @username'); return; }
+    var target = (typeof findUser === 'function') ? findUser(raw) : (DB.users[raw] ? raw : null);
+    if(!target){ toast('Пользователь @' + raw + ' не найден'); return; }
+    if(target === S.me){ toast('Нельзя заблокировать самого себя'); return; }
+    if(window.userIsBlocked(S.me, target)){ toast('@' + target + ' уже заблокирован'); return; }
+    inp.value = '';
+    window.toggleUserBlock(target);
+  };
+
+  // Enforce userBlocks inside msgCanSendTo
+  var _origMsgCanSendTo = window.msgCanSendTo;
+  if(typeof _origMsgCanSendTo === 'function'){
+    window.msgCanSendTo = function(to){
+      if(to === AI_BOT || to === NOTES_BOT) return null;
+      var base = _origMsgCanSendTo(to);
+      if(base) return base;
+      if(window.userIsBlocked(to, S.me)) return 'Пользователь @' + to + ' заблокировал вам отправку сообщений в ЛС';
+      if(window.userIsBlocked(S.me, to)) return 'Вы заблокировали @' + to + ' в ЛС — разблокируйте в профиле, чтобы написать';
+      return null;
+    };
+  }
+
+  /* ──────────────────────────────────────────────────────────
+   * 3. PROFILE ACTION BLOCK (left col, right under profile card)
+   *    + own-profile DM blocks management card
+   * ────────────────────────────────────────────────────────── */
+  var _origViewProfile2 = window.viewProfile;
+  if(typeof _origViewProfile2 === 'function'){
+    window.viewProfile = function(){
+      var h = _origViewProfile2();
+      var un = S.profile || S.me;
+      var leftHtml = '';
+      if(S.me && un && un !== S.me){
+        var blocked = window.userIsBlocked(S.me, un);
+        var used = window.userBlocksOf(S.me).length;
+        var lim = window.userBlockLimit(S.me);
+        var limTxt = isFinite(lim) ? (used + ' / ' + lim) : (used + ' / ∞');
+        leftHtml = '<div class="pcard profile-actions-card">'
+          + '<div class="profile-actions-row">'
+          + '<button class="btn primary" onclick="navTo(\'chat\',\'' + escA(un) + '\')">💬 Написать</button>'
+          + '<button class="btn outline" onclick="openUserReport(\'' + escA(un) + '\')">⚑ Пожаловаться</button>'
+          + '</div>'
+          + (un !== BOT && un !== NOTES_BOT && un !== AI_BOT
+              ? '<button class="btn ' + (blocked ? 'outline' : 'danger') + ' small" style="width:100%" onclick="toggleUserBlock(\'' + escA(un) + '\')">'
+                + (blocked ? '✅ Разблокировать в ЛС' : '🚫 Заблокировать в ЛС') + '</button>'
+                + '<div class="block-limit-hint">Места для блокировок в ЛС: <b>' + limTxt + '</b>'
+                + (isFinite(lim) ? ' · тариф «' + escA(tierName(curTier(S.me))) + '» (+1 за каждый тариф)' : ' · без ограничений') + '</div>'
+              : '')
+          + '</div>';
+      } else if(S.me && un === S.me){
+        var myBlocks = window.userBlocksOf(S.me);
+        var myLim = window.userBlockLimit(S.me);
+        var myLimTxt = isFinite(myLim) ? (myBlocks.length + ' / ' + myLim) : (myBlocks.length + ' / ∞');
+        leftHtml = '<div class="pcard profile-actions-card">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
+          + '<b style="font-size:14px;color:#2e7d32">🚫 Блокировки в ЛС</b>'
+          + '<span class="like-hint">' + myLimTxt + '</span>'
+          + '</div>'
+          + '<div class="block-limit-hint">На бесплатном тарифе доступно 1 место, каждый следующий тариф добавляет +1 место.</div>'
+          + '<div style="display:flex;gap:6px">'
+          + '<input id="ublockAddInp" placeholder="@username" style="flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line,#dce4dd);border-radius:9px;font-size:13px">'
+          + '<button class="btn outline small" onclick="blockUserByInput()">Блок</button>'
+          + '</div>';
+        if(myBlocks.length){
+          leftHtml += '<div class="ublock-list">';
+          myBlocks.forEach(function(bu){
+            var buObj = DB && DB.users && DB.users[bu];
+            leftHtml += '<div class="ublock-item"><span><b>' + escA(buObj ? buObj.name : bu) + '</b> <small style="color:var(--muted)">@' + escA(bu) + '</small></span>'
+              + '<button class="btn outline small" onclick="toggleUserBlock(\'' + escA(bu) + '\')">Разблокировать</button></div>';
+          });
+          leftHtml += '</div>';
+        } else {
+          leftHtml += '<div class="like-hint" style="font-size:12px">Список блокировок пуст.</div>';
+        }
+        leftHtml += '</div>';
+      }
+      if(h.indexOf('<!--RO_LEFT_ACTIONS-->') >= 0){
+        h = h.replace('<!--RO_LEFT_ACTIONS-->', leftHtml);
+      }
+      return h;
+    };
+  }
+
+  /* ──────────────────────────────────────────────────────────
+   * 4. GOOGLE SIGN-IN (GIS JWT decode + owner Client ID config)
+   * ────────────────────────────────────────────────────────── */
+  function getGoogleClientId(){
+    try{
+      if(DB && DB.googleAuth && DB.googleAuth.clientId) return String(DB.googleAuth.clientId).trim();
+    }catch(e){}
+    return (localStorage.getItem('ro_google_client_id') || '').trim();
+  }
+  function decodeJwtPayload(token){
+    var parts = String(token || '').split('.');
+    if(parts.length < 2) throw new Error('Некорректный токен Google');
+    var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    while(b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var json = new TextDecoder('utf-8').decode(bytes);
+    return JSON.parse(json);
+  }
+  function makeUniqueGoogleUsername(email, users){
+    var base = String(email || 'user').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
+    if(base.length < 3) base = 'g_' + (base || 'user');
+    if(base.length > 16) base = base.slice(0, 16);
+    if(!users[base] && base !== BOT && base !== NOTES_BOT && base !== AI_BOT) return base;
+    for(var i = 1; i < 9999; i++){
+      var cand = (base.slice(0, 16) + i).slice(0, 20);
+      if(!users[cand]) return cand;
+    }
+    return 'g_' + Date.now().toString(36).slice(-8);
+  }
+  function randomSessionPass(){
+    try{
+      var a = new Uint8Array(18);
+      crypto.getRandomValues(a);
+      return Array.from(a).map(function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    }catch(e){
+      return 'g_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+  }
+  window.handleGoogleCredential = async function(resp){
+    try{
+      if(!resp || !resp.credential) throw new Error('Google не вернул токен входа');
+      var payload = decodeJwtPayload(resp.credential);
+      var gEmail = String(payload.email || '').trim().toLowerCase();
+      var gName = String(payload.name || payload.given_name || (gEmail.split('@')[0]) || 'Пользователь').trim().slice(0, 40);
+      var gPic = payload.picture ? String(payload.picture) : null;
+      if(!gEmail) throw new Error('В аккаунте Google не получена почта');
+      if(typeof setBusy === 'function') setBusy(true);
+      var fresh = await loadDB();
+      var users = fresh.data.users || {};
+      var found = null;
+      Object.keys(users).forEach(function(k){
+        var u = users[k];
+        if(u && ((u.googleEmail && u.googleEmail.toLowerCase() === gEmail) || (u.email && u.email.toLowerCase() === gEmail))){
+          found = k;
+        }
+      });
+      if(found){
+        S.me = found; S.guest = false;
+        // Update name/email if missing
+        await saveDB(function(data){
+          var u = data.users[found];
+          if(!u) return;
+          u.googleEmail = gEmail;
+          u.email = u.email || gEmail;
+          if(!u.name) u.name = gName;
+          if(!u.avatar && gPic) u.avatar = gPic;
+        });
+        toast('С возвращением, ' + (DB.users[found] && DB.users[found].name || gName) + '!');
+      } else {
+        var newUname = makeUniqueGoogleUsername(gEmail, users);
+        var tempPass = randomSessionPass();
+        await saveDB(function(data){
+          data.users[newUname] = {
+            username: newUname,
+            name: gName,
+            email: gEmail,
+            googleEmail: gEmail,
+            phone: gEmail,
+            ph: pwHash(tempPass),
+            avatar: gPic || null,
+            about: '',
+            created: new Date().toISOString(),
+            postCount: 0,
+            achievements: [],
+            coins: 150,
+            securityPending: false,
+            authProvider: 'google'
+          };
+        });
+        S.me = newUname; S.guest = false;
+        if(typeof storeAuthSession === 'function'){
+          try{ await storeAuthSession(newUname, tempPass); }catch(e){}
+        }
+        toast('Аккаунт создан через Google! Вам начислено 150 стартовых коинов.');
+      }
+      try{ localStorage.setItem('ro_google_last_user', S.me); }catch(e){}
+      if(typeof showApp === 'function') showApp();
+      if(typeof navTo === 'function') navTo('home');
+    }catch(err){
+      if(typeof authMsg === 'function') authMsg('Ошибка входа через Google: ' + (err && err.message || err), 'err');
+      else toast('Ошибка входа через Google: ' + (err && err.message || err));
+    }finally{
+      if(typeof setBusy === 'function') setBusy(false);
+    }
+  };
+
+  function loadGisScript(cb){
+    if(window.google && window.google.accounts && window.google.accounts.id){ cb(); return; }
+    var existing = document.getElementById('roGisScript');
+    if(existing){ existing.addEventListener('load', cb, {once:true}); return; }
+    var s = document.createElement('script');
+    s.id = 'roGisScript';
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true; s.defer = true;
+    s.onload = cb;
+    s.onerror = function(){ toast('Не удалось загрузить Google Identity Services. Проверьте интернет.'); };
+    document.head.appendChild(s);
+  }
+
+  window.startGoogleSignIn = function(){
+    var clientId = getGoogleClientId();
+    if(!clientId){
+      var isOwner = false;
+      try{ isOwner = typeof modIsOwner === 'function' && modIsOwner(); }catch(e){}
+      byId('modalCard').innerHTML =
+        '<h3>🔐 Вход через Google</h3>'
+        + '<p class="like-hint" style="margin:8px 0">Чтобы работал официальный вход через Google (с получением имени и почты из аккаунта Google), владелец должен указать <b>Google OAuth Client ID</b>.</p>'
+        + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
+        + '<input id="gCidModalInp" placeholder="1234567890-xxxx.apps.googleusercontent.com" value="' + escA(clientId) + '">'
+        + '<button class="btn primary" onclick="saveGoogleClientIdFromModal(' + (isOwner ? 'true' : 'false') + ')">Сохранить Client ID</button>'
+        + '</div>'
+        + '<p class="like-hint" style="margin-top:10px;font-size:12px">Создать Client ID можно в Google Cloud Console → APIs &amp; Services → Credentials → Create OAuth client ID (Web application).</p>'
+        + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button></div>';
+      byId('modal').classList.remove('hidden');
+      return;
+    }
+    loadGisScript(function(){
+      try{
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: window.handleGoogleCredential
+        });
+        var box = byId('gGsiContainer');
+        if(box){
+          box.innerHTML = '';
+          window.google.accounts.id.renderButton(box, {
+            theme: 'outline', size: 'large', width: 280, text: 'signin_with', locale: 'ru'
+          });
+        }
+        window.google.accounts.id.prompt();
+      }catch(e){
+        toast('Ошибка инициализации Google входа: ' + (e && e.message || e));
+      }
+    });
+  };
+  window.saveGoogleClientIdFromModal = function(saveToDb){
+    var v = ((byId('gCidModalInp')||{}).value || '').trim();
+    if(!v){ toast('Введите Client ID'); return; }
+    try{ localStorage.setItem('ro_google_client_id', v); }catch(e){}
+    if(saveToDb && S.me){
+      optSave(function(d){ d.googleAuth = { clientId: v }; }).then(function(){
+        closeModal(); toast('Google Client ID сохранён для всех пользователей');
+      }).catch(function(e){ toast('Сохранено локально: ' + (e && e.message || e)); closeModal(); });
+    } else {
+      closeModal();
+      toast('Google Client ID сохранён локально. Нажмите «Войти через Google» ещё раз.');
+    }
+  };
+  window.saveGoogleClientIdMod = function(){
+    if(typeof modIsOwner !== 'function' || !modIsOwner()) return;
+    var v = ((byId('modGoogleClientId')||{}).value || '').trim();
+    try{ localStorage.setItem('ro_google_client_id', v); }catch(e){}
+    optSave(function(d){ d.googleAuth = { clientId: v }; }).then(function(){
+      toast('Google Client ID сохранён');
+    }).catch(function(e){ toast('Ошибка: ' + (e && e.message || e)); });
+  };
+
+  // Add Google Client ID config card to Moderation panel for owner
+  var _origViewMod = window.viewMod;
+  if(typeof _origViewMod === 'function'){
+    window.viewMod = function(){
+      var h = _origViewMod();
+      if(typeof modIsOwner === 'function' && modIsOwner()){
+        var cid = getGoogleClientId();
+        var card = '<div class="pcard" style="margin-top:14px">'
+          + '<h3 style="color:#1565c0;margin-bottom:8px">🔐 Вход через Google (OAuth Client ID)</h3>'
+          + '<div class="like-hint" style="margin-bottom:8px">Укажите Client ID из Google Cloud Console, чтобы у пользователей работал вход через Google с получением имени и почты.</div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+          + '<input id="modGoogleClientId" value="' + escA(cid) + '" placeholder="xxxx.apps.googleusercontent.com" style="flex:1;min-width:220px">'
+          + '<button class="btn primary small" onclick="saveGoogleClientIdMod()">Сохранить</button>'
+          + '</div></div>';
+        h += card;
+      }
+      return h;
+    };
+  }
+
+  /* ──────────────────────────────────────────────────────────
+   * 5. AI BOT DM CHAT (local token & history in localStorage)
+   * ────────────────────────────────────────────────────────── */
+  function aiCfgKey(){ return 'ro_ai_bot_cfg_v1_' + (S.me || 'anon'); }
+  function aiHistKey(){ return 'ro_ai_bot_hist_v1_' + (S.me || 'anon'); }
+  function aiLoadCfg(){
+    try{
+      var raw = localStorage.getItem(aiCfgKey());
+      var o = raw ? JSON.parse(raw) : {};
+      return {
+        provider: o.provider || 'gemini',
+        apiKey: o.apiKey || '',
+        model: o.model || '',
+        baseUrl: o.baseUrl || ''
+      };
+    }catch(e){
+      return { provider: 'gemini', apiKey: '', model: '', baseUrl: '' };
+    }
+  }
+  function aiSaveCfg(cfg){
+    localStorage.setItem(aiCfgKey(), JSON.stringify(cfg));
+  }
+  function aiLoadHist(){
+    try{
+      var raw = localStorage.getItem(aiHistKey());
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function aiSaveHist(arr){
+    if(arr.length > 200) arr = arr.slice(-200);
+    localStorage.setItem(aiHistKey(), JSON.stringify(arr));
+  }
+  function aiDefaultModel(p){
+    if(p === 'gemini') return 'gemini-2.5-flash';
+    if(p === 'openai') return 'gpt-4o-mini';
+    if(p === 'openrouter') return 'openai/gpt-4o-mini';
+    return 'gpt-4o-mini';
+  }
+  function aiAvatarHTML(){
+    return '<div class="avatar avtext ai-avatar">🤖</div>';
+  }
+
+  window.openAiSettingsModal = function(){
+    var cfg = aiLoadCfg();
+    byId('modalCard').innerHTML =
+      '<h3>🤖 Настройки ИИ-бота</h3>'
+      + '<p class="like-hint" style="margin:6px 0 10px">Ваш API-токен сохраняется <b>только локально в этом браузере</b> (localStorage) и никогда не отправляется в общую базу данных.</p>'
+      + '<div class="editline"><label>Провайдер</label><select id="aiProvSel" onchange="aiProvChanged()">'
+      + '<option value="gemini"' + (cfg.provider==='gemini'?' selected':'') + '>Google Gemini</option>'
+      + '<option value="openai"' + (cfg.provider==='openai'?' selected':'') + '>OpenAI</option>'
+      + '<option value="openrouter"' + (cfg.provider==='openrouter'?' selected':'') + '>OpenRouter</option>'
+      + '<option value="custom"' + (cfg.provider==='custom'?' selected':'') + '>Свой OpenAI-совместимый URL</option>'
+      + '</select></div>'
+      + '<div class="editline"><label>API-токен (ключ)</label><input id="aiKeyInp" type="password" value="' + escA(cfg.apiKey) + '" placeholder="Вставьте ваш токен..."></div>'
+      + '<div class="editline"><label>Модель (необязательно)</label><input id="aiModelInp" value="' + escA(cfg.model) + '" placeholder="' + escA(aiDefaultModel(cfg.provider)) + '"></div>'
+      + '<div class="editline" id="aiBaseUrlWrap" style="display:' + (cfg.provider==='custom'?'block':'none') + '"><label>Base URL (до /chat/completions)</label><input id="aiBaseUrlInp" value="' + escA(cfg.baseUrl) + '" placeholder="https://api.example.com/v1"></div>'
+      + '<div class="modal-actions">'
+      + '<button class="btn danger small" onclick="aiClearToken()">Удалить токен</button>'
+      + '<button class="btn outline" onclick="closeModal()">Отмена</button>'
+      + '<button class="btn primary" onclick="aiSaveSettingsFromModal()">Сохранить</button>'
+      + '</div>';
+    byId('modal').classList.remove('hidden');
+  };
+  window.aiProvChanged = function(){
+    var sel = byId('aiProvSel'), wrap = byId('aiBaseUrlWrap'), mod = byId('aiModelInp');
+    if(!sel) return;
+    if(wrap) wrap.style.display = sel.value === 'custom' ? 'block' : 'none';
+    if(mod) mod.placeholder = aiDefaultModel(sel.value);
+  };
+  window.aiSaveSettingsFromModal = function(){
+    var cfg = {
+      provider: (byId('aiProvSel')||{}).value || 'gemini',
+      apiKey: ((byId('aiKeyInp')||{}).value || '').trim(),
+      model: ((byId('aiModelInp')||{}).value || '').trim(),
+      baseUrl: ((byId('aiBaseUrlInp')||{}).value || '').trim().replace(/\/+$/, '')
+    };
+    aiSaveCfg(cfg);
+    closeModal();
+    toast(cfg.apiKey ? 'Токен ИИ сохранён локально' : 'Настройки сохранены (токен пуст)');
+    if(S.chat === AI_BOT) renderAiChatView();
+  };
+  window.aiClearToken = function(){
+    var cfg = aiLoadCfg(); cfg.apiKey = ''; aiSaveCfg(cfg);
+    closeModal(); toast('Токен удалён');
+    if(S.chat === AI_BOT) renderAiChatView();
+  };
+  window.aiClearHistory = function(){
+    if(!confirm('Очистить историю переписки с ИИ-ботом?')) return;
+    aiSaveHist([]);
+    renderAiChatMsgs();
+    toast('История очищена');
+  };
+
+  function aiMsgHTML(m){
+    var mine = m.from === S.me;
+    var rx = reactionsHTML(m, true);
+    return '<div class="msg ' + (mine ? 'me' : 'them botmsg') + '" data-mid="' + escA(m.id) + '" data-ai="1">'
+      + (!mine ? '<div class="mfrom">🤖 ИИ Помощник <span class="aichip">ИИ</span></div>' : '')
+      + (m.text ? '<div class="mtext">' + window.roLinkifySafe(escA(m.text).replace(/\n/g, '<br>')) + '</div>' : '')
+      + rx
+      + '<div class="mfoot"><span class="mtime">' + (typeof hmTime === 'function' ? hmTime(m.created) : '') + (mine ? ' ✓' : '') + '</span></div>'
+      + '</div>';
+  }
+  function renderAiChatMsgs(){
+    var box = byId('chatBox'); if(!box) return;
+    var hist = aiLoadHist();
+    if(!hist.length){
+      box.innerHTML = '<div class="infomsg">Начните диалог с ИИ-ботом. Сообщения хранятся только локально в этом браузере.</div>';
+      return;
+    }
+    box.innerHTML = hist.map(aiMsgHTML).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderAiChatView(){
+    var col = byId('chatCol'); if(!col) return;
+    var cfg = aiLoadCfg();
+    var hasKey = !!cfg.apiKey;
+    var head = '<div class="chathead">'
+      + '<button class="btn outline small chatBack" onclick="navTo(\'msgr\')">←</button>'
+      + aiAvatarHTML()
+      + '<div class="chtitle"><div class="chname">ИИ Помощник <span class="aichip">ИИ</span></div>'
+      + '<div class="chsub">' + escA(cfg.provider) + ' · ' + escA(cfg.model || aiDefaultModel(cfg.provider)) + '</div></div>'
+      + '<button class="btn outline small" onclick="openAiSettingsModal()" title="Настроить токен">⚙️ Токен</button>'
+      + '<button class="btn outline small" onclick="aiClearHistory()" title="Очистить историю">🗑</button>'
+      + '</div>';
+    var banner = hasKey ? '' :
+      '<div class="ai-banner"><span>Чтобы бот отвечал, вставьте ваш API-токен (хранится только локально).</span>'
+      + '<button class="btn primary small" onclick="openAiSettingsModal()">Вставить токен</button></div>';
+    var composer = '<div class="composer"><div class="composerrow">'
+      + '<textarea id="aiText" rows="1" maxlength="4000" placeholder="Напишите сообщение ИИ..." oninput="mAutoGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendAiMsg();}"></textarea>'
+      + '<button class="sendbtn" id="aiSendBtn" onclick="sendAiMsg()" title="Отправить">➤</button>'
+      + '</div></div>';
+    col.innerHTML = head + banner + '<div class="chatbox" id="chatBox"></div>' + composer;
+    col.classList.add('open');
+    renderAiChatMsgs();
+  }
+  window.sendAiMsg = async function(){
+    if(!S.me) return;
+    var cfg = aiLoadCfg();
+    if(!cfg.apiKey){ openAiSettingsModal(); return; }
+    var inp = byId('aiText');
+    var text = inp ? inp.value.trim() : '';
+    if(!text) return;
+    var hist = aiLoadHist();
+    var userMsg = { id: 'ai_u_' + Date.now(), from: S.me, text: text, created: new Date().toISOString() };
+    hist.push(userMsg);
+    aiSaveHist(hist);
+    if(inp){ inp.value = ''; inp.style.height = ''; }
+    var waitId = 'ai_w_' + Date.now();
+    var box = byId('chatBox');
+    renderAiChatMsgs();
+    if(box){
+      box.insertAdjacentHTML('beforeend', '<div class="msg them botmsg" id="' + waitId + '"><div class="mfrom">🤖 ИИ Помощник</div><div class="mtext">Думаю…</div></div>');
+      box.scrollTop = box.scrollHeight;
+    }
+    var sendBtn = byId('aiSendBtn');
+    if(sendBtn) sendBtn.disabled = true;
+    try{
+      var model = cfg.model || aiDefaultModel(cfg.provider);
+      var replyText = '';
+      if(cfg.provider === 'gemini'){
+        var gUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(cfg.apiKey);
+        var contents = hist.slice(-16).map(function(m){
+          return { role: m.from === S.me ? 'user' : 'model', parts: [{ text: String(m.text || '') }] };
+        });
+        var gr = await fetch(gUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: contents })
+        });
+        var gd = await gr.json();
+        if(!gr.ok) throw new Error((gd.error && gd.error.message) || ('HTTP ' + gr.status));
+        replyText = (gd.candidates && gd.candidates[0] && gd.candidates[0].content && gd.candidates[0].content.parts || [])
+          .map(function(p){ return p.text || ''; }).join('').trim() || 'Пустой ответ';
+      } else {
+        var oUrl = cfg.provider === 'openai' ? 'https://api.openai.com/v1/chat/completions'
+                 : cfg.provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions'
+                 : ((cfg.baseUrl || '').replace(/\/+$/, '') + '/chat/completions');
+        if(!oUrl || oUrl === '/chat/completions') throw new Error('Укажите Base URL в настройках');
+        var msgs = hist.slice(-16).map(function(m){
+          return { role: m.from === S.me ? 'user' : 'assistant', content: String(m.text || '') };
+        });
+        var or = await fetch(oUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + cfg.apiKey
+          },
+          body: JSON.stringify({ model: model, messages: msgs })
+        });
+        var od = await or.json();
+        if(!or.ok) throw new Error((od.error && od.error.message) || ('HTTP ' + or.status));
+        replyText = (od.choices && od.choices[0] && od.choices[0].message && od.choices[0].message.content) || 'Пустой ответ';
+      }
+      var curH = aiLoadHist();
+      curH.push({ id: 'ai_b_' + Date.now(), from: AI_BOT, text: replyText, created: new Date().toISOString() });
+      aiSaveHist(curH);
+    }catch(err){
+      var errH = aiLoadHist();
+      errH.push({ id: 'ai_e_' + Date.now(), from: AI_BOT, text: 'Ошибка API: ' + (err && err.message || err), created: new Date().toISOString() });
+      aiSaveHist(errH);
+    }finally{
+      if(sendBtn) sendBtn.disabled = false;
+      if(S.chat === AI_BOT) renderAiChatMsgs();
+      msgrRenderList();
+    }
+  };
+
+  // Pin AI Bot in msgrRenderList right under Заметки
+  var _origMsgrList = window.msgrRenderList;
+  if(typeof _origMsgrList === 'function'){
+    window.msgrRenderList = function(){
+      _origMsgrList();
+      var el = byId('msgrList'); if(!el) return;
+      var dlgList = el.querySelector('.dlglist'); if(!dlgList) return;
+      if(dlgList.querySelector('[data-ro-aibot="1"]')) return;
+      var q = ((byId('mSearch')||{}).value || '').trim().toLowerCase().replace(/^@/,'');
+      if(q && 'ии помощник бот ai'.indexOf(q) < 0) return;
+      var hist = aiLoadHist();
+      var last = hist.length ? hist[hist.length - 1] : null;
+      var cfg = aiLoadCfg();
+      var itemHtml = '<div class="dlg' + (S.chat === AI_BOT && !S.group ? ' on' : '') + '" data-ro-aibot="1" onclick="navTo(\'chat\',\'' + AI_BOT + '\')">'
+        + aiAvatarHTML()
+        + '<div class="dlgmeta"><div class="dlgtop"><div class="dlgname">ИИ Помощник <span class="aichip">ИИ</span></div>'
+        + '<div class="dlgtime">' + (last && typeof shortTime === 'function' ? shortTime(last.created) : '') + '</div></div>'
+        + '<div class="dlgsub">' + escA(last ? (last.text || '').slice(0, 48) : (cfg.apiKey ? 'Готов к диалогу' : 'Вставьте ваш API-токен')) + '</div></div></div>';
+      var dlgs = dlgList.querySelectorAll('.dlg');
+      if(dlgs.length >= 2) dlgs[1].insertAdjacentHTML('afterend', itemHtml);
+      else dlgList.insertAdjacentHTML('afterbegin', itemHtml);
+    };
+  }
+
+  // Intercept viewChat for AI_BOT
+  var _origViewChatAddon = window.viewChat;
+  if(typeof _origViewChatAddon === 'function'){
+    window.viewChat = function(){
+      if(!S.group && S.chat === AI_BOT){
+        if(!S.me){ navTo('home'); return; }
+        renderAiChatView();
+        var col = byId('chatCol');
+        if(col) col.classList.add('open');
+        var list = byId('msgrList');
+        if(list) msgrRenderList();
+        return;
+      }
+      return _origViewChatAddon.apply(this, arguments);
+    };
+  }
+
+  /* ──────────────────────────────────────────────────────────
+   * 6. IMAGE DOWNLOAD BUTTON IN CHAT
+   * ────────────────────────────────────────────────────────── */
+  window.roDownloadImg = function(src, filename){
+    try{
+      var name = filename || ('recipe-photo-' + Date.now() + '.png');
+      var a = document.createElement('a');
+      a.href = src;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ a.remove(); }, 200);
+    }catch(e){
+      window.open(src, '_blank', 'noopener,noreferrer');
+    }
+  };
+  var _origMediaHTML = window.mediaHTML;
+  if(typeof _origMediaHTML === 'function'){
+    window.mediaHTML = function(m, c){
+      var h = _origMediaHTML(m, c);
+      if(m && m.img && h.indexOf('mimg-dl') < 0){
+        var ext = 'png';
+        var mm = String(m.img).match(/^data:image\/([a-z0-9+]+);/i);
+        if(mm) ext = mm[1].toLowerCase().replace('jpeg','jpg');
+        var fname = 'photo-' + (m.id || Date.now()) + '.' + ext;
+        var dlBtn = '<a class="mimg-dl" href="' + escA(m.img) + '" download="' + escA(fname) + '" onclick="event.stopPropagation()">⬇ Скачать как файл</a>';
+        h = h.replace(/(<img src="[^"]*" alt="">)/, '<div class="mimg-wrap">$1' + dlBtn + '</div>');
+      }
+      return h;
+    };
+  }
+
+  /* ──────────────────────────────────────────────────────────
+   * 7. REACTIONS RENDERING & TOGGLE
+   * ────────────────────────────────────────────────────────── */
+  function reactionsHTML(m, isAi){
+    if(!m || !m.reactions || typeof m.reactions !== 'object') return '';
+    var keys = Object.keys(m.reactions).filter(function(k){
+      return Array.isArray(m.reactions[k]) && m.reactions[k].length > 0;
+    });
+    if(!keys.length) return '';
+    return '<div class="mreacts">' + keys.map(function(em){
+      var users = m.reactions[em];
+      var on = S.me && users.indexOf(S.me) >= 0;
+      return '<button type="button" class="mreact-pill' + (on ? ' on' : '') + '" onclick="event.stopPropagation();roToggleReaction(\'' + escA(m.id) + '\',\'' + escA(em) + '\',' + (isAi ? 'true' : 'false') + ')" title="' + escA(users.map(function(u){ return '@'+u; }).join(', ')) + '">' + escA(em) + ' <span>' + users.length + '</span></button>';
+    }).join('') + '</div>';
+  }
+  var _origChatMsgHTMLAddon = window.chatMsgHTML;
+  if(typeof _origChatMsgHTMLAddon === 'function'){
+    window.chatMsgHTML = function(m, c){
+      var h = _origChatMsgHTMLAddon(m, c);
+      if(m && m.reactions){
+        var rx = reactionsHTML(m, false);
+        if(rx) h = h.replace('<div class="mfoot">', rx + '<div class="mfoot">');
+      }
+      return h;
+    };
+  }
+  window.roToggleReaction = function(mid, emoji, isAi){
+    if(!S.me || !mid || !emoji) return;
+    if(isAi){
+      var hist = aiLoadHist();
+      var tm = hist.find(function(x){ return x.id === mid; });
+      if(!tm) return;
+      tm.reactions = tm.reactions || {};
+      var arr = Array.isArray(tm.reactions[emoji]) ? tm.reactions[emoji].slice() : [];
+      var idx = arr.indexOf(S.me);
+      if(idx >= 0) arr.splice(idx, 1); else arr.push(S.me);
+      if(arr.length) tm.reactions[emoji] = arr; else delete tm.reactions[emoji];
+      aiSaveHist(hist);
+      renderAiChatMsgs();
+      return;
+    }
+    var gid = S.group, un = S.chat, me = S.me;
+    optSave(function(d){
+      var c = convoOf(d, gid, un);
+      if(!c || !Array.isArray(c.msgs)) return;
+      var msg = c.msgs.find(function(x){ return x.id === mid; });
+      if(!msg) return;
+      msg.reactions = msg.reactions || {};
+      var arr = Array.isArray(msg.reactions[emoji]) ? msg.reactions[emoji].slice() : [];
+      var idx = arr.indexOf(me);
+      if(idx >= 0) arr.splice(idx, 1); else arr.push(me);
+      if(arr.length) msg.reactions[emoji] = arr; else delete msg.reactions[emoji];
+    }).then(function(){
+      refreshChatBox();
+    }).catch(function(e){
+      toast('Не удалось сохранить реакцию: ' + (e && e.message || e));
+    });
+  };
+
+  /* ──────────────────────────────────────────────────────────
+   * 8. TELEGRAM-STYLE POPUP MENU (PC LMB on .mtext / mobile hold)
+   * ────────────────────────────────────────────────────────── */
+  function findMsgById(mid, isAi){
+    if(isAi){
+      return aiLoadHist().find(function(x){ return x.id === mid; }) || null;
+    }
+    try{
+      var c = convo(DB);
+      if(!c || !Array.isArray(c.msgs)) return null;
+      return c.msgs.find(function(x){ return x.id === mid; }) || null;
+    }catch(e){ return null; }
+  }
+  function closeRoMsgMenu(){
+    var b = document.getElementById('roMsgMenuBg'); if(b) b.remove();
+    var m = document.getElementById('roMsgMenu'); if(m) m.remove();
+  }
+  function copyTextSafe(txt){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(txt).then(function(){ toast('Скопировано'); }).catch(function(){ fallbackCopy(txt); });
+    }
+    fallbackCopy(txt);
+  }
+  function fallbackCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('Скопировано'); }catch(e){ toast('Не удалось скопировать'); }
+    ta.remove();
+  }
+  window.openForwardModal = function(mid, isAi){
+    closeRoMsgMenu();
+    var msg = findMsgById(mid, isAi);
+    if(!msg){ toast('Сообщение не найдено'); return; }
+    window._roFwdMsg = { text: msg.text || '', img: msg.img || null, file: msg.file || null };
+    var chs = (DB && DB.chats) || {};
+    var targets = [{ label: '📝 Заметки', type: 'dm', id: NOTES_BOT }];
+    var seen = {}; seen[NOTES_BOT] = true; seen[BOT] = true; seen[S.me] = true;
+    Object.keys(chs).forEach(function(k){
+      var ch = chs[k];
+      if(!ch || !ch.users || ch.users.indexOf(S.me) < 0) return;
+      var other = ch.users.find(function(u){ return u !== S.me; });
+      if(!other || seen[other]) return;
+      seen[other] = true;
+      var uo = DB.users[other];
+      targets.push({ label: '👤 ' + ((uo && uo.name) || other) + ' (@' + other + ')', type: 'dm', id: other });
+    });
+    var gs = (DB && DB.groups) || {};
+    Object.keys(gs).forEach(function(gid){
+      var g = gs[gid];
+      if(!g || !g.members || g.members.indexOf(S.me) < 0) return;
+      targets.push({ label: '👥 ' + (g.name || 'Группа'), type: 'group', id: gid });
+    });
+    var listHtml = targets.map(function(t){
+      return '<button type="button" class="fwd-item" onclick="roDoForward(\'' + t.type + '\',\'' + escA(t.id) + '\')">' + escA(t.label) + '</button>';
+    }).join('');
+    byId('modalCard').innerHTML =
+      '<h3>↪ Переслать сообщение</h3>'
+      + '<div class="like-hint" style="margin-bottom:8px">«' + escA((msg.text || (msg.img ? 'Фото' : 'Файл')).slice(0, 70)) + '»</div>'
+      + '<div style="display:flex;gap:6px;margin-bottom:8px"><input id="fwdUserInp" placeholder="@username получателя" style="flex:1"><button class="btn primary small" onclick="roDoForwardInput()">Отправить</button></div>'
+      + '<div class="fwd-list">' + listHtml + '</div>'
+      + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button></div>';
+    byId('modal').classList.remove('hidden');
+  };
+  window.roDoForwardInput = function(){
+    var raw = ((byId('fwdUserInp')||{}).value || '').trim().replace(/^@+/, '').toLowerCase();
+    if(!raw){ toast('Введите @username'); return; }
+    var target = (typeof findUser === 'function') ? findUser(raw) : (DB.users[raw] ? raw : null);
+    if(!target){ toast('Пользователь @' + raw + ' не найден'); return; }
+    window.roDoForward('dm', target);
+  };
+  window.roDoForward = function(type, id){
+    var src = window._roFwdMsg;
+    if(!src){ closeModal(); return; }
+    if(type === 'dm' && id !== NOTES_BOT){
+      var err = window.msgCanSendTo(id);
+      if(err){ toast(err); return; }
+    } else if(type === 'group'){
+      var gerr = window.msgCanSendGroup(id);
+      if(gerr){ toast(gerr); return; }
+    }
+    var m = {
+      id: 'm' + Date.now() + Math.floor(Math.random() * 9999),
+      from: S.me,
+      text: src.text ? ('↪ Переслано:\n' + src.text) : '',
+      img: src.img || null,
+      file: src.file || null,
+      created: new Date().toISOString()
+    };
+    var gid = type === 'group' ? id : null;
+    var un = type === 'dm' ? id : null;
+    var me = S.me;
+    optSave(function(d){
+      var c = convoOf(d, gid, un);
+      if(!c) return;
+      if(!gid){
+        if(c.users.indexOf(me) < 0) c.users.push(me);
+        if(c.users.indexOf(un) < 0) c.users.push(un);
+      }
+      c.msgs = c.msgs || [];
+      c.msgs.push(m);
+    }).then(function(){
+      window._roFwdMsg = null;
+      closeModal();
+      toast('Сообщение переслано');
+      if((gid && S.group === gid) || (un && S.chat === un)) refreshChatBox(true);
+      msgrRenderList();
+    }).catch(function(e){
+      toast('Ошибка пересылки: ' + (e && e.message || e));
+    });
+  };
+
+  function openRoMsgMenu(mid, isAi, x, y){
+    closeRoMsgMenu();
+    var msg = findMsgById(mid, isAi);
+    if(!msg) return;
+    var bg = document.createElement('div');
+    bg.id = 'roMsgMenuBg';
+    bg.className = 'ro-msg-menu-bg';
+    bg.onclick = closeRoMsgMenu;
+    var menu = document.createElement('div');
+    menu.id = 'roMsgMenu';
+    menu.className = 'ro-msg-menu';
+    var reactHtml = '<div class="ro-react-bar">' + REACTION_EMOJIS.map(function(em){
+      return '<button type="button" class="ro-react-btn" data-em="' + em + '" title="Реакция ' + em + '">' + em + '</button>';
+    }).join('') + '</div>';
+    var itemsHtml = '';
+    if(msg.text){
+      itemsHtml += '<button type="button" class="ro-menu-item" data-act="copy">📋 Копировать</button>';
+    }
+    itemsHtml += '<button type="button" class="ro-menu-item" data-act="fwd">↪ Переслать</button>';
+    menu.innerHTML = reactHtml + itemsHtml;
+    document.body.appendChild(bg);
+    document.body.appendChild(menu);
+
+    // Position clamped to viewport
+    var mw = menu.offsetWidth || 240, mh = menu.offsetHeight || 160;
+    var left = Math.min(window.innerWidth - mw - 12, Math.max(12, x - mw / 2));
+    var top = y - mh - 10;
+    if(top < 12) top = Math.min(window.innerHeight - mh - 12, y + 12);
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+
+    menu.addEventListener('click', function(ev){
+      var rb = ev.target.closest('.ro-react-btn');
+      if(rb){
+        window.roToggleReaction(mid, rb.getAttribute('data-em'), isAi);
+        closeRoMsgMenu();
+        return;
+      }
+      var it = ev.target.closest('.ro-menu-item');
+      if(!it) return;
+      var act = it.getAttribute('data-act');
+      if(act === 'copy'){
+        copyTextSafe(msg.text || '');
+        closeRoMsgMenu();
+      } else if(act === 'fwd'){
+        window.openForwardModal(mid, isAi);
+      }
+    });
+  }
+
+  // PC: left click (ЛКМ) on .mtext (ignoring <a> links, buttons, .mention)
+  document.addEventListener('click', function(e){
+    if(e.button !== 0) return;
+    var t = e.target;
+    if(t.closest('a, button, .mention, .mimg-dl, .mreact-pill, .ro-msg-menu')) return;
+    var mtext = t.closest('.chatbox .msg .mtext');
+    if(!mtext) return;
+    var msgEl = mtext.closest('.msg[data-mid]');
+    if(!msgEl) return;
+    var mid = msgEl.getAttribute('data-mid');
+    if(!mid) return;
+    var isAi = msgEl.getAttribute('data-ai') === '1';
+    openRoMsgMenu(mid, isAi, e.clientX, e.clientY);
+  });
+
+  // Mobile/touch: long press (~450ms) on message
+  var holdTimer = null, holdStartX = 0, holdStartY = 0;
+  document.addEventListener('touchstart', function(e){
+    if(!e.touches || e.touches.length !== 1) return;
+    var t = e.target;
+    if(t.closest('a, button, .mention, .mimg-dl, .mreact-pill, .ro-msg-menu')) return;
+    var msgEl = t.closest('.chatbox .msg[data-mid]');
+    if(!msgEl) return;
+    var touch = e.touches[0];
+    holdStartX = touch.clientX; holdStartY = touch.clientY;
+    var mid = msgEl.getAttribute('data-mid');
+    var isAi = msgEl.getAttribute('data-ai') === '1';
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function(){
+      holdTimer = null;
+      openRoMsgMenu(mid, isAi, holdStartX, holdStartY);
+      if(navigator.vibrate) try{ navigator.vibrate(25); }catch(_){}
+    }, 450);
+  }, {passive: true});
+  document.addEventListener('touchmove', function(e){
+    if(!holdTimer || !e.touches || !e.touches.length) return;
+    var touch = e.touches[0];
+    if(Math.abs(touch.clientX - holdStartX) > 12 || Math.abs(touch.clientY - holdStartY) > 12){
+      clearTimeout(holdTimer); holdTimer = null;
+    }
+  }, {passive: true});
+  document.addEventListener('touchend', function(){
+    if(holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+  }, {passive: true});
+  document.addEventListener('touchcancel', function(){
+    if(holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+  }, {passive: true});
+})();
+</script>
+
 </body>
 </html>

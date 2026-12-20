@@ -1282,7 +1282,6 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 <div class="fgroup"><input id="logPass" placeholder="Пароль" required="" type="password"/></div>
 <button type="submit" class="btn primary" style="width:100%">Войти</button>
 </form>
-<div class="g-auth-wrap" id="gAuthWrap"><button type="button" class="g-auth-btn" id="gSignInBtn" onclick="startGoogleSignIn()"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Войти через Google</span></button><div id="gGsiContainer" style="display:flex;justify-content:center;margin-top:6px"></div></div>
 <div class="msg" id="authMsg"></div>
 <div class="guest-auth-actions">
 <button class="btn outline" type="button" id="guestEnterBtn" onclick="enterGuestMode()">👀 Продолжить как гость</button>
@@ -1458,7 +1457,6 @@ function dbMigrate(d){
   d.marketAds = d.marketAds || [];
   d.tasks = d.tasks || {};
   d.userBlocks = d.userBlocks || {};
-  d.googleAuth = d.googleAuth || { clientId: '' };
   d.ads.forEach(function(a){
     if(a && a.video && a.status !== 'pending' && !(a.status === 'active' && a.until > Date.now())) a.video = null;
   });
@@ -3206,7 +3204,7 @@ function viewProfile(){
   }
   if(mine){
     html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:12px">⚙️ Настройки отображения</h3>'
-      + '<label class="editline" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto" '+(readUiSettings().newUi?'checked ':'')+'onchange="setNewUi(this.checked)">Новый интерфейс</label>'
+      + '<label class="editline" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto" '+(readUiSettings().newUi?'checked ':'')+'onchange="setNewUi(this.checked)">Новый интерфейс 2.0 (новогодний)</label>'
       + '<div class="editline"><label>Язык рецептов</label><select onchange="setRecipeLang(this.value)">'+langOptions()+'</select></div>'
       + '<div class="editline"><label>Яркость интерфейса</label><input id="uiBright" type="range" min="75" max="120" value="100" oninput="applyUiSetting(\'brightness\',this.value)"></div>'
       + '<div class="editline"><label>Фон приложения</label><select id="uiBg" onchange="applyUiSetting(\'background\',this.value)"><option value="default">Стандартный</option><option value="warm">Тёплый кремовый</option><option value="white">Светлый</option><option value="sage">Мягкий зелёный</option><option value="night">Тёмный</option></select></div>'
@@ -9068,19 +9066,177 @@ if(typeof modShowTab==='function'){
 #snowGame{position:fixed;inset:0;z-index:200;background:#10284a;color:#fff;overflow:hidden;touch-action:manipulation}
 #snowGame b{display:block;text-align:center;margin-top:calc(20px + env(safe-area-inset-top,0px));font-size:18px}
 #snowGame button{position:absolute;border:0;background:none;font-size:38px;cursor:pointer;padding:6px}
-/* новый интерфейс */
-html.ui2 body{background:#e8f1fb!important;color:#14263f}
-html.ui2 #app header{background:#14325c}
-html.ui2 #app .hwrap{flex-direction:row-reverse}
-html.ui2 #app button:not(.plan-dot){border-radius:999px}
-html.ui2 #app .btn{border:2px solid #14325c;min-height:44px}
-html.ui2 #app .btn.primary{background:#b3263a;border-color:#b3263a;color:#fff}
-html.ui2 #app .likebar,html.ui2 #app .delbar,html.ui2 #app .plan-carousel{flex-direction:row-reverse}
-html.ui2 #app .like-btn{font-size:19px;padding:10px 22px}
-html.ui2 #app main button.btn{order:-1}
-html.ui2 #app .topnav{position:fixed;top:auto;bottom:12px;left:50%;transform:translateX(-50%);z-index:70;width:max-content;max-width:96vw;flex-direction:row-reverse;flex-wrap:wrap;justify-content:center;background:#14325c;padding:8px;border-radius:26px;box-shadow:0 8px 24px #0005}
-html.ui2 #app main#view{padding-bottom:150px}
-html.ui2 #app .bottomnav{left:8px;right:8px;bottom:8px;flex-direction:row-reverse;border-radius:24px;overflow-x:auto;box-shadow:0 8px 24px #0004}
+/* ═════ ИНТЕРФЕЙС 2.0: новогодний, округлый, компактный ═════ */
+html.ui2{
+  --ui2-navy:#14365a;
+  --ui2-pine:#1d4e4f;
+  --ui2-berry:#c6283e;
+  --ui2-gold:#d9a441;
+  --ui2-card:rgba(255,255,255,.94);
+  --ui2-line:rgba(20,54,90,.11);
+  --ui2-shadow:0 8px 24px rgba(16,44,74,.08),0 1px 3px rgba(16,44,74,.05);
+}
+html.ui2 body{
+  background:
+    radial-gradient(circle at 12% 8%,rgba(198,225,252,.55),transparent 38%),
+    radial-gradient(circle at 88% 12%,rgba(255,236,196,.48),transparent 34%),
+    radial-gradient(circle at 50% 95%,rgba(208,236,226,.45),transparent 42%),
+    linear-gradient(180deg,#edf4fc 0%,#f7fafd 52%,#fcf7f1 100%)!important;
+  background-attachment:fixed!important;
+  color:#16283d;
+}
+html.ui2 #app header{
+  background:linear-gradient(135deg,rgba(20,54,90,.95),rgba(26,74,82,.94))!important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:2px solid rgba(217,164,65,.55);
+  box-shadow:0 6px 20px rgba(12,34,58,.18);
+  padding:4px 0;
+}
+html.ui2 #app .hwrap{gap:10px}
+html.ui2 #app .brand{letter-spacing:-.2px}
+html.ui2 #app .verbadge{background:linear-gradient(135deg,#d9a441,#f3cc73);color:#2b1e05;border-radius:999px;font-weight:800}
+html.ui2 #app .topnav{
+  gap:4px;
+  background:rgba(255,255,255,.1);
+  padding:4px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);
+}
+html.ui2 #app .topnav button{
+  border-radius:999px!important;
+  padding:6px 12px!important;
+  font-size:13px!important;
+  transition:background .16s,transform .12s;
+}
+html.ui2 #app .topnav button.active,
+html.ui2 #app .topnav button:hover{
+  background:rgba(255,255,255,.22)!important;
+  color:#fff!important;
+}
+html.ui2 #app .coinchip,
+html.ui2 #app .userchip{
+  border-radius:999px!important;
+  background:rgba(255,255,255,.16)!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+  backdrop-filter:blur(8px);
+}
+html.ui2 #app main#view{
+  padding-top:14px;
+  padding-bottom:92px;
+}
+/* Rounded compact cards */
+html.ui2 #app .pcard,
+html.ui2 #app .rcard,
+html.ui2 #app .post-full,
+html.ui2 #app .modal-card,
+html.ui2 #app .security-box,
+html.ui2 #app .report-box,
+html.ui2 #app .achcard,
+html.ui2 #app .ratebox,
+html.ui2 #app .msgwrap2{
+  border-radius:22px!important;
+  border:1px solid var(--ui2-line)!important;
+  box-shadow:var(--ui2-shadow);
+  background:var(--ui2-card);
+}
+html.ui2 #app .pcard{padding:16px!important}
+html.ui2 #app .rcard{overflow:hidden;transition:transform .16s,box-shadow .16s}
+html.ui2 #app .rcard:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(16,44,74,.12)}
+html.ui2 #app .rgrid{gap:14px!important}
+html.ui2 #app .profile{gap:14px!important}
+/* Rounded pill buttons & crisp inputs */
+html.ui2 #app button:not(.plan-dot):not(.ro-react-btn):not(.mreact-pill):not(.ro-menu-item){
+  border-radius:999px;
+}
+html.ui2 #app .btn{
+  min-height:38px;
+  padding:7px 16px;
+  font-weight:700;
+  border-radius:999px!important;
+  transition:transform .12s,box-shadow .15s,background .15s;
+}
+html.ui2 #app .btn:active{transform:scale(.97)}
+html.ui2 #app .btn.primary{
+  background:linear-gradient(135deg,#d12c43,#a81d34)!important;
+  border:1px solid #a81d34!important;
+  color:#fff!important;
+  box-shadow:0 4px 12px rgba(198,40,62,.25);
+}
+html.ui2 #app .btn.primary:hover{
+  background:linear-gradient(135deg,#de364d,#b9243c)!important;
+}
+html.ui2 #app .btn.outline{
+  border:1px solid rgba(20,54,90,.22)!important;
+  background:#fff!important;
+  color:var(--ui2-navy)!important;
+}
+html.ui2 #app .btn.outline:hover{
+  background:#eef4fb!important;
+}
+html.ui2 #app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+html.ui2 #app textarea,
+html.ui2 #app select{
+  border-radius:16px!important;
+  border:1px solid rgba(20,54,90,.18)!important;
+  background:#f8fbff!important;
+  padding:9px 13px!important;
+  transition:border-color .15s,box-shadow .15s;
+}
+html.ui2 #app input:focus,
+html.ui2 #app textarea:focus,
+html.ui2 #app select:focus{
+  border-color:#2b6cb0!important;
+  box-shadow:0 0 0 3px rgba(43,108,176,.14)!important;
+  outline:none;
+}
+/* New sleek festive ad cards in Interface 2.0 */
+html.ui2 #app .recipe-ad-card,
+html.ui2 #app .adpost,
+html.ui2 #app .qa-adside,
+html.ui2 #app .qa-recipe-ad,
+html.ui2 #app .recipe-ad-create{
+  background:linear-gradient(145deg,#fffdf6 0%,#fff7e2 60%,#f5faff 100%)!important;
+  border:1.5px solid rgba(217,164,65,.48)!important;
+  border-radius:22px!important;
+  box-shadow:0 10px 26px rgba(176,128,36,.12)!important;
+  position:relative;
+  overflow:hidden;
+}
+html.ui2 #app .recipe-ad-card::before,
+html.ui2 #app .adpost::before,
+html.ui2 #app .qa-adside::before{
+  content:"";
+  position:absolute;
+  top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,#c6283e,#d9a441,#1d6f5c,#c6283e);
+  background-size:200% 100%;
+}
+html.ui2 #app .recipe-ad-card img,
+html.ui2 #app .adpost img{
+  border-radius:16px!important;
+}
+/* Compact messenger styling in Interface 2.0 */
+html.ui2 #app .msgr2{border-radius:22px!important;overflow:hidden;border:1px solid var(--ui2-line)!important;box-shadow:var(--ui2-shadow)}
+html.ui2 #app .dlg{border-radius:16px;margin:2px 6px}
+html.ui2 #app .msg{border-radius:18px!important}
+html.ui2 #app .msg.me{background:linear-gradient(135deg,#1d6f5c,#144e4b)!important;border-radius:18px 18px 6px 18px!important}
+html.ui2 #app .chathead{background:rgba(255,255,255,.94)!important;backdrop-filter:blur(10px);border-bottom:1px solid var(--ui2-line)!important}
+html.ui2 #app .composer{background:rgba(255,255,255,.94)!important;border-top:1px solid var(--ui2-line)!important}
+/* Sleek mobile bottom nav pill */
+html.ui2 #app .bottomnav{
+  left:10px!important;right:10px!important;bottom:10px!important;
+  border-radius:24px!important;
+  background:rgba(20,54,90,.95)!important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid rgba(217,164,65,.35)!important;
+  box-shadow:0 12px 30px rgba(10,30,52,.28)!important;
+}
+html.ui2 #app .bottomnav button{color:rgba(255,255,255,.82)!important;border-radius:18px!important}
+html.ui2 #app .bottomnav button.active{color:#fff!important;background:rgba(255,255,255,.16)!important}
+html.ui2 #app .bottomnav svg{stroke:currentColor!important}
+
 </style>
 <script>
 function planPrice(p,cost,owner){
@@ -9452,11 +9608,6 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
 .ublock-item b{font-size:13.5px}
 .ublock-item .btn{margin-left:auto}
 
-/* Google Sign-In button */
-.g-auth-wrap{margin:10px 0 4px}
-.g-auth-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 14px;border:1px solid #dadce0;border-radius:10px;background:#fff;color:#3c4043;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,box-shadow .15s}
-.g-auth-btn:hover{background:#f7f9fc;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-
 /* Blue clickable links in chat (light & dark/green bubbles) */
 .chat-link{background:rgba(25,118,210,.09)!important;color:#1565c0!important;border-radius:4px;padding:0 3px;text-decoration:underline!important;font-weight:600;overflow-wrap:anywhere;cursor:pointer}
 .chat-link:hover{background:rgba(25,118,210,.18)!important}
@@ -9681,205 +9832,6 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
       }
       if(h.indexOf('<!--RO_LEFT_ACTIONS-->') >= 0){
         h = h.replace('<!--RO_LEFT_ACTIONS-->', leftHtml);
-      }
-      return h;
-    };
-  }
-
-  /* ──────────────────────────────────────────────────────────
-   * 4. GOOGLE SIGN-IN (GIS JWT decode + owner Client ID config)
-   * ────────────────────────────────────────────────────────── */
-  function getGoogleClientId(){
-    try{
-      if(DB && DB.googleAuth && DB.googleAuth.clientId) return String(DB.googleAuth.clientId).trim();
-    }catch(e){}
-    return (localStorage.getItem('ro_google_client_id') || '').trim();
-  }
-  function decodeJwtPayload(token){
-    var parts = String(token || '').split('.');
-    if(parts.length < 2) throw new Error('Некорректный токен Google');
-    var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    while(b64.length % 4) b64 += '=';
-    var bin = atob(b64);
-    var bytes = new Uint8Array(bin.length);
-    for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    var json = new TextDecoder('utf-8').decode(bytes);
-    return JSON.parse(json);
-  }
-  function makeUniqueGoogleUsername(email, users){
-    var base = String(email || 'user').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '');
-    if(base.length < 3) base = 'g_' + (base || 'user');
-    if(base.length > 16) base = base.slice(0, 16);
-    if(!users[base] && base !== BOT && base !== NOTES_BOT && base !== AI_BOT) return base;
-    for(var i = 1; i < 9999; i++){
-      var cand = (base.slice(0, 16) + i).slice(0, 20);
-      if(!users[cand]) return cand;
-    }
-    return 'g_' + Date.now().toString(36).slice(-8);
-  }
-  function randomSessionPass(){
-    try{
-      var a = new Uint8Array(18);
-      crypto.getRandomValues(a);
-      return Array.from(a).map(function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
-    }catch(e){
-      return 'g_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    }
-  }
-  window.handleGoogleCredential = async function(resp){
-    try{
-      if(!resp || !resp.credential) throw new Error('Google не вернул токен входа');
-      var payload = decodeJwtPayload(resp.credential);
-      var gEmail = String(payload.email || '').trim().toLowerCase();
-      var gName = String(payload.name || payload.given_name || (gEmail.split('@')[0]) || 'Пользователь').trim().slice(0, 40);
-      var gPic = payload.picture ? String(payload.picture) : null;
-      if(!gEmail) throw new Error('В аккаунте Google не получена почта');
-      if(typeof setBusy === 'function') setBusy(true);
-      var fresh = await loadDB();
-      var users = fresh.data.users || {};
-      var found = null;
-      Object.keys(users).forEach(function(k){
-        var u = users[k];
-        if(u && ((u.googleEmail && u.googleEmail.toLowerCase() === gEmail) || (u.email && u.email.toLowerCase() === gEmail))){
-          found = k;
-        }
-      });
-      if(found){
-        S.me = found; S.guest = false;
-        // Update name/email if missing
-        await saveDB(function(data){
-          var u = data.users[found];
-          if(!u) return;
-          u.googleEmail = gEmail;
-          u.email = u.email || gEmail;
-          if(!u.name) u.name = gName;
-          if(!u.avatar && gPic) u.avatar = gPic;
-        });
-        toast('С возвращением, ' + (DB.users[found] && DB.users[found].name || gName) + '!');
-      } else {
-        var newUname = makeUniqueGoogleUsername(gEmail, users);
-        var tempPass = randomSessionPass();
-        await saveDB(function(data){
-          data.users[newUname] = {
-            username: newUname,
-            name: gName,
-            email: gEmail,
-            googleEmail: gEmail,
-            phone: gEmail,
-            ph: pwHash(tempPass),
-            avatar: gPic || null,
-            about: '',
-            created: new Date().toISOString(),
-            postCount: 0,
-            achievements: [],
-            coins: 150,
-            securityPending: false,
-            authProvider: 'google'
-          };
-        });
-        S.me = newUname; S.guest = false;
-        if(typeof storeAuthSession === 'function'){
-          try{ await storeAuthSession(newUname, tempPass); }catch(e){}
-        }
-        toast('Аккаунт создан через Google! Вам начислено 150 стартовых коинов.');
-      }
-      try{ localStorage.setItem('ro_google_last_user', S.me); }catch(e){}
-      if(typeof showApp === 'function') showApp();
-      if(typeof navTo === 'function') navTo('home');
-    }catch(err){
-      if(typeof authMsg === 'function') authMsg('Ошибка входа через Google: ' + (err && err.message || err), 'err');
-      else toast('Ошибка входа через Google: ' + (err && err.message || err));
-    }finally{
-      if(typeof setBusy === 'function') setBusy(false);
-    }
-  };
-
-  function loadGisScript(cb){
-    if(window.google && window.google.accounts && window.google.accounts.id){ cb(); return; }
-    var existing = document.getElementById('roGisScript');
-    if(existing){ existing.addEventListener('load', cb, {once:true}); return; }
-    var s = document.createElement('script');
-    s.id = 'roGisScript';
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true; s.defer = true;
-    s.onload = cb;
-    s.onerror = function(){ toast('Не удалось загрузить Google Identity Services. Проверьте интернет.'); };
-    document.head.appendChild(s);
-  }
-
-  window.startGoogleSignIn = function(){
-    var clientId = getGoogleClientId();
-    if(!clientId){
-      var isOwner = false;
-      try{ isOwner = typeof modIsOwner === 'function' && modIsOwner(); }catch(e){}
-      byId('modalCard').innerHTML =
-        '<h3>🔐 Вход через Google</h3>'
-        + '<p class="like-hint" style="margin:8px 0">Чтобы работал официальный вход через Google (с получением имени и почты из аккаунта Google), владелец должен указать <b>Google OAuth Client ID</b>.</p>'
-        + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'
-        + '<input id="gCidModalInp" placeholder="1234567890-xxxx.apps.googleusercontent.com" value="' + escA(clientId) + '">'
-        + '<button class="btn primary" onclick="saveGoogleClientIdFromModal(' + (isOwner ? 'true' : 'false') + ')">Сохранить Client ID</button>'
-        + '</div>'
-        + '<p class="like-hint" style="margin-top:10px;font-size:12px">Создать Client ID можно в Google Cloud Console → APIs &amp; Services → Credentials → Create OAuth client ID (Web application).</p>'
-        + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button></div>';
-      byId('modal').classList.remove('hidden');
-      return;
-    }
-    loadGisScript(function(){
-      try{
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: window.handleGoogleCredential
-        });
-        var box = byId('gGsiContainer');
-        if(box){
-          box.innerHTML = '';
-          window.google.accounts.id.renderButton(box, {
-            theme: 'outline', size: 'large', width: 280, text: 'signin_with', locale: 'ru'
-          });
-        }
-        window.google.accounts.id.prompt();
-      }catch(e){
-        toast('Ошибка инициализации Google входа: ' + (e && e.message || e));
-      }
-    });
-  };
-  window.saveGoogleClientIdFromModal = function(saveToDb){
-    var v = ((byId('gCidModalInp')||{}).value || '').trim();
-    if(!v){ toast('Введите Client ID'); return; }
-    try{ localStorage.setItem('ro_google_client_id', v); }catch(e){}
-    if(saveToDb && S.me){
-      optSave(function(d){ d.googleAuth = { clientId: v }; }).then(function(){
-        closeModal(); toast('Google Client ID сохранён для всех пользователей');
-      }).catch(function(e){ toast('Сохранено локально: ' + (e && e.message || e)); closeModal(); });
-    } else {
-      closeModal();
-      toast('Google Client ID сохранён локально. Нажмите «Войти через Google» ещё раз.');
-    }
-  };
-  window.saveGoogleClientIdMod = function(){
-    if(typeof modIsOwner !== 'function' || !modIsOwner()) return;
-    var v = ((byId('modGoogleClientId')||{}).value || '').trim();
-    try{ localStorage.setItem('ro_google_client_id', v); }catch(e){}
-    optSave(function(d){ d.googleAuth = { clientId: v }; }).then(function(){
-      toast('Google Client ID сохранён');
-    }).catch(function(e){ toast('Ошибка: ' + (e && e.message || e)); });
-  };
-
-  // Add Google Client ID config card to Moderation panel for owner
-  var _origViewMod = window.viewMod;
-  if(typeof _origViewMod === 'function'){
-    window.viewMod = function(){
-      var h = _origViewMod();
-      if(typeof modIsOwner === 'function' && modIsOwner()){
-        var cid = getGoogleClientId();
-        var card = '<div class="pcard" style="margin-top:14px">'
-          + '<h3 style="color:#1565c0;margin-bottom:8px">🔐 Вход через Google (OAuth Client ID)</h3>'
-          + '<div class="like-hint" style="margin-bottom:8px">Укажите Client ID из Google Cloud Console, чтобы у пользователей работал вход через Google с получением имени и почты.</div>'
-          + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-          + '<input id="modGoogleClientId" value="' + escA(cid) + '" placeholder="xxxx.apps.googleusercontent.com" style="flex:1;min-width:220px">'
-          + '<button class="btn primary small" onclick="saveGoogleClientIdMod()">Сохранить</button>'
-          + '</div></div>';
-        h += card;
       }
       return h;
     };
@@ -10436,6 +10388,158 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
   document.addEventListener('touchcancel', function(){
     if(holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
   }, {passive: true});
+})();
+</script>
+
+
+<style id="roUi20IntroCss">
+.ui20-ov{position:fixed;inset:0;z-index:100400;background:rgba(10,25,44,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;animation:ui20Fade .22s ease-out}
+@keyframes ui20Fade{from{opacity:0}to{opacity:1}}
+.ui20-card{width:min(460px,96vw);background:linear-gradient(160deg,#ffffff 0%,#f4f9ff 62%,#fff8ee 100%);border-radius:28px;padding:20px 22px 22px;box-shadow:0 24px 70px rgba(0,0,0,.38),0 0 0 1px rgba(217,164,65,.35);color:#14283e;position:relative;overflow:hidden}
+.ui20-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#c6283e,#d9a441,#1d6f5c,#2b6cb0,#c6283e);background-size:200% 100%;animation:ui20Grad 6s linear infinite}
+@keyframes ui20Grad{0%{background-position:0 0}100%{background-position:200% 0}}
+.ui20-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ui20-badge{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#14365a;background:#e4effb;padding:4px 10px;border-radius:999px}
+.ui20-close{width:34px;height:34px;border:0;border-radius:50%;background:rgba(20,54,90,.08);color:#14365a;font-size:16px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .12s}
+.ui20-close:hover{background:rgba(20,54,90,.16);transform:scale(1.06)}
+.ui20-bar{height:5px;border-radius:999px;background:rgba(20,54,90,.1);overflow:hidden;margin-bottom:16px}
+.ui20-bar>i{display:block;height:100%;background:linear-gradient(90deg,#c6283e,#d9a441);border-radius:999px;transition:width .28s cubic-bezier(.22,1,.36,1)}
+.ui20-stage{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:8px 6px;animation:ui20SlideIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes ui20SlideIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.ui20-emoji{font-size:64px;line-height:1;filter:drop-shadow(0 8px 14px rgba(20,54,90,.16));animation:ui20Float 2.6s ease-in-out infinite}
+@keyframes ui20Float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ui20-stage h2{margin:0;font-size:23px;line-height:1.2;color:#122e4c;letter-spacing:-.2px}
+.ui20-stage p{margin:0;font-size:14.5px;line-height:1.5;color:#455b72;max-width:360px}
+.ui20-dots{display:flex;justify-content:center;gap:6px;margin:14px 0 18px}
+.ui20-dot{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(20,54,90,.18);cursor:pointer;transition:width .22s,background .22s}
+.ui20-dot.on{width:22px;background:#c6283e}
+.ui20-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ui20-actions .btn{border-radius:999px!important;min-height:40px;padding:8px 18px;font-weight:700}
+.ui20-counter{font-size:12.5px;color:#66788a;font-weight:600}
+.ui20-final-btns{display:flex;gap:8px;width:100%;margin-top:4px;flex-wrap:wrap}
+.ui20-final-btns .btn{flex:1 1 150px;justify-content:center}
+.ui20-switch-btn{background:linear-gradient(135deg,#c6283e,#1d6f5c)!important;border:0!important;color:#fff!important;box-shadow:0 6px 18px rgba(198,40,62,.3)}
+</style>
+
+<script id="roUi20IntroJs">
+(function(){
+  if(window.__roUi20Intro) return;
+  window.__roUi20Intro = true;
+
+  var SLIDES = [
+    ['🎄', 'Вышел Интерфейс 2.0!', 'Новогоднее обновление внешнего вида «РецептыOnline» уже готово к включению.'],
+    ['❄️', 'Свежая зимняя палитра', 'Мягкий снежно-ледяной фон, глубокая хвойная шапка и тёплые золотые акценты.'],
+    ['🫧', 'Всё стало округлым', 'Карточки, кнопки, поля ввода и окна получили аккуратные плавные закругления.'],
+    ['📐', 'Удобно и компактно', 'Исправлен порядок кнопок, убраны лишние отступы — всё читается легко на ПК и телефоне.'],
+    ['📢', 'Новый вид рекламы', 'Объявления оформлены в стильных праздничных карточках с золотым акцентом и не мешают ленте.'],
+    ['🧭', 'Современная навигация', 'Стеклянная шапка с размытием сверху и компактное закруглённое меню внизу на смартфоне.'],
+    ['💬', 'Уютные переписки', 'Обновлённые пузыри сообщений, синие кликабельные ссылки, реакции и меню как в Telegram.'],
+    ['👤', 'Аккуратный профиль', 'Блок действий и лимиты блокировок в ЛС теперь расположены прямо под карточкой профиля.'],
+    ['⚙️', 'Включается по желанию', 'Переключать Интерфейс 2.0 и старую тему можно в любой момент в настройках профиля.'],
+    ['✨', 'Готовы попробовать?', 'Нажмите кнопку ниже, чтобы сразу переключиться на новый праздничный Интерфейс 2.0!']
+  ];
+
+  function seenKey(){
+    var un = (typeof S !== 'undefined' && S.me) ? String(S.me).toLowerCase() : 'guest';
+    return 'ro_ui20_intro_seen_' + un;
+  }
+  function isSeen(){
+    try{ return localStorage.getItem(seenKey()) === '1'; }catch(e){ return false; }
+  }
+  function markSeen(){
+    try{ localStorage.setItem(seenKey(), '1'); }catch(e){}
+  }
+
+  window.closeUi20Intro = function(){
+    markSeen();
+    var el = document.getElementById('ui20IntroOv');
+    if(el) el.remove();
+  };
+
+  window.enableUi20FromIntro = function(){
+    markSeen();
+    if(typeof setNewUi === 'function') setNewUi(true);
+    var cb = document.querySelector('[onchange^="setNewUi"]');
+    if(cb) cb.checked = true;
+    var el = document.getElementById('ui20IntroOv');
+    if(el) el.remove();
+    if(typeof toast === 'function') toast('🎄 Включён Интерфейс 2.0!');
+  };
+
+  window.showUi20Intro = function(idx){
+    var n = Math.max(0, Math.min(SLIDES.length - 1, Number(idx) || 0));
+    var sl = SLIDES[n];
+    var pct = Math.round(((n + 1) / SLIDES.length) * 100);
+    var old = document.getElementById('ui20IntroOv');
+    if(!old){
+      old = document.createElement('div');
+      old.id = 'ui20IntroOv';
+      old.className = 'ui20-ov';
+      old.addEventListener('click', function(e){
+        if(e.target === old) window.closeUi20Intro();
+      });
+      document.body.appendChild(old);
+    }
+    var dots = SLIDES.map(function(_, i){
+      return '<button type="button" class="ui20-dot' + (i === n ? ' on' : '') + '" aria-label="Слайд ' + (i + 1) + '" onclick="showUi20Intro(' + i + ')"></button>';
+    }).join('');
+
+    var footer = '';
+    if(n === SLIDES.length - 1){
+      footer = '<div class="ui20-final-btns">'
+        + '<button type="button" class="btn outline" onclick="closeUi20Intro()">Закрыть</button>'
+        + '<button type="button" class="btn primary ui20-switch-btn" onclick="enableUi20FromIntro()">🎄 Переключить на новую тему</button>'
+        + '</div>'
+        + '<div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:6px">'
+        + '<button type="button" class="btn outline small" onclick="showUi20Intro(' + (n - 1) + ')">← Назад</button>'
+        + '<span class="ui20-counter">' + (n + 1) + ' / ' + SLIDES.length + '</span>'
+        + '</div>';
+    } else {
+      footer = '<div class="ui20-actions">'
+        + '<button type="button" class="btn outline" ' + (n === 0 ? 'disabled' : '') + ' onclick="showUi20Intro(' + (n - 1) + ')">← Назад</button>'
+        + '<span class="ui20-counter">' + (n + 1) + ' / ' + SLIDES.length + '</span>'
+        + '<button type="button" class="btn primary" onclick="showUi20Intro(' + (n + 1) + ')">Далее →</button>'
+        + '</div>';
+    }
+
+    old.innerHTML =
+      '<div class="ui20-card" role="dialog" aria-modal="true" aria-label="Презентация Интерфейс 2.0">'
+      + '<div class="ui20-top">'
+      + '<span class="ui20-badge">Обновление · Интерфейс 2.0</span>'
+      + '<button type="button" class="ui20-close" aria-label="Закрыть" onclick="closeUi20Intro()">✕</button>'
+      + '</div>'
+      + '<div class="ui20-bar"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="ui20-stage" key="' + n + '">'
+      + '<div class="ui20-emoji">' + sl[0] + '</div>'
+      + '<h2>' + sl[1] + '</h2>'
+      + '<p>' + sl[2] + '</p>'
+      + '</div>'
+      + '<div class="ui20-dots">' + dots + '</div>'
+      + footer
+      + '</div>';
+  };
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && document.getElementById('ui20IntroOv')){
+      window.closeUi20Intro();
+    }
+  });
+
+  // Trigger once per account when opening Profile
+  var _origProfileIntro = window.viewProfile;
+  if(typeof _origProfileIntro === 'function'){
+    window.viewProfile = function(){
+      var res = _origProfileIntro.apply(this, arguments);
+      if(typeof S !== 'undefined' && S.me && !S.guest && !isSeen()){
+        setTimeout(function(){
+          if(!isSeen() && !document.getElementById('ui20IntroOv') && typeof S !== 'undefined' && S.view === 'profile'){
+            window.showUi20Intro(0);
+          }
+        }, 140);
+      }
+      return res;
+    };
+  }
 })();
 </script>
 

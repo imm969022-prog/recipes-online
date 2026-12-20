@@ -10705,7 +10705,7 @@ var AD_MAX_SEC = 120;                   /* видеореклама — до 2 �
 var AD_LIST_MAX = 20;                   /* в списке рекламы не больше 20 */
 var AD_PRICE_X = 10;                    /* реклама в видео в 10 раз дороже обычной */
 var WAIT_SEC = 10;                      /* тайм-аут, если рекламы нет */
-var GH_LIMIT = 95*1048576;              /* GitHub API не принимает файлы крупнее ~100 МБ */
+var GH_LIMIT = 60*1048576;              /* безопасный предел с учётом Base64 и JSON GitHub API */
 
 function $(id){ return document.getElementById(id); }
 function E(s){ return esc(s==null?'':String(s)); }
@@ -10834,7 +10834,7 @@ async function ghUpload(path,file){
   if(file.size>GH_LIMIT) throw new Error('Файл слишком большой для GitHub (больше ~95 МБ). Сожмите видео.');
   var content = await fileB64(file);
   var r = await ghx(path,{method:'PUT',body:JSON.stringify({message:'Видео '+path,content:content,branch:CONFIG.branch})});
-  if(!r.ok){ var t=''; try{ t=(await r.json()).message; }catch(e){} throw new Error('GitHub '+r.status+(t?': '+t:'')); }
+  if(!r.ok){ var t=''; try{ t=(await r.json()).message; }catch(e){} if(r.status===422 && /large|process|too big/i.test(t||'')) throw new Error('GitHub не смог обработать файл. Попробуйте выбрать видео меньшего размера (до 60 МБ после сжатия).'); throw new Error('GitHub '+r.status+(t?': '+t:'')); }
 }
 async function ghDelete(path){
   try{
@@ -11139,19 +11139,65 @@ window.vidRetentionPrice=function(){
   out.textContent=cost?('Доплата: '+coinFmt(cost)+' 🪙 · всего '+h+' ч ('+(h/24)+' суток)'):'Бесплатно · 72 часа';
   if(modIsOwner()) out.textContent='Бесплатно для владельца · '+h+' ч';
 };
+async function compressVideoForGitHub(file,info){
+  if(file.size<=GH_LIMIT) return file;
+  if(!window.MediaRecorder) throw new Error('Файл большой, а браузер не поддерживает автоматическое сжатие. Откройте Chrome или Edge.');
+  var url=URL.createObjectURL(file), video=document.createElement('video'), canvas=document.createElement('canvas');
+  video.preload='auto'; video.playsInline=true; video.muted=false; video.volume=0;
+  video.src=url;
+  await new Promise(function(resolve,reject){
+    video.onloadedmetadata=resolve; video.onerror=function(){reject(new Error('Не удалось открыть исходное видео для сжатия.'));};
+  });
+  var scale=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
+  canvas.width=Math.max(2,Math.floor(video.videoWidth*scale/2)*2);
+  canvas.height=Math.max(2,Math.floor(video.videoHeight*scale/2)*2);
+  var ctx=canvas.getContext('2d');
+  var stream=canvas.captureStream(20), audio=[];
+  try{ if(video.captureStream){ audio=video.captureStream().getAudioTracks(); } }catch(e){}
+  audio.forEach(function(t){stream.addTrack(t);});
+  var mime=['video/webm;codecs=vp8,opus','video/webm'].find(function(x){return MediaRecorder.isTypeSupported(x);});
+  if(!mime){ URL.revokeObjectURL(url); throw new Error('Браузер не поддерживает формат WebM для сжатия.'); }
+  var chunks=[], recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:420000,audioBitsPerSecond:48000});
+  var stopped=new Promise(function(resolve,reject){
+    recorder.ondataavailable=function(e){if(e.data&&e.data.size) chunks.push(e.data);};
+    recorder.onerror=function(){reject(new Error('Ошибка сжатия видео.'));};
+    recorder.onstop=resolve;
+  });
+  var draw=true;
+  function paint(){if(!draw)return; if(video.readyState>=2){try{ctx.drawImage(video,0,0,canvas.width,canvas.height);}catch(e){}} requestAnimationFrame(paint);}
+  recorder.start(1000); paint();
+  info.textContent='⏳ Видео слишком большое. Сжимаю автоматически до размера, который примет GitHub…';
+  try{
+    await video.play();
+    await new Promise(function(resolve,reject){video.onended=resolve;video.onerror=function(){reject(new Error('Не удалось прочитать видео при сжатии.'));};});
+    draw=false; recorder.stop(); await stopped;
+    var result=new File([new Blob(chunks,{type:mime})],file.name.replace(/\.[^.]+$/,'')+'.webm',{type:'video/webm'});
+    if(result.size>GH_LIMIT) throw new Error('После сжатия видео всё ещё больше 60 МБ. Уменьшите длительность или разрешение исходного файла.');
+    return result;
+  }finally{
+    draw=false; stream.getTracks().forEach(function(t){t.stop();}); URL.revokeObjectURL(url);
+    video.pause(); video.removeAttribute('src'); video.load();
+  }
+}
+
 window.vidPicked=async function(inp){
   var f=inp.files&&inp.files[0]; if(!f) return; var info=$('vuInfo'); U.file=null; info.textContent='Проверяю видео…';
   var url=URL.createObjectURL(f);
   try{
     var dur=await probeDuration(url);
-    if(dur>VID_MAX_SEC){ info.textContent='❌ Видео длится '+fmtDur(dur)+' — максимум 15 минут.'; inp.value=''; return; }
-    if(f.size>GH_LIMIT){ info.textContent='❌ Файл больше ~95 МБ — GitHub его не примет. Сожмите видео.'; inp.value=''; return; }
-    U.file=f; U.dur=dur; info.textContent='✅ Длительность '+fmtDur(dur)+' · '+(f.size/1048576).toFixed(1)+' МБ';
+    if(dur>VID_MAX_SEC){ info.textContent='❌ Видео длится '+fmtDur(dur)+' — максимум 15 минут.'; inp.value=''; URL.revokeObjectURL(url); return; }
+    if(f.size>GH_LIMIT){
+      URL.revokeObjectURL(url);
+      f=await compressVideoForGitHub(f,info);
+      url=URL.createObjectURL(f);
+    }
+    U.file=f; U.dur=dur; info.textContent='✅ Длительность '+fmtDur(dur)+' · '+(f.size/1048576).toFixed(1)+' МБ'+(f.type==='video/webm'?' · сжато для GitHub':'');
     var pv=$('vuPrev'); pv.src=url; pv.classList.remove('hidden');
     var t=$('vuTitle'); if(t&&!t.value) t.value=f.name.replace(/\.[^.]+$/,'').slice(0,100);
     if(!U.coverOwn){ var c=await grabFrame(url,Math.min(1,dur/2),480); U.cover=c; var im=$('vuCover'); if(c&&im){ im.src=c; im.classList.remove('hidden'); } }
-  }catch(e){ info.textContent='❌ '+e.message; inp.value=''; }
+  }catch(e){ URL.revokeObjectURL(url); info.textContent='❌ '+e.message; inp.value=''; }
 };
+
 window.vidCoverPicked=async function(inp){
   var f=inp.files&&inp.files[0]; if(!f) return; var c=await fileToDataURL(f,480,.7); if(!c){ toast('Не удалось обработать картинку'); return; }
   U.cover=c; U.coverOwn=true; var im=$('vuCover'); im.src=c; im.classList.remove('hidden');

@@ -1211,6 +1211,26 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
  .vp-ad-body .vp-ad-t,.vp-ad-body .vp-ad-x{font-size:12px}
 }
 
+
+/* Дополнительная фиксация кнопок рекламы */
+.vp-ad-bot{display:flex!important;align-items:center!important;min-height:48px!important}
+.vp-ad-bot #vpAdSkip{
+  display:inline-flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:132px!important;min-height:36px!important;white-space:nowrap!important;
+  color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;
+  border:1px solid rgba(255,255,255,.72)!important;border-radius:9px!important;
+  background:rgba(255,255,255,.22)!important;padding:7px 12px!important;opacity:1!important;
+}
+.vp-ad-bot #vpAdSkip:disabled{opacity:.82!important;color:#fff!important}
+.vp-ad-top a.btn{display:inline-flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;
+  min-height:34px!important;padding:7px 12px!important;white-space:nowrap!important;color:#fff!important;
+  background:rgba(255,255,255,.20)!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:9px!important;
+  font-size:12px!important;font-weight:800!important;opacity:1!important}
+@media(max-width:480px){
+ .vp-ad-bot #vpAdSkip{min-width:112px!important;min-height:34px!important;padding:6px 9px!important;font-size:11px!important}
+ .vp-ad-top a.btn{min-height:32px!important;padding:5px 8px!important;font-size:11px!important}
+}
+
 </style>
 <style>
 /* Вопросы Recies */
@@ -11022,8 +11042,8 @@ window.vidPlay=function(){
   };
   if(P.plan.start){
     var pre=Object.assign({},P.plan.start);
-    /* Стартовая реклама обязательная: кнопка пропуска отключена до конца креатива. */
-    pre.skipAfter=pre.kind==='video'?(pre.dur||15):(pre.show||8);
+    /* Стартовая реклама обязательная только в течение заданного рекламодателем skipAfter.
+       Не перезаписываем настройку длительностью всего рекламного ролика. */
     showAd(pre,1,P.plan.total,playMain);
   } else playMain();
 };
@@ -11054,6 +11074,9 @@ function showAd(ad,i,n,done){
   box.innerHTML='<div class="vp-ad-top"><span><span class="vp-ad-badge">Реклама</span> '+i+' из '+n+(ad.kind==='video'?' · со звуком':'')+'</span><span>'+(ad.link?'<a class="btn outline small" style="color:#fff;border-color:#fff8" target="_blank" rel="noopener" href="'+E(ad.link)+'">Подробнее ↗</a>':'')+'</span></div>'
     +'<div class="vp-ad-body">'+body+'</div><div class="vp-ad-bot"><span id="vpAdInfo" style="font-size:12px;opacity:.9"></span><button class="btn outline small" id="vpAdSkip" style="color:#fff;border-color:#fff8" disabled></button></div><div class="vp-ad-bar" id="vpAdBar"></div>';
   var skip=$('vpAdSkip'), info=$('vpAdInfo'), bar=$('vpAdBar'), av=$('vpAdV'), finished=false, t0=Date.now(), sIx=0, ss=ad.kind==='video'?srcs(ad.path):[];
+  skip.disabled=true;
+  skip.style.display='inline-flex';
+  skip.textContent='Пропустить через '+Math.max(0,Math.ceil(skipAfter))+' с';
   function fin(){ if(finished) return; finished=true; clearInterval(iv); if(av){ try{ av.pause(); av.removeAttribute('src'); av.load(); }catch(e){} } box.className='vp-ad hidden'; box.innerHTML=''; if(P) done(); }
   skip.onclick=fin;
   if(av){ av.onerror=function(){ sIx++; if(sIx<ss.length){ av.src=ss[sIx]; av.play().catch(function(){}); } else fin(); }; av.onended=fin; av.src=ss[0]; var pr=av.play(); if(pr&&pr.catch) pr.catch(function(){ info.innerHTML='Нажмите ▶, чтобы смотреть рекламу'; av.controls=true; }); }
@@ -11061,8 +11084,8 @@ function showAd(ad,i,n,done){
     var el_=av?(av.currentTime||0):(Date.now()-t0)/1000;
     if(!av && el_>=len){ fin(); return; }
     bar.style.width=Math.min(100,el_/len*100)+'%';
-    if(noSkip){ skip.style.display='none'; info.textContent='Эту рекламу нельзя пропустить · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
-    else if(el_<skipAfter){ skip.disabled=true; skip.textContent='Пропустить через '+Math.ceil(skipAfter-el_); info.textContent='Реклама · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
+    if(noSkip){ skip.disabled=true; skip.textContent='Пропуск недоступен'; info.textContent='Эту рекламу нельзя пропустить · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
+    else if(el_<skipAfter){ skip.disabled=true; skip.textContent='Пропустить через '+Math.ceil(skipAfter-el_)+' с'; info.textContent='Реклама · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
     else { skip.disabled=false; skip.textContent='Пропустить ⏭'; info.textContent='Реклама · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
   },250);
   P.timers.push(iv);
@@ -11070,11 +11093,27 @@ function showAd(ad,i,n,done){
 
 /* ───── публикация / загрузка ───── */
 async function publishVideo(o){
-  var id=uid('v'), path=VID_FOLDER+'/'+id+'.'+extOf(o.file);
+  var hours=Math.max(72,Math.min(720,Math.round(Number(o.retentionHours)||72)));
+  var cost=modIsOwner()?0:Math.max(0,hours-72)*200;
+  var id=uid('v'), path=VID_FOLDER+'/'+id+'.'+extOf(o.file), created=Date.now();
+  var ent={id:id,author:S.me,title:(o.title||'Без названия').slice(0,100),desc:(o.desc||'').slice(0,1000),kind:o.kind||'video',path:path,size:o.file.size,dur:Math.round(o.dur),cover:o.cover||null,created:created,retentionHours:hours,retentionCost:cost,expires:created+hours*3600000,views:0,likes:[],dislikes:[],comments:[]};
+  /* Списание коинов и сохранение видео выполняются одной операцией. */
+  if(!modIsOwner()){
+    var current=DB.users[S.me];
+    if(!current||Number(current.coins||0)<cost) throw new Error('Недостаточно коинов. Нужно '+coinFmt(cost)+' 🪙 за продление хранения.');
+  }
   await ghUpload(path,o.file);
-  var ent={id:id,author:S.me,title:(o.title||'Без названия').slice(0,100),desc:(o.desc||'').slice(0,1000),kind:o.kind||'video',path:path,size:o.file.size,dur:Math.round(o.dur),cover:o.cover||null,created:Date.now(),expires:Date.now()+VID_TTL,views:0,likes:[],dislikes:[],comments:[]};
-  try{ await optSave(function(d){ d.videos=d.videos||[]; if(!d.videos.some(function(x){ return x.id===id; })) d.videos.push(ent); }); }
-  catch(e){ ghDelete(path); throw e; }
+  try{
+    await optSave(function(d){
+      d.videos=d.videos||[];
+      if(!modIsOwner()){
+        var u=d.users&&d.users[S.me];
+        if(!u||Number(u.coins||0)<cost) throw new Error('Недостаточно коинов: баланс изменился, попробуйте снова.');
+        u.coins=(Number(u.coins)||0)-cost;
+      }
+      if(!d.videos.some(function(x){ return x.id===id; })) d.videos.push(ent);
+    });
+  }catch(e){ await ghDelete(path); throw e; }
   return ent;
 }
 var U=null;
@@ -11082,13 +11121,23 @@ window.vidUploadModal=function(){
   if(guestStop()) return;
   var b=pubBlock(); if(b){ toast('Публикация видео закрыта. '+banText(b)); return; }
   U={file:null,dur:0,cover:null,coverOwn:false};
-  byId('modalCard').innerHTML='<h3>➕ Загрузить видео</h3><div class="vnote">До 15 минут · хранится 72 часа · любой формат, который открывает браузер (mp4, webm, mov).</div>'
+  byId('modalCard').innerHTML='<h3>➕ Загрузить видео</h3><div class="vnote">До 15 минут · первые 72 часа хранения бесплатно. Можно продлить хранение максимум до 30 дней: каждый дополнительный час стоит 200 коинов.</div>'
    +'<input type="file" id="vuFile" accept="video/*" onchange="vidPicked(this)"><video id="vuPrev" class="vu-prev hidden" controls playsinline></video><div id="vuInfo" class="vnote"></div>'
    +'<div class="editline"><label>Название</label><input id="vuTitle" maxlength="100" placeholder="Название видео"></div>'
    +'<div class="editline"><label>Описание</label><textarea id="vuDesc" maxlength="1000" placeholder="О чём видео"></textarea></div>'
+   +'<div class="editline"><label>Сколько хранить видео</label><input id="vuRetention" type="number" min="72" max="720" step="1" value="72" oninput="vidRetentionPrice()"><small class="vnote">От 72 часов (3 суток) до 720 часов (30 дней).</small><div id="vuRetentionCost" class="vnote" style="font-weight:800;color:#2e7d32">Бесплатно · 72 часа</div></div>'
    +'<div class="editline"><label>Обложка (необязательно — иначе возьмём кадр из видео)</label><input type="file" id="vuCoverF" accept="image/*" onchange="vidCoverPicked(this)"><img id="vuCover" class="vu-cover hidden" alt=""></div>'
    +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" id="vuGo" onclick="vidUploadGo()">Опубликовать</button></div>';
   byId('modal').classList.remove('hidden');
+  vidRetentionPrice();
+};
+window.vidRetentionPrice=function(){
+  var inp=$('vuRetention'), out=$('vuRetentionCost'); if(!inp||!out) return;
+  var h=Math.max(72,Math.min(720,Math.round(Number(inp.value)||72)));
+  inp.value=h;
+  var cost=modIsOwner()?0:(h-72)*200;
+  out.textContent=cost?('Доплата: '+coinFmt(cost)+' 🪙 · всего '+h+' ч ('+(h/24)+' суток)'):'Бесплатно · 72 часа';
+  if(modIsOwner()) out.textContent='Бесплатно для владельца · '+h+' ч';
 };
 window.vidPicked=async function(inp){
   var f=inp.files&&inp.files[0]; if(!f) return; var info=$('vuInfo'); U.file=null; info.textContent='Проверяю видео…';
@@ -11112,7 +11161,13 @@ window.vidUploadGo=async function(){
   var b=pubBlock(); if(b){ toast('Публикация видео закрыта. '+banText(b)); return; }
   var btn=$('vuGo'); btn.disabled=true; btn.textContent='Загружаю… не закрывайте страницу';
   try{
-    var ent=await publishVideo({file:U.file,dur:U.dur,cover:U.cover,title:($('vuTitle')||{}).value,desc:($('vuDesc')||{}).value,kind:'video'});
+    var retentionHours=Math.max(72,Math.min(720,Math.round(Number(($('vuRetention')||{}).value)||72)));
+    var retentionCost=modIsOwner()?0:(retentionHours-72)*200;
+    if(!modIsOwner() && Number((DB.users[S.me]||{}).coins||0)<retentionCost){
+      btn.disabled=false; btn.textContent='Опубликовать';
+      toast('Недостаточно коинов. За '+retentionHours+' ч нужно '+coinFmt(retentionCost)+' 🪙.'); return;
+    }
+    var ent=await publishVideo({file:U.file,dur:U.dur,retentionHours:retentionHours,cover:U.cover,title:($('vuTitle')||{}).value,desc:($('vuDesc')||{}).value,kind:'video'});
     closeModal(); toast('Видео опубликовано ✅'); videoOpen(ent.id);
   }catch(e){ btn.disabled=false; btn.textContent='Опубликовать'; toast('Не удалось опубликовать: '+e.message); }
 };

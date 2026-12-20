@@ -10831,10 +10831,10 @@ function rawUrl(path){ return 'https://raw.githubusercontent.com/'+CONFIG.owner+
 function cdnUrl(path){ return 'https://cdn.jsdelivr.net/gh/'+CONFIG.owner+'/'+CONFIG.repo+'@'+CONFIG.branch+'/'+path; }
 function fileB64(file){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(String(r.result).split(',')[1]); }; r.onerror=function(){ rej(new Error('Не удалось прочитать файл')); }; r.readAsDataURL(file); }); }
 async function ghUpload(path,file){
-  if(file.size>GH_LIMIT) throw new Error('Файл слишком большой для GitHub (больше ~95 МБ). Сожмите видео.');
+  if(file.size>GH_LIMIT) throw new Error('Файл больше 60 МБ. Уменьшите размер видео перед загрузкой.');
   var content = await fileB64(file);
   var r = await ghx(path,{method:'PUT',body:JSON.stringify({message:'Видео '+path,content:content,branch:CONFIG.branch})});
-  if(!r.ok){ var t=''; try{ t=(await r.json()).message; }catch(e){} if(r.status===422 && /large|process|too big/i.test(t||'')) throw new Error('GitHub не смог обработать файл. Попробуйте выбрать видео меньшего размера (до 60 МБ после сжатия).'); throw new Error('GitHub '+r.status+(t?': '+t:'')); }
+  if(!r.ok){ var t=''; try{ t=(await r.json()).message; }catch(e){} if(r.status===422 && /large|process|too big/i.test(t||'')) throw new Error('GitHub не смог обработать файл. Выберите видео размером до 60 МБ.'); throw new Error('GitHub '+r.status+(t?': '+t:'')); }
 }
 async function ghDelete(path){
   try{
@@ -11139,59 +11139,22 @@ window.vidRetentionPrice=function(){
   out.textContent=cost?('Доплата: '+coinFmt(cost)+' 🪙 · всего '+h+' ч ('+(h/24)+' суток)'):'Бесплатно · 72 часа';
   if(modIsOwner()) out.textContent='Бесплатно для владельца · '+h+' ч';
 };
-async function compressVideoForGitHub(file,info){
-  if(file.size<=GH_LIMIT) return file;
-  if(!window.MediaRecorder) throw new Error('Файл большой, а браузер не поддерживает автоматическое сжатие. Откройте Chrome или Edge.');
-  var url=URL.createObjectURL(file), video=document.createElement('video'), canvas=document.createElement('canvas');
-  video.preload='auto'; video.playsInline=true; video.muted=false; video.volume=0;
-  video.src=url;
-  await new Promise(function(resolve,reject){
-    video.onloadedmetadata=resolve; video.onerror=function(){reject(new Error('Не удалось открыть исходное видео для сжатия.'));};
-  });
-  var scale=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
-  canvas.width=Math.max(2,Math.floor(video.videoWidth*scale/2)*2);
-  canvas.height=Math.max(2,Math.floor(video.videoHeight*scale/2)*2);
-  var ctx=canvas.getContext('2d');
-  var stream=canvas.captureStream(20), audio=[];
-  try{ if(video.captureStream){ audio=video.captureStream().getAudioTracks(); } }catch(e){}
-  audio.forEach(function(t){stream.addTrack(t);});
-  var mime=['video/webm;codecs=vp8,opus','video/webm'].find(function(x){return MediaRecorder.isTypeSupported(x);});
-  if(!mime){ URL.revokeObjectURL(url); throw new Error('Браузер не поддерживает формат WebM для сжатия.'); }
-  var chunks=[], recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:420000,audioBitsPerSecond:48000});
-  var stopped=new Promise(function(resolve,reject){
-    recorder.ondataavailable=function(e){if(e.data&&e.data.size) chunks.push(e.data);};
-    recorder.onerror=function(){reject(new Error('Ошибка сжатия видео.'));};
-    recorder.onstop=resolve;
-  });
-  var draw=true;
-  function paint(){if(!draw)return; if(video.readyState>=2){try{ctx.drawImage(video,0,0,canvas.width,canvas.height);}catch(e){}} requestAnimationFrame(paint);}
-  recorder.start(1000); paint();
-  info.textContent='⏳ Видео слишком большое. Сжимаю автоматически до размера, который примет GitHub…';
-  try{
-    await video.play();
-    await new Promise(function(resolve,reject){video.onended=resolve;video.onerror=function(){reject(new Error('Не удалось прочитать видео при сжатии.'));};});
-    draw=false; recorder.stop(); await stopped;
-    var result=new File([new Blob(chunks,{type:mime})],file.name.replace(/\.[^.]+$/,'')+'.webm',{type:'video/webm'});
-    if(result.size>GH_LIMIT) throw new Error('После сжатия видео всё ещё больше 60 МБ. Уменьшите длительность или разрешение исходного файла.');
-    return result;
-  }finally{
-    draw=false; stream.getTracks().forEach(function(t){t.stop();}); URL.revokeObjectURL(url);
-    video.pause(); video.removeAttribute('src'); video.load();
-  }
-}
-
+/* GitHub Contents API принимает только ограниченные по размеру запросы.
+   Не запускаем real-time MediaRecorder: он кодирует видео в реальном времени
+   и на длинных роликах выглядит как бесконечная загрузка. */
 window.vidPicked=async function(inp){
-  var f=inp.files&&inp.files[0]; if(!f) return; var info=$('vuInfo'); U.file=null; info.textContent='Проверяю видео…';
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  var info=$('vuInfo'); U.file=null; info.textContent='Проверяю видео…';
   var url=URL.createObjectURL(f);
   try{
     var dur=await probeDuration(url);
     if(dur>VID_MAX_SEC){ info.textContent='❌ Видео длится '+fmtDur(dur)+' — максимум 15 минут.'; inp.value=''; URL.revokeObjectURL(url); return; }
     if(f.size>GH_LIMIT){
-      URL.revokeObjectURL(url);
-      f=await compressVideoForGitHub(f,info);
-      url=URL.createObjectURL(f);
+      info.textContent='❌ Размер видео '+(f.size/1048576).toFixed(1)+' МБ. GitHub API не принимает такой файл. Уменьшите видео заранее до 60 МБ (например, экспортируйте в 480p/720p с меньшим битрейтом) и выберите его снова. Автоматическое сжатие отключено, чтобы не зависать на долгой обработке.';
+      inp.value=''; URL.revokeObjectURL(url); return;
     }
-    U.file=f; U.dur=dur; info.textContent='✅ Длительность '+fmtDur(dur)+' · '+(f.size/1048576).toFixed(1)+' МБ'+(f.type==='video/webm'?' · сжато для GitHub':'');
+    U.file=f; U.dur=dur;
+    info.textContent='✅ Видео готово · '+fmtDur(dur)+' · '+(f.size/1048576).toFixed(1)+' МБ';
     var pv=$('vuPrev'); pv.src=url; pv.classList.remove('hidden');
     var t=$('vuTitle'); if(t&&!t.value) t.value=f.name.replace(/\.[^.]+$/,'').slice(0,100);
     if(!U.coverOwn){ var c=await grabFrame(url,Math.min(1,dur/2),480); U.cover=c; var im=$('vuCover'); if(c&&im){ im.src=c; im.classList.remove('hidden'); } }
@@ -11205,7 +11168,7 @@ window.vidCoverPicked=async function(inp){
 window.vidUploadGo=async function(){
   if(!U||!U.file){ toast('Сначала выберите видео'); return; }
   var b=pubBlock(); if(b){ toast('Публикация видео закрыта. '+banText(b)); return; }
-  var btn=$('vuGo'); btn.disabled=true; btn.textContent='Загружаю… не закрывайте страницу';
+  var btn=$('vuGo'); btn.disabled=true; btn.textContent='Отправляю видео в GitHub…';
   try{
     var retentionHours=Math.max(72,Math.min(720,Math.round(Number(($('vuRetention')||{}).value)||72)));
     var retentionCost=modIsOwner()?0:(retentionHours-72)*200;

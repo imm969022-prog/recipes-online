@@ -11476,5 +11476,150 @@ render=function(){
 })();
 
 </script>
+<script>
+/* ═════════ ПЕЧАТЬ И СКАЧИВАНИЕ РЕЦЕПТА (сезонное оформление) ═════════ */
+(function(){
+  var SITE_URL='https://imm969022-prog.github.io/recipes-online/';
+  var QR_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 37 37" shape-rendering="crispEdges"><rect x="-2" y="-2" width="37" height="37" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM13 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM23 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM19 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM15 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM23 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM25 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM9 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM15 12h1v1h-1zM18 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM31 12h1v1h-1zM32 12h1v1h-1zM3 13h1v1h-1zM7 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM31 14h1v1h-1zM0 15h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM8 15h1v1h-1zM11 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM30 15h1v1h-1zM0 16h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM23 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM1 17h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM8 19h1v1h-1zM10 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM31 20h1v1h-1zM32 20h1v1h-1zM0 21h1v1h-1zM1 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM18 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM26 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM15 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM21 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM16 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM12 32h1v1h-1zM14 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM31 32h1v1h-1z" fill="#000"/></svg>';
+  var RED='#d32f2f';
+  var SEASONS={
+    spring:{name:'Весенний рецепт',em:['🌸','🌷','🌿','🦋','🌼'],c1:'#2e9d4f',c2:'#ec5f9a',c3:'#a5d86b',bg:'#f7fff1',soft:'#fde7f1',line:'#f3b6d2',banner:'linear-gradient(120deg,#2e9d4f 0%,#7cc576 45%,#f48fb1 100%)'},
+    summer:{name:'Летний рецепт',em:['☀️','🍓','🍉','🌻','🍋'],c1:'#f08a00',c2:'#1fa2e0',c3:'#ffd23f',bg:'#fffbe8',soft:'#fff0c2',line:'#ffd36b',banner:'linear-gradient(120deg,#ff8f00 0%,#ffc933 50%,#35b6ee 100%)'},
+    autumn:{name:'Осенний рецепт',em:['🍂','🍁','🍄','🎃','🌰'],c1:'#b5541c',c2:'#7a4317',c3:'#e9a23b',bg:'#fff5e6',soft:'#fde3c2',line:'#eab27a',banner:'linear-gradient(120deg,#7a3b12 0%,#c9621f 50%,#f0b429 100%)'},
+    winter:{name:'Зимний рецепт',em:['❄️','🎄','⛄','✨','🎁'],c1:'#1d5aa6',c2:'#c62828',c3:'#8fc7f2',bg:'#f1f7ff',soft:'#dcecfb',line:'#a9cdee',banner:'linear-gradient(120deg,#12396b 0%,#2f7fd0 55%,#c62828 130%)'}
+  };
+  function seasonKey(d){var m=(d||new Date()).getMonth();return m===11||m<=1?'winter':(m<=4?'spring':(m<=7?'summer':'autumn'));}
+  var ICONS=[
+    [/перец.*(болгар|сладк)|паприк/,'🫑'],[/перец|чили|халапен/,'🌶️'],
+    [/слив(очн)?.*масл|масл.*слив/,'🧈'],[/масл.*(оливк)|оливк/,'🫒'],[/масл/,'🧈'],
+    [/молок|сливк|кефир|йогурт|сметан|ряженк|простокваш/,'🥛'],[/творог|сыр|брынз|моцарел|пармезан/,'🧀'],
+    [/яйц|желтк|белок/,'🥚'],[/мук|крахмал|отруб/,'🌾'],[/сахар|сироп|леденц/,'🍬'],[/соль|специ|приправ|корица|ваниль|куркум|паприк/,'🧂'],
+    [/картоф|картошк/,'🥔'],[/морков/,'🥕'],[/лук/,'🧅'],[/чеснок/,'🧄'],[/помидор|томат/,'🍅'],[/огурц|огурч/,'🥒'],
+    [/капуст|салат|шпинат|руккол/,'🥬'],[/укроп|петрушк|кинза|базилик|зелен|мят|тимьян|розмарин|шалфей/,'🌿'],
+    [/баклажан/,'🍆'],[/кабачк|цукини/,'🥒'],[/тыкв/,'🎃'],[/кукуруз/,'🌽'],[/авокадо/,'🥑'],[/гриб|шампиньон|вешенк|лисичк/,'🍄'],
+    [/кур(иц|ин)|индейк|птиц|окорочк|крыл/,'🍗'],[/бекон|колбас|сосиск|ветчин|сардельк/,'🥓'],[/мяс|говяд|свинин|баранин|телятин|фарш|вырезк|рёбр|ребр/,'🥩'],
+    [/креветк|кальмар|мидии|краб/,'🦐'],[/рыб|лосос|сёмг|семг|форел|треск|тунец|судак|сельд|горбуш/,'🐟'],
+    [/хлеб|батон|сухар|багет|тост|лаваш/,'🍞'],[/рис/,'🍚'],[/макарон|паста|спагетти|лапш|вермишел/,'🍝'],[/гречк|круп|овсян|манк|пшён|пшен|перловк|каш|хлопьев/,'🥣'],
+    [/фасол|горох|чечевиц|нут/,'🫘'],[/лимон|лайм/,'🍋'],[/яблок/,'🍎'],[/груш/,'🍐'],[/банан/,'🍌'],[/апельсин|мандарин|грейпфрут/,'🍊'],
+    [/клубник|земляник|малин|ягод|черник|смородин|клюкв|брусник/,'🍓'],[/вишн|черешн/,'🍒'],[/виноград|изюм/,'🍇'],[/арбуз/,'🍉'],[/персик|абрикос|слив/,'🍑'],[/ананас/,'🍍'],[/манго|киви/,'🥝'],
+    [/шоколад|какао/,'🍫'],[/мёд|мед\b|медов/,'🍯'],[/орех|миндал|фундук|арахис|кешью|фисташк/,'🥜'],
+    [/вода|бульон|воды/,'💧'],[/вино|коньяк|ликёр|ликер|водк|ром\b|пиво/,'🍷'],[/кофе/,'☕'],[/чай/,'🍵'],[/дрожж|разрыхлител|сода/,'🧁'],[/уксус|соус|кетчуп|майонез|горчиц/,'🥫']
+  ];
+  function iconFor(name){var n=String(name||'').toLowerCase();for(var i=0;i<ICONS.length;i++){if(ICONS[i][0].test(n))return ICONS[i][1];}return '🥄';}
+
+  function resolvePost(pid){
+    var base=(DB.posts||[]).find(function(x){return x.id===pid;});if(!base)return null;
+    var p=base,vi=Number(S._variantIndex&&S._variantIndex[pid]||0);
+    if(vi>0&&base.variants&&base.variants[vi-1]){var v=base.variants[vi-1];
+      p=Object.assign({},base,{ing:v.ing,steps:v.steps,portions:v.portions,ingNoScale:v.ingNoScale||[],photo:v.photo||base.photo,_variantName:v.name});}
+    return p;
+  }
+  function ingredientsHTML(p){
+    var base=portClamp(p.portions||1),t=portClamp((S._port&&S._port[p.id])||base),f=t/(base||1);
+    var lines=String(p.ing||'').split('\n'),h='<div class="ings">',gItems=[],cnt=0;
+    lines.forEach(function(line,index){
+      var it=ingParse(line);if(!it)return;
+      if(it.h){h+='<div class="ih">'+esc(it.h)+'</div>';return;}
+      var fixed=(p.ingNoScale||[]).indexOf(index)>=0||it.fx,qty='';
+      if(it.q!=null){qty=ingQty(it,fixed?1:f);if(!fixed)gItems.push(it);}
+      cnt++;
+      h+='<div class="ing"><span class="ico">'+iconFor(it.n)+'</span><span class="nm">'+esc(ingCap(it.n))+'</span>'+(qty?'<b class="qt">'+esc(qty)+'</b>':'')+'</div>';
+    });
+    h+='</div>';
+    var g=ingTotal(gItems,f);
+    if(g)h+='<div class="tot">⚖️ Общий вес продуктов: <b>≈ '+(g>=1000?ingNumS(g/1000,2)+' кг':ingGr(g)+' г')+'</b></div>';
+    return {html:cnt?h:'',portions:t};
+  }
+  function buildDoc(p,autoPrint){
+    var T=SEASONS[seasonKey(new Date())],a=DB.users[p.author],now=new Date();
+    var ing=ingredientsHTML(p),steps=linesOf(p.steps),title=p.title||'Рецепт';
+    var date=now.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+    var scatter='';
+    for(var i=0;i<14;i++){scatter+='<span style="left:'+(4+i*7)+'%;top:'+(8+((i*37)%70))+'%;font-size:'+(16+(i*5)%18)+'px;transform:rotate('+((i*47)%60-30)+'deg)">'+T.em[i%T.em.length]+'</span>';}
+    var row=function(){var s='';for(var k=0;k<22;k++)s+=T.em[k%T.em.length]+' ';return '<div class="emrow">'+s+'</div>';};
+    var css='@page{size:A4;margin:9mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    +'html,body{margin:0;padding:0}body{font-family:"Segoe UI",Georgia,Arial,sans-serif;color:#2b2b2b;background:'+T.soft+';padding:14px}'
+    +'.bar{max-width:820px;margin:0 auto 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}'
+    +'.bar button{background:'+T.c1+';color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer}'
+    +'.sheet{max-width:820px;margin:0 auto;background:'+T.bg+';border:4px solid '+T.c1+';border-radius:22px;overflow:hidden}'
+    +'.banner{position:relative;background:'+T.banner+';color:#fff;padding:22px 26px;display:flex;align-items:center;gap:20px;overflow:hidden;min-height:128px}'
+    +'.banner .sc span{position:absolute;opacity:.28}.banner .logo{position:relative;width:92px;height:92px;border-radius:50%;background:#fff;padding:6px;object-fit:contain;box-shadow:0 3px 10px rgba(0,0,0,.3);flex:none}'
+    +'.banner .bt{position:relative}.banner h1{margin:0;font-size:44px;line-height:1.05;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 6px rgba(0,0,0,.35)}.banner .tag{margin-top:6px;font-size:15px;opacity:.95;font-weight:600}'
+    +'.emrow{text-align:center;font-size:17px;letter-spacing:2px;padding:6px 0;background:'+T.soft+';white-space:nowrap;overflow:hidden}'
+    +'.ribbon{display:inline-block;background:'+RED+';color:#fff;font-weight:800;font-size:13px;padding:5px 16px;border-radius:0 0 12px 12px;margin-left:26px}'
+    +'.body{padding:12px 26px 6px}.rt{margin:8px 0 6px;font-size:27px;line-height:1.2;color:'+T.c1+';font-weight:800}'
+    +'.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.chips span{background:#fff;border:2px solid '+T.line+';color:'+T.c2+';border-radius:999px;padding:4px 13px;font-size:13px;font-weight:700}'
+    +'.cover{width:100%;max-height:340px;object-fit:cover;border-radius:16px;border:4px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.25);display:block;margin:6px 0 12px}'
+    +'.desc{background:#fff;border-left:6px solid '+T.c2+';border-radius:10px;padding:10px 14px;white-space:pre-wrap;font-style:italic;margin:10px 0}'
+    +'h2{margin:18px 0 10px;font-size:21px;color:#fff;background:'+T.c1+';display:inline-block;padding:5px 20px;border-radius:999px}'
+    +'.ings{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.ih{grid-column:1/-1;font-weight:800;color:'+T.c2+';border-bottom:2px dashed '+T.line+';padding-top:6px}'
+    +'.ing{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid '+T.line+';border-radius:14px;padding:6px 10px;break-inside:avoid}'
+    +'.ing .ico{font-size:28px;width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%;background:'+T.soft+';flex:none}.ing .nm{flex:1;font-size:14px;font-weight:600}.ing .qt{color:'+T.c2+';font-size:14px;white-space:nowrap;text-align:right}'
+    +'.tot{margin-top:10px;background:#fff;border:2px dashed '+T.c1+';border-radius:12px;padding:7px 14px;font-size:14px}'
+    +'.steps{list-style:none;padding:0;margin:0;counter-reset:s}.steps li{counter-increment:s;position:relative;background:#fff;border:2px solid '+T.line+';border-radius:16px;padding:12px 14px 12px 70px;margin:0 0 12px;break-inside:avoid;min-height:64px}'
+    +'.steps li:before{content:counter(s);position:absolute;left:14px;top:12px;width:42px;height:42px;border-radius:50%;background:'+RED+';color:#fff;font-weight:900;font-size:22px;line-height:42px;text-align:center;box-shadow:0 2px 6px rgba(211,47,47,.5)}'
+    +'.steps .tx{font-size:15px;line-height:1.5;white-space:pre-wrap}.steps img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-top:10px;border:3px solid '+T.soft+'}'
+    +'.foot{margin-top:14px;text-align:center;padding:14px 26px 4px;background:'+T.soft+';border-top:4px solid '+T.c1+'}'
+    +'.foot .more{font-size:15px;font-weight:700;color:'+T.c1+'}.foot .more a{color:'+T.c2+';word-break:break-all}.foot .qr{width:104px;height:104px;margin:10px auto 4px;display:block;border:4px solid #fff;border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.3)}.foot .qrt{font-size:12px;color:#666}'
+    +'.bon{font-size:34px;font-weight:900;color:'+RED+';margin:12px 0 6px;text-shadow:0 1px 0 #fff}'
+    +'@media print{body{padding:0;background:none}.bar{display:none}.sheet{max-width:none;border-radius:16px}}'
+    +'@media(max-width:560px){.ings{grid-template-columns:1fr}.banner h1{font-size:30px}.banner .logo{width:68px;height:68px}}';
+    var h='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' — РецептыOnline</title><style>'+css+'</style></head><body>'
+    +'<div class="bar"><span>'+T.em[0]+' Оформление: <b>'+T.name.replace(' рецепт','')+'</b> · можно сохранить как PDF</span><button onclick="window.print()">🖨️ Печать</button></div>'
+    +'<div class="sheet"><div class="banner"><div class="sc">'+scatter+'</div>'
+    +'<img class="logo" src="'+RECIPE_STAMP_LOGO+'" alt="РецептыOnline"><div class="bt"><h1>РецептыOnline</h1><div class="tag">рецепты и кулинария · '+T.em[1]+' '+T.em[2]+'</div></div></div>'
+    +row()+'<span class="ribbon">'+T.em[0]+' '+T.name+'</span>'
+    +'<div class="body"><div class="rt">'+esc(title)+'</div><div class="chips">'
+    +'<span>🏷 '+esc(p.category||'Рецепт')+'</span><span>👩‍🍳 '+esc(a?a.name:(p.author||'Автор'))+'</span><span>🍽 '+ing.portions+' '+portWord(ing.portions)+'</span>'
+    +(p._variantName?'<span>🍲 '+esc(p._variantName)+'</span>':'')+'<span>📅 '+date+'</span></div>'
+    +(p.photo?'<img class="cover" src="'+p.photo+'" alt="">':'')
+    +(p.desc?'<div class="desc">'+esc(p.desc)+'</div>':'')
+    +(ing.html?'<h2>🧂 Ингредиенты</h2>'+ing.html:'')
+    +(steps.length?'<h2>👩‍🍳 Приготовление</h2><ol class="steps">'+steps.map(function(x,i){return '<li><div class="tx">'+esc(x)+'</div>'+(p.stepPhotos&&p.stepPhotos[i]?'<img src="'+p.stepPhotos[i]+'" alt="">':'')+'</li>';}).join('')+'</ol>':'')
+    +'</div>'+row()
+    +'<div class="foot"><div class="more">Больше рецептов на сайте <a href="'+SITE_URL+'">'+SITE_URL+'</a></div><div class="qr">'+QR_SVG.replace('<svg ','<svg width="104" height="104" ')+'</div><div class="qrt">Наведите камеру телефона, чтобы открыть сайт</div><div class="bon">Приятного аппетита!</div></div></div>'
+    +(autoPrint?'<scr'+'ipt>(function(){function go(){setTimeout(function(){try{window.focus();window.print();}catch(e){}},400);}var im=[].slice.call(document.images),n=im.length;if(!n)return go();var d=0;function one(){if(++d>=n)go();}im.forEach(function(i){if(i.complete)one();else{i.onload=one;i.onerror=one;}});setTimeout(go,6000);})();</scr'+'ipt>':'')
+    +'</body></html>';
+    return h;
+  }
+  function toData(src){
+    if(!src||/^data:/.test(src))return Promise.resolve(src);
+    return fetch(src).then(function(r){return r.blob();}).then(function(b){return new Promise(function(ok){var fr=new FileReader();fr.onload=function(){ok(fr.result);};fr.onerror=function(){ok(src);};fr.readAsDataURL(b);});}).catch(function(){return src;});
+  }
+  window.rpPrint=function(pid){
+    var p=resolvePost(pid);if(!p){toast('Рецепт не найден');return;}
+    var doc=buildDoc(p,true),w=null;
+    try{w=window.open('','_blank');}catch(e){}
+    if(w&&w.document){w.document.open();w.document.write(doc);w.document.close();return;}
+    var old=document.getElementById('rpFrame');if(old)old.remove();
+    var fr=document.createElement('iframe');fr.id='rpFrame';fr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
+    document.body.appendChild(fr);fr.srcdoc=doc;
+  };
+  window.rpDownload=function(pid){
+    var p=resolvePost(pid);if(!p){toast('Рецепт не найден');return;}
+    toast('Готовлю файл…');
+    var q=Object.assign({},p),sp=(p.stepPhotos||[]).slice();
+    Promise.all([toData(p.photo)].concat(sp.map(toData))).then(function(r){
+      q.photo=r[0];q.stepPhotos=r.slice(1);
+      var blob=new Blob([buildDoc(q,false)],{type:'text/html;charset=utf-8'}),a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=String(p.title||'recipe').replace(/[\\\/:*?"<>|]+/g,' ').trim().slice(0,80)+' — РецептыOnline.html';
+      document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);toast('Рецепт скачан');
+    });
+  };
+  var prev=viewPost;
+  viewPost=function(){
+    var r=prev.apply(this,arguments);
+    try{
+      var row=document.querySelector('#view .recipe-heading-row');
+      if(row&&!row.querySelector('.rp-btn')&&document.querySelector('#view .recipe-steps, #view #ingBox')){
+        var id=String(S.post).replace(/'/g,"\\'");
+        row.insertAdjacentHTML('beforeend','<button class="btn outline small rp-btn" onclick="rpPrint(\''+id+'\')">🖨️ Печать</button><button class="btn outline small rp-btn" onclick="rpDownload(\''+id+'\')">⬇️ Скачать</button>');
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+
+</script>
 </body>
 </html>

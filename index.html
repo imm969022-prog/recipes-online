@@ -11705,7 +11705,11 @@ render=function(){
   +'.composer{box-shadow:0 -4px 14px rgba(0,0,0,.05)}'
   +'.composer textarea:focus{outline:none;border-color:#43a047;box-shadow:0 0 0 3px rgba(67,160,71,.2)}'
   +'#view{animation:rpFade .25s ease-out}@keyframes rpFade{from{opacity:.6}to{opacity:1}}'
-  +'#nyPill{position:fixed;left:12px;bottom:14px;z-index:900;background:linear-gradient(120deg,#c62828,#1d5aa6);color:#fff;border:0;border-radius:999px;padding:9px 15px;font-weight:700;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}'
+  +'#nyPill{position:fixed;left:0;top:42%;z-index:900;display:flex;align-items:stretch;transform:translateX(calc(-100% + 8px));transition:transform .28s ease;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}'
+  +'#nyPill.open{transform:translateX(0)}'
+  +'#nyPill .nyTxt{background:linear-gradient(120deg,#c62828,#1d5aa6);color:#fff;border:0;padding:10px 14px;font-weight:700;font-size:13.5px;white-space:nowrap;cursor:pointer}'
+  +'#nyPill .nyArr{width:8px;min-height:44px;background:#c62828;color:#fff;border-radius:0 6px 6px 0;font-size:8px;line-height:44px;text-align:center;cursor:pointer;touch-action:manipulation}'
+  +'#nyPill .nyArr::before{content:"▶";display:block;transition:transform .28s}#nyPill.open .nyArr::before{transform:rotate(180deg)}'
   +'#nySnow{position:fixed;inset:0;pointer-events:none;z-index:800}'
   +'@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}';
   document.head.appendChild(st);
@@ -11733,8 +11737,10 @@ render=function(){
   function pillText(){var n=new Date();if(n.getMonth()===0&&n.getDate()<=10)return '🎆 С Новым годом!';var d=daysLeft();return '🎄 До Нового года: '+d+' дн.';}
   function pillSync(){
     var c=cfg(),p=document.getElementById('nyPill'),show=!!window.S&&!!S.me&&(c.count||c.gift)&&(new Date().getMonth()>=10||new Date().getMonth()===0);
-    if(show&&!p){p=document.createElement('button');p.id='nyPill';p.onclick=window.nyOpen;document.body.appendChild(p);}
-    if(p){if(!show)p.remove();else p.textContent=pillText();}
+    if(show&&!p){p=document.createElement('div');p.id='nyPill';p.innerHTML='<button class="nyTxt"></button><span class="nyArr" role="button" aria-label="Открыть или закрыть панель"></span>';
+      p.querySelector('.nyArr').onclick=function(e){e.stopPropagation();p.classList.toggle('open');};
+      p.querySelector('.nyTxt').onclick=function(){window.nyOpen();};document.body.appendChild(p);}
+    if(p){if(!show)p.remove();else p.querySelector('.nyTxt').textContent=pillText();}
   }
   /* 2. Подарок */
   window.nyOpen=function(){

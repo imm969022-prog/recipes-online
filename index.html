@@ -11640,6 +11640,90 @@ render=function(){
     m.classList.remove('hidden');
   };
 })();
+/* ═════════ НОВОГОДНИЕ ФУНКЦИИ + ПЛАВНЫЙ ИНТЕРФЕЙС ═════════ */
+(function(){
+  var st=document.createElement('style');
+  st.textContent=''
+  +'.btn,.pcard,.post-full,.chathead,.composer textarea,.composer button{transition:transform .18s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease,opacity .2s ease}'
+  +'@media(hover:hover){.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.14)}.post-full:hover,.pcard:hover{box-shadow:0 6px 18px rgba(0,0,0,.1)}}'
+  +'.btn:active{transform:scale(.97)}'
+  +'.chathead{background:linear-gradient(120deg,#e8f5e9,#fffdf8);border-bottom:1px solid #cfe5d2;box-shadow:0 2px 8px rgba(46,125,50,.08)}'
+  +'.msg{box-shadow:0 1px 5px rgba(0,0,0,.08);line-height:1.42}'
+  +'.msg.me{background:linear-gradient(135deg,#4caf50,#2e7d32);border-bottom-right-radius:5px;box-shadow:0 2px 8px rgba(46,125,50,.3)}'
+  +'.msg.them{border-bottom-left-radius:5px;background:#fff}'
+  +'.chatbox{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}'
+  +'.composer{box-shadow:0 -4px 14px rgba(0,0,0,.05)}'
+  +'.composer textarea:focus{outline:none;border-color:#43a047;box-shadow:0 0 0 3px rgba(67,160,71,.2)}'
+  +'#view{animation:rpFade .25s ease-out}@keyframes rpFade{from{opacity:.6}to{opacity:1}}'
+  +'#nyPill{position:fixed;left:12px;bottom:14px;z-index:900;background:linear-gradient(120deg,#c62828,#1d5aa6);color:#fff;border:0;border-radius:999px;padding:9px 15px;font-weight:700;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}'
+  +'#nySnow{position:fixed;inset:0;pointer-events:none;z-index:800}'
+  +'@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}';
+  document.head.appendChild(st);
+
+  function cfg(){var c=(window.DB&&DB.newYear)||{};return {snow:c.snow!==false,gift:c.gift!==false,count:c.count!==false,amount:c.amount||10,dens:c.dens||60,text:c.text||'С наступающим Новым годом! Пусть на вашем столе всегда будут вкусные рецепты 🎄'};}
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  /* 1. Снегопад */
+  var cv=null,fl=[],raf=0;
+  function snowOn(){var c=cfg();return c.snow&&lsGet('rpSnowOff')!=='1';}
+  function snowTick(){
+    if(!cv)return;var x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.fillStyle='rgba(255,255,255,.95)';x.shadowColor='rgba(80,120,170,.6)';x.shadowBlur=3;
+    fl.forEach(function(f){f.y+=f.v;f.x+=Math.sin((f.y+f.p)/40)*.5;if(f.y>cv.height+5){f.y=-5;f.x=Math.random()*cv.width;}x.beginPath();x.arc(f.x,f.y,f.r,0,6.3);x.fill();});
+    raf=requestAnimationFrame(snowTick);
+  }
+  function snowSync(){
+    var on=snowOn();
+    if(on&&!cv){cv=document.createElement('canvas');cv.id='nySnow';document.body.appendChild(cv);cv.width=innerWidth;cv.height=innerHeight;
+      var n=Math.min(150,Math.max(10,cfg().dens));fl=[];for(var i=0;i<n;i++)fl.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2.6,v:.5+Math.random()*1.3,p:Math.random()*100});raf=requestAnimationFrame(snowTick);}
+    else if(!on&&cv){cancelAnimationFrame(raf);cv.remove();cv=null;}
+    if(cv&&(cv.width!==innerWidth||cv.height!==innerHeight)){cv.width=innerWidth;cv.height=innerHeight;}
+  }
+  /* 3. Отсчёт */
+  function daysLeft(){var n=new Date(),t=new Date(n.getFullYear()+1,0,1);return Math.ceil((t-n)/864e5);}
+  function pillText(){var n=new Date();if(n.getMonth()===0&&n.getDate()<=10)return '🎆 С Новым годом!';var d=daysLeft();return '🎄 До Нового года: '+d+' дн.';}
+  function pillSync(){
+    var c=cfg(),p=document.getElementById('nyPill'),show=!!window.S&&!!S.me&&(c.count||c.gift)&&(new Date().getMonth()>=10||new Date().getMonth()===0);
+    if(show&&!p){p=document.createElement('button');p.id='nyPill';p.onclick=window.nyOpen;document.body.appendChild(p);}
+    if(p){if(!show)p.remove();else p.textContent=pillText();}
+  }
+  /* 2. Подарок */
+  window.nyOpen=function(){
+    var c=cfg(),m=document.getElementById('modal'),box=document.getElementById('modalCard');if(!m||!box)return;
+    var u=DB.users[S.me]||{},got=u.giftDay===today(),own=modIsOwner();
+    box.innerHTML='<div style="text-align:center;padding:8px 4px"><div style="font-size:44px">🎄</div><h2>'+pillText()+'</h2>'
+     +(c.count?'<p style="line-height:1.5">'+esc(c.text)+'</p>':'')
+     +(c.gift?'<button class="btn primary" style="width:100%;margin:8px 0" '+(got||own?'disabled':'')+' onclick="nyGift()">🎁 '+(own?'У владельца коины безлимитны':got?'Подарок уже получен — приходите завтра':'Забрать подарок: +'+c.amount+' 🪙')+'</button>':'')
+     +(c.snow?'<label style="display:flex;gap:8px;justify-content:center;align-items:center;cursor:pointer;margin:8px 0"><input type="checkbox" style="width:auto" '+(lsGet('rpSnowOff')==='1'?'':'checked ')+'onchange="nySnowToggle(this.checked)">❄️ Снегопад на сайте</label>':'')
+     +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button></div></div>';
+    m.classList.remove('hidden');
+  };
+  window.nySnowToggle=function(v){try{localStorage.setItem('rpSnowOff',v?'0':'1');}catch(e){}snowSync();};
+  window.nyGift=function(){
+    var c=cfg();if(!c.gift)return;
+    saveDB(function(d){var u=d.users[S.me];if(!u)throw new Error('Аккаунт не найден');var k=today();if(u.giftDay===k)throw new Error('Подарок на сегодня уже получен');
+      var a=Math.max(1,Math.min(1000,Number((d.newYear&&d.newYear.amount)||10)));u.coins=(Number(u.coins)||0)+a;u.giftDay=k;})
+    .then(function(){toast('🎁 Подарок получен: +'+c.amount+' коинов');try{renderCoinChip();}catch(e){}nyOpen();})
+    .catch(function(e){toast(e&&e.message||'Не удалось');});
+  };
+  /* Панель владельца */
+  function panel(){
+    var c=cfg(),ck=function(id,v,t){return '<label style="display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer"><input id="'+id+'" type="checkbox" style="width:auto" '+(v?'checked':'')+'>'+t+'</label>';};
+    return '<div class="post-full" style="max-width:760px;margin:0 auto 12px"><h3 style="color:#c62828;margin-bottom:6px">🎄 Новогодние функции для пользователей</h3>'
+     +ck('nyS',c.snow,'❄️ Снегопад (пользователь может выключить у себя)')+ck('nyG',c.gift,'🎁 Ежедневный подарок коинов')+ck('nyC',c.count,'⏳ Отсчёт до Нового года и поздравление')
+     +'<div class="editline"><label>Подарок в день, коинов (1–1000)</label><input id="nyA" type="number" min="1" max="1000" value="'+c.amount+'"></div>'
+     +'<div class="editline"><label>Густота снега (10–150)</label><input id="nyD" type="number" min="10" max="150" value="'+c.dens+'"></div>'
+     +'<div class="editline"><label>Текст поздравления</label><textarea id="nyT" rows="2">'+esc(c.text)+'</textarea></div>'
+     +'<button class="btn primary" onclick="nySave()">Сохранить</button></div>';
+  }
+  window.nySave=function(){
+    if(!modIsOwner())return;var g=function(i){return document.getElementById(i);};
+    var v={snow:g('nyS').checked,gift:g('nyG').checked,count:g('nyC').checked,amount:Math.max(1,Math.min(1000,parseInt(g('nyA').value,10)||10)),dens:Math.max(10,Math.min(150,parseInt(g('nyD').value,10)||60)),text:String(g('nyT').value||'').slice(0,300)};
+    saveDB(function(d){d.newYear=v;}).then(function(){toast('Сохранено');cv&&(cv.remove(),cancelAnimationFrame(raf),cv=null);snowSync();pillSync();}).catch(function(e){toast(e&&e.message||'Ошибка');});
+  };
+  var prevMod=modFeatHTML;modFeatHTML=function(){return panel()+prevMod.apply(this,arguments);};
+  setInterval(function(){try{snowSync();pillSync();}catch(e){}},2000);
+  try{snowSync();pillSync();}catch(e){}
+})();
 </script>
 </body>
 </html>

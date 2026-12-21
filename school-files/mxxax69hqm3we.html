@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0911">
+<title>Измена — Тест отношений</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --red: #ff365e;
+    --pink: #ff6490;
+    --green: #36db9b;
+    --yellow: #ffbd49;
+    --bg: #0c0911;
+    --card: #19131f;
+    --text: #ffffff;
+    --muted: #a49bad;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 15%, #9e153b30, transparent 45%),
+        radial-gradient(circle at 90% 80%, #69218425, transparent 45%);
+    z-index: -2;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    transition: .25s;
+    border: none;
+    color: white;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+button:focus-visible {
+    outline: 3px solid #ff8da8;
+    outline-offset: 4px;
+}
+
+button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.screen {
+    display: none;
+    width: 100%;
+    max-width: 510px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: auto;
+    padding: 26px 21px;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.screen.active {
+    display: flex;
+    animation: appear .5s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.13); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.08); }
+}
+
+@keyframes floating {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-13px); }
+}
+
+@keyframes loading {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+@keyframes particles {
+    from {
+        transform: translateY(110vh);
+        opacity: 0;
+    }
+    30% { opacity: .35; }
+    to {
+        transform: translateY(-15vh) rotate(180deg);
+        opacity: 0;
+    }
+}
+
+.particle {
+    position: fixed;
+    color: #ff365e;
+    pointer-events: none;
+    z-index: -1;
+    animation: particles linear infinite;
+}
+
+.logo {
+    font-size: 100px;
+    animation: heartbeat 1.6s infinite;
+    filter: drop-shadow(0 0 25px #ff174460);
+    margin-bottom: 20px;
+}
+
+.title {
+    font-size: clamp(37px, 11vw, 54px);
+    font-weight: 900;
+    letter-spacing: 5px;
+    background: linear-gradient(120deg, white, #ff456d);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+    margin-top: 12px;
+}
+
+.loader {
+    height: 5px;
+    width: 170px;
+    margin: 35px auto;
+    background: #ffffff12;
+    border-radius: 30px;
+    overflow: hidden;
+}
+
+.loader div {
+    background: linear-gradient(90deg, #ff1744, #ff78a7);
+    height: 100%;
+    animation: loading 2.6s forwards;
+}
+
+.primary {
+    width: 100%;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #ff1744, #d51d60);
+    box-shadow: 0 9px 28px #ff174432;
+    padding: 19px;
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 24px;
+}
+
+.primary:hover {
+    box-shadow: 0 10px 35px #ff174465;
+    transform: translateY(-2px);
+}
+
+.secondary {
+    background: transparent;
+    color: var(--muted);
+    padding: 17px;
+    font-size: 15px;
+    width: 100%;
+    border-radius: 14px;
+}
+
+.secondary:hover {
+    background: #ffffff08;
+    color: white;
+}
+
+h2 {
+    font-size: 28px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+}
+
+.illustration {
+    font-size: 83px;
+    height: 155px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 20px;
+    animation: floating 3s ease-in-out infinite;
+}
+
+.tutorial-text {
+    min-height: 110px;
+    line-height: 1.7;
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin: 22px 0 5px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 20px;
+    background: #ffffff20;
+    transition: .3s;
+}
+
+.dot.selected {
+    width: 29px;
+    background: var(--red);
+}
+
+.badge {
+    display: inline-flex;
+    align-self: center;
+    border: 1px solid #ff365e35;
+    background: #ff365e12;
+    color: #ff7996;
+    padding: 8px 15px;
+    font-size: 11px;
+    border-radius: 50px;
+    margin-bottom: 22px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.gender-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin: 30px 0 15px;
+}
+
+.gender {
+    background: linear-gradient(145deg, #241a2d, #17131d);
+    border: 1px solid #ffffff13;
+    border-radius: 24px;
+    min-height: 180px;
+    padding: 20px 8px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.gender:hover {
+    border-color: #ff365e;
+    background: #ff365e15;
+    transform: translateY(-5px);
+}
+
+.gender span {
+    display: block;
+    font-size: 58px;
+    margin-bottom: 17px;
+}
+
+.info {
+    border-radius: 16px;
+    background: #ffffff05;
+    border: 1px solid #ffffff0c;
+    line-height: 1.65;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 16px;
+    margin-top: 16px;
+}
+
+#quiz {
+    justify-content: flex-start;
+    padding-top: 23px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.brand {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ff5277;
+}
+
+.counter {
+    background: #ffffff0d;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    color: #d6cbdc;
+}
+
+.progress {
+    height: 6px;
+    background: #ffffff10;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progressFill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff1744, #ff76a5);
+    border-radius: 10px;
+    transition: width .5s;
+}
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin: 8px 0 13px;
+}
+
+.live {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 10px;
+    color: #ff809c;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+    animation: heartbeat 1.3s infinite;
+}
+
+.circle {
+    position: relative;
+    width: 175px;
+    height: 175px;
+    margin: 9px auto;
+}
+
+.circle svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.circle-bg {
+    fill: none;
+    stroke: #ffffff0d;
+    stroke-width: 10;
+}
+
+.circle-value {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 439.823;
+    stroke-dashoffset: 439.823;
+    transition: stroke-dashoffset .65s ease, stroke .5s;
+}
+
+.circle-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.percent {
+    font-size: 39px;
+    font-weight: 900;
+    transition: color .4s;
+}
+
+.percent-caption {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+#riskStatus {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+#knownCount {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 16px;
+}
+
+.question-card {
+    background: linear-gradient(140deg, #241a2c, #18131e);
+    padding: 23px 17px;
+    border: 1px solid #ffffff10;
+    border-radius: 23px;
+    min-height: 148px;
+    box-shadow: 0 10px 30px #00000025;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.category {
+    font-size: 11px;
+    color: #ff7996;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    margin-bottom: 12px;
+}
+
+#question {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.answers {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-top: 20px;
+}
+
+.answer {
+    width: 100%;
+    padding: 17px 20px;
+    font-size: 17px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    border-radius: 17px;
+    text-align: left;
+}
+
+.answer span {
+    width: 34px;
+    font-size: 21px;
+}
+
+.answer::after {
+    content: "›";
+    margin-left: auto;
+    font-size: 25px;
+    opacity: .5;
+}
+
+.unknown {
+    background: #ffffff08;
+    border: 1px solid #ffffff15;
+    color: #cec5d4;
+}
+
+.no {
+    background: #36db9b0c;
+    border: 1px solid #36db9b30;
+    color: #51e7ac;
+}
+
+.yes {
+    background: #ff365e0d;
+    border: 1px solid #ff365e40;
+    color: #ff6689;
+}
+
+.unknown:hover { background: #ffffff15; }
+.no:hover { background: #36db9b22; }
+.yes:hover { background: #ff365e22; }
+
+.answer.selected-answer {
+    outline: 2px solid currentColor;
+}
+
+.navigation {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.navigation button {
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    padding: 13px 5px;
+}
+
+.note {
+    margin-top: 12px;
+    color: #877d91;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-top: 22px;
+}
+
+.stat {
+    border: 1px solid #ffffff0d;
+    background: #ffffff06;
+    padding: 17px 5px;
+    border-radius: 17px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 26px;
+    margin-bottom: 6px;
+}
+
+.stat small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+#resultTitle {
+    font-size: 23px;
+    margin-top: 10px;
+}
+
+#resultText {
+    color: #c3b8cc;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-top: 16px;
+}
+
+#resumeBox {
+    margin-top: 20px;
+    background: #ffffff06;
+    border: 1px solid #ffffff12;
+    border-radius: 20px;
+    padding: 16px;
+}
+
+#resumeBox p {
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-height: 740px) {
+    .circle {
+        width: 135px;
+        height: 135px;
+    }
+
+    .percent {
+        font-size: 32px;
+    }
+
+    .question-card {
+        min-height: 120px;
+        padding: 16px;
+    }
+
+    .answer {
+        padding: 13px 17px;
+    }
+
+    .answers {
+        gap: 9px;
+        margin-top: 14px;
+    }
+
+    #question {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="particles" aria-hidden="true"></div>
+
+<!-- ЗАСТАВКА -->
+<section class="screen active" id="splash">
+    <div class="logo">💔</div>
+    <h1 class="title">ИЗМЕНА</h1>
+    <p class="subtitle">
+        Тест доверия и отношений
+    </p>
+
+    <div class="loader"><div></div></div>
+
+    <p class="note">Загрузка приложения...</p>
+</section>
+
+<!-- ИНСТРУКЦИЯ -->
+<section class="screen" id="tutorial">
+
+    <div class="badge">КАК ПОЛЬЗОВАТЬСЯ</div>
+
+    <div id="tutorialContent">
+        <div class="illustration" id="tutorialIcon">❤️</div>
+
+        <h2 id="tutorialTitle"></h2>
+
+        <p class="tutorial-text" id="tutorialText"></p>
+    </div>
+
+    <div class="dots" id="dots"></div>
+
+    <button class="primary" id="tutorialNext" onclick="nextTutorial()">
+        Далее →
+    </button>
+
+    <button class="secondary" onclick="openHome()">
+        Пропустить инструкцию
+    </button>
+
+</section>
+
+<!-- ГЛАВНАЯ -->
+<section class="screen" id="home">
+
+    <div class="badge">♥ ТЕСТ ОТНОШЕНИЙ</div>
+
+    <div class="logo" style="font-size:70px">💔</div>
+
+    <h2>Кого вы хотите проверить?</h2>
+
+    <p class="subtitle">
+        Выберите партнёра, чтобы начать тест.
+    </p>
+
+    <div class="gender-grid">
+
+        <button class="gender" onclick="startQuiz('male')">
+            <span>👨</span>
+            Мужа
+        </button>
+
+        <button class="gender" onclick="startQuiz('female')">
+            <span>👩</span>
+            Жену
+        </button>
+
+    </div>
+
+    <div id="resumeBox" hidden>
+        <p id="resumeInfo"></p>
+
+        <button class="primary" onclick="resumeQuiz()">
+            Продолжить тест →
+        </button>
+
+        <button class="secondary" onclick="deleteProgress()">
+            Удалить сохранение
+        </button>
+    </div>
+
+    <div class="info">
+        📝 200 вопросов<br>
+        ⏱ Примерно 15–25 минут<br>
+        📊 Обновление показателя в реальном времени<br>
+        🔒 Ответы сохраняются только в этом браузере
+    </div>
+
+    <p class="note">
+        Индекс отражает отмеченные вами трудности в отношениях.
+        Он не определяет вероятность или факт измены.
+    </p>
+
+    <button class="secondary" onclick="restartTutorial()">
+        Как пользоваться?
+    </button>
+
+</section>
+
+<!-- ВОПРОСЫ -->
+<section class="screen" id="quiz">
+
+    <div class="header">
+        <div class="brand">💔 ИЗМЕНА</div>
+        <div class="counter" id="counter">1 / 200</div>
+    </div>
+
+    <div class="progress">
+        <div id="progressFill"></div>
+    </div>
+
+    <div class="progress-label">
+        <span id="partnerLabel"></span>
+        <span id="progressLabel">0% пройдено</span>
+    </div>
+
+    <div class="live">
+        <div class="live-dot"></div>
+        В РЕАЛЬНОМ ВРЕМЕНИ
+    </div>
+
+    <div class="circle">
+        <svg viewBox="0 0 160 160">
+            <circle class="circle-bg" cx="80" cy="80" r="70"/>
+            <circle class="circle-value"
+                    id="riskCircle"
+                    cx="80" cy="80" r="70"/>
+        </svg>
+
+        <div class="circle-text">
+            <div class="percent" id="riskPercent">—%</div>
+            <div class="percent-caption">Индекс признаков</div>
+        </div>
+    </div>
+
+    <div id="riskStatus">Ожидание ответов</div>
+    <div id="knownCount">Определённых ответов: 0</div>
+
+    <div class="question-card" id="questionCard">
+
+        <div class="category" id="category"></div>
+
+        <div id="question" aria-live="polite"></div>
+
+    </div>
+
+    <div class="answers">
+
+        <button class="answer unknown" onclick="answer('unknown')">
+            <span>?</span> Не знаю
+        </button>
+
+        <button class="answer no" onclick="answer('no')">
+            <span>✓</span> Не было
+        </button>
+
+        <button class="answer yes" onclick="answer('yes')">
+            <span>!</span> Было
+        </button>
+
+    </div>
+
+    <div class="navigation">
+
+        <button id="backButton" onclick="goBack()">
+            ← Назад
+        </button>
+
+        <button onclick="pauseQuiz()">
+            Сохранить и выйти
+        </button>
+
+    </div>
+
+    <p class="note">
+        Отвечайте только о том, что действительно наблюдали.
+        Процент не является вероятностью измены.
+    </p>
+
+</section>
+
+<!-- РЕЗУЛЬТАТ -->
+<section class="screen" id="result">
+
+    <div class="badge">✓ ТЕСТ ЗАВЕРШЁН</div>
+
+    <h2>Ваш результат</h2>
+
+    <p class="subtitle">Все 200 вопросов пройдены</p>
+
+    <div class="circle" style="width:215px;height:215px">
+        <svg viewBox="0 0 160 160">
+            <circle class="circle-bg" cx="80" cy="80" r="70"/>
+            <circle class="circle-value"
+                    id="finalCircle"
+                    cx="80" cy="80" r="70"/>
+        </svg>
+
+        <div class="circle-text">
+            <div class="percent" id="finalPercent">—%</div>
+            <div class="percent-caption">Индекс признаков</div>
+        </div>
+    </div>
+
+    <h2 id="resultTitle"></h2>
+
+    <div class="stats">
+
+        <div class="stat">
+            <strong style="color:#ff6689" id="yesCount">0</strong>
+            <small>Было</small>
+        </div>
+
+        <div class="stat">
+            <strong style="color:#51e7ac" id="noCount">0</strong>
+            <small>Не было</small>
+        </div>
+
+        <div class="stat">
+            <strong id="unknownCount">0</strong>
+            <small>Не знаю</small>
+        </div>
+
+    </div>
+
+    <p id="resultText"></p>
+
+    <div class="info">
+        ❤️ Не делайте поспешных выводов.<br><br>
+        Даже высокий показатель не доказывает измену.
+        Стресс, усталость, работа и личные переживания
+        также могут влиять на отношения.
+        <br><br>
+        Формула: количество ответов «Было», разделённое
+        на количество определённых ответов, умноженное на 100.
+    </div>
+
+    <button class="primary" onclick="newQuiz()">
+        Пройти заново
+    </button>
+
+    <button class="secondary" onclick="reviewAnswers()">
+        Пересмотреть ответы
+    </button>
+
+    <button class="secondary" onclick="deleteProgress()">
+        Удалить данные и выйти
+    </button>
+
+</section>
+
+<script>
+
+// ==========================================
+// АНИМИРОВАННЫЙ ФОН
+// ==========================================
+
+const particles = document.getElementById("particles");
+
+for (let i = 0; i < 20; i++) {
+
+    const item = document.createElement("div");
+
+    item.className = "particle";
+    item.textContent = "♥";
+
+    item.style.left = Math.random() * 100 + "%";
+    item.style.fontSize = 9 + Math.random() * 19 + "px";
+    item.style.animationDuration = 9 + Math.random() * 15 + "s";
+    item.style.animationDelay = -Math.random() * 20 + "s";
+
+    particles.appendChild(item);
+}
+
+// ==========================================
+// ИНСТРУКЦИЯ
+// ==========================================
+
+const tutorialSlides = [
+    {
+        icon: "👩‍❤️‍👨",
+        title: "Выберите партнёра",
+        text: "Укажите, кого вы хотите проверить: мужа или жену. Вопросы будут адаптированы под ваш выбор."
+    },
+    {
+        icon: "📝",
+        title: "Ответьте на 200 вопросов",
+        text: "Вспомните реальные ситуации в ваших отношениях. Вопросы охватывают последние два месяца."
+    },
+    {
+        icon: "🔘",
+        title: "Выберите вариант ответа",
+        text: "«Было» — если ситуация происходила. «Не было» — если не происходила. «Не знаю» — если вы не уверены."
+    },
+    {
+        icon: "📊",
+        title: "Следите за показателем",
+        text: "После каждого ответа процент обновляется автоматически. Ответы «Не знаю» не увеличивают и не уменьшают показатель."
+    },
+    {
+        icon: "💾",
+        title: "Прогресс сохраняется",
+        text: "Вы можете закрыть программу и продолжить позже. Ответы сохраняются локально в этом браузере, если доступно хранилище."
+    },
+    {
+        icon: "❤️",
+        title: "Не спешите с выводами",
+        text: "Тест поможет заметить трудности в отношениях, но не способен установить факт измены. Лучший способ разобраться — откровенный разговор."
+    }
+];
+
+let tutorialIndex = 0;
+
+function showScreen(id) {
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    window.scrollTo(0, 0);
+}
+
+function renderTutorial() {
+
+    const slide = tutorialSlides[tutorialIndex];
+
+    document.getElementById("tutorialIcon").textContent = slide.icon;
+    document.getElementById("tutorialTitle").textContent = slide.title;
+    document.getElementById("tutorialText").textContent = slide.text;
+
+    const content = document.getElementById("tutorialContent");
+
+    content.style.animation = "none";
+
+    void content.offsetWidth;
+
+    content.style.animation = "appear .5s ease";
+
+    const dots = document.getElementById("dots");
+
+    dots.innerHTML = "";
+
+    tutorialSlides.forEach((slide, index) => {
+
+        const dot = document.createElement("div");
+
+        dot.className = "dot" +
+            (index === tutorialIndex ? " selected" : "");
+
+        dots.appendChild(dot);
+    });
+
+    document.getElementById("tutorialNext").textContent =
+        tutorialIndex === tutorialSlides.length - 1
+        ? "Начать тест →"
+        : "Далее →";
+}
+
+function nextTutorial() {
+
+    if (tutorialIndex < tutorialSlides.length - 1) {
+
+        tutorialIndex++;
+
+        renderTutorial();
+
+    } else {
+
+        openHome();
+    }
+}
+
+function restartTutorial() {
+
+    tutorialIndex = 0;
+
+    showScreen("tutorial");
+
+    renderTutorial();
+}
+
+// ==========================================
+// БАЗА ВОПРОСОВ
+// 100 СИТУАЦИЙ × 2 ПЕРИОДА = 200 ВОПРОСОВ
+// ==========================================
+
+const questionGroups = [
+
+    {
+        name: "Общение",
+        items: [
+            "разговоров между вами стало заметно меньше",
+            "партнёр избегал обсуждения вашего совместного будущего",
+            "партнёр отвечал на важные вопросы уклончиво",
+            "партнёр неожиданно прекращал разговор с вами",
+            "партнёр перестал интересоваться вашим днём",
+            "вам стало сложнее обсуждать личные переживания",
+            "партнёр игнорировал ваши попытки поговорить",
+            "партнёр раздражался из-за обычных вопросов",
+            "важные разговоры постоянно откладывались",
+            "партнёр перестал делиться важными событиями своей жизни"
+        ]
+    },
+
+    {
+        name: "Телефон и переписки",
+        items: [
+            "партнёр резко прерывал переписку при вашем появлении",
+            "партнёр давал противоречивые объяснения о звонках",
+            "телефон регулярно мешал вашему совместному отдыху",
+            "партнёр скрывал общение, о котором вы ранее договаривались говорить открыто",
+            "партнёр отрицал переписку, которую ранее сам упоминал",
+            "партнёр отменял совместные планы ради длительных звонков",
+            "ночные переписки становились причиной конфликтов",
+            "партнёр обещал перезвонить и неоднократно не делал этого",
+            "партнёр избегал обсуждения согласованных границ общения в интернете",
+            "партнёр нарушал ваши общие договорённости о переписках"
+        ]
+    },
+
+    {
+        name: "Время и расписание",
+        items: [
+            "партнёр возвращался значительно позже обещанного времени без предупреждения",
+            "совместные встречи отменялись в последний момент",
+            "партнёр давал разные объяснения своего отсутствия",
+            "партнёр забывал о важных совместных планах",
+            "партнёр надолго пропадал без согласованного предупреждения",
+            "вы замечали несоответствия в рассказах о проведённом времени",
+            "партнёр обещал провести время вместе, но не выполнял обещание",
+            "партнёр скрывал планы, которые напрямую касались вас обоих",
+            "возникали необъяснённые изменения совместного расписания",
+            "партнёр отказывался обсуждать регулярные опоздания"
+        ]
+    },
+
+    {
+        name: "Эмоциональная близость",
+        items: [
+            "партнёр стал проявлять меньше нежности",
+            "вам не хватало эмоциональной поддержки",
+            "партнёр отстранялся, когда вы рассказывали о переживаниях",
+            "партнёр перестал делиться своими чувствами",
+            "между вами появилось ощущение эмоциональной дистанции",
+            "партнёр редко проявлял инициативу в общении",
+            "партнёр обесценивал ваши чувства",
+            "партнёр перестал интересоваться вашими успехами",
+            "вы чувствовали одиночество рядом с партнёром",
+            "партнёр избегал разговоров о ваших отношениях"
+        ]
+    },
+
+    {
+        name: "Доверие и честность",
+        items: [
+            "вы обнаруживали подтверждённую ложь со стороны партнёра",
+            "рассказы партнёра об одном событии противоречили друг другу",
+            "партнёр скрывал важные для отношений обстоятельства",
+            "партнёр отрицал собственные обещания",
+            "партнёр перекладывал на вас ответственность за свою ложь",
+            "партнёр нарушал ранее установленные договорённости",
+            "вы узнавали важную информацию о партнёре случайно",
+            "партнёр отказывался прояснять очевидные противоречия",
+            "партнёр признавался в намеренном сокрытии информации",
+            "вам становилось всё труднее доверять словам партнёра"
+        ]
+    },
+
+    {
+        name: "Другие люди",
+        items: [
+            "партнёр скрывал встречи с определённым человеком",
+            "партнёр проявлял романтический интерес к другому человеку",
+            "партнёр флиртовал с другими вопреки вашим договорённостям",
+            "партнёр скрывал общение с бывшим партнёром",
+            "партнёр сравнивал вас с другим человеком в унизительной форме",
+            "партнёр представлялся свободным человеком, хотя вы состоите в отношениях",
+            "партнёр отрицал встречу, о которой позднее сам рассказал",
+            "партнёр нарушал согласованные границы общения с другими людьми",
+            "партнёр отменял ваши планы ради скрываемых встреч",
+            "партнёр признавался в романтических чувствах к другому человеку"
+        ]
+    },
+
+    {
+        name: "Совместная жизнь",
+        items: [
+            "партнёр избегал совместных семейных мероприятий",
+            "вы перестали вместе обсуждать крупные покупки",
+            "партнёр принимал важные семейные решения без обсуждения с вами",
+            "партнёр перестал выполнять согласованные домашние обязанности",
+            "партнёр игнорировал важные для вас даты",
+            "ваши совместные традиции неожиданно прекратились",
+            "партнёр перестал предлагать совместный отдых",
+            "партнёр отказывался обсуждать общие цели",
+            "вы чувствовали, что ваши интересы перестали учитываться",
+            "партнёр избегал планирования совместного отпуска"
+        ]
+    },
+
+    {
+        name: "Финансы",
+        items: [
+            "возникали скрытые расходы из общего бюджета",
+            "партнёр давал противоречивые объяснения крупных расходов",
+            "партнёр скрывал траты, которые вы договорились обсуждать",
+            "из общего бюджета пропадали деньги без объяснения",
+            "партнёр нарушал договорённости о совместных накоплениях",
+            "партнёр отказывался обсуждать общие финансовые обязательства",
+            "вы обнаруживали неизвестные вам совместные долги",
+            "партнёр не выполнял обещания по общим платежам",
+            "партнёр скрывал назначение существенных совместных расходов",
+            "разговоры об общих финансах регулярно заканчивались конфликтом"
+        ]
+    },
+
+    {
+        name: "Конфликты и уважение",
+        items: [
+            "обычные разговоры неожиданно превращались в ссоры",
+            "партнёр обвинял вас без объяснения причин",
+            "партнёр оскорблял вас во время споров",
+            "партнёр отказывался признавать свои ошибки",
+            "партнёр высмеивал ваши переживания",
+            "партнёр намеренно прекращал общение в качестве наказания",
+            "партнёр проявлял неуважение к вашим личным границам",
+            "вы опасались задавать вопросы из-за реакции партнёра",
+            "партнёр угрожал расставанием во время обычных разногласий",
+            "партнёр отказывался искать совместное решение проблем"
+        ]
+    },
+
+    {
+        name: "Романтика и отношения",
+        items: [
+            "партнёр перестал проявлять романтическую инициативу",
+            "совместные свидания стали регулярно отменяться",
+            "вам стало не хватать привычных объятий и нежности",
+            "партнёр избегал обсуждения взаимных потребностей",
+            "партнёр перестал говорить приятные слова",
+            "партнёр говорил о сомнениях в ваших отношениях",
+            "партнёр отказывался обсуждать причины эмоционального отдаления",
+            "партнёр нарушал ваши договорённости о верности",
+            "партнёр признавался в тайных романтических встречах",
+            "партнёр прямо сообщал о нарушении верности в ваших отношениях"
+        ]
+    }
+];
+
+// Создание двух наборов вопросов за разные периоды.
+
+const periods = [
+    {
+        name: "Последние 30 дней",
+        prefix: "Было ли за последние 30 дней такое, что"
+    },
+    {
+        name: "Предыдущие 30 дней",
+        prefix: "Было ли в период от 31 до 60 дней назад такое, что"
+    }
+];
+
+function createQuestions() {
+
+    const questions = [];
+
+    periods.forEach(period => {
+
+        questionGroups.forEach(group => {
+
+            group.items.forEach(item => {
+
+                questions.push({
+                    category: group.name,
+                    period: period.name,
+                    text: period.prefix + " " + item + "?"
+                });
+            });
+        });
+    });
+
+    return questions;
+}
+
+const questions = createQuestions();
+
+const TOTAL = questions.length;
+
+// ==========================================
+// ДАННЫЕ ПРОГРАММЫ
+// ==========================================
+
+const SAVE_KEY = "izmena_test_v1";
+
+let partner = "";
+let current = 0;
+let answers = [];
+let locked = false;
+
+function getSave() {
+
+    try {
+
+        const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+
+        if (!data) return null;
+
+        if (!["male", "female"].includes(data.partner)) {
+            return null;
+        }
+
+        if (!Array.isArray(data.answers)) {
+            return null;
+        }
+
+        if (data.answers.length > TOTAL) {
+            return null;
+        }
+
+        if (!data.answers.every(a =>
+            ["yes", "no", "unknown"].includes(a)
+        )) {
+            return null;
+        }
+
+        if (!Number.isInteger(data.current) ||
+            data.current < 0 ||
+            data.current > data.answers.length) {
+            return null;
+        }
+
+        return data;
+
+    } catch {
+
+        return null;
+    }
+}
+
+function saveProgress() {
+
+    try {
+
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+            partner,
+            current,
+            answers
+        }));
+
+        return true;
+
+    } catch {
+
+        return false;
+    }
+}
+
+function openHome() {
+
+    locked = false;
+
+    showScreen("home");
+
+    const saved = getSave();
+
+    const resumeBox = document.getElementById("resumeBox");
+
+    if (saved && saved.answers.length > 0) {
+
+        resumeBox.hidden = false;
+
+        const person = saved.partner === "male"
+            ? "Муж"
+            : "Жена";
+
+        document.getElementById("resumeInfo").textContent =
+            `${person} • Пройдено ${saved.answers.length} из ${TOTAL}`;
+
+    } else {
+
+        resumeBox.hidden = true;
+    }
+}
+
+function startQuiz(type) {
+
+    const saved = getSave();
+
+    if (saved && saved.answers.length > 0) {
+
+        const agreed = confirm(
+            "Начать новый тест? Предыдущие ответы будут удалены."
+        );
+
+        if (!agreed) return;
+    }
+
+    partner = type;
+
+    current = 0;
+
+    answers = [];
+
+    locked = false;
+
+    saveProgress();
+
+    showScreen("quiz");
+
+    renderQuestion();
+}
+
+function resumeQuiz() {
+
+    const saved = getSave();
+
+    if (!saved) return;
+
+    partner = saved.partner;
+
+    current = saved.current;
+
+    answers = saved.answers;
+
+    locked = false;
+
+    if (current >= TOTAL) {
+
+        showResult();
+
+    } else {
+
+        showScreen("quiz");
+
+        renderQuestion();
+    }
+}
+
+// ==========================================
+// РАСЧЁТ ПОКАЗАТЕЛЯ
+// ==========================================
+
+function calculateRisk() {
+
+    const yes = answers.filter(a => a === "yes").length;
+
+    const no = answers.filter(a => a === "no").length;
+
+    const unknown = answers.filter(a => a === "unknown").length;
+
+    const known = yes + no;
+
+    const percent = known > 0
+        ? Math.round(yes / known * 100)
+        : null;
+
+    return {
+        yes,
+        no,
+        unknown,
+        known,
+        percent
+    };
+}
+
+function getRiskInfo(percent, known) {
+
+    if (percent === null) {
+
+        return {
+            color: "#a49bad",
+            title: "Недостаточно данных",
+            text: "Пока нет определённых ответов для расчёта."
+        };
+    }
+
+    if (known < 10) {
+
+        return {
+            color: "#a49bad",
+            title: "Предварительный показатель",
+            text: "Определённых ответов пока слишком мало для содержательного обзора."
+        };
+    }
+
+    if (percent < 25) {
+
+        return {
+            color: "#36db9b",
+            title: "Отмечено мало признаков",
+            text: "Вы отметили сравнительно немного перечисленных трудностей. Продолжайте поддерживать открытое общение и взаимное уважение."
+        };
+    }
+
+    if (percent < 50) {
+
+        return {
+            color: "#ffbd49",
+            title: "Есть вопросы для обсуждения",
+            text: "Некоторые ситуации вызывают у вас беспокойство. Попробуйте спокойно обсудить конкретные события и свои чувства."
+        };
+    }
+
+    if (percent < 75) {
+
+        return {
+            color: "#ff8448",
+            title: "Отмечено много признаков",
+            text: "Вы сообщили о многих трудностях в отношениях. Стоит обсудить доверие, взаимные ожидания и личные границы."
+        };
+    }
+
+    return {
+        color: "#ff365e",
+        title: "Отмечено очень много признаков",
+        text: "Ваши ответы указывают на многочисленные трудности в отношениях. Постарайтесь отделить подтверждённые факты от предположений. При необходимости обратитесь за поддержкой к психологу."
+    };
+}
+
+// ==========================================
+// АНИМИРОВАННЫЙ ПРОЦЕНТ
+// ==========================================
+
+function drawCircle(circleId, textId, percent, color) {
+
+    const circle = document.getElementById(circleId);
+
+    const text = document.getElementById(textId);
+
+    const circumference = 2 * Math.PI * 70;
+
+    const value = percent === null ? 0 : percent;
+
+    circle.style.strokeDasharray = circumference;
+
+    circle.style.strokeDashoffset =
+        circumference - circumference * value / 100;
+
+    circle.style.stroke = color;
+
+    text.style.color = color;
+
+    if (text.animationFrame) {
+        cancelAnimationFrame(text.animationFrame);
+    }
+
+    if (percent === null) {
+
+        text.textContent = "—%";
+
+        text.dataset.value = "0";
+
+        return;
+    }
+
+    const start = Number(text.dataset.value || 0);
+
+    const startTime = performance.now();
+
+    const duration = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches ? 0 : 450;
+
+    function animate(time) {
+
+        const progress = duration
+            ? Math.min((time - startTime) / duration, 1)
+            : 1;
+
+        const eased = 1 - Math.pow(1 - progress, 3);
+
+        const currentValue = Math.round(
+            start + (percent - start) * eased
+        );
+
+        text.textContent = currentValue + "%";
+
+        text.dataset.value = currentValue;
+
+        if (progress < 1) {
+
+            text.animationFrame = requestAnimationFrame(animate);
+        }
+    }
+
+    text.animationFrame = requestAnimationFrame(animate);
+}
+
+function updateRisk() {
+
+    const stats = calculateRisk();
+
+    const info = getRiskInfo(stats.percent, stats.known);
+
+    drawCircle(
+        "riskCircle",
+        "riskPercent",
+        stats.percent,
+        info.color
+    );
+
+    const status = document.getElementById("riskStatus");
+
+    status.textContent = info.title;
+
+    status.style.color = info.color;
+
+    document.getElementById("knownCount").textContent =
+        `Определённых ответов: ${stats.known} • Не знаю: ${stats.unknown}`;
+}
+
+// ==========================================
+// ПОКАЗ ВОПРОСОВ
+// ==========================================
+
+function adaptQuestion(text) {
+
+    if (partner === "male") {
+
+        return text.replaceAll("партнёр", "ваш муж");
+    }
+
+    const replacements = {
+        "партнёр": "ваша жена",
+        "избегал": "избегала",
+        "отвечал": "отвечала",
+        "прекращал": "прекращала",
+        "перестал": "перестала",
+        "игнорировал": "игнорировала",
+        "раздражался": "раздражалась",
+        "прерывал": "прерывала",
+        "давал": "давала",
+        "скрывал": "скрывала",
+        "отрицал": "отрицала",
+        "сам упоминал": "сама упоминала",
+        "отменял": "отменяла",
+        "обещал": "обещала",
+        "не делал": "не делала",
+        "нарушал": "нарушала",
+        "возвращался": "возвращалась",
+        "забывал": "забывала",
+        "пропадал": "пропадала",
+        "не выполнял": "не выполняла",
+        "отказывался": "отказывалась",
+        "стал проявлять": "стала проявлять",
+        "отстранялся": "отстранялась",
+        "проявлял": "проявляла",
+        "обесценивал": "обесценивала",
+        "перекладывал": "перекладывала",
+        "признавался": "признавалась",
+        "флиртовал": "флиртовала",
+        "сравнивал": "сравнивала",
+        "представлялся": "представлялась",
+        "сам рассказал": "сама рассказала",
+        "принимал": "принимала",
+        "обвинял": "обвиняла",
+        "оскорблял": "оскорбляла",
+        "высмеивал": "высмеивала",
+        "угрожал": "угрожала",
+        "говорил": "говорила",
+        "сообщал": "сообщала"
+    };
+
+    for (const [from, to] of Object.entries(replacements)) {
+
+        const regex = new RegExp(
+            "(?<![а-яё])" + from + "(?![а-яё])",
+            "giu"
+        );
+
+        text = text.replace(regex, to);
+    }
+
+    // Исправление отдельных грамматических форм.
+
+    text = text
+        .replaceAll("стороны партнёра", "стороны вашей жены")
+        .replaceAll("рассказы партнёра", "рассказы вашей жены")
+        .replaceAll("о партнёре", "о вашей жене")
+        .replaceAll("словам партнёра", "словам вашей жены")
+        .replaceAll("рядом с партнёром", "рядом с вашей женой")
+        .replaceAll("нов партнёра", "нов вашей жены");
+
+    return text;
+}
+
+function renderQuestion() {
+
+    if (current >= TOTAL) {
+
+        showResult();
+
+        return;
+    }
+
+    const item = questions[current];
+
+    const progress = answers.length / TOTAL * 100;
+
+    document.getElementById("counter").textContent =
+        `${current + 1} / ${TOTAL}`;
+
+    document.getElementById("progressFill").style.width =
+        progress + "%";
+
+    document.getElementById("progressLabel").textContent =
+        `${Math.floor(progress)}% пройдено`;
+
+    document.getElementById("partnerLabel").textContent =
+        partner === "male"
+        ? "👨 Проверяем мужа"
+        : "👩 Проверяем жену";
+
+    document.getElementById("category").textContent =
+        `${item.category} • ${item.period}`;
+
+    document.getElementById("question").textContent =
+        adaptQuestion(item.text);
+
+    document.getElementById("backButton").disabled =
+        current === 0;
+
+    const card = document.getElementById("questionCard");
+
+    card.style.animation = "none";
+
+    void card.offsetWidth;
+
+    card.style.animation = "appear .35s ease";
+
+    const answerTypes = ["unknown", "no", "yes"];
+
+    document.querySelectorAll(".answer").forEach((button, index) => {
+
+        button.disabled = false;
+
+        button.classList.toggle(
+            "selected-answer",
+            answers[current] === answerTypes[index]
+        );
+    });
+
+    updateRisk();
+
+    locked = false;
+}
+
+// ==========================================
+// ОБРАБОТКА ОТВЕТОВ
+// ==========================================
+
+function answer(value) {
+
+    if (locked || current >= TOTAL) return;
+
+    locked = true;
+
+    answers[current] = value;
+
+    document.querySelectorAll(".answer").forEach(button => {
+
+        button.disabled = true;
+    });
+
+    updateRisk();
+
+    document.getElementById("progressFill").style.width =
+        answers.length / TOTAL * 100 + "%";
+
+    current++;
+
+    saveProgress();
+
+    setTimeout(() => {
+
+        if (current >= TOTAL) {
+
+            showResult();
+
+        } else {
+
+            renderQuestion();
+        }
+
+    }, 300);
+}
+
+function goBack() {
+
+    if (locked || current <= 0) return;
+
+    current--;
+
+    saveProgress();
+
+    renderQuestion();
+}
+
+function pauseQuiz() {
+
+    if (locked) return;
+
+    const saved = saveProgress();
+
+    if (!saved) {
+
+        alert(
+            "Браузер не разрешает сохранение. Продолжите тест без закрытия страницы."
+        );
+
+        return;
+    }
+
+    openHome();
+}
+
+// ==========================================
+// РЕЗУЛЬТАТЫ
+// ==========================================
+
+function showResult() {
+
+    locked = false;
+
+    current = TOTAL;
+
+    saveProgress();
+
+    showScreen("result");
+
+    const stats = calculateRisk();
+
+    const info = getRiskInfo(stats.percent, stats.known);
+
+    document.getElementById("yesCount").textContent = stats.yes;
+
+    document.getElementById("noCount").textContent = stats.no;
+
+    document.getElementById("unknownCount").textContent =
+        stats.unknown;
+
+    const title = document.getElementById("resultTitle");
+
+    title.textContent = info.title;
+
+    title.style.color = info.color;
+
+    let resultMessage = info.text;
+
+    if (stats.unknown > 100) {
+
+        resultMessage +=
+            " Более половины ответов — «Не знаю», поэтому показатель отражает лишь небольшую часть ситуаций.";
+    }
+
+    document.getElementById("resultText").textContent =
+        resultMessage;
+
+    requestAnimationFrame(() => {
+
+        drawCircle(
+            "finalCircle",
+            "finalPercent",
+            stats.percent,
+            info.color
+        );
+    });
+}
+
+function reviewAnswers() {
+
+    current = 0;
+
+    locked = false;
+
+    saveProgress();
+
+    showScreen("quiz");
+
+    renderQuestion();
+}
+
+function newQuiz() {
+
+    const agreed = confirm(
+        "Удалить текущие ответы и начать заново?"
+    );
+
+    if (!agreed) return;
+
+    clearData();
+
+    openHome();
+}
+
+function clearData() {
+
+    try {
+        localStorage.removeItem(SAVE_KEY);
+    } catch {}
+
+    partner = "";
+
+    current = 0;
+
+    answers = [];
+
+    locked = false;
+}
+
+function deleteProgress() {
+
+    if (!confirm("Удалить все сохранённые ответы?")) return;
+
+    clearData();
+
+    openHome();
+}
+
+// ==========================================
+// ЗАПУСК ПРОГРАММЫ
+// ==========================================
+
+setTimeout(() => {
+
+    restartTutorial();
+
+}, 2800);
+
+</script>
+
+</body>
+</html>

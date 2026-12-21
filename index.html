@@ -1231,6 +1231,22 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
  .vp-ad-top a.btn{min-height:32px!important;padding:5px 8px!important;font-size:11px!important}
 }
 
+
+/* сворачиваемый список и разделитель-сегмент */
+.rp-seg{display:flex;gap:4px;background:#eef0f1;border-radius:999px;padding:5px}
+.rp-seg button{flex:1;border:0;background:transparent;color:#8a8f94;font-weight:700;font-size:15px;padding:11px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.rp-seg button.on{background:#fff;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.rp-users{max-width:760px;margin:0 auto 40px}
+.rp-users>summary{list-style:none;cursor:pointer;background:#fff;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center}
+.rp-users>summary::-webkit-details-marker{display:none}
+.rp-users>summary::after{content:'▼';font-size:13px;color:#888;transition:transform .2s}
+.rp-users[open]>summary::after{transform:rotate(180deg)}
+
+/* непрочитанные чаты в списке */
+.dlg:has(.navbadge){background:linear-gradient(90deg,#e8f5e9,#fff);border-left:4px solid #43a047}
+.dlg:has(.navbadge) .dlgname,.dlg:has(.navbadge) .dlgsub{font-weight:800;color:#1b5e20}
+.dlg .navbadge{display:inline-flex!important;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e53935;color:#fff;font-size:12px;font-weight:800;margin-left:8px;flex:none;animation:rpPulse 1.6s ease-in-out infinite}
+@keyframes rpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 </style>
 <style>
 /* Вопросы Recies */
@@ -4329,9 +4345,9 @@ async function checkAutoReset(){
 }
 function viewMod(){
   var html = '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users).length+'</div></div>';
-  html += '<div style="max-width:760px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap">'
-    + '<button class="btn '+((window.__modTab||'main')==='main'?'primary':'outline')+'" onclick="modShowTab(\'main\')">Основная модерация</button>'
-    + '<button class="btn '+((window.__modTab||'main')==='security'?'primary':'outline')+'" onclick="modShowTab(\'security\')">🌍 IP-защита</button></div>';
+  html += '<div class="rp-seg" style="max-width:760px;margin:0 auto 12px">'
+    + '<button class="'+((window.__modTab||'main')==='main'?'on':'')+'" onclick="modShowTab(\'main\')">🛡 Основная модерация</button>'
+    + '<button class="'+((window.__modTab||'main')==='security'?'on':'')+'" onclick="modShowTab(\'security\')"><span style="color:#f5a000">🌍</span> IP-защита</button></div>';
   if(window.__modTab==='security') return html + securityPanelHTML();
   html += modFeatHTML();
   html += modResetPanelHTML();
@@ -4339,7 +4355,7 @@ function viewMod(){
   var names = Object.keys(DB.users).sort(function(a,b){
     return (DB.users[b].created||'').localeCompare(DB.users[a].created||'');
   });
-  html += '<div style="display:grid;gap:12px;max-width:760px;margin:0 auto 40px">';
+  html += '<details class="rp-users" '+(window.__modUsersOpen?'open ':'')+'ontoggle="window.__modUsersOpen=this.open"><summary>👥 Пользователи ('+names.length+')</summary><div style="display:grid;gap:12px;margin-top:12px">';
   names.forEach(function(uname){
     var u = DB.users[uname];
     if(!u) return;
@@ -4371,7 +4387,7 @@ function viewMod(){
     else html += '<div style="flex-basis:100%">'+modIdentityHTML(uname)+modAuthProtectionHTML(uname)+'</div>';
     html += '</div>';
   });
-  html += '</div>';
+  html += '</div></details>';
   html += msgModSection();
   return html;
 }
@@ -10831,14 +10847,34 @@ function ghx(path,opt){ opt=opt||{}; opt.headers=Object.assign(ghHeaders(),opt.h
 function rawUrl(path){ return 'https://raw.githubusercontent.com/'+CONFIG.owner+'/'+CONFIG.repo+'/'+CONFIG.branch+'/'+path; }
 function cdnUrl(path){ return 'https://cdn.jsdelivr.net/gh/'+CONFIG.owner+'/'+CONFIG.repo+'@'+CONFIG.branch+'/'+path; }
 function fileB64(file){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(){ res(String(r.result).split(',')[1]); }; r.onerror=function(){ rej(new Error('Не удалось прочитать файл')); }; r.readAsDataURL(file); }); }
+var GH_PART = 40*1048576, VID_BIG_MAX = 1024*1048576;
 async function ghUpload(path,file){
-  if(file.size>GH_LIMIT) throw new Error('Файл больше 60 МБ. Уменьшите размер видео перед загрузкой.');
+  if(file.size>GH_LIMIT){
+    if(file.size>VID_BIG_MAX) throw new Error('Файл больше 1 ГБ.');
+    var n=Math.ceil(file.size/GH_PART);
+    try{
+      for(var i=0;i<n;i++){
+        toast('Загрузка видео: часть '+(i+1)+' из '+n+'…');
+        var c=await fileB64(file.slice(i*GH_PART,Math.min(file.size,(i+1)*GH_PART)));
+        var pr=await ghx(path+'.p'+i,{method:'PUT',body:JSON.stringify({message:'Видео '+path+' часть '+(i+1),content:c,branch:CONFIG.branch})});
+        if(!pr.ok){ var t=''; try{ t=(await pr.json()).message; }catch(e){} throw new Error('GitHub отклонил часть '+(i+1)+': '+(t||pr.status)); }
+      }
+    }catch(e){ await ghDelete(path); throw e; }
+    return n;
+  }
   var content = await fileB64(file);
   var r = await ghx(path,{method:'PUT',body:JSON.stringify({message:'Видео '+path,content:content,branch:CONFIG.branch})});
   if(!r.ok){ var t=''; try{ t=(await r.json()).message; }catch(e){} if(r.status===422 && /large|process|too big/i.test(t||'')) throw new Error('GitHub не смог обработать файл. Выберите видео размером до 60 МБ.'); throw new Error('GitHub '+r.status+(t?': '+t:'')); }
+  return 1;
 }
 async function ghDelete(path){
   try{
+    for(var pi=0;pi<40;pi++){
+      var pr=await ghx(path+'.p'+pi+'?ref='+encodeURIComponent(CONFIG.branch));
+      if(pr.status===404) break; if(!pr.ok) return false;
+      var pj=await pr.json();
+      await ghx(path+'.p'+pi,{method:'DELETE',body:JSON.stringify({message:'Удалено: '+path,sha:pj.sha,branch:CONFIG.branch})});
+    }
     var r = await ghx(path+'?ref='+encodeURIComponent(CONFIG.branch));
     if(r.status===404) return true;
     if(!r.ok) return false;
@@ -11029,13 +11065,30 @@ function planBreaks(v){
   });
   return {list:list,wait:false,total:list.length+1,start:ads[0]};
 }
+window.__vidBlob=window.__vidBlob||{};
+async function vidLoadParts(v){
+  if(window.__vidBlob[v.id]) return window.__vidBlob[v.id];
+  var bl=[];
+  try{
+    for(var i=0;i<v.parts;i++){
+      var r=null; try{ r=await fetch(rawUrl(v.path+'.p'+i)); }catch(e){}
+      if(!r||!r.ok) r=await fetch(cdnUrl(v.path+'.p'+i));
+      if(!r.ok) throw new Error('часть '+(i+1));
+      bl.push(await r.blob());
+    }
+  }catch(e){ toast('Не удалось загрузить видео: '+e.message); return null; }
+  return window.__vidBlob[v.id]=URL.createObjectURL(new Blob(bl,{type:'video/mp4'}));
+}
 window.vidPlay=function(){
   var v=vById(vs.vid); if(!v) return;
   vidStop(); P={v:v,plan:planBreaks(v),timers:[],adBusy:false,srcIx:0,counted:false};
   var st=$('vpStart'); if(st) st.style.display='none';
   var el=$('vpV'); var s=srcs(v.path);
   el.onerror=function(){ P.srcIx++; if(P.srcIx<s.length){ var t=el.currentTime; el.src=s[P.srcIx]; el.currentTime=t; el.play().catch(function(){}); } else { toast('Не удалось загрузить видео. Возможно, оно уже удалено.'); } };
-  el.src=s[0];
+  if(v.parts>1){
+    toast('Загружаю большое видео…');
+    vidLoadParts(v).then(function(u){ if(P&&P.v===v&&u){ var t=el.currentTime; el.src=u; el.currentTime=t||0; if(!P.adBusy) el.play().catch(function(){}); } });
+  } else el.src=s[0];
   el.ontimeupdate=function(){
     if(!P||P.adBusy) return; var t=el.currentTime;
     var due=P.plan.list.filter(function(x){ return !x.done && x.t>0 && t>=x.t; });
@@ -11103,7 +11156,7 @@ async function publishVideo(o){
     var current=DB.users[S.me];
     if(!current||Number(current.coins||0)<cost) throw new Error('Недостаточно коинов. Нужно '+coinFmt(cost)+' 🪙 за продление хранения.');
   }
-  await ghUpload(path,o.file);
+  var __parts=await ghUpload(path,o.file); if(__parts>1) ent.parts=__parts;
   try{
     await optSave(function(d){
       d.videos=d.videos||[];
@@ -11150,10 +11203,7 @@ window.vidPicked=async function(inp){
   try{
     var dur=await probeDuration(url);
     if(dur>VID_MAX_SEC){ info.textContent='❌ Видео длится '+fmtDur(dur)+' — максимум 15 минут.'; inp.value=''; URL.revokeObjectURL(url); return; }
-    if(f.size>GH_LIMIT){
-      info.textContent='❌ Размер видео '+(f.size/1048576).toFixed(1)+' МБ. GitHub API не принимает такой файл. Уменьшите видео заранее до 60 МБ (например, экспортируйте в 480p/720p с меньшим битрейтом) и выберите его снова. Автоматическое сжатие отключено, чтобы не зависать на долгой обработке.';
-      inp.value=''; URL.revokeObjectURL(url); return;
-    }
+    if(f.size>VID_BIG_MAX){ info.textContent='❌ Размер видео '+(f.size/1048576).toFixed(0)+' МБ. Максимум 1 ГБ.'; inp.value=''; URL.revokeObjectURL(url); return; }
     U.file=f; U.dur=dur;
     info.textContent='✅ Видео готово · '+fmtDur(dur)+' · '+(f.size/1048576).toFixed(1)+' МБ';
     var pv=$('vuPrev'); pv.src=url; pv.classList.remove('hidden');
@@ -11723,6 +11773,162 @@ render=function(){
   var prevMod=modFeatHTML;modFeatHTML=function(){return panel()+prevMod.apply(this,arguments);};
   setInterval(function(){try{snowSync();pillSync();}catch(e){}},2000);
   try{snowSync();pillSync();}catch(e){}
+})();
+/* ═════════ ПОДАРКИ И ДРУЗЬЯ ═════════ */
+(function(){
+  var E=['🎁','🌹','🧸','🍫','🎂','💐','🎈','🍰','🍭','☕','🍷','🥂','🎄','⛄','🔔','🧦','🕯️','🍪','🍩','🍓','🍒','🍉','🌟','⭐','💎','👑','🏆','🥇','🎖️','💍','🚗','🏠','✈️','🚀','🛸','🐶','🐱','🦄','🐉','🦊','🐼','🐧','🦋','🌈','🔥','💖','💝','🎮','🎧','📱','⌚','🎸','🎹','🎨','📚','🧁','🥐','🍕','🍔','🥗','🍣','🌮','🥧','🍯','🧀','🥑','🍍','🥭'];
+  var GIFTS=E.map(function(e,i){return {id:'g'+i,e:e,p:[5,10,15,25,40,60,100,150,250,500][i%10]+Math.floor(i/10)*5};});
+  function G(id){return GIFTS.find(function(x){return x.id===id;});}
+  function me(){return S.me;}
+  function giftsOf(u){return (DB.gifts||[]).filter(function(g){return g.to===u;});}
+  function isF(a,b){var u=DB.users[a];return !!(u&&(u.friends||[]).indexOf(b)>=0);}
+  function reqOf(a,b){return (DB.friendReq||[]).some(function(r){return r.from===a&&r.to===b;});}
+  function refresh(u){try{navTo('profile',u);}catch(e){}}
+  function modal(h){var m=document.getElementById('modal'),c=document.getElementById('modalCard');if(!m||!c)return;c.innerHTML=h;m.classList.remove('hidden');}
+  function row(u){
+    var gs=giftsOf(u).slice(-8).reverse(),h='<div class="gfrow" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0">';
+    gs.forEach(function(g){var x=G(g.g);if(x)h+='<span class="gfb" title="От @'+esc(g.from)+'" onclick="gfList(\''+esc(u)+'\')" style="cursor:pointer;font-size:26px;width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%;background:linear-gradient(135deg,#fff3c4,#ffd6e7);box-shadow:0 2px 8px rgba(0,0,0,.18);display:inline-block;transition:transform .2s" onmouseover="this.style.transform=\'rotate(-12deg) scale(1.15)\'" onmouseout="this.style.transform=\'\'">'+x.e+'</span>';});
+    var n=giftsOf(u).length;if(n>8)h+='<span class="like-hint" style="align-self:center">+'+(n-8)+'</span>';
+    return h+'</div>';
+  }
+  function fr(u){
+    if(!me()||u===me())return '';
+    if(isF(me(),u))return '<button class="btn outline small" onclick="frDel(\''+esc(u)+'\')">✅ Друзья · убрать</button>';
+    if(reqOf(u,me()))return '<button class="btn primary small" onclick="frAnswer(\''+esc(u)+'\',1)">✅ Принять</button><button class="btn outline small" onclick="frAnswer(\''+esc(u)+'\',0)">❌ Отклонить</button>';
+    if(reqOf(me(),u))return '<button class="btn outline small" disabled>⏳ Заявка отправлена</button>';
+    return '<button class="btn outline small" onclick="frAdd(\''+esc(u)+'\')">➕ В друзья</button>';
+  }
+  function btns(u,act){
+    if(!me())return '';var own=modIsOwner(),h='<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0">';
+    h+='<button class="btn primary small" onclick="gfShop(\''+esc(u)+'\')">🎁 Подарок</button>';
+    if(!act)h+=fr(u);
+    if(own&&giftsOf(u).length)h+='<button class="btn outline small" onclick="gfClear(\''+esc(u)+'\')">🗑 Снять все подарки</button>';
+    if(own&&u===me())h+='<button class="btn outline small" onclick="gfClear(\'*\')">♻️ Обнулить подарки у всех</button>';
+    return h+'</div>';
+  }
+  function reqs(u){
+    if(u!==me())return '';var l=(DB.friendReq||[]).filter(function(r){return r.to===u;});
+    var f=(DB.users[u].friends||[]).length,h='<div class="like-hint" style="text-align:center">👥 Друзей: '+f+'</div>';
+    if(l.length){h+='<div style="background:#fff8e1;border-radius:12px;padding:8px;margin:6px 0">🔔 Заявки в друзья:';l.forEach(function(r){h+='<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;margin-top:6px"><b>@'+esc(r.from)+'</b><span><button class="btn primary small" onclick="frAnswer(\''+esc(r.from)+'\',1)">Принять</button> <button class="btn outline small" onclick="frAnswer(\''+esc(r.from)+'\',0)">Нет</button></span></div>';});h+='</div>';}
+    return h;
+  }
+  var prev=viewProfile;
+  viewProfile=function(){
+    var html=prev.apply(this,arguments),u=S.profile||S.me;if(!DB.users[u])return html;
+    var k='<div class="pmeta">',i=html.indexOf(k);if(i<0)return html;
+    var tag='class="pname-actions">',k2=html.indexOf(tag),act=k2>=0;
+    if(act){html=html.slice(0,k2+tag.length)+fr(u)+html.slice(k2+tag.length);i=html.indexOf(k);}
+    return html.slice(0,i)+row(u)+btns(u,act)+reqs(u)+html.slice(i);
+  };
+  window.__gfRow=row;
+  window.gfShop=function(u){
+    var own=modIsOwner(),h='<h2>🎁 Подарок для @'+esc(u)+'</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px">';
+    GIFTS.forEach(function(g){h+='<div onclick="gfPick(\''+g.id+'\')" id="gp_'+g.id+'" style="text-align:center;cursor:pointer;border:2px solid #e6e8ea;border-radius:12px;padding:6px 2px"><div style="font-size:28px">'+g.e+'</div><div style="font-size:12px">'+(own?'бесплатно':g.p+' 🪙')+'</div></div>';});
+    h+='</div><input id="gfCoins" type="number" min="0" placeholder="Прикрепить коины (комиссия 1%)" style="margin-top:8px" '+(own?'':'')+'><input id="gfMsg" maxlength="120" placeholder="Подпись к подарку" style="margin-top:6px">'
+      +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="gfSend(\''+esc(u)+'\')">Отправить</button></div>';
+    window.__gf=null;modal(h);
+  };
+  window.gfPick=function(id){window.__gf=id;GIFTS.forEach(function(g){var e=document.getElementById('gp_'+g.id);if(e)e.style.borderColor=g.id===id?'#43a047':'#e6e8ea';});};
+  window.gfSend=function(to){
+    var id=window.__gf,g=G(id);if(!g){toast('Выберите подарок');return;}
+    var coins=Math.max(0,Math.floor(Number(document.getElementById('gfCoins').value)||0)),msg=String(document.getElementById('gfMsg').value||'').slice(0,120),own=modIsOwner();
+    var fee=own?0:Math.ceil(coins*0.01),cost=own?0:g.p+coins+fee;
+    saveDB(function(d){var s=d.users[me()],r=d.users[to];if(!s||!r)throw new Error('Пользователь не найден');
+      if(!own){if((Number(s.coins)||0)<cost)throw new Error('Недостаточно коинов: нужно '+cost);s.coins-=cost;}
+      if(coins&&to!==MOD_OWNER)r.coins=(Number(r.coins)||0)+coins;
+      d.gifts=d.gifts||[];d.gifts.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,6),from:me(),to:to,g:id,coins:coins,msg:msg,ts:new Date().toISOString()});
+      sysNotifyIn(d,to,'🎁 @'+me()+' подарил вам подарок '+g.e+(coins?' и '+coins+' коинов':'')+(msg?': «'+msg+'»':'')+'. Он отображается в вашем профиле.');
+    }).then(function(){closeModal();toast('🎁 Подарок отправлен'+(fee?' (комиссия '+fee+' 🪙)':''));try{renderCoinChip();}catch(e){}refresh(to);}).catch(function(e){toast(e&&e.message||'Ошибка');});
+  };
+  window.gfList=function(u){
+    var own=modIsOwner(),h='<h2>🎁 Подарки @'+esc(u)+'</h2><div style="max-height:320px;overflow:auto">';
+    giftsOf(u).slice().reverse().forEach(function(g){var x=G(g.g)||{e:'🎁'};h+='<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eee"><span style="font-size:30px">'+x.e+'</span><div style="flex:1"><b>от @'+esc(g.from)+'</b>'+(g.coins?' · +'+g.coins+' 🪙':'')+(g.msg?'<div class="like-hint">'+esc(g.msg)+'</div>':'')+'</div>'+(own?'<button class="btn outline small" onclick="gfDel(\''+g.id+'\',\''+esc(u)+'\')">✕</button>':'')+'</div>';});
+    modal(h+'</div><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button></div>');
+  };
+  window.gfDel=function(id,u){if(!modIsOwner())return;saveDB(function(d){d.gifts=(d.gifts||[]).filter(function(g){return g.id!==id;});}).then(function(){closeModal();refresh(u);});};
+  window.gfClear=function(u){
+    if(!modIsOwner())return;if(!confirm(u==='*'?'Обнулить подарки у ВСЕХ пользователей?':'Снять все подарки у @'+u+'?'))return;
+    saveDB(function(d){d.gifts=u==='*'?[]:(d.gifts||[]).filter(function(g){return g.to!==u;});}).then(function(){toast('Готово');refresh(S.profile||me());});
+  };
+  window.frAdd=function(u){saveDB(function(d){d.friendReq=d.friendReq||[];if(d.friendReq.some(function(r){return r.from===me()&&r.to===u;}))return;d.friendReq.push({from:me(),to:u,ts:Date.now()});sysNotifyIn(d,u,'➕ @'+me()+' хочет добавить вас в друзья. Откройте свой профиль, чтобы принять или отклонить заявку.');}).then(function(){toast('Заявка отправлена');refresh(u);}).catch(function(e){toast(e&&e.message||'Ошибка');});};
+  window.frAnswer=function(from,ok){saveDB(function(d){d.friendReq=(d.friendReq||[]).filter(function(r){return !(r.from===from&&r.to===me());});
+    if(ok){[[me(),from],[from,me()]].forEach(function(p){var u=d.users[p[0]];if(u){u.friends=u.friends||[];if(u.friends.indexOf(p[1])<0)u.friends.push(p[1]);}});}
+    sysNotifyIn(d,from,ok?'✅ @'+me()+' принял(а) вашу заявку в друзья.':'❌ @'+me()+' отклонил(а) вашу заявку в друзья.');}).then(function(){toast(ok?'Теперь вы друзья':'Заявка отклонена');refresh(S.profile||me());});};
+  window.frDel=function(u){saveDB(function(d){[[me(),u],[u,me()]].forEach(function(p){var x=d.users[p[0]];if(x)x.friends=(x.friends||[]).filter(function(f){return f!==p[1];});});}).then(function(){refresh(u);});};
+})();
+/* ═════════ КАНАЛЫ ═════════ */
+(function(){
+  function modal(h){var m=document.getElementById('modal'),c=document.getElementById('modalCard');if(!m||!c)return;c.innerHTML=h;m.classList.remove('hidden');}
+  function chans(){var gs=DB.groups||{};return Object.keys(gs).map(function(k){return gs[k];}).filter(function(g){return g&&g.kind==='channel';});}
+  function seg(){var t=window.__msgTab==='channels'?'channels':'chats';
+    return '<div class="rp-seg" style="max-width:1100px;margin:0 auto 12px"><button class="'+(t==='chats'?'on':'')+'" onclick="chTab(\'chats\')">💬 Чаты</button><button class="'+(t==='channels'?'on':'')+'" onclick="chTab(\'channels\')"><span style="color:#f5a000">📢</span> Каналы</button></div>';}
+  function item(g,mine,own){
+    var m=(g.members||[]).indexOf(S.me)>=0,h='<div class="post-full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><div style="flex:1;min-width:140px"><b>'+esc(g.name)+'</b><div class="like-hint">'+(g.private?'🔒 приватный':'🌐 публичный')+' · подписчиков: '+(g.members||[]).length+(g.noMods?' · модерация запрещена':'')+'</div></div>';
+    if(m)h+='<button class="btn primary small" onclick="navTo(\'group\',\''+g.id+'\')">Открыть</button>';
+    else if(!g.private)h+='<button class="btn primary small" onclick="chJoin(\''+g.id+'\')">Вступить</button>';
+    if(own)h+='<button class="btn outline small" onclick="chNoMods(\''+g.id+'\')">'+(g.noMods?'🔓 Разрешить модерацию':'🔒 Запретить модерацию')+'</button><button class="btn outline small" onclick="chDel(\''+g.id+'\')">🗑 Удалить</button>';
+    return h+'</div>';
+  }
+  function panel(){
+    var own=modIsOwner(),all=chans(),mine=all.filter(function(g){return (g.members||[]).indexOf(S.me)>=0;}),pub=all.filter(function(g){return !g.private&&mine.indexOf(g)<0;});
+    var h='<div class="msgwrap2"><div class="msgtools"><input id="chCode" class="search-inp" placeholder="Код приватного канала"><button class="btn primary" onclick="chJoinCode()">Войти</button><button class="btn outline" onclick="chNew()">＋ Создать</button></div>';
+    h+='<h3 class="msgh">Мои каналы</h3>'+(mine.length?mine.map(function(g){return item(g,1,own);}).join(''):'<div class="like-hint">Вы пока не состоите в каналах.</div>');
+    h+='<h3 class="msgh">Публичные каналы</h3>'+(pub.length?pub.map(function(g){return item(g,0,own);}).join(''):'<div class="like-hint">Других публичных каналов пока нет.</div>');
+    if(own){var pr=all.filter(function(g){return g.private&&mine.indexOf(g)<0;});if(pr.length)h+='<h3 class="msgh">Приватные (видит только владелец)</h3>'+pr.map(function(g){return item(g,0,1);}).join('');}
+    return h+'</div>';
+  }
+  var prev=viewMsgr;
+  viewMsgr=function(){var h=prev.apply(this,arguments);if(!S.me||S.guest)return h;return seg()+(window.__msgTab==='channels'?panel():h);};
+  window.chTab=function(t){window.__msgTab=t;navTo('msgr');};
+  window.chNew=function(){modal('<h2>📢 Новый канал</h2><input id="chName" maxlength="40" placeholder="Название канала"><select id="chType" style="margin-top:8px"><option value="pub">🌐 Публичный (виден всем, модерирует владелец сайта)</option><option value="priv">🔒 Приватный (вход по коду)</option></select><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" onclick="chCreate()">Создать</button></div>');};
+  window.chCreate=function(){
+    var n=String(document.getElementById('chName').value||'').trim().slice(0,40),pv=document.getElementById('chType').value==='priv';if(!n){toast('Введите название');return;}
+    var code=pv?Math.random().toString(36).slice(2,8).toUpperCase():'',id='g'+Date.now()+Math.floor(Math.random()*9999);
+    saveDB(function(d){d.groups=d.groups||{};d.groups[id]={id:id,name:'📢 '+n,owner:S.me,members:[S.me],created:new Date().toISOString(),read:{},msgs:[],kind:'channel',private:pv,code:code};})
+    .then(function(){closeModal();toast(pv?'Канал создан. Код для входа: '+code:'Канал создан');if(pv)alert('Код приватного канала: '+code);navTo('msgr');}).catch(function(e){toast(e&&e.message||'Ошибка');});
+  };
+  window.chJoin=function(id){saveDB(function(d){var g=d.groups&&d.groups[id];if(!g||g.private)throw new Error('Канал недоступен');if(g.members.indexOf(S.me)<0)g.members.push(S.me);}).then(function(){navTo('group',id);}).catch(function(e){toast(e&&e.message||'Ошибка');});};
+  window.chJoinCode=function(){
+    var c=String(document.getElementById('chCode').value||'').trim().toUpperCase();if(!c){toast('Введите код');return;}var id=null;
+    saveDB(function(d){var k=Object.keys(d.groups||{}).filter(function(x){var g=d.groups[x];return g&&g.kind==='channel'&&g.private&&g.code===c;})[0];if(!k)throw new Error('Канал с таким кодом не найден');id=k;var g=d.groups[k];if(g.members.indexOf(S.me)<0)g.members.push(S.me);}).then(function(){navTo('group',id);}).catch(function(e){toast(e&&e.message||'Ошибка');});
+  };
+  window.chDel=function(id){if(!modIsOwner()||!confirm('Удалить канал для всех?'))return;saveDB(function(d){delete d.groups[id];}).then(function(){toast('Канал удалён');navTo('msgr');});};
+  window.chNoMods=function(id){if(!modIsOwner())return;saveDB(function(d){var g=d.groups[id];if(g)g.noMods=!g.noMods;}).then(function(){navTo('msgr');});};
+  ['groupAddModerator','groupSetModerator'].forEach(function(n){var o=window[n];if(typeof o!=='function')return;window[n]=function(){var g=DB.groups&&DB.groups[S.group];if(g&&g.noMods&&!modIsOwner()){toast('Владелец сайта запретил модерацию в этом канале');return;}return o.apply(this,arguments);};});
+})();
+
+/* ═════════ ПОДАРКИ В ЧАТЕ И РЕЖИМ КАНАЛА ═════════ */
+(function(){
+  function chanLocked(g){return g&&g.kind==='channel'&&S.me!==g.owner&&!modIsOwner();}
+  var pv=viewChat;
+  viewChat=function(){
+    var h=pv.apply(this,arguments);
+    try{
+      var g=S.group&&DB.groups&&DB.groups[S.group];
+      if(g){ if(chanLocked(g)){h=h.replace('class="composer"','class="composer" style="display:none"');h+='<div class="like-hint" style="text-align:center;padding:10px">📢 В канале пишет только его владелец</div>';} return h; }
+      if(S.chat&&window.__gfRow&&DB.users[S.chat]){
+        var r=window.__gfRow(S.chat);if(r.indexOf('gfb')<0)return h;
+        var t='<div class="chsub">@'+esc(S.chat)+'</div>';
+        h=h.replace(t,t+r.replace('justify-content:center','justify-content:flex-start').replace('margin:8px 0','margin:2px 0'));
+      }
+    }catch(e){}
+    return h;
+  };
+  var ps=sendMsg;
+  sendMsg=function(){var g=S.group&&DB.groups&&DB.groups[S.group];if(chanLocked(g)){toast('В канале пишет только владелец');return;}return ps.apply(this,arguments);};
+})();
+
+/* ═════════ УВЕДОМЛЕНИЕ О НОВОМ СООБЩЕНИИ ═════════ */
+(function(){
+  var last=null;
+  setInterval(function(){
+    try{
+      if(!S.me||typeof unreadTotal!=='function'||!DB)return;
+      var n=unreadTotal();
+      if(last!==null&&n>last&&!(S.view==='msgr'||S.view==='chat'))toast('💬 Новое сообщение · непрочитанных: '+n);
+      last=n;
+    }catch(e){}
+  },1500);
 })();
 </script>
 </body>

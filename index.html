@@ -11936,6 +11936,22 @@ render=function(){
     }catch(e){}
   },1500);
 })();
+
+/* ═════════ РАЗДЕЛ «НОВОЕ ЗА 24 ЧАСА» В РЕЦЕПТАХ ═════════ */
+(function(){
+  var pv=viewHome;
+  viewHome=function(){
+    var day=S.sort==='day',all=DB.posts,h;
+    if(day){var lim=Date.now()-864e5;DB.posts=all.filter(function(p){var t=Date.parse(p.created);return t&&t>=lim;});}
+    try{h=pv.apply(this,arguments);}finally{DB.posts=all;}
+    h=h.replace(/<span class="ftab( on)?" onclick="onSort\('mine'\)">/,'<span class="ftab'+(day?' on':'')+'" onclick="onSort(\'day\')">⚡ Новое за 24 ч</span>$&');
+    if(day){
+      h=h.replace('<h2>Лента рецептов</h2>','<h2>⚡ Новое за 24 часа</h2>');
+      if(h.indexOf('class="rcard"')<0&&h.indexOf('class="rgrid"')<0)h+='<div class="empty-state"><div class="big">⚡</div><b>За последние 24 часа новых рецептов нет</b><p style="margin-top:8px">Загляните позже или опубликуйте свой рецепт.</p></div>';
+    }
+    return h;
+  };
+})();
 </script>
 </body>
 </html>

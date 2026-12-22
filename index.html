@@ -12443,155 +12443,62 @@ render=function(){
 
 
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dea5d21927a58a',t:'MTc5NzkzNzQ4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dea5d21927a58a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>
-/* ═════════ ПОДАРИТЬ ПОДПИСКУ + ПРОБНЫЕ ПЕРИОДЫ ═════════ */
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dea5d21927a58a',t:'MTc5NzkzNzQ4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dea5d21927a58a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+<script id="owner-ruble-tools">
 (function(){
-  var ORD=['free','go','silver','gold','pro','ultra','platinum'],KEYS=['go','silver','gold','pro','ultra','platinum'];
-  var UN=[['second','секунд',1000],['minute','минут',60000],['hour','часов',3600000],['day','дней',86400000],['month','месяцев',30*86400000],['year','лет',365*86400000],['century','веков',36500*86400000]];
-  function rank(t){return ORD.indexOf(t);}
-  function tierLabel(t){return {go:'GO',silver:'Silver',gold:'Gold',pro:'Pro',ultra:'Ultra',platinum:'Platinum'}[t]||'Бесплатный';}
-  function modal(h){var m=document.getElementById('modal'),c=document.getElementById('modalCard');if(!m||!c)return;c.innerHTML=h;m.classList.remove('hidden');}
-  function note(d,to,txt){try{sysNotifyIn(d,to,txt);}catch(e){}}
-  function fmtDur(ms){if(ms==null)return 'без срока';var u=UN.slice().reverse().find(function(x){return ms>=x[2]&&ms%x[2]===0;})||UN.slice().reverse().find(function(x){return ms>=x[2];})||UN[0];var v=ms/u[2];return (v%1?v.toFixed(1):v)+' '+u[1];}
-  function msOf(n,u){var x=UN.find(function(a){return a[0]===u;})||UN[3];return Math.max(1000,Math.min(8e15,Math.floor(Number(n)||1)*x[2]));}
-  function unitOpts(sel){return UN.map(function(a){return '<option value="'+a[0]+'"'+(a[0]===sel?' selected':'')+'>'+a[1]+'</option>';}).join('');}
-  /* выдача с очередью: высший активен, низший заморожен */
-  function giveSub(d,to,k,ms,from,trial){
-    var r=d.users[to],now=Date.now(),cur=tierOf(to,d),cs=r.subscription,q=r.subQueue=r.subQueue||[];
-    function fresh(){return {tier:k,until:now+ms,purchased:now,gift:!trial,trial:!!trial,from:from};}
-    if(cur==='free'){r.subscription=fresh();return 'active';}
-    if(cur===k){if(cs.until)cs.until=Number(cs.until)+ms;return 'extended';}
-    if(rank(k)>rank(cur)){q.push({tier:cur,ms:cs.until?Math.max(1000,Number(cs.until)-now):null,from:cs.from||null,trial:!!cs.trial});r.subscription=fresh();return 'froze';}
-    var same=q.find(function(x){return x.tier===k&&x.ms!=null;});if(same)same.ms+=ms;else q.push({tier:k,ms:ms,from:from,trial:!!trial});return 'queued';
-  }
-  function promote(d,un){
-    var u=d.users[un],q=u&&u.subQueue;if(!q||!q.length)return false;var now=Date.now(),s=u.subscription;
-    if(s&&s.tier&&(!s.until||Number(s.until)>now))return false;
-    q.sort(function(a,b){return rank(b.tier)-rank(a.tier);});var it=q.shift();
-    u.subscription={tier:it.tier,purchased:now,from:it.from,resumed:true,trial:!!it.trial};if(it.ms!=null)u.subscription.until=now+it.ms;
-    if(!q.length)delete u.subQueue;note(d,un,'▶ Включилась отложенная подписка '+tierLabel(it.tier));return true;
-  }
-  function need(d,un){var u=d.users[un],q=u&&u.subQueue;if(!q||!q.length)return false;var s=u.subscription;return !(s&&s.tier&&(!s.until||Number(s.until)>Date.now()));}
-  var busy=false;
-  setInterval(function(){
-    if(busy||!window.S||!S.me||S.guest||!DB||!DB.users)return;
-    var list=modIsOwner()?Object.keys(DB.users).filter(function(k){return need(DB,k);}):(need(DB,S.me)?[S.me]:[]);
-    if(!list.length)return;busy=true;
-    saveDB(function(d){list.forEach(function(k){promote(d,k);});}).then(function(){try{renderUserchip();}catch(e){}try{render();}catch(e){}}).catch(function(){}).then(function(){busy=false;});
-  },4000);
-  function queueBox(un){
-    var u=DB.users[un]||{},q=u.subQueue||[];if(!q.length)return '';var s=u.subscription,cur=tierOf(un),h='<section class="pcard" style="max-width:850px;margin:12px auto;background:#f3f0ff"><h3>⏳ Отложенные подписки</h3><div class="like-hint">Активен '+tierLabel(cur)+(s&&s.until?' до '+new Date(Number(s.until)).toLocaleString('ru-RU'):'')+'. Остальные заморожены: их срок не идёт и они включатся сами, когда высший тариф закончится.</div>';
-    q.slice().sort(function(a,b){return rank(b.tier)-rank(a.tier);}).forEach(function(x){h+='<div style="display:flex;justify-content:space-between;border-top:1px solid #0001;padding:6px 0"><b>'+tierLabel(x.tier)+'</b><span>❄️ '+fmtDur(x.ms)+(x.from?' · от @'+esc(x.from):'')+'</span></div>';});
-    return h+'</section>';
-  }
-  /* ── Подарить подписку ── */
-  var pv=viewProfile;
-  viewProfile=function(){
-    var h=pv.apply(this,arguments);
-    return h.replace(/(<button[^>]*onclick="gfShop\('([^']*)'\)"[^>]*>[^<]*<\/button>)/,function(all,b,u){
-      if(!S.me||S.guest||u===S.me)return all;
-      return b+'<button class="btn primary small" onclick="subGiftOpen(\''+u+'\')">🎀 Подарить подписку</button>';});
+  var OWNER='recepty_vk';
+  function owner(){return !!(window.S&&S.me&&String(S.me).toLowerCase()===OWNER);}
+  function escv(x){return typeof esc==='function'?esc(String(x==null?'':x)):String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function rate(){return Math.max(0.0001,Number((DB.settings||{}).rubleCoinRate)||10);}
+  var oldCoins=window.viewCoins;
+  window.viewCoins=function(){
+    var h=oldCoins();
+    if(!owner())return h;
+    var box='<section class="post-full" style="margin:14px auto;border:2px solid #d5a52c;background:linear-gradient(135deg,#fff8df,#fff);max-width:760px"><h3>💱 Рубли в коины · только владелец</h3><p class="like-hint">Укажите, сколько коинов начислять за 1 рубль. Этот блок виден только владельцу.</p><label>Коинов за 1 ₽</label><input id="ownerCoinRate" type="number" min="0.0001" step="0.01" value="'+rate()+'"><button class="btn primary" style="margin-top:10px" onclick="ownerSaveCoinRate()">Сохранить курс</button></section>';
+    return h.replace('</div>',box+'</div>');
   };
-  window.subGiftOpen=function(to){
-    if(!S.me||S.guest){toast('Войдите, чтобы дарить подписку');return;}
-    var P=DB.tierPlans||{},own=modIsOwner(),cur=tierOf(to),us=DB.users[to]||{},s=us.subscription,
-    h='<h2>🎀 Подарить подписку @'+esc(to)+'</h2><div class="like-hint" style="margin-bottom:8px">Сейчас у @'+esc(to)+': '+tierLabel(cur)+(s&&s.until&&cur!=='free'?' до '+new Date(Number(s.until)).toLocaleDateString('ru-RU'):'')+'. Если подарить тариф выше, текущий заморозится. Если ниже, подарок будет ждать окончания высшего и включится сам.</div><div style="display:grid;gap:8px;max-height:340px;overflow:auto">';
-    KEYS.forEach(function(k){var p=P[k];if(!p)return;var price=own?0:tierPriceFor(S.me,k,DB),mode=cur==='free'?'':(cur===k?'продлится':(rank(k)>rank(cur)?'включится сразу, текущий заморозится':'встанет в очередь'));
-      h+='<div style="border:2px solid #e3e6e8;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:130px"><b>'+esc(p.name)+'</b><div class="like-hint">'+(p.days||14)+' дн.'+(mode?' · '+mode:'')+'</div></div><button class="btn primary small" onclick="subGift(\''+to+'\',\''+k+'\')">'+(own?'Бесплатно':price+' 🪙')+'</button></div>';});
-    modal(h+'</div><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button></div>');
+  window.ownerSaveCoinRate=async function(){
+    if(!owner())return;
+    var v=Number(document.getElementById('ownerCoinRate').value);
+    if(!Number.isFinite(v)||v<=0)return toast('Введите положительный курс');
+    try{await saveDB(function(d){d.settings=d.settings||{};d.settings.rubleCoinRate=v;});toast('Курс сохранён');render();}catch(e){toast(e.message||String(e));}
   };
-  window.subGift=function(to,k){
-    var own=modIsOwner(),name='',res='';
-    saveDB(function(d){
-      var s=d.users[S.me],r=d.users[to],p=(d.tierPlans||{})[k];if(!s||!r||!p)throw new Error('Не найдено');
-      var price=own?0:tierPriceFor(S.me,k,d);if(!own){if((Number(s.coins)||0)<price)throw new Error('Недостаточно коинов: нужно '+price);s.coins-=price;}
-      res=giveSub(d,to,k,(p.days||14)*86400000,S.me,false);name=p.name;
-      note(d,to,'🎀 @'+S.me+' подарил(а) вам подписку '+p.name+' на '+(p.days||14)+' дн.'+(res==='queued'?' Она включится, когда закончится ваш текущий тариф.':res==='froze'?' Прежний тариф заморожен и включится после неё.':''));
-    }).then(function(){closeModal();toast('🎀 Подписка '+name+' подарена @'+to+(res==='queued'?' (в очереди)':''));try{renderUserchip();}catch(e){}try{render();}catch(e){}}).catch(function(e){toast(e&&e.message||'Ошибка');});
-  };
-  /* ── Пробные периоды ── */
-  function tms(t){return t.ms||(t.days||3)*86400000;}
-  function trialsFor(un,d){d=d||DB;return (d.tierTrials||[]).filter(function(t){return t.on&&(t.target==='all'||t.target===un)&&!(t.used||{})[un]&&!(d.users[un]||{}).trialUsed&&rank(tierOf(un,d))<rank(t.plan);});}
-  var pc=viewCoins;
-  viewCoins=function(){
-    var h=pc.apply(this,arguments);if(!S.me||S.guest)return h;
-    var box=queueBox(S.me),list=modIsOwner()?[]:trialsFor(S.me),P=DB.tierPlans||{};
-    if(list.length){box+='<section class="pcard" style="max-width:850px;margin:12px auto;background:linear-gradient(120deg,#fff8e1,#e8f5e9)"><h3>🎁 Пробные периоды для вас</h3>';
-      list.forEach(function(t){var p=P[t.plan]||{name:t.plan};box+='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:1px solid #0001;padding:8px 0"><div style="flex:1;min-width:150px"><b>'+esc(p.name)+'</b> · '+fmtDur(tms(t))+(t.note?'<div class="like-hint">'+esc(t.note)+'</div>':'')+'</div><button class="btn primary small" onclick="trialStart(\''+t.id+'\')">'+(t.price>0?'Попробовать за '+t.price+' 🪙':'Попробовать бесплатно')+'</button></div>';});
-      box+='</section>';}
-    if(!box)return h;var k=h.indexOf('</section>',h.indexOf('plan-showcase'));
-    return k>=0?h.slice(0,k+10)+box+h.slice(k+10):h+box;
-  };
-  window.trialStart=function(id){
-    var nm='';
-    saveDB(function(d){
-      var u=d.users[S.me],t=(d.tierTrials||[]).find(function(x){return x.id===id;});if(!u||!t||!t.on)throw new Error('Пробный период недоступен');
-      if(t.target!=='all'&&t.target!==S.me)throw new Error('Не для вас');if((t.used||{})[S.me]||u.trialUsed)throw new Error('Пробный период даётся один раз на пользователя, вы его уже использовали');
-      if(rank(tierOf(S.me,d))>=rank(t.plan))throw new Error('У вас уже такой тариф или выше');
-      var price=Math.max(0,Number(t.price)||0);if((Number(u.coins)||0)<price)throw new Error('Недостаточно коинов: нужно '+price);u.coins-=price;
-      giveSub(d,S.me,t.plan,tms(t),null,true);u.trialUsed=Date.now();t.used=t.used||{};t.used[S.me]=Date.now();nm=(d.tierPlans[t.plan]||{}).name||t.plan;
-    }).then(function(){toast('🎁 Пробный период '+nm+' включён');try{renderUserchip();}catch(e){}try{render();}catch(e){}}).catch(function(e){toast(e&&e.message||'Ошибка');});
-  };
-  /* ── Панель владельца ── */
-  function gv(i){return (document.getElementById(i)||{}).value;}
-  function un(i){return String(gv(i)||'').trim().replace(/^@/,'').toLowerCase();}
-  window.ownerTrialAdd=function(){
-    if(!modIsOwner())return;var plan=gv('trPlan'),ms=msOf(gv('trAmt'),gv('trUnit')),price=Math.max(0,Math.min(1e6,parseInt(gv('trPrice'),10)||0)),all=gv('trTarget')==='all',who=un('trUser');
-    if(!all&&!DB.users[who]){toast('Пользователь не найден');return;}
-    saveDB(function(d){d.tierTrials=d.tierTrials||[];d.tierTrials.push({id:'t'+Date.now().toString(36),plan:plan,ms:ms,price:price,target:all?'all':who,note:String(gv('trNote')||'').slice(0,120),on:true,used:{},ts:Date.now()});}).then(function(){toast('Пробный период добавлен');render();}).catch(function(e){toast(e&&e.message||'Ошибка');});
-  };
-  window.ownerTrialSet=function(id,act){
-    if(!modIsOwner())return;saveDB(function(d){var a=d.tierTrials||[];if(act==='del')d.tierTrials=a.filter(function(t){return t.id!==id;});else a.forEach(function(t){if(t.id===id){if(act==='tog')t.on=!t.on;if(act==='reset'){Object.keys(t.used||{}).forEach(function(n){if(d.users[n])delete d.users[n].trialUsed;});t.used={};}}});}).then(function(){render();});
-  };
-  window.ownerTrialResetUser=function(){
-    if(!modIsOwner())return;var who=un('trRes');if(!DB.users[who]){toast('Пользователь не найден');return;}
-    saveDB(function(d){(d.tierTrials||[]).forEach(function(t){if(t.used)delete t.used[who];});var u=d.users[who];delete u.trialUsed;if(u.subscription&&u.subscription.trial){delete u.subscription;promote(d,who);}}).then(function(){toast('Пробный период @'+who+' обнулён');render();}).catch(function(e){toast(e&&e.message||'Ошибка');});
-  };
-  window.ownerTrialNow=function(){
-    if(!modIsOwner())return;var plan=gv('tgPlan'),ms=msOf(gv('tgAmt'),gv('tgUnit')),all=gv('tgTarget')==='all',who=un('tgUser'),cnt=0;
-    if(!all&&!DB.users[who]){toast('Пользователь не найден');return;}
-    saveDB(function(d){var p=(d.tierPlans||{})[plan];if(!p)throw new Error('Нет такого тарифа');
-      Object.keys(d.users).forEach(function(k){if(k===MOD_OWNER||(!all&&k!==who))return;if(rank(tierOf(k,d))>=rank(plan))return;giveSub(d,k,plan,ms,S.me,true);cnt++;note(d,k,'🎁 Вам включён пробный период '+p.name+' на '+fmtDur(ms)+'.');});
-    }).then(function(){toast('Пробный период выдан: '+cnt);render();}).catch(function(e){toast(e&&e.message||'Ошибка');});
-  };
-  function planOpts(){return KEYS.map(function(k){return '<option value="'+k+'">'+esc(tierLabel(k))+'</option>';}).join('');}
-  function adminBlock(){
-    var P=DB.tierPlans||{},g='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px',h='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>🎁 Пробные периоды</h3><p class="like-hint">Пользователь сам включает пробный тариф на странице «Коины». Пробный период даётся один раз на пользователя (любой из списка). Второй раз его можно дать только через промокод типа «Пробный тариф». Цена 0 — бесплатно. Срок: от секунд до веков.</p>'
-    +'<div style="'+g+'"><div class="editline"><label>Тариф</label><select id="trPlan">'+planOpts()+'</select></div><div class="editline"><label>Срок</label><input id="trAmt" type="number" min="1" value="3"></div><div class="editline"><label>Единица</label><select id="trUnit">'+unitOpts('day')+'</select></div><div class="editline"><label>Цена, коинов</label><input id="trPrice" type="number" min="0" value="0"></div>'
-    +'<div class="editline"><label>Кому</label><select id="trTarget"><option value="all">Всем</option><option value="user">Одному пользователю</option></select></div><div class="editline"><label>@ник (если одному)</label><input id="trUser" placeholder="username"></div><div class="editline"><label>Подпись</label><input id="trNote" maxlength="120" placeholder="Новогодняя акция"></div></div>'
-    +'<button class="btn primary" style="margin-top:8px" onclick="ownerTrialAdd()">＋ Добавить пробный период</button>';
-    var L=(DB.tierTrials||[]);
-    h+=L.length?L.slice().reverse().map(function(t){var p=P[t.plan]||{name:t.plan};return '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid #0001;padding:8px 0;margin-top:6px"><div style="flex:1;min-width:170px"><b>'+esc(p.name)+'</b> · '+fmtDur(tms(t))+' · '+(t.price>0?t.price+' 🪙':'бесплатно')+' · '+(t.target==='all'?'всем':'@'+esc(t.target))+(t.on?'':' · ⏸ выключен')+'<div class="like-hint">использовали: '+Object.keys(t.used||{}).length+(t.note?' · '+esc(t.note):'')+'</div></div><button class="btn outline small" onclick="ownerTrialSet(\''+t.id+'\',\'tog\')">'+(t.on?'⏸ Выключить':'▶ Включить')+'</button><button class="btn outline small" onclick="ownerTrialSet(\''+t.id+'\',\'reset\')">♻️ Обнулить использование у всех</button><button class="btn outline small" onclick="ownerTrialSet(\''+t.id+'\',\'del\')">🗑</button></div>';}).join(''):'<div class="like-hint" style="margin-top:8px">Пробных периодов пока нет.</div>';
-    h+='<h4 style="margin:14px 0 6px">♻️ Обнулить пробный период у пользователя</h4><div style="'+g+'"><div class="editline"><label>@ник</label><input id="trRes" placeholder="username"></div></div><div class="like-hint">Снимает его активный пробный тариф и позволяет использовать пробные периоды заново.</div><button class="btn outline" style="margin-top:6px" onclick="ownerTrialResetUser()">Обнулить</button>';
-    h+='<h4 style="margin:14px 0 6px">⚡ Выдать пробный период прямо сейчас</h4><div style="'+g+'"><div class="editline"><label>Тариф</label><select id="tgPlan">'+planOpts()+'</select></div><div class="editline"><label>Срок</label><input id="tgAmt" type="number" min="1" value="3"></div><div class="editline"><label>Единица</label><select id="tgUnit">'+unitOpts('day')+'</select></div><div class="editline"><label>Кому</label><select id="tgTarget"><option value="all">Всем (у кого тариф ниже)</option><option value="user">Одному</option></select></div><div class="editline"><label>@ник</label><input id="tgUser" placeholder="username"></div></div><button class="btn primary" style="margin-top:8px" onclick="ownerTrialNow()">Выдать сейчас</button></div>';
+  var oldMod=window.viewMod;
+  window.viewMod=function(){
+    if(window.__modTab==='checks')return checksPanel();
+    var h=oldMod();
+    if(owner())h=h.replace('</div></div>', '</div><button class="btn '+(window.__modTab==='checks'?'primary':'outline')+'" onclick="modShowTab(\'checks\')">🧾 Чеки</button></div>');
     return h;
-  }
-
-  /* ── Промокоды типа «Пробный тариф» (повторное использование пробного) ── */
-  var rp=window.redeemPromo;
-  window.redeemPromo=async function(){
-    var code=String(gv('promoRedeemCode')||'').trim().toUpperCase(),pr=(Array.isArray(DB.promoCodes)?DB.promoCodes:[]).find(function(x){return x&&x.code===code;});
-    if(!pr||pr.type!=='trial')return rp.apply(this,arguments);
-    var nm='';
-    try{await saveDB(function(d){var p=(d.promoCodes||[]).find(function(x){return x.code===code;}),u=d.users[S.me],now=Date.now();if(!p||!u)throw new Error('Промокод не найден');
-      if(p.until&&now>p.until)throw new Error('Срок действия промокода истёк');p.usedBy=Array.isArray(p.usedBy)?p.usedBy:[];if(p.usedBy.indexOf(S.me)>=0)throw new Error('Вы уже активировали этот промокод');if(p.limit>0&&p.usedBy.length>=p.limit)throw new Error('Лимит активаций исчерпан');
-      giveSub(d,S.me,p.tier,p.duration,'promo:'+code,true);p.usedBy.push(S.me);p.used=(p.used||0)+1;u.trialPromoUsed=(u.trialPromoUsed||0)+1;nm=(d.tierPlans[p.tier]||{}).name||p.tier;});
-      toast('🎁 Пробный тариф '+nm+' активирован');try{renderUserchip();}catch(e){}render();}catch(e){toast(e&&e.message||'Ошибка');}
   };
-  window.ownerCreateTrialPromo=function(){
-    if(!modIsOwner())return;var code=String(gv('tpCode')||'').trim().toUpperCase().replace(/\s+/g,''),tier=gv('tpTier'),ms=msOf(gv('tpAmt'),gv('tpUnit')),limit=Math.max(0,Math.floor(Number(gv('tpLimit'))||0)),date=String(gv('tpExp')||'').trim(),until=0;
-    if(!/^[A-Z0-9_-]{3,32}$/.test(code)){toast('Код: 3–32 символа A–Z, 0–9, _ или -');return;}
-    if(date){var m=date.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);if(!m){toast('Дата: ГГГГ.ММ.ДД');return;}until=new Date(+m[1],+m[2]-1,+m[3],23,59,59,999).getTime();}
-    saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];if(d.promoCodes.some(function(x){return x&&x.code===code;}))throw new Error('Такой промокод уже есть');
-      d.promoCodes.push({id:'p'+Date.now().toString(36),code:code,type:'trial',tier:tier,duration:ms,value:0,limit:limit,until:until,usedBy:[],used:0,created:Date.now()});}).then(function(){toast('Промокод «'+code+'» создан');render();}).catch(function(e){toast(e&&e.message||'Ошибка');});
-  };
-  function promoTrialBlock(){
-    var g='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px';
-    return '<div class="pcard" style="max-width:850px;margin:12px auto"><h3>🎟 Промокод «Пробный тариф»</h3><p class="like-hint">Тот, кто введёт код, получит пробный тариф с этими параметрами, даже если уже использовал обычный пробный период (это второе использование). Каждый код — один раз на человека.</p><div style="'+g+'"><div class="editline"><label>Промокод</label><input id="tpCode" maxlength="32" placeholder="TRIAL2027"></div><div class="editline"><label>Тариф</label><select id="tpTier">'+planOpts()+'</select></div><div class="editline"><label>Срок</label><input id="tpAmt" type="number" min="1" value="7"></div><div class="editline"><label>Единица</label><select id="tpUnit">'+unitOpts('day')+'</select></div><div class="editline"><label>Лимит активаций (0 — без лимита)</label><input id="tpLimit" type="number" min="0" value="100"></div><div class="editline"><label>Действует до (ГГГГ.ММ.ДД, пусто — без срока)</label><input id="tpExp" placeholder="2027.12.31"></div></div><button class="btn primary" style="margin-top:8px" onclick="ownerCreateTrialPromo()">Создать промокод</button></div>';
+  var oldTab=window.modShowTab;
+  window.modShowTab=function(t){if(t==='checks'){if(!owner())return;window.__modTab='checks';render();return;}return oldTab(t);};
+  function checksPanel(){
+    return '<div class="pagehead"><h2>🧾 Чеки и подтверждения оплаты</h2></div><div class="post-full" style="max-width:760px;margin:auto"><p class="like-hint">Создавайте печатный чек о покупке коинов или документ с промокодом. Чек является внутренним подтверждением записи, а не фискальным кассовым чеком.</p><div class="tabs"><button class="tab active" onclick="ownerCheckMode(\'receipt\')">Чек покупки</button><button class="tab" onclick="ownerCheckMode(\'promo\')">Промокод</button></div><div id="ownerCheckFields">'+receiptFields()+'</div><div id="ownerCheckActions"><button class="btn primary" onclick="ownerMakeReceipt()">🖨 Сформировать чек</button></div></div>';
   }
-  var pa=planAdminHTML;
-  planAdminHTML=function(){var h=pa.apply(this,arguments);return modIsOwner()?h+adminBlock()+promoTrialBlock():h;};
-  window.planAdminHTML=planAdminHTML;
+  function receiptFields(){return '<label>Сумма оплаты, ₽</label><input id="chkRub" type="number" min="1" step="0.01" placeholder="Например, 500"><label>Ник пользователя</label><input id="chkUser" placeholder="@username"><label>Дата и время покупки</label><input id="chkDate" type="datetime-local" value="'+new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)+'"><label>Примечание / номер операции</label><input id="chkNote" placeholder="Необязательно">';}
+  function promoFields(){return '<label>Сумма оплаты, ₽</label><input id="promoRub" type="number" min="1" step="0.01" placeholder="Например, 500"><label>Промокод</label><input id="promoCodeNew" placeholder="Например, 535-ABCD"><label>Срок действия</label><input id="promoUntil" type="datetime-local"><label>Ник покупателя</label><input id="promoUser" placeholder="@username">';}
+  window.ownerCheckMode=function(m){if(!owner())return;document.getElementById('ownerCheckFields').innerHTML=m==='promo'?promoFields():receiptFields();document.getElementById('ownerCheckActions').innerHTML=m==='promo'?'<button class="btn primary" onclick="ownerMakePromoDoc()">🎟 Создать промокод и распечатать</button>':'<button class="btn primary" onclick="ownerMakeReceipt()">🖨 Сформировать чек</button>';};
+  function printDoc(title,body,filename){
+    var doc='<!doctype html><html lang="ru"><meta charset="utf-8"><title>'+escv(title)+'</title><style>body{font:15px Arial;color:#24352b;background:#f4f7f3;padding:30px}.paper{max-width:760px;margin:auto;background:white;border:2px solid #32834a;border-radius:18px;padding:32px;box-shadow:0 8px 28px #0001}h1{color:#23733b;text-align:center}table{width:100%;border-collapse:collapse;margin:22px 0}td,th{border:1px solid #b9cbbd;padding:12px;text-align:left}th{background:#e5f3e8}.total{font-size:24px;color:#176b34;font-weight:bold;text-align:right}.foot{color:#66776a;font-size:12px;margin-top:24px}@media print{body{background:white;padding:0}.paper{box-shadow:none;border:2px solid #32834a}}</style><div class="paper">'+body+'<div class="foot">РецептыOnline · Внутренний документ. Не является фискальным кассовым чеком.</div><p style="text-align:center"><button onclick="window.print()">Распечатать</button></p></div></html>';
+    var blob=new Blob([doc],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(function(){URL.revokeObjectURL(url);},30000);
+    var w=window.open('','_blank');if(w){w.document.open();w.document.write(doc);w.document.close();}
+  }
+  window.ownerMakeReceipt=function(){
+    if(!owner())return;var rub=Number(document.getElementById('chkRub').value),user=document.getElementById('chkUser').value.trim(),dt=document.getElementById('chkDate').value,note=document.getElementById('chkNote').value.trim();
+    if(!(rub>0)||!user||!dt)return toast('Заполните сумму, ник и дату');
+    var coins=Math.round(rub*rate()),date=new Date(dt).toLocaleString('ru-RU');
+    var body='<h1>🧾 ЧЕК ПОКУПКИ</h1><p style="text-align:center">РецептыOnline</p><table><tr><th>Параметр</th><th>Данные</th></tr><tr><td>Покупатель</td><td>'+escv(user)+'</td></tr><tr><td>Дата и время</td><td>'+escv(date)+'</td></tr><tr><td>Оплачено</td><td>'+rub.toFixed(2)+' ₽</td></tr><tr><td>Курс</td><td>'+rate()+' коинов за 1 ₽</td></tr><tr><td>Начислено</td><td><b>'+coins+' 🪙</b></td></tr><tr><td>Операция</td><td>'+escv(note||'—')+'</td></tr></table><div class="total">'+coins+' 🪙</div>';
+    printDoc('Чек покупки',body,'receipt-'+Date.now()+'.html');
+  };
+  window.ownerMakePromoDoc=async function(){
+    if(!owner())return;var rub=Number(document.getElementById('promoRub').value),code=document.getElementById('promoCodeNew').value.trim().toUpperCase(),until=document.getElementById('promoUntil').value,user=document.getElementById('promoUser').value.trim();
+    if(!(rub>0)||!code||!until||!user)return toast('Заполните все поля');
+    var end=new Date(until).getTime();if(!Number.isFinite(end)||end<=Date.now())return toast('Срок действия должен быть в будущем');
+    var coins=Math.round(rub*rate());
+    try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];if(d.promoCodes.some(function(x){return String(x.code).toUpperCase()===code;}))throw new Error('Такой промокод уже существует');d.promoCodes.push({id:'pay'+Date.now(),code:code,type:'coins',value:coins,limit:1,used:0,usedBy:[],until:end,created:Date.now(),createdBy:S.me,paidRub:rub,purchasedBy:user});});}catch(e){return toast(e.message||String(e));}
+    var body='<h1>🎟 ПРОМОКОД РЕЦЕПТЫONLINE</h1><p style="text-align:center">Подтверждение оплаты и выдачи промокода</p><table><tr><th>Параметр</th><th>Данные</th></tr><tr><td>Покупатель</td><td>'+escv(user)+'</td></tr><tr><td>Оплачено</td><td>'+rub.toFixed(2)+' ₽</td></tr><tr><td>Начисление после активации</td><td>'+coins+' 🪙</td></tr><tr><td>Промокод</td><td style="font-size:24px;font-weight:bold;letter-spacing:2px">'+escv(code)+'</td></tr><tr><td>Действует до</td><td>'+new Date(end).toLocaleString('ru-RU')+'</td></tr></table><p>Введите промокод в разделе «Коины» → «Промокод».</p>';
+    toast('Промокод создан');printDoc('Промокод',body,'promo-'+code+'.html');render();
+  };
 })();
 </script>
 </body>

@@ -1,4 +1,4 @@
-=<!DOCTYPE html>
+<!DOCTYPE html>
 
 <html lang="ru">
 <head>
@@ -1184,53 +1184,7 @@ body.ny [data-nav="create"]::after{content:"❄ ✨ ❄";position:absolute;right
 
 
 
-/* FIX видео-рекламы: рекламный креатив занимает весь плеер, кнопки контрастные и всегда видны */
-.vp-ad{position:absolute!important;inset:0!important;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:#050505;color:#fff}
-.vp-ad-top,.vp-ad-bot{position:relative;z-index:20;flex:0 0 auto;min-height:42px;background:rgba(0,0,0,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:7px 10px}
-.vp-ad-body{position:relative;z-index:1;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;padding:0!important;overflow:hidden;gap:0!important}
-.vp-ad-body video,.vp-ad-body img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;background:#000}
-.vp-ad-body .vp-ad-t,.vp-ad-body .vp-ad-x{position:absolute;left:10px;right:10px;bottom:12px;max-width:none;padding:7px 10px;border-radius:9px;background:rgba(0,0,0,.58);color:#fff;text-align:left;z-index:4}
-.vp-ad-body .vp-ad-t{bottom:54px}
-.vp-ad-bot{justify-content:space-between;gap:8px}
-.vp-ad-bot #vpAdSkip,.vp-ad-top a.btn{
-  display:inline-flex!important;align-items:center;justify-content:center;
-  min-height:34px;padding:7px 13px!important;border:1px solid rgba(255,255,255,.62)!important;
-  border-radius:10px!important;background:rgba(255,255,255,.20)!important;
-  color:#fff!important;font-size:13px!important;font-weight:800!important;
-  opacity:1!important;box-shadow:0 2px 10px rgba(0,0,0,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
-}
-.vp-ad-bot #vpAdSkip:disabled{opacity:.72!important;background:rgba(255,255,255,.12)!important;color:#fff!important}
-.vp-ad-bot #vpAdSkip:not(:disabled){background:rgba(255,255,255,.28)!important}
-.vp-ad-badge{flex:none}
-.vp-ad-top>span{min-width:0}
-.vp-ad-top a.btn{white-space:nowrap;text-decoration:none}
-@media(max-width:480px){
- .vp-ad-top{padding:5px 7px;font-size:11px;gap:5px}
- .vp-ad-bot{padding:5px 7px;gap:5px}
- .vp-ad-bot #vpAdSkip,.vp-ad-top a.btn{min-height:31px;padding:5px 9px!important;font-size:11px!important}
- .vp-ad-body .vp-ad-t,.vp-ad-body .vp-ad-x{font-size:12px}
-}
-
-
-/* Дополнительная фиксация кнопок рекламы */
-.vp-ad-bot{display:flex!important;align-items:center!important;min-height:48px!important}
-.vp-ad-bot #vpAdSkip{
-  display:inline-flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;
-  width:auto!important;min-width:132px!important;min-height:36px!important;white-space:nowrap!important;
-  color:#fff!important;font-size:12px!important;font-weight:800!important;line-height:1.2!important;
-  border:1px solid rgba(255,255,255,.72)!important;border-radius:9px!important;
-  background:rgba(255,255,255,.22)!important;padding:7px 12px!important;opacity:1!important;
-}
-.vp-ad-bot #vpAdSkip:disabled{opacity:.82!important;color:#fff!important}
-.vp-ad-top a.btn{display:inline-flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;
-  min-height:34px!important;padding:7px 12px!important;white-space:nowrap!important;color:#fff!important;
-  background:rgba(255,255,255,.20)!important;border:1px solid rgba(255,255,255,.72)!important;border-radius:9px!important;
-  font-size:12px!important;font-weight:800!important;opacity:1!important}
-@media(max-width:480px){
- .vp-ad-bot #vpAdSkip{min-width:112px!important;min-height:34px!important;padding:6px 9px!important;font-size:11px!important}
- .vp-ad-top a.btn{min-height:32px!important;padding:5px 8px!important;font-size:11px!important}
-}
-
+/* Стили плеера, рекламы в нём и рекламы сбоку — в блоке roVideo2026Css. */
 
 /* сворачиваемый список и разделитель-сегмент */
 .rp-seg{display:flex;gap:4px;background:#eef0f1;border-radius:999px;padding:5px}
@@ -2169,7 +2123,8 @@ document.addEventListener('click',function(ev){
   var el=ev.target&&ev.target.closest?ev.target.closest('button,[role="button"],[onclick]'):null;
   if(!el)return;
   var code=el.getAttribute('onclick')||'';
-  if(/navTo\(/.test(code)||/enterGuestMode|returnToGuest|openGuestAuth|switchAuth|closeModal/.test(code)||/portSet\(/.test(code))return;
+  if(el.closest('#vp'))return;              /* кнопки плеера и рекламы ничего не меняют в базе */
+  if(/navTo\(|videoOpen\(/.test(code)||/enterGuestMode|returnToGuest|openGuestAuth|switchAuth|closeModal/.test(code)||/portSet\(/.test(code))return;
   ev.preventDefault();ev.stopPropagation();if(ev.stopImmediatePropagation)ev.stopImmediatePropagation();
   toast('Гостевой режим — доступен только просмотр. Войдите, чтобы использовать эту функцию.');
 },true);
@@ -6405,8 +6360,9 @@ document.addEventListener('paste', function(e){
   window.addEventListener('blur', clear);
 })();
 document.addEventListener('play', function(e){
-  var v = e.target; if(!v || v.tagName !== 'VIDEO') return;
-  Array.prototype.forEach.call(document.querySelectorAll('video'), function(o){ if(o !== v && !o.paused) o.pause(); });
+  var v = e.target; if(!v || v.tagName !== 'VIDEO' || v.classList.contains('vside-ad-v')) return;
+  /* боковая реклама (.vside-ad-v) идёт без звука: она не останавливает другие видео, и её не останавливают */
+  Array.prototype.forEach.call(document.querySelectorAll('video:not(.vside-ad-v)'), function(o){ if(o !== v && !o.paused) o.pause(); });
 }, true);
 function fileSizeStr(n){ return n > 1048576 ? (n/1048576).toFixed(1)+' МБ' : Math.max(1,Math.round(n/1024))+' КБ'; }
 function sendMsg(){
@@ -10639,45 +10595,200 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
 .vcard-act button{border:1px solid var(--line,#dce4dd);background:#fff;border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer}
 .vempty{padding:40px 10px;text-align:center;color:var(--muted,#6b7a70)}
 
-.vwatch{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.vwatch{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
 .vmain{flex:1 1 560px;min-width:0}
-.vside{flex:0 0 340px;max-width:100%;display:grid;gap:12px}
+.vside{flex:0 0 340px;max-width:100%;display:grid;gap:10px;align-content:start}
+.vside-h{margin:0 0 2px;font-size:18px}
 @media(max-width:900px){.vside{flex:1 1 100%}}
-.vp{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;width:100%}
-.vp video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
-.vp-start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0008 center/cover no-repeat;cursor:pointer}
-.vp-start button{width:76px;height:76px;border-radius:50%;border:0;background:#e53935;color:#fff;font-size:32px;cursor:pointer;box-shadow:0 6px 24px #0008}
-.vp-ad{position:absolute;inset:0;background:#0b0f0d;color:#fff;display:flex;flex-direction:column;z-index:5}
+
+/* ───── плеер ───── */
+.vp{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#000;color:#fff;box-shadow:0 10px 30px rgba(12,24,18,.22);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.vp>video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.vp video::-internal-media-controls-overlay-cast-button{display:none}
+.vp button{font-family:inherit}
+.vp svg{display:block;width:24px;height:24px;fill:currentColor;pointer-events:none}
+.vp-gap{flex:1 1 auto}
+.vp-hit{position:absolute;inset:0;z-index:1;cursor:pointer}
+.vp.is-play.is-idle .vp-hit{cursor:none}
+
+/* обложка до старта */
+.vp-start{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:#14201a center/cover no-repeat;cursor:pointer}
+.vp-start::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.45));transition:background-color .2s}
+.vp-start:hover::before{background-color:rgba(0,0,0,.12)}
+.vp .vp-start button{position:relative;display:grid;place-items:center;width:78px;height:78px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#f24a40,#c7211f);color:#fff;cursor:pointer;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 9px rgba(255,255,255,.16);transition:transform .18s,box-shadow .18s}
+.vp .vp-start:hover button{transform:scale(1.07);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 13px rgba(255,255,255,.2)}
+.vp-start svg{width:38px;height:38px}
+.vp-start-d{position:absolute;right:12px;bottom:12px;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,.72);font-size:13px;font-weight:700}
+
+/* панель управления */
+.vp-ctl{position:absolute;left:0;right:0;bottom:0;z-index:4;display:none;padding:38px 12px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));pointer-events:none;transition:opacity .22s}
+.vp.is-on .vp-ctl{display:block}
+.vp.is-ad .vp-ctl,.vp.is-err .vp-ctl{display:none}
+.vp.is-play.is-idle .vp-ctl{opacity:0}
+.vp-prog,.vp-row{pointer-events:auto}
+.vp.is-play.is-idle .vp-prog,.vp.is-play.is-idle .vp-row{pointer-events:none}
+.vp-row{display:flex;align-items:center;gap:2px}
+.vp .vp-b{display:grid;place-items:center;flex:none;width:38px;height:38px;padding:0;border:0;border-radius:11px;background:none;color:#fff;cursor:pointer;transition:background-color .15s}
+.vp .vp-b[hidden]{display:none}
+@media(hover:hover){.vp .vp-b:hover{background:rgba(255,255,255,.18)}}
+.vp .vp-b:active{background:rgba(255,255,255,.28)}
+.vp button:focus-visible,.vp a:focus-visible,.vp-prog:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vp-b text{font:800 7px/1 system-ui,Arial,sans-serif}
+.vp-prog{position:relative;height:20px;cursor:pointer;touch-action:none;--p:0%;--b:0%}
+.vp-prog::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;border-radius:9px;background:linear-gradient(90deg,#ff4438 0 var(--p),rgba(255,255,255,.6) var(--p) var(--b),rgba(255,255,255,.28) var(--b) 100%);transition:top .12s,height .12s}
+.vp-knob{position:absolute;left:var(--p);top:3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#ff4438;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.4);pointer-events:none;transition:transform .12s;transform:scale(.82)}
+.vp-marks i{position:absolute;top:8px;width:5px;height:4px;margin-left:-2px;border-radius:1px;background:#ffd23f;pointer-events:none;transition:top .12s,height .12s}
+.vp-tip{position:absolute;bottom:22px;display:none;transform:translateX(-50%);padding:3px 8px;border-radius:7px;background:rgba(0,0,0,.85);font-size:12px;font-weight:700;pointer-events:none;white-space:nowrap}
+.vp-prog.is-hov .vp-tip{display:block}
+.vp-prog.is-hov::before,.vp-prog.is-hov .vp-marks i{top:7px;height:6px}
+.vp-prog.is-hov .vp-knob{transform:scale(1.05)}
+.vp-time{margin:0 8px;font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.82)}
+.vp-time b{color:#fff}
+.vp-volw{display:flex;align-items:center}
+.vp input.vp-vol{width:0;height:20px;margin:0;padding:0;border:0;opacity:0;background:none;accent-color:#fff;cursor:pointer;transition:width .18s,opacity .18s,margin .18s}
+.vp-volw:hover input.vp-vol,.vp input.vp-vol:focus-visible{width:72px;margin:0 6px 0 2px;opacity:1}
+@media(hover:none){.vp input.vp-vol{display:none}}
+.vp-ratew{position:relative}
+.vp .vp-rate{width:auto;min-width:42px;padding:0 8px;font-size:13px;font-weight:800}
+.vp-menu{position:absolute;right:0;bottom:44px;display:flex;gap:2px;padding:5px;border-radius:12px;background:rgba(18,22,28,.96);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.vp .vp-menu button{min-width:40px;padding:8px 7px;border:0;border-radius:8px;background:none;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+.vp .vp-menu button.on{background:#fff;color:#14181d}
+.vp .vp-big{position:absolute;left:50%;top:50%;z-index:3;display:none;place-items:center;width:70px;height:70px;margin:-35px 0 0 -35px;padding:0;border:0;border-radius:50%;background:rgba(8,12,10,.62);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vp .vp-big svg{width:36px;height:36px}
+.vp.is-on:not(.is-play):not(.is-ad):not(.is-over):not(.is-err):not(.is-wait)>.vp-big{display:grid}
+@media(hover:none){.vp.is-on.is-play:not(.is-idle):not(.is-ad):not(.is-wait)>.vp-big{display:grid}}
+.vp-spin{position:absolute;left:50%;top:50%;z-index:2;display:none;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:4px solid rgba(255,255,255,.28);border-top-color:#fff;pointer-events:none;animation:vpSpin .8s linear infinite}
+@keyframes vpSpin{to{transform:rotate(360deg)}}
+.vp.is-on.is-wait:not(.is-ad):not(.is-err)>.vp-spin{display:block}
+.vp-flash{position:absolute;top:50%;left:50%;z-index:3;padding:9px 15px;border-radius:999px;background:rgba(0,0,0,.62);font-size:14px;font-weight:800;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
+.vp-flash.l{left:20%}.vp-flash.r{left:80%}
+.vp-flash.go{animation:vpFlash .65s ease-out}
+@keyframes vpFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+
+/* ошибка загрузки и экран после видео */
+.vp-msg,.vp-end{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:rgba(8,11,14,.9)}
+.vp.is-err .vp-msg,.vp.is-over:not(.is-ad) .vp-end{display:flex}
+.vp-msg b{font-size:18px}.vp-msg span{font-size:13.5px;opacity:.85}
+.vp-end{gap:16px;padding-bottom:70px}
+.vp .vp-act{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 18px;border:0;border-radius:999px;background:#fff;color:#14181d;font-size:14.5px;font-weight:800;cursor:pointer}
+.vp .vp-act svg{width:20px;height:20px}
+.vp-nx{display:flex;justify-content:center;gap:12px;width:100%}
+.vp .vp-nx button{flex:0 1 210px;min-width:0;padding:0 0 8px;border:0;border-radius:12px!important;overflow:hidden;background:rgba(255,255,255,.12);color:#fff;text-align:left;cursor:pointer}
+.vp-nx .vthumb{border-radius:0}
+.vp-nx b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:7px 10px 0;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+
+/* полный экран: настоящий и запасной (iPhone не умеет разворачивать блок целиком) */
+.vp:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.vp:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+.vp.fs-css{position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0}
+body.vp-fs{overflow:hidden}
+body.vp-fs #nyPill{display:none!important}
+/* пока идёт видео или реклама, снегопад не летит поверх плеера; на паузе он возвращается */
+#snow,#nySnow{transition:opacity .5s}
+body.vp-live #snow,body.vp-live #nySnow,body.vp-fs #snow,body.vp-fs #nySnow{opacity:0!important}
+
+/* ───── реклама в плеере: сверху название, снизу кнопки, сам ролик ничем не закрыт ───── */
+.vp-ad{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#0b0f14;color:#fff;font-size:13.5px}
 .vp-ad.hidden{display:none}
-.vp-ad-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font-size:12.5px;background:#0009;z-index:2}
-.vp-ad-badge{background:#fbc02d;color:#222;font-weight:800;border-radius:5px;padding:1px 7px;font-size:11.5px}
-.vp-ad-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:12px;text-align:center}
-.vp-ad-body video,.vp-ad-body img{max-width:100%;max-height:100%;object-fit:contain}
-.vp-ad-body .vp-ad-t{font-size:clamp(17px,3.4vw,30px);font-weight:800}
-.vp-ad-body .vp-ad-x{font-size:clamp(13px,2.2vw,18px);opacity:.9;max-width:560px;overflow-wrap:anywhere}
-.vp-ad-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#0009}
-.vp-ad-bot .btn{padding:6px 12px;font-size:13px}
-.vp-ad-bot button[disabled]{opacity:.55}
-.vp-ad-bar{position:absolute;left:0;bottom:0;height:3px;background:#fbc02d;width:0;z-index:3}
+.vp-ad-top,.vp-ad-bot{flex:none;display:flex;align-items:center;gap:9px;height:46px;padding:0 12px;background:#121820}
+.vp-ad-badge{flex:none;padding:2px 8px;border-radius:6px;background:#ffd23f;color:#1a1205;font-size:12px;font-weight:800;line-height:1.5}
+.vp-ad-n{flex:none;font-weight:800;white-space:nowrap}
+.vp-ad-name{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;color:#dfe6ee}
+.vp-ad-more{flex:none;padding:6px 13px;border:1px solid rgba(255,255,255,.55);border-radius:999px;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.vp-ad-more.hidden{display:none}
+@media(hover:hover){.vp-ad-more:hover{background:#fff;color:#14181d}}
+.vp-ad-body{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#000}
+.vp-ad-body video{position:absolute;inset:0;display:none;width:100%;height:100%;object-fit:contain;background:#000}
+.vp-ad.is-video .vp-ad-body video{display:block}
+.vp-ad-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 18px}
+.vp-ad.is-video .vp-ad-c{display:none}
+.vp-ad-c img{flex:0 1 auto;max-width:62%;max-height:100%;min-width:0;object-fit:contain;border-radius:10px}
+.vp-ad-c img:only-child{max-width:100%}
+.vp-ad.is-text .vp-ad-c{flex-direction:column;gap:10px;text-align:center;background:radial-gradient(circle at 50% 30%,#23405a,#0f1a26 75%)}
+.vp-ad-t{max-width:680px;font-size:clamp(18px,3.4vw,30px);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.vp-ad-x{min-width:0;max-width:620px;max-height:100%;overflow:auto;font-size:clamp(13px,1.9vw,18px);line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}
+.vp-ad.is-photo .vp-ad-x{flex:1 1 0}
+.vp-ad:not(.is-video) [data-a="mute"]{display:none}
+.vp-ad:not(.is-video) #vpAdInfo{padding-left:6px}
+.vp-ad.is-wait .vp-spin{display:block}
+.vp-ad.is-paused:not(.is-wait) .vp-big{display:grid}
+#vpAdInfo{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#b9c4d0;font-variant-numeric:tabular-nums}
+.vp .vp-skip{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:158px;height:34px;padding:0 14px;border:1px solid #fff;border-radius:999px;background:#fff;color:#14181d;font-size:13.5px;font-weight:800;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums}
+.vp .vp-skip:disabled{border-color:rgba(255,255,255,.35);background:none;color:#d5dde6;cursor:default}
+.vp-skip svg{width:18px;height:18px}
+.vp-ad-bar{flex:none;display:flex;gap:3px;height:4px;background:#121820}
+.vp-ad-bar i{flex:1 1 0;overflow:hidden;background:rgba(255,255,255,.22)}
+.vp-ad-bar b{display:block;width:0;height:100%;background:#ffd23f}
 .vp-wait{align-items:center;justify-content:center;text-align:center;gap:8px;padding:16px}
 .vp-wait b{font-size:42px}
 .vp-wait a{color:#ffd54f;cursor:pointer;text-decoration:underline}
-.vh1{font-size:20px;font-weight:800;margin:12px 0 6px;overflow-wrap:anywhere}
+@media(max-width:560px){
+ .vp{border-radius:12px}
+ .vp-ad{font-size:12px}
+ .vp-ad-top{height:34px;gap:6px;padding:0 8px}
+ .vp-ad-bot{height:36px;gap:4px;padding:0 8px 0 4px}
+ .vp-ad-badge{padding:1px 6px;font-size:11px}
+ .vp-ad-more{padding:3px 10px;font-size:11.5px}
+ .vp-ad .vp-b{width:32px;height:32px}
+ .vp-ad .vp-b svg{width:20px;height:20px}
+ .vp .vp-skip{min-width:138px;height:28px;padding:0 10px;font-size:12px}
+ .vp-ad-bar{height:3px}
+ .vp-ad-c{gap:10px;padding:8px 10px}
+ .vp-ctl{padding:26px 6px 2px}
+ .vp .vp-row .vp-b{width:34px}
+ .vp .vp-row .vp-rate{min-width:36px;padding:0 5px}
+ .vp-time{margin:0 4px;font-size:12px}
+ .vp .vp-start button{width:64px;height:64px}
+ .vp-start svg{width:32px;height:32px}
+ .vp-end{gap:8px;padding:8px 10px 60px}
+ .vp .vp-act{min-height:34px;padding:5px 14px;font-size:13px}
+ .vp .vp-nx button{flex-basis:112px;padding-bottom:4px}
+ .vp-nx b{margin:4px 7px 0;font-size:11px;-webkit-line-clamp:1}
+ .vp-nx .vdur{font-size:10px}
+}
+
+/* ───── под плеером ───── */
+.vh1{font-size:clamp(18px,2.1vw,22px);font-weight:800;line-height:1.3;margin:14px 0 10px;overflow-wrap:anywhere}
 .vrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .vauth{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0;cursor:pointer}
 .vauth .avatar{width:42px;height:42px;font-size:18px}
 .vauth small{display:block;color:var(--muted,#6b7a70)}
-.vact{border:1px solid var(--line,#dce4dd);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px}
+.vact{border:1px solid var(--line,#dce4dd);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:14px;transition:background-color .15s}
+@media(hover:hover){.vact:hover{background:#f1f6f0}}
 .vact.on{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
-.vdesc{background:#f4f7f3;border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:8px 0}
+.vlike{display:inline-flex;overflow:hidden;border:1px solid var(--line,#dce4dd);border-radius:999px;background:#fff}
+.vlike .vact{border:0;border-radius:0!important;padding:8px 15px}
+.vlike .vact+.vact{box-shadow:inset 1px 0 0 var(--line,#dce4dd)}
+.vdesc{background:#f4f7f3;border-radius:14px;padding:11px 14px;font-size:14px;margin:10px 0}
+.vdesc .vmeta{font-size:12.5px;font-weight:600}
+.vdesc-t{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .vcm{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #edf1ed}
 .vcm .avatar{width:34px;height:34px;font-size:14px;flex:none}
 .vcm-b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
 .vcm-b small{color:var(--muted,#6b7a70)}
 .vcm-b button{border:0;background:none;color:#c62828;cursor:pointer;font-size:12px}
-.vrec{display:flex;gap:9px;cursor:pointer}
-.vrec .vthumb{flex:0 0 140px;border-radius:10px;font-size:22px}
+
+/* ───── «Рекомендуем» и боковая реклама: одинаковые строки «картинка + текст» ───── */
+.vrec,.vside-ad{display:grid;grid-template-columns:minmax(0,48%) minmax(0,1fr);gap:11px;align-items:start}
+.vrec{cursor:pointer;border-radius:12px;transition:background-color .15s}
+@media(hover:hover){.vrec:hover{background:rgba(255,255,255,.8);box-shadow:0 0 0 5px rgba(255,255,255,.8)}}
+.vrec .vthumb{width:100%;border-radius:11px;font-size:22px}
 .vrec .vinfo{padding:0}
+.vrec .vtitle{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:none}
+.vside-ad{margin-top:4px;padding:8px;border:1px solid #efd27c;border-radius:14px;background:#fffdf5;color:inherit;text-decoration:none;box-shadow:0 3px 12px rgba(120,90,20,.08)}
+a.vside-ad{cursor:pointer;transition:box-shadow .15s,transform .15s}
+@media(hover:hover){a.vside-ad:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(120,90,20,.16)}}
+.vside-ad-m{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:9px;background:#0b0f14}
+.vside-ad-v,.vside-ad-i{display:block;width:100%;height:100%;object-fit:contain}
+.vside-ad-v::-internal-media-controls-overlay-cast-button{display:none}
+.vside-ad-tx{display:grid;place-items:center;height:100%;padding:7px;background:linear-gradient(135deg,#23405a,#1d6f5c);color:#fff;font-size:12px;font-weight:700;line-height:1.3;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+.vside-ad-b{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.vside-ad-badge{padding:1px 7px;border-radius:6px;background:#ffd23f;color:#1a1205;font-size:11px;font-weight:800}
+.vside-ad-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.vside-ad-x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12px;line-height:1.35;color:var(--muted,#6b7a70);overflow-wrap:anywhere}
+.vside-ad-more{color:#8a5a00;font-size:12.5px;font-weight:700}
+@media(max-width:900px){.vrec,.vside-ad{grid-template-columns:minmax(0,170px) minmax(0,1fr)}}
+
 .vmod-card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(60,80,60,.09);margin-bottom:14px}
 .vmod-card h3{margin:0 0 10px;color:#2e7d32}
 .vmod-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
@@ -10722,6 +10833,12 @@ var AD_MAX_SEC = 120;                   /* видеореклама — до 2 �
 var AD_LIST_MAX = 20;                   /* в списке рекламы не больше 20 */
 var AD_PRICE_X = 10;                    /* реклама в видео в 10 раз дороже обычной */
 var WAIT_SEC = 10;                      /* тайм-аут, если рекламы нет */
+/* Рекламные блоки в видео. Сколько реклам в блоке — в видео-модерации (videoCfg.adCount). */
+var AD_EVERY_SEC = 180;                 /* блок каждые 3 минуты… */
+var AD_EVERY_CHANCE = 0.7;              /* …с вероятностью 70% */
+var AD_END_SEC = 10;                    /* обязательный блок за 10 секунд до конца видео */
+var AD_GAP_SEC = 15;                    /* 3-минутный блок не ставится вплотную к последнему */
+var AD_STALL_SEC = 8;                   /* реклама не грузится столько секунд — берём запасной адрес */
 var GH_LIMIT = 60*1048576;              /* безопасный предел с учётом Base64 и JSON GitHub API */
 
 function $(id){ return document.getElementById(id); }
@@ -10986,11 +11103,11 @@ function viewList(){
 function metaHTML(v){
   var me=S.me, liked=me&&(v.likes||[]).indexOf(me)>=0, dis=me&&(v.dislikes||[]).indexOf(me)>=0, a=DB.users[v.author]||{name:v.author};
   var sub = v.author===me ? '' : '<button class="btn '+(isFollowing(me,v.author)?'outline':'primary')+' small" onclick="toggleFollow(\''+E(v.author)+'\')">'+(isFollowing(me,v.author)?'✓ Вы подписаны':'🔔 Подписаться')+'</button>';
-  return '<div class="vh1">'+E(v.title)+'</div><div class="vmeta" style="margin-bottom:4px">👁 '+(v.views||0)+' '+pl(v.views||0,'просмотр','просмотра','просмотров')+' · '+ago(v.created)+' · ⏳ удалится через '+fmtLeft(v.expires-Date.now())+'</div>'
+  return '<div class="vh1">'+E(v.title)+'</div>'
    +'<div class="vrow"><div class="vauth" onclick="navTo(\'profile\',\''+E(v.author)+'\')">'+avatarHTML(a,'')+'<div><b>'+E(a.name||v.author)+'</b>'+verBadge(v.author)+'<small>👥 '+followersCount(v.author)+' '+pl(followersCount(v.author),'подписчик','подписчика','подписчиков')+'</small></div></div>'+sub
-   +'<button class="vact'+(liked?' on':'')+'" onclick="vidReact(\''+v.id+'\',1)">👍 '+(v.likes||[]).length+'</button><button class="vact'+(dis?' on':'')+'" onclick="vidReact(\''+v.id+'\',-1)">👎 '+(v.dislikes||[]).length+'</button>'
-   +(canManage(v)?'<button class="vact" onclick="vidEdit(\''+v.id+'\')">✎</button><button class="vact" onclick="vidDel(\''+v.id+'\')">🗑</button>':'')+'</div>'
-   +(v.desc?'<div class="vdesc">'+E(v.desc)+'</div>':'');
+   +'<span class="vlike"><button class="vact'+(liked?' on':'')+'" title="Нравится" onclick="vidReact(\''+v.id+'\',1)">👍 '+(v.likes||[]).length+'</button><button class="vact'+(dis?' on':'')+'" title="Не нравится" onclick="vidReact(\''+v.id+'\',-1)">👎 '+(v.dislikes||[]).length+'</button></span>'
+   +(canManage(v)?'<button class="vact" title="Изменить" onclick="vidEdit(\''+v.id+'\')">✎</button><button class="vact" title="Удалить" onclick="vidDel(\''+v.id+'\')">🗑</button>':'')+'</div>'
+   +'<div class="vdesc"><div class="vmeta">👁 '+(v.views||0)+' '+pl(v.views||0,'просмотр','просмотра','просмотров')+' · '+ago(v.created)+' · ⏳ удалится через '+fmtLeft(v.expires-Date.now())+'</div>'+(v.desc?'<div class="vdesc-t">'+E(v.desc)+'</div>':'')+'</div>';
 }
 function commentsHTML(v){
   var cs=(v.comments||[]).slice(-150).reverse();
@@ -10999,26 +11116,100 @@ function commentsHTML(v){
     return '<div class="vcm">'+avatarHTML(u,'')+'<div class="vcm-b"><b>'+E(u.name||c.from)+'</b> <small>'+ago(c.created)+'</small><div>'+E(c.text).replace(/\n/g,'<br>')+'</div>'
      +((c.from===S.me||canManage(v))?'<button onclick="vidDelComment(\''+v.id+'\',\''+c.id+'\')">Удалить</button>':'')+'</div></div>'; }).join('');
 }
-function sideHTML(v){
-  var l=rank(liveVideos().filter(function(x){ return x.id!==v.id; }),v).slice(0,12);
-  if(!l.length) return '<div class="vnote">Других видео пока нет.</div>';
-  return '<h3 style="margin:0">Рекомендуем</h3>'+l.map(function(x){ return '<div class="vrec" onclick="videoOpen(\''+x.id+'\')"><div class="vthumb"'+(x.cover?' style="background-image:url('+x.cover+')"':'')+'>'+(x.cover?'':'🎬')+'<span class="vdur">'+fmtDur(x.dur)+'</span></div><div class="vinfo"><div class="vtitle">'+E(x.title)+'</div><div class="vmeta">'+E(userName(x.author))+'<br>👁 '+(x.views||0)+' · '+ago(x.created)+'</div></div></div>'; }).join('');
+/* ───── боковая реклама ─────
+   Строка под «Рекомендуем»: слева видео, фото или текст, справа — «Реклама» с названием и ссылкой.
+   Видео идёт без звука и никогда не останавливает основное; пока реклама показывается в самом плеере, боковое стоит на паузе.
+   Объявления сменяют друг друга по кругу, поэтому сбоку появляются все активные, а не только первое. */
+var SIDE_AD_SEC = 15;                   /* сколько секунд сбоку висит фото или текст, если объявлений несколько */
+var SA={last:null,fails:0,timer:0,vis:true,io:null};
+function adLink(a){ var u=String((a&&a.link)||''); return /^https?:\/\//i.test(u)?u:''; }
+function sideAdPick(){
+  if(adFree()) return null;              /* у Pro и владельца рекламы нет — и сбоку тоже, как в самом плеере */
+  var l=activeAds(), i=-1; if(!l.length) return null;
+  if(SA.last===null) return l[Math.floor(Math.random()*l.length)];
+  l.forEach(function(a,k){ if(a.id===SA.last) i=k; });
+  return l[(i+1)%l.length];
 }
+function sideAdHTML(ad){
+  var link=adLink(ad), vid=ad.kind==='video'&&ad.path, pic=ad.kind==='photo'&&ad.img, tag=link?'a':'div';
+  return '<'+tag+' class="vside-ad" id="vSideAd" data-ad="'+E(ad.id)+'"'+(link?' href="'+E(link)+'" target="_blank" rel="noopener"':'')+'>'
+    +'<span class="vside-ad-m">'+(vid?'<video class="vside-ad-v" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>'
+      :pic?'<img class="vside-ad-i" src="'+E(ad.img)+'" alt="">':'<span class="vside-ad-tx">'+E(ad.text||ad.title)+'</span>')+'</span>'
+    +'<span class="vside-ad-b"><span class="vside-ad-badge">Реклама</span>'
+    +(ad.title&&(vid||pic||ad.text)?'<b class="vside-ad-t">'+E(ad.title)+'</b>':'')
+    +(ad.text&&(vid||pic)?'<span class="vside-ad-x">'+E(ad.text)+'</span>':'')
+    +(link?'<span class="vside-ad-more">Подробнее ↗</span>':'')
+    +'</span></'+tag+'>';
+}
+function sideAdNext(){
+  var box=$('vSideAd'); if(!box) return;
+  clearTimeout(SA.timer);
+  /* рекламу не видно — не листаем впустую */
+  if(!SA.vis||document.hidden||(P&&P.adBusy)){ SA.timer=setTimeout(sideAdNext,4000); return; }
+  var ad=SA.fails<activeAds().length?sideAdPick():null;
+  if(!ad){ box.remove(); return; }
+  box.outerHTML=sideAdHTML(ad); sideAdMount();
+}
+function sideAdMount(){
+  clearTimeout(SA.timer); if(SA.io){ SA.io.disconnect(); SA.io=null; }
+  var box=$('vSideAd'); if(!box) return;
+  SA.last=box.getAttribute('data-ad');
+  var l=activeAds(), ad=l.find(function(a){ return a.id===SA.last; }), v=box.querySelector('video');
+  SA.vis=!window.IntersectionObserver;
+  if(window.IntersectionObserver){
+    SA.io=new IntersectionObserver(function(es){ SA.vis=es[es.length-1].isIntersecting; sideAdSync(); },{threshold:.3});
+    SA.io.observe(box);
+  }
+  if(v&&ad){
+    var ss=srcs(ad.path), k=0;
+    v.muted=true; v.loop=l.length<2;
+    v.onerror=function(){ if(++k<ss.length){ v.src=ss[k]; sideAdSync(); } else { SA.fails++; SA.vis=true; sideAdNext(); } };
+    v.onplaying=function(){ SA.fails=0; };
+    v.onended=sideAdNext;
+    v.src=ss[0];
+  } else { SA.fails=0; if(l.length>1) SA.timer=setTimeout(sideAdNext,SIDE_AD_SEC*1000); }
+  sideAdSync();
+}
+/* объявление удалили или срок вышел, пока страница открыта */
+function sideAdCheck(){
+  var l=activeAds(), box=$('vSideAd'), side=$('vSide'); if(!side) return;
+  if(adFree()){ if(box) box.remove(); return; }
+  if(box){ if(!l.some(function(a){ return a.id===SA.last; })){ if(l.length){ box.outerHTML=sideAdHTML(sideAdPick()); sideAdMount(); } else box.remove(); } }
+  else if(SA.fails<l.length){ side.insertAdjacentHTML('beforeend',sideAdHTML(sideAdPick())); sideAdMount(); }
+}
+function sideHTML(v){
+  var ad=sideAdPick(), l=rank(liveVideos().filter(function(x){ return x.id!==v.id; }),v).slice(0,12);
+  return '<h3 class="vside-h">Рекомендуем</h3>'
+    +(l.length?l.map(function(x){ return '<div class="vrec" onclick="videoOpen(\''+x.id+'\')"><div class="vthumb"'+(x.cover?' style="background-image:url('+x.cover+')"':'')+'>'+(x.cover?'':'🎬')+'<span class="vdur">'+fmtDur(x.dur)+'</span></div><div class="vinfo"><div class="vtitle">'+E(x.title)+'</div><div class="vmeta">'+E(userName(x.author))+'<br>👁 '+(x.views||0)+' · '+ago(x.created)+'</div></div></div>'; }).join('')
+      :'<div class="vnote">Других видео пока нет.</div>')
+    +(ad?sideAdHTML(ad):'');
+}
+/* Боковое видео играет без звука, когда его видно на экране; на время рекламы в плеере и полноэкранного режима — пауза. */
+function sideAdSync(){
+  var side=document.querySelector('.vside-ad-v'); if(!side) return;
+  if((P&&P.adBusy)||!SA.vis||document.hidden||fsOn()){ if(!side.paused) side.pause(); return; }
+  if(side.paused){ side.muted=true; var p=side.play(); if(p&&p.catch) p.catch(function(){}); }
+}
+function sideAdPauseAll(){ var side=document.querySelector('.vside-ad-v'); if(side){ try{ side.pause(); }catch(e){} } }
+document.addEventListener('visibilitychange',sideAdSync);
 function viewWatch(){
   var vb=banOf(S.me,'view'); if(vb&&!modIsOwner()) return viewBanned(vb);
   var v=vById(vs.vid);
   if(!v||v.expires<=Date.now()) return '<div class="vwrap"><div class="vempty">Видео не найдено или уже удалено.<br><br><button class="btn primary" onclick="videoOpen(null)">← К списку видео</button></div></div>';
   return '<div class="vwrap" id="vpWrap" data-vid="'+v.id+'"><button class="btn outline small" style="margin-bottom:10px" onclick="videoOpen(null)">← Все видео</button><div class="vwatch"><div class="vmain">'
-   +'<div class="vp" id="vp"><video id="vpV" playsinline controls controlsList="nodownload"'+(v.cover?' poster="'+v.cover+'"':'')+'></video>'
-   +'<div class="vp-start" id="vpStart"'+(v.cover?' style="background-image:url('+v.cover+')"':'')+' onclick="vidPlay()"><button aria-label="Смотреть">▶</button></div><div class="vp-ad hidden" id="vpAd"></div></div>'
+   +'<div class="vp" id="vp"><video id="vpV" playsinline preload="metadata"'+(v.cover?' poster="'+v.cover+'"':'')+'></video>'+ctlHTML(v)
+   +'<div class="vp-ad hidden" id="vpAd"></div>'
+   +'<div class="vp-start" id="vpStart"'+(v.cover?' style="background-image:url('+v.cover+')"':'')+' onclick="vidPlay()"><button type="button" aria-label="Смотреть">'+ico('play')+'</button><span class="vp-start-d">'+fmtDur(v.dur)+'</span></div></div>'
    +'<div id="vMeta">'+metaHTML(v)+'</div>'
-   +'<h3 style="margin:14px 0 6px">💬 Комментарии ('+(v.comments||[]).length+')</h3>'
+   +'<h3 style="margin:14px 0 6px">💬 Комментарии (<span id="vCount">'+(v.comments||[]).length+'</span>)</h3>'
    +(S.me&&!S.guest?'<div class="vrow"><textarea id="vcText" maxlength="400" rows="2" placeholder="Напишите комментарий…" style="flex:1;min-width:0"></textarea><button class="btn primary small" onclick="vidComment()">Отправить</button></div>':'<div class="vnote">Войдите, чтобы ставить лайки и писать комментарии.</div>')
    +'<div id="vComments">'+commentsHTML(v)+'</div></div><div class="vside" id="vSide">'+sideHTML(v)+'</div></div></div>';
 }
 function vDyn(){
   var v=vById(vs.vid), m=$('vMeta'); if(!v||!m) return;
   m.innerHTML=metaHTML(v); var c=$('vComments'); if(c) c.innerHTML=commentsHTML(v);
+  var n=$('vCount'); if(n) n.textContent=(v.comments||[]).length;
+  sideAdCheck(); sideAdSync();
 }
 window.vidReact=function(id,val){
   if(guestStop()) return; var me=S.me;
@@ -11041,29 +11232,223 @@ window.vidDelComment=function(id,cid){
   vDyn();
 };
 
-/* ───── плеер с рекламой ───── */
-var P=null;
-function stopTimers(){ if(!P) return; (P.timers||[]).forEach(function(t){ clearInterval(t); clearTimeout(t); }); P.timers=[]; }
-window.vidStop=function(){ stopTimers(); var a=$('vpAdV'); if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} } var v=$('vpV'); if(v){ try{ v.pause(); }catch(e){} } P=null; };
-function planBreaks(v){
-  if(adFree()) return {list:[],wait:false};
-  var ads=shuffle(activeAds());
-  if(!ads.length) return {list:[],wait:false,total:0,start:null};
-  var duration=Math.max(0,Number(v.dur)||0), points=[];
-  /* Рекламный слот каждые 3 минуты: каждый слот с вероятностью 60%. */
-  for(var t=180;t<duration-10;t+=180){
-    if(Math.random()<0.60) points.push(t);
+/* ───── плеер: значки, громкость, панель управления ───── */
+var ICO={
+  play:'<path d="M8 5.1v13.8c0 .8.9 1.3 1.6.9l10.6-6.9c.6-.4.6-1.4 0-1.8L9.6 4.2C8.9 3.8 8 4.3 8 5.1z"/>',
+  pause:'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>',
+  back:'<path d="M12 5V1.5L7 6l5 4.5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="15.6" text-anchor="middle">10</text>',
+  fwd:'<path d="M12 5V1.5L17 6l-5 4.5V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="15.6" text-anchor="middle">10</text>',
+  vol:'<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.49 4.49 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/>',
+  mute:'<path d="M3 9v6h4l5 5V4L7 9H3zm18.3.9-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4-2.4-2.4z"/>',
+  fs:'<path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>',
+  fsx:'<path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>',
+  pip:'<path d="M19 11h-8v6h8v-6zm2-8H3a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h18a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H3V5h18v14z"/>',
+  cast:'<path d="M21 3H3a2 2 0 0 0-2 2v3h2V5h18v14h-7v2h7a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM1 18v3h3a3 3 0 0 0-3-3zm0-4v2a5 5 0 0 1 5 5h2a7 7 0 0 0-7-7zm0-4v2a9 9 0 0 1 9 9h2A11 11 0 0 0 1 10z"/>',
+  again:'<path d="M12 5V1.5L7 6l5 4.5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/>',
+  next:'<path d="M5 18V6l8.5 6L5 18zm9.5-12H17v12h-2.5z"/>'
+};
+var RATES=[0.5,0.75,1,1.25,1.5,2];
+var idleT=0, ptr='mouse', tap={t:0,side:0};
+var VOL=(function(){ var d={v:1,m:false}; try{ var s=JSON.parse(localStorage.getItem('ro_vp_vol')||'null'); if(s&&s.v>=0&&s.v<=1){ d.v=+s.v; d.m=!!s.m; } }catch(e){} return d; })();
+function ico(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[n]+'</svg>'; }
+function vq(sel){ var vp=$('vp'); return vp&&vp.querySelector(sel); }
+function setTxt(el,t){ if(el&&el.textContent!==t) el.textContent=t; }
+function setIco(b,n,label){ if(!b||b.__i===n+label) return; b.__i=n+label; b.innerHTML=ico(n); b.title=label; b.setAttribute('aria-label',label); }
+function ctlHTML(v){
+  function b(a,i,t,x){ return '<button type="button" class="vp-b" data-a="'+a+'" title="'+t+'" aria-label="'+t+'"'+(x||'')+'>'+ico(i)+'</button>'; }
+  return '<div class="vp-hit" data-a="hit"></div><div class="vp-spin"></div><div class="vp-flash"></div><div class="vp-msg"></div><div class="vp-end"></div>'
+   +'<button type="button" class="vp-big" data-a="play" aria-label="Смотреть">'+ico('play')+'</button>'
+   +'<div class="vp-ctl"><div class="vp-prog" role="slider" tabindex="0" aria-label="Перемотка" aria-valuemin="0"><span class="vp-marks"></span><span class="vp-knob"></span><span class="vp-tip"></span></div>'
+   +'<div class="vp-row">'+b('play','play','Смотреть')+b('back','back','Назад на 10 секунд')+b('fwd','fwd','Вперёд на 10 секунд')
+   +'<span class="vp-volw">'+b('mute','vol','Выключить звук')+'<input type="range" class="vp-vol" min="0" max="100" step="5" value="100" aria-label="Громкость"></span>'
+   +'<span class="vp-time"><b>0:00</b> / <span>'+fmtDur(v.dur)+'</span></span><span class="vp-gap"></span>'
+   +'<span class="vp-ratew"><button type="button" class="vp-b vp-rate" data-a="rate" title="Скорость" aria-label="Скорость">1×</button><span class="vp-menu hidden">'+RATES.map(function(r){ return '<button type="button" data-a="setrate" data-v="'+r+'"'+(r===1?' class="on"':'')+'>'+r+'×</button>'; }).join('')+'</span></span>'
+   +b('cast','cast','Показать на телевизоре',' hidden')+b('pip','pip','Картинка в картинке',' hidden')+b('fs','fs','Во весь экран')+'</div></div>';
+}
+/* громкость общая для видео и рекламы и запоминается в браузере */
+function volMuted(){ return VOL.m||VOL.v===0||!!(P&&P.autoMuted); }
+function volApply(){
+  [$('vpV'),$('vpAdV')].forEach(function(m){ if(!m) return; try{ m.volume=VOL.v; }catch(e){} m.muted=VOL.m||!!(P&&P.autoMuted); });
+  var vp=$('vp'), off=volMuted(), r=vq('.vp-vol'); if(!vp) return;
+  vp.querySelectorAll('[data-a="mute"]').forEach(function(b){ setIco(b,off?'mute':'vol',off?'Включить звук':'Выключить звук'); });
+  if(r) r.value=off?0:Math.round(VOL.v*100);
+}
+function volSet(v,m){ VOL.v=Math.max(0,Math.min(1,v)); VOL.m=!!m; if(P) P.autoMuted=false; try{ localStorage.setItem('ro_vp_vol',JSON.stringify(VOL)); }catch(e){} volApply(); }
+function volToggle(){ if(volMuted()) volSet(VOL.v>0?VOL.v:.6,false); else volSet(VOL.v,true); }
+function mainDur(){ var el=$('vpV'), d=el?el.duration:0; return isFinite(d)&&d>0?d:(Number(P&&P.v.dur)||0); }
+/* внешний вид плеера по текущему состоянию */
+function uiState(){
+  var vp=$('vp'), el=$('vpV'), on=!!P&&!!vp, ad=on&&P.adBusy, play=on&&!ad&&!!el&&!el.paused&&!el.ended;
+  document.body.classList.toggle('vp-live',!!(play||ad));
+  if(!vp) return;
+  vp.classList.toggle('is-on',on); vp.classList.toggle('is-ad',!!ad); vp.classList.toggle('is-play',!!play); vp.classList.toggle('is-over',!!(on&&P.over));
+  if(!on) vp.classList.remove('is-wait','is-err','is-idle');
+  vp.querySelectorAll('[data-a="play"]').forEach(function(b){ if(on&&P.over) setIco(b,'again','Смотреть ещё раз'); else setIco(b,play?'pause':'play',play?'Пауза':'Смотреть'); });
+  sideAdSync();
+}
+function uiTime(){
+  var el=$('vpV'), pr=vq('.vp-prog'); if(!P||!el||!pr) return;
+  var D=mainDur(), t=P.drag!==null?P.drag:(P.over?D:el.currentTime||0), b=0;
+  for(var i=0;i<el.buffered.length;i++) if(el.buffered.start(i)<=t+1) b=Math.max(b,el.buffered.end(i));
+  pr.style.setProperty('--p',(D?Math.min(100,t/D*100):0).toFixed(2)+'%');
+  pr.style.setProperty('--b',(D?Math.min(100,b/D*100):0).toFixed(2)+'%');
+  setTxt(vq('.vp-time b'),fmtDur(Math.floor(t))); setTxt(vq('.vp-time span'),fmtDur(D));
+  pr.setAttribute('aria-valuemax',Math.round(D)); pr.setAttribute('aria-valuenow',Math.round(t)); pr.setAttribute('aria-valuetext',fmtDur(Math.floor(t))+' из '+fmtDur(D));
+}
+/* жёлтые отметки на полосе — где будут рекламные блоки */
+function uiMarks(){
+  var m=vq('.vp-marks'), D=mainDur(); if(!m) return;
+  m.innerHTML=P&&D?P.plan.list.filter(function(x){ return !x.done; }).map(function(x){ return '<i style="left:'+(x.t/D*100).toFixed(2)+'%"></i>'; }).join(''):'';
+}
+function wake(){
+  var vp=$('vp'); if(!vp) return; vp.classList.remove('is-idle'); clearTimeout(idleT);
+  idleT=setTimeout(function(){ if(!P||P.drag!==null||vq('.vp-menu:not(.hidden)')) return; vp.classList.add('is-idle'); },2600);
+}
+function flash(text,side){ var f=vq('.vp-flash'); if(!f) return; f.className='vp-flash '+(side<0?'l':side>0?'r':''); f.textContent=text; void f.offsetWidth; f.classList.add('go'); }
+/* полный экран: разворачиваем весь плеер, а не <video>, — иначе рекламу и кнопку «Пропустить» не видно */
+function fsNow(){ return document.fullscreenElement||document.webkitFullscreenElement||null; }
+function fsOn(){ var vp=$('vp'); return !!vp&&(fsNow()===vp||vp.classList.contains('fs-css')); }
+function uiFs(){ var vp=$('vp'), on=fsOn(); if(vp) vp.querySelectorAll('[data-a="fs"]').forEach(function(b){ setIco(b,on?'fsx':'fs',on?'Выйти из полного экрана':'Во весь экран'); }); sideAdSync(); }
+function fsCss(on){ var vp=$('vp'); if(vp) vp.classList.toggle('fs-css',!!on); document.body.classList.toggle('vp-fs',!!on&&!!vp); uiFs(); }
+function fsToggle(){
+  var vp=$('vp'); if(!vp) return;
+  if(vp.classList.contains('fs-css')){ fsCss(false); return; }
+  if(fsNow()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+  var rq=vp.requestFullscreen||vp.webkitRequestFullscreen; if(!rq){ fsCss(true); return; }
+  try{ var p=rq.call(vp); if(p&&p.catch) p.catch(function(){ fsCss(true); }); }catch(e){ fsCss(true); }
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(function(n){ document.addEventListener(n,function(){
+  uiFs();
+  /* телефон: горизонтальное видео на полном экране поворачиваем, как это делал встроенный плеер */
+  var el=$('vpV'), o=window.screen&&screen.orientation; if(ptr!=='touch'||!o) return;
+  try{ if(fsNow()){ if(el&&el.videoWidth>el.videoHeight&&o.lock) o.lock('landscape').catch(function(){}); } else if(o.unlock) o.unlock(); }catch(e){}
+}); });
+function playToggle(){ var el=$('vpV'); if(!P||P.adBusy||!el) return; if(P.over) vidReplay(0); else if(el.paused) playMain(); else el.pause(); wake(); }
+function seekTo(t){
+  var el=$('vpV'), D=mainDur(); if(!P||P.adBusy||!el||!D) return; t=Math.max(0,Math.min(D-.1,t));
+  if(P.over){ vidReplay(t); return; }
+  try{ el.currentTime=t; }catch(e){} uiTime(); wake();
+}
+function seekBy(s){ var el=$('vpV'); if(!P||P.adBusy||!el) return; seekTo((P.over?mainDur():el.currentTime)+s); flash((s>0?'+':'−')+Math.abs(s)+' с',s); }
+function vpClick(e){
+  var b=e.target.closest('[data-a]'), a=b&&b.getAttribute('data-a'), vp=$('vp'), el=$('vpV'), menu=vq('.vp-menu'); if(!P||!a||!vp||!el||Date.now()-P.t0<350) return;   /* второй щелчок двойного клика по «Смотреть» или «Пропустить» */
+  var opened=menu&&!menu.classList.contains('hidden'); if(opened) menu.classList.add('hidden');
+  if(a==='hit'){
+    if(opened||P.adBusy||P.over) return;
+    if(ptr!=='touch'){ playToggle(); return; }
+    /* палец: одно касание показывает и прячет кнопки, двойное у края перематывает на 10 секунд */
+    var r=vp.getBoundingClientRect(), k=(e.clientX-r.left)/r.width, side=k<.35?-1:k>.65?1:0, now=Date.now(), dbl=side&&tap.side===side&&now-tap.t<330;
+    tap={t:now,side:side};
+    if(dbl) seekBy(side*10); else if(vp.classList.contains('is-idle')||el.paused) wake(); else vp.classList.add('is-idle');
+    return;
   }
-  /* Дополнительный слот за 10 секунд до конца ролика — также с шансом 60%. */
-  if(duration>20 && Math.random()<0.60) points.push(Math.max(1,duration-10));
-  points.sort(function(a,b){return a-b;});
-  var list=[];
-  points.forEach(function(t,i){
-    if(!list.length || t-list[list.length-1].t>15){
-      list.push({t:t,ad:ads[list.length%ads.length],done:false,n:list.length+1});
-    }
-  });
-  return {list:list,wait:false,total:list.length+1,start:ads[0]};
+  if(a==='play') playToggle();
+  else if(a==='back') seekBy(-10);
+  else if(a==='fwd') seekBy(10);
+  else if(a==='mute') volToggle();
+  else if(a==='rate'){ if(!opened) menu.classList.remove('hidden'); }
+  else if(a==='setrate'){ var x=Number(b.getAttribute('data-v')); el.playbackRate=x; el.defaultPlaybackRate=x; menu.querySelectorAll('button').forEach(function(m){ m.classList.toggle('on',m===b); }); setTxt(vq('.vp-rate'),x+'×'); }
+  else if(a==='pip'){ try{ if(document.pictureInPictureElement) document.exitPictureInPicture(); else el.requestPictureInPicture().catch(function(){}); }catch(x2){} }
+  else if(a==='cast'){ try{ el.remote.prompt().catch(function(){}); }catch(x3){} }
+  else if(a==='fs') fsToggle();
+  else if(a==='adplay'){ if(P.adGo) P.adGo(); }
+  else if(a==='retry'){ loadMain(); playMain(); }
+  else if(a==='replay') vidReplay(0);
+  else if(a==='open'){ videoOpen(b.getAttribute('data-v')); return; }
+  wake();
+}
+/* вызывается после того, как страница видео вставлена в документ */
+function vpMount(){
+  sideAdMount();
+  var vp=$('vp'), el=$('vpV'); if(!vp||!el) return;
+  var pr=vq('.vp-prog'), vol=vq('.vp-vol'), cast=vq('[data-a="cast"]');
+  vp.addEventListener('pointerdown',function(e){ ptr=e.pointerType||'mouse'; },true);
+  vp.addEventListener('pointermove',function(e){ if(e.pointerType!=='touch') wake(); });
+  vp.addEventListener('pointerleave',function(e){ if(e.pointerType!=='touch'&&P&&P.drag===null) vp.classList.add('is-idle'); });
+  vp.addEventListener('mousedown',function(e){ if(!e.target.closest('button')) return; e.preventDefault(); if(document.activeElement) document.activeElement.blur(); });   /* после щелчка мышью пробел и стрелки управляют видео, а не последней кнопкой */
+  vp.addEventListener('click',vpClick);
+  vp.addEventListener('dblclick',function(e){ if(ptr!=='touch'&&P&&!P.over&&Date.now()-P.t0>700&&e.target.closest('.vp-hit')) fsToggle(); });
+  vol.addEventListener('input',function(){ volSet(vol.value/100,false); wake(); });
+  function at(e){ var r=pr.getBoundingClientRect(); return Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1))); }
+  function tip(k){ if(k===null||!P){ pr.classList.remove('is-hov'); return; } var t=vq('.vp-tip'), w=pr.clientWidth; t.textContent=fmtDur(Math.floor(k*mainDur())); t.style.left=Math.max(20,Math.min(w-20,k*w))+'px'; pr.classList.add('is-hov'); }
+  pr.addEventListener('pointerdown',function(e){ if(!P||P.adBusy||e.button>0) return; try{ pr.setPointerCapture(e.pointerId); }catch(x){} P.drag=at(e)*mainDur(); tip(at(e)); uiTime(); });
+  pr.addEventListener('pointermove',function(e){ tip(at(e)); if(P&&P.drag!==null){ P.drag=at(e)*mainDur(); uiTime(); } });
+  pr.addEventListener('pointerup',function(e){ if(!P||P.drag===null) return; var t=P.drag; P.drag=null; seekTo(t); if(e.pointerType==='touch') tip(null); });
+  pr.addEventListener('pointercancel',function(){ if(P){ P.drag=null; uiTime(); } tip(null); });
+  pr.addEventListener('pointerleave',function(){ if(!P||P.drag===null) tip(null); });
+  if(document.pictureInPictureEnabled&&el.requestPictureInPicture) vq('[data-a="pip"]').hidden=false;
+  if(el.remote&&el.remote.watchAvailability) try{ el.remote.watchAvailability(function(ok){ cast.hidden=!ok; }).catch(function(){}); }catch(x){}
+  volApply(); uiFs();
+}
+document.addEventListener('keydown',function(e){
+  var vp=$('vp'), md=$('modal'), a=document.activeElement, c=e.code; if(!P||!vp||S.view!=='video'||e.ctrlKey||e.altKey||e.metaKey||(md&&!md.classList.contains('hidden'))) return;
+  var tag=a?a.tagName:'', inside=vp.contains(a), field=/^(INPUT|TEXTAREA|SELECT)$/.test(tag)||(a&&a.isContentEditable);
+  if(field&&!(inside&&!/^Arrow/.test(c))) return;                      /* человек пишет комментарий или двигает громкость */
+  if(c==='Space'&&/^(BUTTON|A)$/.test(tag)) return;                    /* пробел нажимает выбранную кнопку */
+  if(c==='Escape'){ if(vp.classList.contains('fs-css')) fsCss(false); return; }
+  if(c==='KeyF') fsToggle();
+  else if(c==='KeyM') volToggle();
+  else if(c==='Space'||c==='KeyK') playToggle();
+  else if(c==='ArrowLeft') seekBy(-5);
+  else if(c==='ArrowRight') seekBy(5);
+  else if(c==='KeyJ') seekBy(-10);
+  else if(c==='KeyL') seekBy(10);
+  else if((c==='ArrowUp'||c==='ArrowDown')&&(inside||fsOn())) volSet(VOL.v+(c==='ArrowUp'?.1:-.1),false);
+  else return;
+  e.preventDefault(); wake();
+});
+
+/* ───── плеер с рекламой ─────
+   Рекламный блок — это несколько реклам подряд: «1 из 3», «2 из 3», «3 из 3». Сколько их — задаёт владелец в видео-модерации.
+   «Пропустить» закрывает только текущую рекламу и включает следующую; видео продолжается после последней.
+   Когда бывают блоки: перед видео · каждые 3 минуты с вероятностью 70% · обязательно за 10 секунд до конца · после конца видео. */
+var P=null;
+var adDeck=[];
+var MEDIA_ON=['onloadstart','onplay','onplaying','onpause','onwaiting','oncanplay','oncanplaythrough','ontimeupdate','onprogress','onseeked','ondurationchange','onended','onerror'];
+function mediaOff(m){ if(!m) return; MEDIA_ON.forEach(function(k){ m[k]=null; }); try{ m.pause(); if(m.getAttribute('src')){ m.removeAttribute('src'); m.load(); } }catch(e){} }
+function stopTimers(){ if(!P) return; (P.timers||[]).forEach(function(t){ clearInterval(t); clearTimeout(t); }); P.timers=[]; }
+window.vidStop=function(){
+  stopTimers(); clearTimeout(idleT);
+  if(P&&P.pre) mediaOff(P.pre);
+  mediaOff($('vpAdV')); mediaOff($('vpV'));
+  P=null;
+  var a=$('vpAd'), st=$('vpStart'); if(a) a.classList.add('hidden'); if(st) st.style.display='';
+  if(document.body.classList.contains('vp-fs')) fsCss(false);
+  uiState(); sideAdPauseAll();
+};
+/* Расписание блоков: точки внутри ролика + флаги «перед видео» и «после видео». */
+function planBreaks(v,dur){
+  var D=Math.max(0,Number(dur||v.dur)||0), plan={list:[],wait:false,start:false,post:false,dur:D};
+  if(adFree()||!activeAds().length||!((parseInt((DB.videoCfg||{}).adCount,10)||0)>0)) return plan;
+  plan.start=plan.post=true;
+  var last=D-AD_END_SEC;
+  for(var t=AD_EVERY_SEC;t<last-AD_GAP_SEC;t+=AD_EVERY_SEC) if(Math.random()<AD_EVERY_CHANCE) plan.list.push({t:t,end:false,done:false});
+  if(last>=1) plan.list.push({t:last,end:true,done:false});
+  return plan;
+}
+/* Рекламы для одного блока. Внутри блока повторов нет; следующий блок продолжает список с того места, где остановился предыдущий. */
+function nextAds(){
+  if(adFree()) return [];
+  var act=activeAds(), c=DB.videoCfg||{}, n=Math.min(act.length,Math.max(0,Math.min(AD_LIST_MAX,parseInt(c.adCount,10)||0))), by={};
+  if(c.adMode==='random'&&n>1) n=1+Math.floor(Math.random()*n);
+  act.forEach(function(a){ by[a.id]=a; });
+  adDeck=adDeck.filter(function(id){ return by[id]; });
+  shuffle(act).forEach(function(a){ if(adDeck.indexOf(a.id)<0) adDeck.push(a.id); });
+  return adDeck.splice(0,n).map(function(id){ adDeck.push(id); return by[id]; });
+}
+/* Показать блок целиком, затем вызвать done(). */
+function startBreak(done){
+  var me=P, el=$('vpV'), q=nextAds(); if(!me) return;
+  if(!q.length||!adBox()){ done(); return; }
+  me.adBusy=true; me.drag=null; me.queue=q; if(el) el.pause();
+  try{ if(document.pictureInPictureElement) document.exitPictureInPicture().catch(function(){}); }catch(e){}
+  (function next(i){
+    if(P!==me) return;
+    if(i<q.length){ showAd(q[i],i+1,q.length,function(){ next(i+1); }); return; }
+    $('vpAd').className='vp-ad hidden'; mediaOff($('vpAdV')); $('vpAdC').innerHTML='';
+    if(me.pre){ mediaOff(me.pre); me.pre=null; }
+    me.adBusy=false; me.adGo=null; me.queue=null; me.t0=Date.now(); done();
+  })(0);
 }
 window.__vidBlob=window.__vidBlob||{};
 async function vidLoadParts(v){
@@ -11079,32 +11464,79 @@ async function vidLoadParts(v){
   }catch(e){ toast('Не удалось загрузить видео: '+e.message); return null; }
   return window.__vidBlob[v.id]=URL.createObjectURL(new Blob(bl,{type:'video/mp4'}));
 }
-window.vidPlay=function(){
-  var v=vById(vs.vid); if(!v) return;
-  vidStop(); P={v:v,plan:planBreaks(v),timers:[],adBusy:false,srcIx:0,counted:false};
-  var st=$('vpStart'); if(st) st.style.display='none';
-  var el=$('vpV'); var s=srcs(v.path);
-  el.onerror=function(){ P.srcIx++; if(P.srcIx<s.length){ var t=el.currentTime; el.src=s[P.srcIx]; el.currentTime=t; el.play().catch(function(){}); } else { toast('Не удалось загрузить видео. Возможно, оно уже удалено.'); } };
-  if(v.parts>1){
-    toast('Загружаю большое видео…');
-    vidLoadParts(v).then(function(u){ if(P&&P.v===v&&u){ var t=el.currentTime; el.src=u; el.currentTime=t||0; if(!P.adBusy) el.play().catch(function(){}); } });
-  } else el.src=s[0];
-  el.ontimeupdate=function(){
-    if(!P||P.adBusy) return; var t=el.currentTime;
-    var due=P.plan.list.filter(function(x){ return !x.done && x.t>0 && t>=x.t; });
-    if(due.length){ due.forEach(function(x){ x.done=true; }); el.pause(); showAd(due[0].ad,due[0].n,P.plan.total,playMain); }
+/* Источник основного видео: сначала GitHub, при ошибке — CDN; большие ролики собираются из частей. */
+function loadMain(){
+  var me=P, el=$('vpV'), v=vById(me.v.id)||me.v, s=v.parts>1?[]:srcs(v.path), ix=0;  /* после обновления базы объект ролика может быть новым — «Повторить» берёт актуальный путь */
+  me.failed=false; $('vp').classList.remove('is-err'); el.preload='auto';
+  function fail(){ me.failed=true; me.loading=false; if(!me.adBusy) showErr(); }
+  el.onerror=function(){
+    if(P!==me||!el.error) return; ix++;
+    if(ix<s.length){ var t=el.currentTime; el.src=s[ix]; if(t) el.currentTime=t; if(!me.adBusy) playMain(); } else fail();
   };
-  if(P.plan.start){
-    var pre=Object.assign({},P.plan.start);
-    /* Стартовая реклама обязательная только в течение заданного рекламодателем skipAfter.
-       Не перезаписываем настройку длительностью всего рекламного ролика. */
-    showAd(pre,1,P.plan.total,playMain);
-  } else playMain();
+  if(v.parts>1){
+    me.loading=true; toast('Загружаю большое видео…');
+    vidLoadParts(v).then(function(u){ if(P!==me) return; if(!u){ fail(); return; } me.loading=false; el.src=u; if(!me.adBusy) playMain(); });
+  } else el.src=s[0];
+  el.load();                                                          /* вызов внутри нажатия: iPhone разрешает потом запускать видео самим */
+}
+function showErr(){
+  var m=vq('.vp-msg'); if(!m) return; $('vp').classList.remove('is-wait'); $('vp').classList.add('is-err');
+  m.innerHTML='<b>Не удалось загрузить видео</b><span>Проверьте интернет. Возможно, видео уже удалено.</span><button type="button" class="vp-act" data-a="retry">'+ico('again')+'Повторить</button>';
+}
+window.vidPlay=function(){
+  var v=vById(vs.vid), el=$('vpV'), vp=$('vp'); if(!v||!el||!vp) return;
+  vidStop();
+  var plan=planBreaks(v), me=P={v:v,plan:plan,timers:[],adBusy:plan.start,counted:false,loading:false,failed:false,over:false,drag:null,autoMuted:false,pre:null,adGo:null,queue:null,t0:Date.now()};
+  var st=$('vpStart'); if(st) st.style.display='none';
+  el.onplay=function(){ if(me.adBusy){ el.pause(); return; } uiState(); wake(); };
+  el.onpause=function(){ uiState(); wake(); };
+  el.onwaiting=function(){ vp.classList.add('is-wait'); };
+  el.onplaying=el.oncanplay=el.onseeked=function(){ vp.classList.remove('is-wait'); uiState(); };
+  el.onprogress=uiTime;
+  el.ondurationchange=function(){
+    /* в базе длина округлена — ставим последний блок точно за 10 секунд до настоящего конца */
+    var D=mainDur(), p=me.plan; if(P!==me||!p.start) return uiTime();
+    if(Math.abs(D-p.dur)>1){ var n=planBreaks(v,D); n.post=p.post; n.list.forEach(function(x){ x.done=x.t<=el.currentTime; }); me.plan=n; }
+    else p.list.forEach(function(x){ if(x.end) x.t=D-AD_END_SEC; });
+    uiMarks(); uiTime();
+  };
+  el.ontimeupdate=function(){
+    if(P!==me) return; uiTime();
+    var t=el.currentTime; if(me.adBusy||me.over||el.paused||el.seeking||t>=mainDur()-1.5) return;     /* у самого конца блок «после видео» и так следующий */
+    var due=me.plan.list.filter(function(x){ return !x.done&&t>=x.t; }); if(!due.length) return;
+    due.forEach(function(x){ x.done=true; });                                                        /* перемотали через несколько точек — показываем один блок, а не все подряд */
+    uiMarks(); startBreak(playMain);
+  };
+  el.onended=function(){
+    if(P!==me||me.adBusy||me.over) return;
+    me.plan.list.forEach(function(x){ x.done=true; }); uiMarks();
+    if(me.plan.post){ me.plan.post=false; startBreak(showEnd); } else showEnd();
+  };
+  if(me.plan.start&&adBox()) $('vpAdV').load();
+  volApply(); loadMain(); uiMarks(); uiTime();
+  if(me.plan.start) startBreak(playMain); else playMain();
 };
 function playMain(){
-  var el=$('vpV'); if(!el||!P) return; P.adBusy=false;
-  var p=el.play(); if(p&&p.catch) p.catch(function(){ var st=$('vpStart'); if(st){ st.style.display='flex'; st.onclick=function(){ st.style.display='none'; el.play(); }; } });
-  if(!P.counted){ P.counted=true; countView(P.v); }
+  var el=$('vpV'), me=P; if(!el||!me) return;
+  me.adBusy=false; me.over=false; uiState(); wake();
+  if(me.failed){ showErr(); return; }
+  if(me.loading){ $('vp').classList.add('is-wait'); return; }         /* большое видео ещё собирается — запустится само */
+  var p=el.play(); if(p&&p.catch) p.catch(function(){ if(P===me){ $('vp').classList.remove('is-wait'); uiState(); } });   /* автозапуск запрещён — остаётся пауза с большой кнопкой */
+  if(!me.counted){ me.counted=true; countView(me.v); }
+}
+/* экран после видео: повтор и что посмотреть дальше */
+function showEnd(){
+  var box=vq('.vp-end'); if(!P||!box) return; var v=P.v;
+  P.over=true; $('vp').classList.remove('is-wait');
+  box.innerHTML='<button type="button" class="vp-act" data-a="replay">'+ico('again')+'Смотреть ещё раз</button>'
+    +'<div class="vp-nx">'+rank(liveVideos().filter(function(x){ return x.id!==v.id; }),v).slice(0,2).map(function(x){ return '<button type="button" data-a="open" data-v="'+E(x.id)+'"><span class="vthumb"'+(x.cover?' style="background-image:url('+x.cover+')"':'')+'>'+(x.cover?'':'🎬')+'<span class="vdur">'+fmtDur(x.dur)+'</span></span><b>'+E(x.title)+'</b></button>'; }).join('')+'</div>';
+  uiState(); uiTime(); wake();
+}
+/* Повтор с места t. Реклама «после видео» только что была, поэтому перед повтором её не показываем; остальные блоки — заново. */
+function vidReplay(t){
+  var el=$('vpV'); if(!P||!el) return;
+  P.over=false; P.plan=planBreaks(P.v,mainDur()); P.plan.list.forEach(function(x){ if(x.t<=t) x.done=true; });
+  try{ el.currentTime=t; }catch(e){} uiMarks(); uiTime(); playMain();
 }
 function countView(v){
   if(!S.me||S.guest) return; var k='ro_vv_'+v.id+'_'+S.me; try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); }catch(e){}
@@ -11118,31 +11550,86 @@ function showWait(sec,done){
   var iv=setInterval(function(){ left--; if(left<=0){ clearInterval(iv); box.className='vp-ad hidden'; box.innerHTML=''; done(); } else draw(); },1000);
   P.timers.push(iv);
 }
+/* Рекламный слой. <video> в нём один на все рекламы: iPhone разрешает звук только тому элементу, который запустили нажатием. */
+function adBox(){
+  var box=$('vpAd'); if(!box) return null;
+  if(!$('vpAdSkip')){
+    box.innerHTML='<div class="vp-ad-top"><span class="vp-ad-badge">Реклама</span><span class="vp-ad-n" id="vpAdN"></span><span class="vp-ad-name" id="vpAdName"></span><a class="vp-ad-more" id="vpAdMore" target="_blank" rel="noopener">Подробнее ↗</a></div>'
+     +'<div class="vp-ad-body"><video id="vpAdV" playsinline preload="auto" disablepictureinpicture disableremoteplayback></video><div class="vp-ad-c" id="vpAdC"></div><div class="vp-spin"></div><button type="button" class="vp-big" data-a="adplay" aria-label="Продолжить рекламу">'+ico('play')+'</button></div>'
+     +'<div class="vp-ad-bar" id="vpAdBar"></div>'
+     +'<div class="vp-ad-bot"><button type="button" class="vp-b" data-a="mute">'+ico('vol')+'</button><span id="vpAdInfo"></span><button type="button" class="vp-b" data-a="fs">'+ico('fs')+'</button><button type="button" class="vp-skip" id="vpAdSkip" disabled></button></div>';
+    volApply(); uiFs();
+  }
+  return box;
+}
 function showAd(ad,i,n,done){
-  var box=$('vpAd'), el=$('vpV'); if(!box){ done(); return; } P.adBusy=true; el.pause();
-  var len=ad.kind==='video'?(ad.dur||15):(ad.show||8);
-  var skipAfter=ad.skipAfter>0?ad.skipAfter:5, noSkip=ad.skipAfter>0 && ad.skipAfter>=len;
-  box.className='vp-ad'; var body='';
-  if(ad.kind==='video') body='<video id="vpAdV" playsinline autoplay></video>'+(ad.title?'<div class="vp-ad-x" style="position:absolute;left:12px;bottom:56px;background:#0009;padding:3px 9px;border-radius:8px">'+E(ad.title)+'</div>':'');
-  else body=(ad.kind==='photo'&&ad.img?'<img src="'+ad.img+'" alt="">':'')+(ad.title?'<div class="vp-ad-t">'+E(ad.title)+'</div>':'')+(ad.text?'<div class="vp-ad-x">'+E(ad.text)+'</div>':'');
-  box.innerHTML='<div class="vp-ad-top"><span><span class="vp-ad-badge">Реклама</span> '+i+' из '+n+(ad.kind==='video'?' · со звуком':'')+'</span><span>'+(ad.link?'<a class="btn outline small" style="color:#fff;border-color:#fff8" target="_blank" rel="noopener" href="'+E(ad.link)+'">Подробнее ↗</a>':'')+'</span></div>'
-    +'<div class="vp-ad-body">'+body+'</div><div class="vp-ad-bot"><span id="vpAdInfo" style="font-size:12px;opacity:.9"></span><button class="btn outline small" id="vpAdSkip" style="color:#fff;border-color:#fff8" disabled></button></div><div class="vp-ad-bar" id="vpAdBar"></div>';
-  var skip=$('vpAdSkip'), info=$('vpAdInfo'), bar=$('vpAdBar'), av=$('vpAdV'), finished=false, t0=Date.now(), sIx=0, ss=ad.kind==='video'?srcs(ad.path):[];
-  skip.disabled=true;
-  skip.style.display='inline-flex';
-  skip.textContent='Пропустить через '+Math.max(0,Math.ceil(skipAfter))+' с';
-  function fin(){ if(finished) return; finished=true; clearInterval(iv); if(av){ try{ av.pause(); av.removeAttribute('src'); av.load(); }catch(e){} } box.className='vp-ad hidden'; box.innerHTML=''; if(P) done(); }
-  skip.onclick=fin;
-  if(av){ av.onerror=function(){ sIx++; if(sIx<ss.length){ av.src=ss[sIx]; av.play().catch(function(){}); } else fin(); }; av.onended=fin; av.src=ss[0]; var pr=av.play(); if(pr&&pr.catch) pr.catch(function(){ info.innerHTML='Нажмите ▶, чтобы смотреть рекламу'; av.controls=true; }); }
-  var iv=setInterval(function(){
-    var el_=av?(av.currentTime||0):(Date.now()-t0)/1000;
-    if(!av && el_>=len){ fin(); return; }
-    bar.style.width=Math.min(100,el_/len*100)+'%';
-    if(noSkip){ skip.disabled=true; skip.textContent='Пропуск недоступен'; info.textContent='Эту рекламу нельзя пропустить · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
-    else if(el_<skipAfter){ skip.disabled=true; skip.textContent='Пропустить через '+Math.ceil(skipAfter-el_)+' с'; info.textContent='Реклама · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
-    else { skip.disabled=false; skip.textContent='Пропустить ⏭'; info.textContent='Реклама · осталось '+Math.max(0,Math.ceil(len-el_))+' с'; }
-  },250);
-  P.timers.push(iv);
+  var box=adBox(), el=$('vpV'), me=P; if(!box||!me){ done(); return; } me.adBusy=true; if(el) el.pause();
+  var av=$('vpAdV'), skip=$('vpAdSkip'), info=$('vpAdInfo'), bar=$('vpAdBar'), more=$('vpAdMore'), link=adLink(ad);
+  var isV=ad.kind==='video'&&!!ad.path, isP=ad.kind==='photo'&&!!ad.img, ss=isV?srcs(ad.path):[], sIx=0;
+  var len=isV?(Number(ad.dur)||15):(Number(ad.show)||8), must=Number(ad.skipAfter)||0, skipAfter=must>0?must:5, noSkip=must>0&&must>=len;
+  var pos=0, seen=0, still=0, stuck=0, last=Date.now(), held=0, away=false, finished=false, iv=0;
+  box.className='vp-ad is-'+(isV?'video is-wait':isP?'photo':'text');
+  setTxt($('vpAdN'),n>1?i+' из '+n:'');
+  /* название — в верхней строке, чтобы не закрывать сам ролик; у текстовой рекламы оно и есть её содержание */
+  setTxt($('vpAdName'),isV||isP?ad.title||'':''); $('vpAdName').title=ad.title||'';
+  more.classList.toggle('hidden',!link); if(link) more.href=link; else more.removeAttribute('href');
+  $('vpAdC').innerHTML=isV?'':isP?'<img src="'+E(ad.img)+'" alt="">'+(ad.text?'<div class="vp-ad-x">'+E(ad.text)+'</div>':''):(ad.title?'<div class="vp-ad-t">'+E(ad.title)+'</div>':'')+(ad.text?'<div class="vp-ad-x">'+E(ad.text)+'</div>':'');
+  var segs=''; for(var k=1;k<=n;k++) segs+='<i><b'+(k<i?' style="width:100%"':'')+'></b></i>'; bar.innerHTML=segs;
+  var fill=bar.children[i-1].firstChild;
+  uiState();
+  function fin(){ if(finished) return; finished=true; clearInterval(iv); MEDIA_ON.forEach(function(x){ av[x]=null; }); more.onclick=null; try{ av.pause(); }catch(e){} if(P===me) done(); }
+  function go(){
+    if(finished||!isV) return; var p=av.play();
+    if(p&&p.catch) p.catch(function(e){
+      if(finished||P!==me||!e||e.name!=='NotAllowedError') return;
+      /* браузер не разрешил звук без нажатия — показываем без звука, рядом кнопка «Включить звук» */
+      if(!av.muted){ me.autoMuted=true; volApply(); go(); } else { box.classList.remove('is-wait'); box.classList.add('is-paused'); }
+    });
+  }
+  function nextSrc(){ var t=pos; still=0; if(++sIx>=ss.length){ fin(); return; } seen=0; av.src=ss[sIx]; if(t>0) try{ av.currentTime=t; }catch(e){} go(); }
+  function draw(total){
+    var left=Math.max(0,Math.ceil(total-pos)), free=stuck>=5, can=free||(!noSkip&&pos>=skipAfter);
+    fill.style.width=Math.min(100,total?pos/total*100:0)+'%';
+    setTxt(info,isV&&stuck>1.5?'Загружаю рекламу…':'Осталось '+left+' с');
+    skip.disabled=!can;
+    if(can){ if(!skip.firstElementChild) skip.innerHTML='Пропустить'+ico('next'); }
+    else setTxt(skip,noSkip?'Нельзя пропустить':'Пропустить через '+Math.max(1,Math.ceil(skipAfter-pos))+' с');
+  }
+  function tick(){
+    if(P!==me||finished){ clearInterval(iv); return; }
+    var now=Date.now(), dt=Math.min(1,(now-last)/1000), total=len; last=now;
+    if(isV&&isFinite(av.duration)&&av.duration>0) total=av.duration;
+    if(held){ if(document.hidden||now-held<900) return; held=0; go(); }                             /* человек вернулся со страницы рекламодателя */
+    if(document.hidden) away=true; else if(away){ away=false; if(isV&&av.paused&&!av.ended) go(); }
+    if(isV){
+      /* считаем по самому ролику, а не по часам: пока он грузится, время показа и отсчёт пропуска стоят */
+      pos=av.currentTime||0;
+      if(pos>seen+.02){ seen=pos; still=stuck=0; box.classList.remove('is-wait'); }
+      else if(!box.classList.contains('is-paused')){
+        still+=dt; stuck+=dt; if(stuck>.7) box.classList.add('is-wait');
+        if(stuck>=AD_STALL_SEC*2.5){ fin(); return; }                                                /* так и не загрузилась — следующая */
+        if(still>=AD_STALL_SEC){ nextSrc(); if(finished) return; }                                   /* молчит — запасной адрес */
+      }
+    } else { pos+=dt; if(pos>=total){ fin(); return; } }
+    draw(total);
+  }
+  skip.onclick=function(){ if(!skip.disabled) fin(); };
+  more.onclick=function(){ held=Date.now(); if(isV) av.pause(); };
+  if(isV){
+    av.onerror=function(){ if(av.error) nextSrc(); };
+    av.onended=function(){ if(av.ended) fin(); };
+    av.onprogress=function(){ still=0; };
+    av.onplay=function(){ box.classList.remove('is-paused'); };
+    av.onpause=function(){ if(!av.ended&&!held&&!finished) box.classList.add('is-paused'); };          /* остановили наушники, звонок или система — появится кнопка «Продолжить» */
+    av.onloadstart=function(){ if(me.pre){ mediaOff(me.pre); me.pre=null; } };                         /* эта реклама уже грузится сама */
+    av.oncanplaythrough=function(){                                                                  /* скачалась — заранее грузим следующую, чтобы между рекламами не было паузы */
+      var x=me.queue&&me.queue[i]; if(me.pre||finished||!x||x.kind!=='video'||!x.path) return;
+      me.pre=document.createElement('video'); me.pre.muted=true; me.pre.preload='auto'; me.pre.src=srcs(x.path)[0];
+    };
+    av.src=ss[0]; volApply(); me.adGo=go; go();
+  } else { mediaOff(av); me.adGo=null; }
+  skip.textContent=''; draw(len);
+  iv=setInterval(tick,200); me.timers.push(iv);
 }
 
 /* ───── публикация / загрузка ───── */
@@ -11328,7 +11815,7 @@ viewCoins = function(){
   var h=_vc0(); if(!S.me) return h;
   var mine=(DB.videoAds||[]).filter(function(a){ return a.owner===S.me; });
   var sec='<div class="pcard" id="coinsVideoAds" style="max-width:760px;margin:14px auto"><h3 style="color:#2e7d32">🎬 Реклама в видео</h3>'
-   +'<p style="font-size:14px">Показывается перед видео и в его середине. Можно рекламировать <b>текст, фото или видео</b> (до 2 минут, со звуком). Вы сами задаёте, сколько секунд рекламу нельзя пропустить — иначе появится кнопка «Пропустить». Цена в <b>10 раз выше</b> обычной рекламы:</p>'
+   +'<p style="font-size:14px">Показывается перед видео, в его середине, за 10 секунд до конца и после него, а ещё сбоку на странице видео — там без звука. Можно рекламировать <b>текст, фото или видео</b> (до 2 минут, со звуком). Вы сами задаёте, сколько секунд рекламу нельзя пропустить — иначе появится кнопка «Пропустить». Цена в <b>10 раз выше</b> обычной рекламы:</p>'
    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'+AD_PLANS.map(function(p){ return '<span class="vtag ok">'+p.label+' — '+coinFmt(p.price*AD_PRICE_X)+' 🪙</span>'; }).join('')+'</div>'
    +'<p class="like-hint">🛡 Отключить рекламу и тайм-ауты в видео можно подпиской <b>Pro и выше</b> (Pro, Ultra, Platinum).</p>'
    +'<button class="btn primary" onclick="vidAdModal()">📣 Создать рекламу в видео</button>';
@@ -11360,9 +11847,9 @@ function vModView(){
   var c=DB.videoCfg||{}, ads=DB.videoAds||[], banned=[];
   Object.keys(DB.users).forEach(function(k){ var u=DB.users[k]; if(u&&u.videoBan&&(banOf(k,'pub')||banOf(k,'view'))) banned.push(k); });
   var h='<div class="vwrap"><button class="btn outline small" onclick="videoOpen(null)">← Видео</button><h2 style="margin:10px 0">🛡 Видео-модерация</h2>';
-  h+='<div class="vmod-card"><h3>Показ рекламы</h3><div class="vmod-row"><label>Режим:</label><select id="vmMode"><option value="exact"'+(c.adMode!=='random'?' selected':'')+'>Точное число реклам за видео</option><option value="random"'+(c.adMode==='random'?' selected':'')+'>Случайно от 1 до числа</option></select>'
+  h+='<div class="vmod-card"><h3>Показ рекламы</h3><div class="vmod-row"><label>Режим:</label><select id="vmMode"><option value="exact"'+(c.adMode!=='random'?' selected':'')+'>Точное число реклам подряд</option><option value="random"'+(c.adMode==='random'?' selected':'')+'>Случайно от 1 до числа</option></select>'
    +'<input id="vmCount" type="number" min="0" max="20" value="'+(parseInt(c.adCount,10)||0)+'" style="width:80px"><button class="btn primary small" onclick="vidModCfg()">Сохранить</button></div>'
-   +'<div class="vnote">До 20. Чем больше число, тем чаще прерывается видео — нормально 2–3. Одна и та же реклама в одном просмотре не повторяется; если реклам меньше, чем число, показывается сколько есть. Если рекламы нет совсем — тайм-аут 10 секунд (кроме Pro и выше). 0 — ничего не показывать.</div></div>';
+   +'<div class="vnote">Число — сколько реклам идёт подряд в одном рекламном блоке, до 20 (нормально 2–3). «Пропустить» закрывает только текущую рекламу и включает следующую.<br>Блоки: перед видео, каждые 3 минуты с вероятностью 70%, обязательно за 10 секунд до конца и ещё раз после видео.<br>Внутри блока реклама не повторяется: если активных реклам меньше, чем число, показывается сколько есть. 0 — в плеере рекламы нет, боковая остаётся.</div></div>';
   h+='<div class="vmod-card"><h3>Публикация видео</h3><div class="vmod-row"><label><input type="checkbox" id="vmPubOff"'+(c.pubOff?' checked':'')+'> Запретить публиковать всем (кроме вас)</label><input id="vmPubReason" placeholder="Причина" value="'+E(c.pubReason||'')+'" style="flex:1"><button class="btn primary small" onclick="vidModPubOff()">Применить</button></div></div>';
   h+='<div class="vmod-card"><h3>Запреты для пользователя</h3><div class="vmod-row"><input id="vmUser" placeholder="@username"><input id="vmReason" placeholder="Причина" style="flex:1"><input id="vmHours" type="number" min="1" placeholder="часов (пусто — навсегда)" style="width:170px"></div>'
    +'<div class="vmod-row"><button class="btn danger small" onclick="vidModBan(\'pub\')">🚫 Запретить публикацию</button><button class="btn danger small" onclick="vidModBan(\'view\')">🙈 Запретить просмотр видео</button><button class="btn outline small" onclick="vidModBan(\'clear\')">Снять запреты</button></div>';
@@ -11495,6 +11982,7 @@ window.vmPublish=async function(){
 window.videoOpen=function(id){
   vs.vid=id||null; vs.sub=null; vidStop();
   if(S.view!=='video'){ vs.force=true; navTo('video','keep'); } else { vs.force=true; render(); window.scrollTo(0,0); }
+  document.body.scrollTop=0;                 /* прокручивается body, поэтому одного scrollTo мало: плеер оставался выше экрана */
 };
 var _nav=navTo;
 navTo=function(v,p){
@@ -11513,7 +12001,7 @@ render=function(){
   if(vs.sub==='mod'){ if(!force&&$('vmMode')) return; view.innerHTML=vModView(); return; }
   if(vs.vid){
     var w=$('vpWrap'); if(!force&&w&&w.getAttribute('data-vid')===vs.vid){ vDyn(); var sd=$('vSide'); return; }
-    vidStop(); view.innerHTML=viewWatch(); return;
+    vidStop(); view.innerHTML=viewWatch(); vpMount(); return;
   }
   if(!force&&$('vGrid')){ var g=$('vGrid'), nh=gridHTML(); if(g._h!==nh){ g.innerHTML=nh; g._h=nh; } return; }
   vidStop(); view.innerHTML=viewList(); var g2=$('vGrid'); if(g2) g2._h=g2.innerHTML; cleanup();
@@ -11954,81 +12442,6 @@ render=function(){
 })();
 
 
-
-/* === Video advertising/player repair 2026-12-22 === */
-(function(){
-  var oldWatch=window.viewWatch;
-  window.viewWatch=function(){
-    var h=oldWatch.apply(this,arguments);
-    h=h.replace('<div class="vside" id="vSide">','<div class="vside" id="vSide"><div class="vside-ad" id="vSideAd"><div class="vside-ad-label">Реклама</div><div class="vside-ad-content">Рекламное место</div></div>');
-    return h;
-  };
-  if(typeof planBreaks==='function'){
-    planBreaks=function(v){
-      if(adFree()) return {list:[],wait:false,total:0,start:null,final:null};
-      var ads=shuffle(activeAds()), cfg=DB.videoCfg||{};
-      if(!ads.length || Number(cfg.adCount)===0) return {list:[],wait:false,total:0,start:null,final:null};
-      var max=Math.max(2,Math.min(20,parseInt(cfg.adCount,10)||2));
-      var target=cfg.adMode==='random' ? (2+Math.floor(Math.random()*Math.max(1,max-1))) : max;
-      var duration=Math.max(0,Number(v.dur)||0), slots=[];
-      /* Optional mid-rolls: each 3-minute slot has a 70% chance. */
-      for(var t=180;t<duration-10 && slots.length<Math.max(0,target-2);t+=180){
-        if(Math.random()<0.70) slots.push({t:t,kind:'mid'});
-      }
-      /* Mandatory ad 10 seconds before the end, plus another at video end. */
-      var endAt=Math.max(1,duration-10);
-      slots.push({t:endAt,kind:'beforeEnd'});
-      slots.sort(function(a,b){return a.t-b.t;});
-      var list=slots.map(function(x,i){return {t:x.t,ad:ads[i%ads.length],done:false,n:i+1};});
-      return {list:list,wait:false,total:list.length+1,start:null,final:ads[list.length%ads.length]};
-    };
-  }
-  /* Rebuild player hooks so the final ad always plays after the source video ends. */
-  window.vidPlay=function(){
-    var v=vById(vs.vid); if(!v) return;
-    vidStop(); P={v:v,plan:planBreaks(v),timers:[],adBusy:false,srcIx:0,counted:false,finalDone:false};
-    var st=$('vpStart'); if(st) st.style.display='none';
-    var el=$('vpV'), sources=srcs(v.path);
-    el.onended=function(){
-      if(!P||P.adBusy||P.finalDone) return;
-      if(P.plan.final){ P.finalDone=true; showAd(P.plan.final,P.plan.total,P.plan.total,function(){ if(P){P.adBusy=false;} }); }
-    };
-    el.onerror=function(){ if(!P) return; P.srcIx++; if(P.srcIx<sources.length){var t=el.currentTime;el.src=sources[P.srcIx];el.currentTime=t;el.play().catch(function(){});}else toast('Не удалось загрузить видео. Возможно, оно уже удалено.'); };
-    if(v.parts>1){ toast('Загружаю большое видео…'); vidLoadParts(v).then(function(u){if(P&&P.v===v&&u){el.src=u;el.currentTime=0;el.play().catch(function(){});}}); }
-    else el.src=sources[0];
-    el.ontimeupdate=function(){
-      if(!P||P.adBusy) return;
-      var t=el.currentTime, due=P.plan.list.filter(function(x){return !x.done&&t>=x.t;});
-      if(due.length){var x=due[0];x.done=true;el.pause();showAd(x.ad,x.n,P.plan.total,playMain);}
-    };
-    playMain();
-    startSideVideoAd();
-  };
-  function sideMarkup(a){
-    var inner='';
-    if(a.kind==='video'&&a.path) inner='<video id="vSideAdVideo" muted autoplay playsinline loop></video>';
-    else if(a.kind==='photo'&&a.img) inner='<img src="'+a.img+'" alt="Реклама">';
-    else inner='<div class="vside-ad-text">'+(a.title?'<b>'+E(a.title)+'</b>':'')+(a.text?'<p>'+E(a.text)+'</p>':'')+'</div>';
-    return '<div class="vside-ad-label">Реклама · без звука</div><div class="vside-ad-content">'+inner+'</div>'+(a.link?'<a class="vside-ad-link" href="'+E(a.link)+'" target="_blank" rel="noopener">Подробнее ↗</a>':'');
-  }
-  window.startSideVideoAd=function(){
-    var box=$('vSideAd'); if(!box||adFree()) return;
-    var list=activeAds(); if(!list.length){box.style.display='none';return;}
-    var idx=0, timer=null;
-    function draw(){
-      if(!P||!$('vSideAd')){if(timer)clearInterval(timer);return;}
-      var a=list[idx%list.length]; idx++;
-      box.innerHTML=sideMarkup(a);
-      var video=$('vSideAdVideo');
-      if(video&&a.path){var ss=srcs(a.path);video.src=ss[0];video.muted=true;video.play().catch(function(){});}
-    }
-    draw(); timer=setInterval(draw,20000); if(P) P.timers.push(timer);
-  };
-  var style=document.createElement('style');
-  style.textContent='.vwatch{align-items:start}.vmain{min-width:0}.vside{min-width:230px}.vside-ad{background:#fff;border:1px solid #e5d7bd;border-radius:14px;overflow:hidden;margin:12px 0 18px;box-shadow:0 5px 18px #3d2c1712}.vside-ad-label{font-size:11px;font-weight:800;letter-spacing:.3px;color:#8a6b32;background:#fff7e6;padding:7px 10px}.vside-ad-content{min-height:110px;display:flex;align-items:center;justify-content:center;background:#f5f2ea;color:#544b3d;text-align:center}.vside-ad-content img,.vside-ad-content video{display:block;width:100%;max-height:190px;object-fit:cover}.vside-ad-text{padding:14px;overflow-wrap:anywhere}.vside-ad-text p{margin:6px 0 0}.vside-ad-link{display:block;padding:9px 12px;font-weight:800;color:#b43b32;text-decoration:none}.vp-ad{z-index:5}.vp-ad-top,.vp-ad-bot{z-index:7}.vp-ad-body{z-index:1}.vp-ad-x{max-width:90%;overflow-wrap:anywhere;text-shadow:0 2px 5px #000}.vp-ad-t{max-width:90%;overflow-wrap:anywhere}@media(max-width:760px){.vwatch{display:block}.vside{margin-top:16px}.vside-ad-content img,.vside-ad-content video{max-height:220px}}';
-  document.head.appendChild(style);
-})();
-
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dea5d21927a58a',t:'MTc5NzkzNzQ4Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dea5d21927a58a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

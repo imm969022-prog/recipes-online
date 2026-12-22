@@ -10706,6 +10706,29 @@ document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
 .vm-steps li{margin-bottom:6px}
 .vm-ex{background:#f4f7f3;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px}
 
+
+/* Video player polish + sidebar ads */
+.vside{gap:14px;align-content:start}
+.vside-ad{background:linear-gradient(145deg,#fffdf5,#fff);border:1px solid #e8d59b;border-radius:15px;padding:12px;box-shadow:0 5px 18px rgba(35,45,35,.07);overflow:hidden}
+.vside-ad-label{font-size:11px;font-weight:900;letter-spacing:.04em;color:#9a6b00;margin-bottom:8px}
+.vside-ad b{display:block;font-size:15px;margin-top:8px;color:#26352d;overflow-wrap:anywhere}
+.vside-ad p{font-size:13px;line-height:1.45;color:#58665d;margin:6px 0;overflow-wrap:anywhere}
+.vside-ad a{display:inline-block;margin-top:7px;color:#b3261e;font-weight:800;text-decoration:none}
+.vside-ad-video,.vside-ad-img{display:block;width:100%;max-height:190px;object-fit:contain;background:#101010;border-radius:10px}
+.vside-ad-video{muted:true}
+.vp{box-shadow:0 10px 30px rgba(0,0,0,.16);border:1px solid #202820}
+.vp-ad{background:linear-gradient(145deg,#101612,#050605)}
+.vp-ad-top,.vp-ad-bot{min-height:44px}
+.vp-ad-top>span:first-child{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:700}
+.vp-ad-body{position:relative;overflow:hidden}
+.vp-ad-body video,.vp-ad-body img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;border-radius:5px}
+.vp-ad-body .vp-ad-t{align-self:flex-start;text-align:left;background:rgba(0,0,0,.55);padding:10px 14px;border-radius:9px;max-width:95%}
+.vp-ad-body .vp-ad-x{align-self:flex-start;text-align:left;background:rgba(0,0,0,.55);padding:7px 12px;border-radius:8px}
+.vp-ad-bot{position:relative;z-index:4}
+.vp-ad-bot #vpAdInfo{max-width:60%;line-height:1.35}
+.vp-ad-bot #vpAdSkip{font-weight:800;min-height:36px}
+@media(max-width:900px){.vside{display:grid;grid-template-columns:1fr}.vside-ad-video,.vside-ad-img{max-height:220px}}
+
 </style>
 <script id="roVideo2026Js">
 /* ═════ РецептыOnline: подписки, вход через Google, ВИДЕО ═════ */
@@ -11000,9 +11023,13 @@ function commentsHTML(v){
      +((c.from===S.me||canManage(v))?'<button onclick="vidDelComment(\''+v.id+'\',\''+c.id+'\')">Удалить</button>':'')+'</div></div>'; }).join('');
 }
 function sideHTML(v){
-  var l=rank(liveVideos().filter(function(x){ return x.id!==v.id; }),v).slice(0,12);
-  if(!l.length) return '<div class="vnote">Других видео пока нет.</div>';
-  return '<h3 style="margin:0">Рекомендуем</h3>'+l.map(function(x){ return '<div class="vrec" onclick="videoOpen(\''+x.id+'\')"><div class="vthumb"'+(x.cover?' style="background-image:url('+x.cover+')"':'')+'>'+(x.cover?'':'🎬')+'<span class="vdur">'+fmtDur(x.dur)+'</span></div><div class="vinfo"><div class="vtitle">'+E(x.title)+'</div><div class="vmeta">'+E(userName(x.author))+'<br>👁 '+(x.views||0)+' · '+ago(x.created)+'</div></div></div>'; }).join('');
+  var l=rank(liveVideos().filter(function(x){ return x.id!==v.id; }),v).slice(0,8);
+  var ads=adFree()?[]:shuffle(activeAds().filter(function(a){return a.placement==='sidebar';})).slice(0,2);
+  var ah=ads.map(function(a){
+    var media=a.kind==='video'&&a.path?'<video class="vside-ad-video" src="'+E(srcs(a.path)[0])+'" autoplay muted="muted" loop playsinline controlslist="nodownload"></video>':(a.kind==='photo'&&a.img?'<img class="vside-ad-img" src="'+a.img+'" alt="Реклама">':'');
+    return '<div class="vside-ad"><div class="vside-ad-label">📣 Реклама · без звука</div>'+media+(a.title?'<b>'+E(a.title)+'</b>':'')+(a.text?'<p>'+E(a.text)+'</p>':'')+(a.link?'<a href="'+E(a.link)+'" target="_blank" rel="noopener noreferrer">Подробнее ↗</a>':'')+'</div>';
+  }).join('');
+  return ah+'<h3 style="margin:0">Рекомендуем</h3>'+ (l.length?l.map(function(x){ return '<div class="vrec" onclick="videoOpen(\''+x.id+'\')"><div class="vthumb"'+(x.cover?' style="background-image:url('+x.cover+')"':'')+'>'+(x.cover?'':'🎬')+'<span class="vdur">'+fmtDur(x.dur)+'</span></div><div class="vinfo"><div class="vtitle">'+E(x.title)+'</div><div class="vmeta">'+E(userName(x.author))+'<br>👁 '+(x.views||0)+' · '+ago(x.created)+'</div></div></div>'; }).join(''):'<div class="vnote">Других видео пока нет.</div>');
 }
 function viewWatch(){
   var vb=banOf(S.me,'view'); if(vb&&!modIsOwner()) return viewBanned(vb);
@@ -11046,24 +11073,24 @@ var P=null;
 function stopTimers(){ if(!P) return; (P.timers||[]).forEach(function(t){ clearInterval(t); clearTimeout(t); }); P.timers=[]; }
 window.vidStop=function(){ stopTimers(); var a=$('vpAdV'); if(a){ try{ a.pause(); a.removeAttribute('src'); a.load(); }catch(e){} } var v=$('vpV'); if(v){ try{ v.pause(); }catch(e){} } P=null; };
 function planBreaks(v){
-  if(adFree()) return {list:[],wait:false};
-  var ads=shuffle(activeAds());
+  if(adFree()) return {list:[],wait:false,total:0,start:null};
+  var c=DB.videoCfg||{}, ads=shuffle(activeAds().filter(function(a){ return a.placement!=='sidebar'; }));
   if(!ads.length) return {list:[],wait:false,total:0,start:null};
-  var duration=Math.max(0,Number(v.dur)||0), points=[];
-  /* Рекламный слот каждые 3 минуты: каждый слот с вероятностью 60%. */
-  for(var t=180;t<duration-10;t+=180){
-    if(Math.random()<0.60) points.push(t);
+  var cap=Math.max(0,Math.min(20,parseInt(c.adCount,10)||0));
+  if(cap===0) return {list:[],wait:false,total:0,start:null};
+  var target=c.adMode==='random'?(1+Math.floor(Math.random()*cap)):cap;
+  target=Math.min(target,ads.length);
+  var duration=Math.max(0,Number(v.dur)||0), slots=[];
+  /* Первый показ — перед роликом. Между роликом и финалом — каждые 3 минуты с шансом 70%. */
+  if(target>1) slots.push({t:0,final:false});
+  for(var t=180;t<duration-10 && slots.length<target-1;t+=180){
+    if(Math.random()<0.70) slots.push({t:t,final:false});
   }
-  /* Дополнительный слот за 10 секунд до конца ролика — также с шансом 60%. */
-  if(duration>20 && Math.random()<0.60) points.push(Math.max(1,duration-10));
-  points.sort(function(a,b){return a-b;});
-  var list=[];
-  points.forEach(function(t,i){
-    if(!list.length || t-list[list.length-1].t>15){
-      list.push({t:t,ad:ads[list.length%ads.length],done:false,n:list.length+1});
-    }
-  });
-  return {list:list,wait:false,total:list.length+1,start:ads[0]};
+  /* Финальная реклама обязательна: за 10 секунд до конца либо сразу после ended. */
+  if(duration>0 && slots.length<target) slots.push({t:Math.max(1,duration-10),final:true});
+  slots.sort(function(a,b){return a.t-b.t;});
+  var list=slots.map(function(x,i){return {t:x.t,ad:ads[i],done:false,n:i+1,final:!!x.final};});
+  return {list:list,wait:false,total:list.length,start:null};
 }
 window.__vidBlob=window.__vidBlob||{};
 async function vidLoadParts(v){
@@ -11094,12 +11121,15 @@ window.vidPlay=function(){
     var due=P.plan.list.filter(function(x){ return !x.done && x.t>0 && t>=x.t; });
     if(due.length){ due.forEach(function(x){ x.done=true; }); el.pause(); showAd(due[0].ad,due[0].n,P.plan.total,playMain); }
   };
-  if(P.plan.start){
-    var pre=Object.assign({},P.plan.start);
-    /* Стартовая реклама обязательная только в течение заданного рекламодателем skipAfter.
-       Не перезаписываем настройку длительностью всего рекламного ролика. */
-    showAd(pre,1,P.plan.total,playMain);
+  if(P.plan.list.length && P.plan.list[0].t===0){
+    var first=P.plan.list[0]; first.done=true;
+    showAd(first.ad,first.n,P.plan.total,playMain);
   } else playMain();
+  el.onended=function(){
+    if(!P||P.adBusy) return;
+    var last=P.plan.list.filter(function(x){return !x.done;});
+    if(last.length){ last.forEach(function(x){x.done=true;}); showAd(last[0].ad,last[0].n,P.plan.total,function(){ if(P) { P.adBusy=false; } }); }
+  };
 };
 function playMain(){
   var el=$('vpV'); if(!el||!P) return; P.adBusy=false;
@@ -11283,6 +11313,7 @@ window.vidAdModal=function(){
    +'<div class="editline" id="vaShowW"><label>Сколько секунд показывать (5–15)</label><input id="vaShow" type="number" min="5" max="15" value="8"></div>'
    +'<div class="editline"><label>Нельзя пропустить первые … секунд (пусто — будет кнопка «Пропустить» через 5 с; равно длине — пропустить нельзя совсем)</label><input id="vaSkip" type="number" min="0" max="120" placeholder="например 10"></div>'
    +'<div class="editline"><label>Ссылка (необязательно)</label><input id="vaLink" placeholder="https://…"></div>'
+   +'<div class="editline"><label>Где показывать рекламу</label><select id="vaPlacement"><option value="invideo">Внутри видео (с рекламной паузой)</option><option value="sidebar">В боковом блоке справа (видео без звука)</option></select></div>'
    +'<div class="editline"><label>Срок размещения</label><select id="vaPlan">'+opts+'</select></div>'
    +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button><button class="btn primary" id="vaGo" onclick="vidAdSubmit()">Разместить</button></div>';
   byId('modal').classList.remove('hidden');
@@ -11312,7 +11343,7 @@ window.vidAdSubmit=async function(){
   var id=uid('a'), path=null;
   try{
     if(kind==='video'){ path=VID_FOLDER+'/ad_'+id+'.'+extOf(AU.file); await ghUpload(path,AU.file); }
-    var ad={id:id,owner:S.me,kind:kind,title:title,text:text,img:kind==='photo'?AU.img:null,path:path,dur:kind==='video'?AU.dur:0,show:show,skipAfter:skip,link:link,plan:planId,planMs:plan.ms,price:price,created:Date.now(),status:own?'active':'pending',until:own?Date.now()+plan.ms:0};
+    var ad={id:id,owner:S.me,kind:kind,title:title,text:text,img:kind==='photo'?AU.img:null,path:path,dur:kind==='video'?AU.dur:0,show:show,skipAfter:skip,placement:($('vaPlacement')||{}).value||'invideo',link:link,plan:planId,planMs:plan.ms,price:price,created:Date.now(),status:own?'active':'pending',until:own?Date.now()+plan.ms:0};
     await saveDB(function(d){
       d.videoAds=d.videoAds||[];
       if(d.videoAds.filter(function(a){ return a.status==='active'||a.status==='pending'; }).length>=AD_LIST_MAX) throw new Error('Список рекламы заполнен');
@@ -11338,7 +11369,7 @@ viewCoins = function(){
 function adStatus(a){ return a.status==='active'?'<span class="vtag ok">Идёт · ещё '+fmtLeft(a.until-Date.now())+'</span>':a.status==='pending'?'<span class="vtag wait">На проверке</span>':'<span class="vtag bad">Отклонена</span>'; }
 function adRow(a,mod){
   var kindT=a.kind==='video'?'🎬 Видео '+fmtDur(a.dur):a.kind==='photo'?'🖼 Фото':'📝 Текст';
-  return '<div class="vad-item">'+(a.img?'<img src="'+a.img+'" alt="">':'')+'<div style="flex:1;min-width:140px"><b>'+E(a.title||'(без заголовка)')+'</b><br><small>'+kindT+(mod?' · @'+E(a.owner):'')+' · пропуск через '+(a.skipAfter||'5 (кнопка)')+' с · '+(mod?(a.price?coinFmt(a.price)+' 🪙':'бесплатно'):'')+'</small></div>'+adStatus(a)
+  return '<div class="vad-item">'+(a.img?'<img src="'+a.img+'" alt="">':'')+'<div style="flex:1;min-width:140px"><b>'+E(a.title||'(без заголовка)')+'</b><br><small>'+kindT+(mod?' · @'+E(a.owner):'')+' · '+(a.placement==='sidebar'?'боковая':'в плеере')+' · пропуск через '+(a.skipAfter||'5 (кнопка)')+' с · '+(mod?(a.price?coinFmt(a.price)+' 🪙':'бесплатно'):'')+'</small></div>'+adStatus(a)
    +(mod?(a.status==='pending'?'<button class="btn primary small" onclick="vidAdOk(\''+a.id+'\')">Принять</button><button class="btn outline small" onclick="vidAdNo(\''+a.id+'\')">Отклонить</button>':'')+'<button class="btn danger small" onclick="vidAdDel(\''+a.id+'\')">Удалить</button>':'')+'</div>';
 }
 window.vidAdOk=function(id){ if(!modIsOwner()) return; optSave(function(d){ var a=(d.videoAds||[]).find(function(x){ return x.id===id; }); if(a&&a.status==='pending'){ a.status='active'; a.until=Date.now()+a.planMs; } }).then(function(){ toast('Реклама запущена'); vs.force=true; render(); }).catch(function(e){ toast(e.message); }); };
@@ -11362,7 +11393,7 @@ function vModView(){
   var h='<div class="vwrap"><button class="btn outline small" onclick="videoOpen(null)">← Видео</button><h2 style="margin:10px 0">🛡 Видео-модерация</h2>';
   h+='<div class="vmod-card"><h3>Показ рекламы</h3><div class="vmod-row"><label>Режим:</label><select id="vmMode"><option value="exact"'+(c.adMode!=='random'?' selected':'')+'>Точное число реклам за видео</option><option value="random"'+(c.adMode==='random'?' selected':'')+'>Случайно от 1 до числа</option></select>'
    +'<input id="vmCount" type="number" min="0" max="20" value="'+(parseInt(c.adCount,10)||0)+'" style="width:80px"><button class="btn primary small" onclick="vidModCfg()">Сохранить</button></div>'
-   +'<div class="vnote">До 20. Чем больше число, тем чаще прерывается видео — нормально 2–3. Одна и та же реклама в одном просмотре не повторяется; если реклам меньше, чем число, показывается сколько есть. Если рекламы нет совсем — тайм-аут 10 секунд (кроме Pro и выше). 0 — ничего не показывать.</div></div>';
+   +'<div class="vnote">Число задаёт максимум рекламных показов за один просмотр. Первый показ — перед видео; далее каждые 3 минуты с вероятностью 70%; финальный показ — обязательно за 10 секунд до конца. В случайном режиме выбирается число от 1 до заданного максимума. Реклама не повторяется в рамках одного просмотра. 0 — отключить рекламу.</div></div>';
   h+='<div class="vmod-card"><h3>Публикация видео</h3><div class="vmod-row"><label><input type="checkbox" id="vmPubOff"'+(c.pubOff?' checked':'')+'> Запретить публиковать всем (кроме вас)</label><input id="vmPubReason" placeholder="Причина" value="'+E(c.pubReason||'')+'" style="flex:1"><button class="btn primary small" onclick="vidModPubOff()">Применить</button></div></div>';
   h+='<div class="vmod-card"><h3>Запреты для пользователя</h3><div class="vmod-row"><input id="vmUser" placeholder="@username"><input id="vmReason" placeholder="Причина" style="flex:1"><input id="vmHours" type="number" min="1" placeholder="часов (пусто — навсегда)" style="width:170px"></div>'
    +'<div class="vmod-row"><button class="btn danger small" onclick="vidModBan(\'pub\')">🚫 Запретить публикацию</button><button class="btn danger small" onclick="vidModBan(\'view\')">🙈 Запретить просмотр видео</button><button class="btn outline small" onclick="vidModBan(\'clear\')">Снять запреты</button></div>';

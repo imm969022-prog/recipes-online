@@ -3654,36 +3654,77 @@ async function securityUnblockUser(uname){
   }
 }
 
+function securityValidIP(ip,type){
+  ip=String(ip||'').trim().replace(/^"|"$/g,'');
+  if(!ip||ip.length>64||/\s/.test(ip))return '';
+  var is6=ip.indexOf(':')>=0;
+  if(type==='ip6'&&!is6)return '';
+  if(type!=='ip6'&&is6)return '';
+  if(is6)return /^[0-9a-f:.]+$/i.test(ip)?ip:'';
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(ip)?ip:'';
+}
+async function securityFetchText(url,timeoutMs){
+  var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)ctl.abort();},Number(timeoutMs)||2500);
+  try{
+    var res=await fetch(url,{cache:'no-store',mode:'cors',credentials:'omit',signal:ctl?ctl.signal:undefined});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    return await res.text();
+  }finally{clearTimeout(timer);}
+}
+function securityFirstValid(promises,timeoutMs){
+  return new Promise(function(resolve){
+    var pending=Array.isArray(promises)?promises.length:0,done=false;
+    if(!pending){resolve('');return;}
+    var overall=setTimeout(function(){if(!done){done=true;resolve('');}},Number(timeoutMs)||4000);
+    function settle(v){
+      if(done)return;
+      if(v){done=true;clearTimeout(overall);resolve(v);return;}
+      pending--;
+      if(pending<=0){done=true;clearTimeout(overall);resolve('');}
+    }
+    promises.forEach(function(p){Promise.resolve(p).then(settle,function(){settle('');});});
+  });
+}
 async function securityGetIP(type){
   var endpoints=type==='ip6'
-    ? ['https://api6.ipify.org?format=json','https://ipv6.icanhazip.com/']
-    : ['https://api4.ipify.org?format=json','https://ipv4.icanhazip.com/'];
-  for(var i=0;i<endpoints.length;i++){
+    ? ['https://api6.ipify.org?format=json','https://api64.ipify.org?format=json','https://ipv6.icanhazip.com/','https://ipv6.ident.me/','https://api.ip.sb/ip']
+    : ['https://api4.ipify.org?format=json','https://api.ipify.org?format=json','https://ipv4.icanhazip.com/','https://api.ip.sb/ip','https://ipapi.co/ip/','https://ifconfig.me/ip','https://ident.me','https://checkip.amazonaws.com'];
+  var promises=endpoints.map(async function(url){
     try{
-      var ctl=typeof AbortController!=='undefined'?new AbortController():null;
-      var timer=setTimeout(function(c){return function(){if(c)c.abort();};}(ctl),3500);
-      var res=await fetch(endpoints[i],{cache:'no-store',mode:'cors',signal:ctl?ctl.signal:undefined});
-      clearTimeout(timer);if(!res.ok)continue;
-      var raw=(await res.text()).trim(),ip='';
-      try{var j=JSON.parse(raw);ip=j.ip||j.address||'';}catch(e){ip=raw;}
-      if(ip&&/^[0-9a-f:.]+$/i.test(ip))return ip;
-    }catch(e){}
-  }
-  return '';
+      var raw=await securityFetchText(url,2500),ip='';
+      try{var j=JSON.parse(raw);ip=j.ip||j.address||j.query||'';}catch(e){ip=raw;}
+      return securityValidIP(ip,type);
+    }catch(e){return '';}
+  });
+  return securityFirstValid(promises,3500);
 }
 async function securityCountryForIP(ip){
   if(!ip)throw new Error('IP не получен');
-  var urls=['https://ipwho.is/'+encodeURIComponent(ip),'https://ipapi.co/'+encodeURIComponent(ip)+'/json/','https://ip-api.com/json/'+encodeURIComponent(ip)+'?fields=status,countryCode'];
-  for(var i=0;i<urls.length;i++){
+  var q=encodeURIComponent(ip);
+  var urls=[
+    'https://ipwho.is/'+q,
+    'https://ipapi.co/'+q+'/json/',
+    'https://ipwhois.app/json/'+q,
+    'https://api.ip.sb/geoip/'+q,
+    'https://ip-api.io/json/'+q,
+    'https://freeipapi.com/api/json/'+q,
+    'https://ipinfo.io/'+q+'/json',
+    'https://ipapi.co/'+q+'/country/'
+  ];
+  /* ip-api.com в бесплатном тарифе работает только по HTTP, поэтому не
+     добавляем его на HTTPS-страницах (иначе браузер блокирует mixed content). */
+  if(window.location&&location.protocol==='http:')urls.push('http://ip-api.com/json/'+q+'?fields=status,countryCode');
+  var promises=urls.map(async function(url){
     try{
-      var ctl=typeof AbortController!=='undefined'?new AbortController():null;
-      var timer=setTimeout(function(c){return function(){if(c)c.abort();};}(ctl),4000);
-      var r=await fetch(urls[i],{cache:'no-store',mode:'cors',signal:ctl?ctl.signal:undefined});
-      clearTimeout(timer);if(!r.ok)continue;var j=await r.json();
-      var code=j.country_code||j.countryCode||'';
-      if(code&&code.length===2)return code.toUpperCase();
-    }catch(e){}
-  }
+      var raw=await securityFetchText(url,2500),code='';
+      try{var j=JSON.parse(raw);code=j.country_code||j.countryCode||j.country||'';}catch(e){code=raw;}
+      code=String(code||'').trim().toUpperCase();
+      return /^[A-Z]{2}$/.test(code)?code:'';
+    }catch(e){return '';}
+  });
+  var code=await securityFirstValid(promises,3500);
+  if(code)return code;
   throw new Error('Не удалось определить страну IP');
 }
 async function securityHash(value){
@@ -3990,14 +4031,15 @@ async function securityFail(reason){
 function securityStopPolling(){
   if(window.__securityPollTimer){clearInterval(window.__securityPollTimer);window.__securityPollTimer=null;}
   window.__securityPollBusy=false;window.__securityPollCache={};window.__securityLookupError=false;
+  window.__securityPollFailAt={};window.__securityPollCountryFailAt={};window.__securityLookupSkippedAt=0;
 }
 function securityStartPolling(){
   securityStopPolling();
   if(!S.me||S.guest||S.me.toLowerCase()===MOD_OWNER)return;
-  window.__securityPollCache={};
+  window.__securityPollCache={};window.__securityPollFailAt={};window.__securityPollCountryFailAt={};
   securityPollIP();
   window.__securityPollTimer=setInterval(function(){
-    if(window.__securityLookupError){securityRetryLookup();return;}
+    if(window.__securityLookupError)securitySkipLookup();
     securityPollIP();
   },3000);
 }
@@ -4009,11 +4051,15 @@ async function securityPollIP(){
      автоматического журналирования: иначе ручной бан можно было обойти. */
   var types=['ip4','ip6'];
   window.__securityPollBusy=true;
+  window.__securityPollFailAt=window.__securityPollFailAt||Object.create(null);
+  window.__securityPollCountryFailAt=window.__securityPollCountryFailAt||Object.create(null);
   try{
     for(var i=0;i<types.length;i++){
       var type=types[i],ip='';
-      try{ip=await Promise.race([securityGetIP(type),new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})]);}catch(e){continue;}
-      if(!ip)continue;
+      if(window.__securityPollFailAt[type]&&Date.now()-window.__securityPollFailAt[type]<60000)continue;
+      try{ip=await securityGetIP(type);}catch(e){ip='';}
+      if(!ip){window.__securityPollFailAt[type]=Date.now();continue;}
+      delete window.__securityPollFailAt[type];
       var ban=securityFindBanForSession(ip,uname);
       if(ban){securityShowIPBan(ban.ip||ip);return;}
       /* Флажки IPv4/IPv6 управляют записью новых адресов, но не исполнением
@@ -4021,9 +4067,12 @@ async function securityPollIP(){
       if((type==='ip4'&&!sec.ip4)||(type==='ip6'&&!sec.ip6))continue;
       var cached=window.__securityPollCache[type];
       if(cached&&cached.ip===ip)continue;
+      var failKey=type+':'+ip;
+      if(window.__securityPollCountryFailAt[failKey]&&Date.now()-window.__securityPollCountryFailAt[failKey]<60000)continue;
       var country='';
-      try{country=await Promise.race([securityCountryForIP(ip),new Promise(function(_,reject){setTimeout(function(){reject(new Error('timeout'));},2500);})]);}catch(e){continue;}
-      if(!country)continue;
+      try{country=await securityCountryForIP(ip);}catch(e){country='';}
+      if(!country){window.__securityPollCountryFailAt[failKey]=Date.now();continue;}
+      delete window.__securityPollCountryFailAt[failKey];
       window.__securityPollCache[type]={ip:ip,country:country};
       if(country!=='RU'){
         var during=!!window.__securityCheckWindow||!!window.__securityChallenge;
@@ -4037,16 +4086,25 @@ async function securityPollIP(){
   }catch(e){console.warn('IP polling:',e);}
   finally{window.__securityPollBusy=false;}
 }
-function securityShowLookupError(){
-  window.__securityLookupError=true;window.__securityGateActive=true;window.__securityGateChecking=false;
-  securityOverlaySet('<div class="security-window-mark">🌐</div><div class="security-kicker">СВЯЗЬ С СЕРВЕРОМ</div><h2>Не удалось проверить IP</h2><p>Сервис определения страны пока не ответил. Мы повторим попытку автоматически.</p><div class="security-loader"></div><button class="btn primary" onclick="securityRetryLookup()">Проверить сейчас</button><button class="btn outline" style="margin-left:8px" onclick="logout()">Выйти</button>');
+function securitySkipLookup(){
+  /* Внешние сервисы недоступны: пропускаем проверку в этой сессии и
+     позволяем пользоваться сайтом. Следующий вход снова попробует сервисы. */
+  window.__securityLookupError=false;
+  window.__securityLookupSkippedAt=Date.now();
+  window.__securityCheckWindow=false;
+  window.__securityGateChecking=false;
+  window.__securityGateActive=false;
+  window.__securityChallenge=null;
+  if(window.__securityTimer){clearInterval(window.__securityTimer);window.__securityTimer=null;}
+  securityOverlayClose();
 }
+function securityShowLookupError(){securitySkipLookup();}
 function securityRetryLookup(){
   if(!S.me||S.guest)return;
-  window.__securityLookupError=false;
-  window.__securityGateActive=false;
-  window.__securityGateChecking=false;
+  window.__securityLookupError=false;window.__securityLookupSkippedAt=0;
+  window.__securityGateActive=false;window.__securityGateChecking=false;
   window.__securityChallenge=null;
+  securityOverlayClose();
   runSecurityGate();
 }
 
@@ -4075,14 +4133,21 @@ async function runSecurityGate(){
   var ipInfo=[];
   try{
     var results=await Promise.all(types.map(async function(t){
-      try{return await Promise.race([securityGetIP(t).then(async function(ip){return {type:t,ip:ip,country:await securityCountryForIP(ip)};}),new Promise(function(_,reject){setTimeout(function(){reject(new Error('IP lookup timeout'));},9000);})]);}
-      catch(e){return null;}
+      try{
+        var ip=await securityGetIP(t);
+        if(!ip)return null;
+        var country='';
+        try{country=await securityCountryForIP(ip);}catch(e){country='';}
+        return {type:t,ip:ip,country:country};
+      }catch(e){return null;}
     }));
     results.filter(Boolean).forEach(function(x){ipInfo.push(x);});
-    if(types.length&&!ipInfo.length){window.__securityCheckWindow=false;if(shouldCheck)securityShowLookupError();return;}
+    if(types.length&&!ipInfo.length){securitySkipLookup();return;}
     var banned=securityFindBanForSession('',uname)||(DB.security.ipBans||[]).find(function(b){return ipInfo.some(function(x){return String(x.ip||'').trim()===String(b.ip||'').trim();});});
     if(banned){securityShowIPBan(banned.ip||'адрес из списка блокировок');window.__securityCheckWindow=false;return;}
-    var foreign=ipInfo.filter(function(x){return x.country&&x.country!=='RU';});
+    var completeInfo=ipInfo.filter(function(x){return !!x.country;});
+    if(types.length&&!completeInfo.length){securitySkipLookup();return;}
+    var foreign=completeInfo.filter(function(x){return x.country!=='RU';});
     for(var fi=0;fi<foreign.length;fi++){
       var f=foreign[fi];
       await securityRememberForeignIP(f,uname,!!(shouldCheck&&sec.autoBanDuringCheck));
@@ -4099,12 +4164,12 @@ async function runSecurityGate(){
     if(shouldCheck){
       try{await saveDB(function(d){if(d.users&&d.users[uname])d.users[uname].securityForce=true;});}catch(e){}
       window.__securityCheckWindow=false;
-      securityShowChallenge(ownerForced?'Проверка назначена владельцем':newAccountDue?'Обязательная проверка нового аккаунта':'Плановая проверка',ipInfo);
+      securityShowChallenge(ownerForced?'Проверка назначена владельцем':newAccountDue?'Обязательная проверка нового аккаунта':'Плановая проверка',completeInfo);
     }else{
       window.__securityCheckWindow=false;
       if(window.__securityGateChecking)securityCloseChecking();
     }
-  }catch(e){window.__securityCheckWindow=false;if(shouldCheck)securityShowLookupError();}
+  }catch(e){console.warn('IP lookup skipped:',e);securitySkipLookup();}
 }
 /* ══════════ МОДЕРАЦИЯ (владелец @recepty_vk) ══════════ */
 var MOD_OWNER = 'recepty_vk';
@@ -12925,5 +12990,5 @@ render=function(){
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e6d944ebe3dcd1',t:'MTc5ODAyMzQ4MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e6d944ebe3dcd1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e7255a7d9618dc',t:'MTc5ODAyNjU5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e7255a7d9618dc',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

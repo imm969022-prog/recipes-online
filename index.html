@@ -2120,8 +2120,6 @@ function fileToDataURL(file, maxSide, quality){
 /* Гостевой режим: просмотр без любых действий, изменяющих данные */
 document.addEventListener('click',function(ev){
   if(!S.guest)return;
-  /* печать и скачивание доступны гостю без входа; вход нужен только для действий, меняющих данные */
-  if(ev.target&&ev.target.closest&&ev.target.closest('a[download],[onclick^="rpPrint("],[onclick^="rpDownload("],[onclick^="school.get("]'))return;
   var el=ev.target&&ev.target.closest?ev.target.closest('button,[role="button"],[onclick]'):null;
   if(!el)return;
   var code=el.getAttribute('onclick')||'';
@@ -11265,7 +11263,7 @@ function ctlHTML(v){
    +'<span class="vp-volw">'+b('mute','vol','Выключить звук')+'<input type="range" class="vp-vol" min="0" max="100" step="5" value="100" aria-label="Громкость"></span>'
    +'<span class="vp-time"><b>0:00</b> / <span>'+fmtDur(v.dur)+'</span></span><span class="vp-gap"></span>'
    +'<span class="vp-ratew"><button type="button" class="vp-b vp-rate" data-a="rate" title="Скорость" aria-label="Скорость">1×</button><span class="vp-menu hidden">'+RATES.map(function(r){ return '<button type="button" data-a="setrate" data-v="'+r+'"'+(r===1?' class="on"':'')+'>'+r+'×</button>'; }).join('')+'</span></span>'
-   +b('cast','cast','Показать на телевизоре',' hidden')+b('pip','pip','Картинка в картинке',' hidden')+b('fs','fs','Во весь экран')+'</div></div>';
+   +(window.vqQualityHTML?window.vqQualityHTML(v):'')+b('cast','cast','Показать на телевизоре',' hidden')+b('pip','pip','Картинка в картинке',' hidden')+b('fs','fs','Во весь экран')+'</div></div>';
 }
 /* громкость общая для видео и рекламы и запоминается в браузере */
 function volMuted(){ return VOL.m||VOL.v===0||!!(P&&P.autoMuted); }
@@ -12888,93 +12886,44 @@ render=function(){
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dfd9914b6830d6',t:'MTc5Nzk1MDA5Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dfd9914b6830d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><style>
-.chc-open{display:block;width:100%;margin-top:8px;padding:8px 10px;border:0;border-top:1px solid rgba(0,0,0,.12);background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
-.chc-list{max-height:45vh;overflow:auto;margin:10px 0;text-align:left}
-.chc-row{display:flex;gap:10px;margin-bottom:12px}
-.chc-row .avatar{width:36px;height:36px;flex:none;cursor:pointer}
-.chc-body{flex:1;min-width:0;overflow-wrap:anywhere}
-.chc-who{cursor:pointer;font-weight:700}
-.chc-act{border:0;background:none;color:inherit;opacity:.7;font-size:12px;padding:4px 10px 0 0;cursor:pointer}
-</style>
 <script>
-/* ═════════ КОММЕНТАРИИ ПОД ПОСТАМИ КАНАЛОВ ═════════ */
+/* ═════════ КАЧЕСТВО ВИДЕО: Авто для всех, вручную >360p только с Silver ═════════ */
 (function(){
-  var cur=null,busy=false;
-  function group(id){return DB&&DB.groups&&DB.groups[id];}
-  function post(g,mid){return g&&(g.msgs||[]).filter(function(m){return m.id===mid;})[0];}
-  function member(g){return !!(S.me&&!S.guest&&g&&g.kind==='channel'&&(g.members||[]).indexOf(S.me)>=0);}
-  function canDel(g,c){return c.user===S.me||g.owner===S.me||modIsOwner();}
-  function listHTML(g,m){
-    var a=m.comments||[];
-    if(!a.length)return '<div class="like-hint">Комментариев пока нет. Напишите первый.</div>';
-    return a.map(function(c){
-      var u=DB.users[c.user]||{username:c.user,name:c.user},go=' onclick="chcProfile(\''+esc(c.user)+'\')"';
-      return '<div class="chc-row"><span'+go+'>'+avatarHTML(u,'')+'</span><div class="chc-body">'
-        +'<div class="chc-who"'+go+'>'+esc(u.name||c.user)+verBadge(c.user)+'</div><div class="like-hint">@'+esc(c.user)+' · '+timeStr(c.created)+'</div>'
-        +'<div style="white-space:pre-wrap">'+mentionize(c.text)+'</div>'
-        +'<button class="chc-act" onclick="chcReply(\''+esc(c.user)+'\')">Ответить</button>'
-        +(canDel(g,c)?'<button class="chc-act" onclick="chcDel(\''+c.id+'\')">Удалить</button>':'')
-        +'</div></div>';
-    }).join('');
-  }
-  function redraw(){
-    var el=document.getElementById('chcList');if(!el||!cur)return;
-    var g=group(cur.g),m=post(g,cur.m);
-    var h=member(g)&&m?listHTML(g,m):'<div class="like-hint">Пост удалён или недоступен.</div>';
-    if(el._h!==h){el._h=h;el.innerHTML=h;}
-  }
-  window.chcOpen=function(mid){
-    var g=group(S.group),m=post(g,mid);if(!member(g)||!m){toast('Пост недоступен');return;}
-    cur={g:S.group,m:mid};
-    var box=document.getElementById('modalCard');
-    box.innerHTML='<h2>💬 Комментарии</h2><div class="like-hint">'+esc(String(m.text||'Пост с вложением').slice(0,120))+'</div>'
-      +'<div id="chcList" class="chc-list"></div><textarea id="chcText" rows="2" maxlength="1000" placeholder="Ваш комментарий" style="width:100%"></textarea>'
-      +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button><button class="btn primary" onclick="chcSend()">Отправить</button></div>';
-    document.getElementById('modal').classList.remove('hidden');
-    redraw();
-  };
-  window.chcProfile=function(u){closeModal();navTo('profile',u);};
-  window.chcReply=function(u){var t=document.getElementById('chcText');if(t){t.value='@'+u+', '+t.value;t.focus();}};
-  function change(fn){
-    var at={g:cur.g,m:cur.m};
-    return saveDB(function(d){
-      var g=d.groups&&d.groups[at.g],m=post(g,at.m);
-      if(!member(g)||!m)throw new Error('Пост удалён или недоступен');
-      fn(g,m);
-    }).then(function(){redraw();refreshChatBox(true,true);});
-  }
-  window.chcSend=function(){
-    var t=document.getElementById('chcText'),text=t?t.value.trim():'';
-    if(!cur||busy)return;
-    if(!text){toast('Напишите комментарий');return;}
-    var g=group(cur.g);if(!member(g)){toast('Сначала вступите в канал');return;}
-    if(!modIsOwner()&&msgPunActive(S.me,'ban')){toast('Вам запрещено комментировать');return;}
-    var no=limNoComment(S.me,g.owner);if(no){toast(no);return;}
-    var c={id:'cc'+Date.now()+Math.floor(Math.random()*9999),user:S.me,text:text.slice(0,1000),created:new Date().toISOString()};
-    busy=true;
-    change(function(g,m){(m.comments=m.comments||[]).push(c);})
-      .then(function(){t.value='';})
-      .catch(function(e){toast(e&&e.message||'Не удалось отправить');})
-      .then(function(){busy=false;});
-  };
-  window.chcDel=function(id){
-    if(!cur||!confirm('Удалить комментарий?'))return;
-    change(function(g,m){m.comments=(m.comments||[]).filter(function(c){return c.id!==id||!canDel(g,c);});})
-      .catch(function(e){toast(e&&e.message||'Не удалось удалить');});
-  };
-  var html=chatMsgHTML;
-  chatMsgHTML=function(m,c){
-    var h=html.apply(this,arguments),g=S.group&&group(S.group);
-    if(!g||g.kind!=='channel'||m.info||!m.id||(S._sending&&S._sending[m.id]))return h;
-    var n=(m.comments||[]).length,i=h.lastIndexOf('</div>');
-    return h.slice(0,i)+'<button class="chc-open" onclick="chcOpen(\''+esc(m.id)+'\')">💬 Комментарии'+(n?' ('+n+')':'')+'</button>'+h.slice(i);
-  };
-  var sig=chatSig;
-  chatSig=function(c){return sig.apply(this,arguments)+'|'+((c&&c.msgs)||[]).map(function(m){return (m.comments||[]).length;}).join('.');};
-  var ref=refreshChatBox;
-  refreshChatBox=function(){var r=ref.apply(this,arguments);redraw();return r;};
+  if(window.__roVideoQuality) return; window.__roVideoQuality = true;
+  var LADDER=[144,240,360,480,720,1080,1440,2160];
+  var QKEY='ro_vp_quality_v1';
+  var QSTATE={pref:'auto',effective:null,stalls:[],lastSwitch:0,pendingSeek:null};
+  try{var saved=JSON.parse(localStorage.getItem(QKEY)||'null');if(saved&&(saved.pref==='auto'||LADDER.indexOf(Number(saved.pref))>=0))QSTATE.pref=saved.pref==='auto'?'auto':Number(saved.pref);}catch(e){}
+  function savePref(){try{localStorage.setItem(QKEY,JSON.stringify({pref:QSTATE.pref}));}catch(e){}}
+  function elV(){return document.getElementById('vpV');}
+  function curVideo(){try{var w=document.getElementById('vpWrap');var id=w&&w.getAttribute('data-vid');if(id&&DB&&DB.videos)return DB.videos.find(function(x){return x.id===id;})||null;}catch(e){}return null;}
+  function tier(){try{return window.tierOf?window.tierOf(S.me,DB):'free';}catch(e){return 'free';}}
+  function rank(t){return ['free','go','silver','gold','pro','ultra','platinum'].indexOf(t);}
+  function locked(h){return Number(h)>360&&rank(tier())<rank('silver');}
+  function bucket(h){h=Number(h)||0;var best=0;LADDER.forEach(function(x){if(x<=h)best=x;});return best||h;}
+  function renditionList(v){var r=v&&(v.renditions||v.qualities);if(!r)return [];var out=[];if(Array.isArray(r)){r.forEach(function(x){if(!x)return;var hgt=Number(x.height||x.h||parseInt(x.label,10));var src=x.url||x.src||x.path||x.file;if(hgt>0&&src)out.push({height:hgt,src:String(src)});});}else if(typeof r==='object'){Object.keys(r).forEach(function(k){var src=typeof r[k]==='string'?r[k]:(r[k]&&(r[k].url||r[k].src||r[k].path));var hgt=Number(r[k]&&r[k].height||k);if(hgt>0&&src)out.push({height:hgt,src:String(src)});});}return out.sort(function(a,b){return a.height-b.height;});}
+  function renditionUrl(v,h){var it=renditionList(v).find(function(x){return Number(x.height)===Number(h);});if(!it)return null;if(/^(https?:|data:|blob:)/i.test(it.src))return it.src;try{return window.srcs?srcs(it.src)[0]:it.src;}catch(e){return it.src;}}
+  function availableHeights(v,el){var rl=renditionList(v);if(rl.length)return rl.map(function(x){return x.height;});var nh=0;if(el&&el.videoHeight)nh=Number(el.videoHeight);else if(v&&(v.videoHeight||v.height))nh=Number(v.videoHeight||v.height);if(!nh)return LADDER.slice();var max=bucket(nh);var arr=LADDER.filter(function(h){return h<=max;});return arr.length?arr:[nh];}
+  function qEstimate(el,v){var avail=availableHeights(v,el);if(!avail.length)return 360;var conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection||null;var mbps=0;if(conn&&Number(conn.downlink)>0)mbps=Number(conn.downlink);else if(conn&&conn.effectiveType){mbps={'slow-2g':0.15,'2g':0.4,'3g':1.5,'4g':6}[conn.effectiveType]||4;}else mbps=5;if(conn&&conn.saveData)mbps=Math.min(mbps,0.8);var now=Date.now();QSTATE.stalls=QSTATE.stalls.filter(function(t){return now-t<20000;});if(QSTATE.stalls.length>=2)mbps=Math.min(mbps,0.8);else if(QSTATE.stalls.length===1)mbps=Math.min(mbps,2);if(el){try{var t=el.currentTime||0,b=0;for(var i=0;i<el.buffered.length;i++)if(el.buffered.start(i)<=t+1)b=Math.max(b,el.buffered.end(i));if(b&&b-t<1.5&&el.readyState>=2)mbps=Math.min(mbps,2.5);}catch(e){}try{if(el.getVideoPlaybackQuality){var q=el.getVideoPlaybackQuality();if(q&&q.totalVideoFrames>30){var dr=(q.droppedVideoFrames||0)/q.totalVideoFrames;if(dr>0.08)mbps*=0.5;else if(dr>0.03)mbps*=0.75;}}}catch(e){}}var target=mbps>=10?1080:(mbps>=5?720:(mbps>=2.5?480:(mbps>=1?360:(mbps>=0.45?240:144))));var best=avail[0];avail.forEach(function(h){if(h<=target)best=h;});return best;}
+  function qualityItems(v,el){var avail=availableHeights(v,el);var maxA=avail.length?avail[avail.length-1]:0;var eff=qEstimate(el,v);QSTATE.effective=(QSTATE.pref==='auto')?eff:((renditionUrl(v,QSTATE.pref)||!maxA||QSTATE.pref<=maxA)?QSTATE.pref:maxA);var h='<button type="button" data-a="setquality" data-v="auto" class="'+(QSTATE.pref==='auto'?'on':'')+'"><span>Авто · естественное</span><small class="vp-qauto">сейчас '+eff+'p</small></button>';LADDER.forEach(function(hgt){if(locked(hgt)){h+='<button type="button" data-a="lockquality" data-v="'+hgt+'" title="Вручную доступно с тарифа Silver и выше"><span>🔒 '+hgt+'p</span><small>Silver+</small></button>';}else if(maxA&&hgt>maxA){h+='<button type="button" data-v="'+hgt+'" disabled title="Такого качества нет в исходном видео"><span>'+hgt+'p</span><small>нет в исходнике</small></button>';}else{h+='<button type="button" data-a="setquality" data-v="'+hgt+'" class="'+(QSTATE.effective===hgt?'on':'')+'"><span>'+hgt+'p</span><small>'+(renditionUrl(v,hgt)?'отдельный поток':'исходник')+'</small></button>';}});return h;}
+  function qualityHTML(v){var eff=QSTATE.pref==='auto'?qEstimate(elV(),v):QSTATE.pref;var label=QSTATE.pref==='auto'?'Авто':(QSTATE.pref+'p');return '<span class="vp-qw"><button type="button" class="vp-b vp-quality-btn" data-a="quality" title="Качество: '+(QSTATE.pref==='auto'?('Авто (естественное), сейчас '+eff+'p'):QSTATE.pref+'p')+'" aria-label="Качество">'+label+'</button><span class="vp-menu vp-qmenu hidden">'+qualityItems(v,elV())+'</span></span>';}
+  function refreshQualityUI(rebuild){var btn=document.querySelector('.vp-quality-btn'),menu=document.querySelector('.vp-qmenu'),el=elV(),v=curVideo();if(QSTATE.pref!=='auto'&&locked(QSTATE.pref)){QSTATE.pref='auto';savePref();}if(!btn)return;var avail2=availableHeights(v,el),maxA2=avail2.length?avail2[avail2.length-1]:0;if(QSTATE.pref==='auto'){QSTATE.effective=qEstimate(el,v);}else{QSTATE.effective=(renditionUrl(v,QSTATE.pref)||!maxA2||QSTATE.pref<=maxA2)?QSTATE.pref:maxA2;}var eff=QSTATE.effective;btn.textContent=QSTATE.pref==='auto'?'Авто':(eff+'p');btn.title='Качество: '+(QSTATE.pref==='auto'?('Авто (естественное), сейчас '+eff+'p'):(eff===QSTATE.pref?(eff+'p'):(QSTATE.pref+'p недоступно в этом видео, играет '+eff+'p')));if(menu&&rebuild)menu.innerHTML=qualityItems(v,el);else if(menu){var a=menu.querySelector('.vp-qauto');if(a)a.textContent='сейчас '+eff+'p';}}
+  function closeQMenu(){var m=document.querySelector('.vp-qmenu');if(m)m.classList.add('hidden');}
+  function toggleQMenu(){var m=document.querySelector('.vp-qmenu');if(!m)return;var willOpen=m.classList.contains('hidden');var rate=document.querySelector('.vp-ratew .vp-menu');if(rate)rate.classList.add('hidden');if(willOpen){refreshQualityUI(true);m.classList.remove('hidden');}else m.classList.add('hidden');try{wake();}catch(e){}}
+  function switchHeight(h){var el=elV(),v=curVideo();if(!el||!v)return false;var url=renditionUrl(v,h);if(!url)return false;try{if(el.currentSrc===new URL(url,location.href).href)return true;}catch(e){if(el.currentSrc===url)return true;}var t=el.currentTime||0,rate=el.playbackRate||1,was=!el.paused&&!el.ended;QSTATE.lastSwitch=Date.now();QSTATE.pendingSeek=t;el.src=url;try{el.currentTime=t;}catch(e){}el.playbackRate=rate;el.addEventListener('loadeddata',function(){try{if(Math.abs((el.currentTime||0)-t)>0.25)el.currentTime=t;}catch(e){}},{once:true});if(was){var p=el.play();if(p&&p.catch)p.catch(function(){});}return true;}
+  function applyQuality(val,fromLoad){var el=elV(),v=curVideo();if(val==='auto'){QSTATE.pref='auto';QSTATE.effective=qEstimate(el,v);if(renditionUrl(v,QSTATE.effective)&&(fromLoad||Date.now()-QSTATE.lastSwitch>1500))switchHeight(QSTATE.effective);toast('Качество: Авто · естественное, сейчас '+QSTATE.effective+'p');}else{var h=Number(val);if(locked(h)){toast('🔒 '+h+'p доступно вручную с тарифа Silver и выше. Авто доступно на любом тарифе.');return;}QSTATE.pref=h;QSTATE.effective=h;switchHeight(h);toast('Качество: '+h+'p');}savePref();refreshQualityUI(true);}
+  function addQCSS(){if(document.getElementById('vpQualityStyle'))return;var st=document.createElement('style');st.id='vpQualityStyle';st.textContent='.vp-qw{position:relative;display:inline-flex;flex:none}.vp .vp-quality-btn{width:auto;min-width:56px;padding:0 8px;font-size:12px;font-weight:800}.vp-qmenu{flex-direction:column;min-width:190px;max-height:min(330px,62vh);overflow:auto}.vp-qmenu button{text-align:left;white-space:nowrap;display:flex;justify-content:space-between;gap:12px}.vp-qmenu button:disabled{opacity:.45;cursor:not-allowed}.vp-qmenu small{opacity:.75;font-weight:600}';document.head.appendChild(st);}
+  addQCSS();
+  var prevCtl=window.ctlHTML;
+  if(typeof prevCtl==='function'){window.ctlHTML=function(v){var h=prevCtl.apply(this,arguments);var q=qualityHTML(v);var marker='<button type="button" class="vp-b" data-a="cast"';var i=h.indexOf(marker);if(i>=0)return h.slice(0,i)+q+h.slice(i);return h+q;};}
+  document.addEventListener('click',function(e){var vp=document.getElementById('vp');if(!vp){closeQMenu();return;}var inside=vp.contains(e.target);if(!inside){closeQMenu();return;}var b=e.target.closest?e.target.closest('[data-a]'):null;if(!b)return;var a=b.getAttribute('data-a');if(a==='quality'){e.preventDefault();e.stopPropagation();toggleQMenu();return;}if(!e.target.closest('.vp-qmenu'))closeQMenu();if(a==='setquality'){e.preventDefault();e.stopPropagation();if(b.disabled)return;applyQuality(b.getAttribute('data-v'),false);closeQMenu();try{wake();}catch(x){}return;}if(a==='lockquality'){e.preventDefault();e.stopPropagation();var hgt=b.getAttribute('data-v');toast('🔒 '+hgt+'p доступно вручную с тарифа Silver и выше. Авто доступно на любом тарифе — оно само подстраивается под сеть.');return;}},true);
+  ['waiting','stalled'].forEach(function(n){document.addEventListener(n,function(e){if(e.target&&e.target.id==='vpV'){var el=elV();if(el&&el.readyState>=3&&!el.paused&&!el.ended&&(el.currentTime||0)>0.5){QSTATE.stalls.push(Date.now());QSTATE.stalls=QSTATE.stalls.filter(function(t){return Date.now()-t<20000;});refreshQualityUI(false);}}},true);});
+  document.addEventListener('loadedmetadata',function(e){if(e.target&&e.target.id==='vpV'){setTimeout(function(){if(QSTATE.pref!=='auto'&&locked(QSTATE.pref)){QSTATE.pref='auto';savePref();}refreshQualityUI(true);var el=elV(),v=curVideo();if(QSTATE.pref==='auto'){QSTATE.effective=qEstimate(el,v);if(renditionUrl(v,QSTATE.effective))switchHeight(QSTATE.effective);}else if(renditionUrl(v,QSTATE.effective))switchHeight(QSTATE.effective);refreshQualityUI(false);},30);}},true);
+  setInterval(function(){var el=elV();if(!el||QSTATE.pref!=='auto')return;var vp=document.getElementById('vp');if(el.paused||el.ended||(vp&&vp.classList.contains('is-ad')))return;var v=curVideo(),est=qEstimate(el,v);if(est!==QSTATE.effective){QSTATE.effective=est;if(renditionUrl(v,est)&&Date.now()-QSTATE.lastSwitch>1500)switchHeight(est);}refreshQualityUI(false);},2500);
+  window.vqQualityHTML=qualityHTML;
+  window.vqQualityState=function(){return {pref:QSTATE.pref,effective:QSTATE.effective,tier:tier(),locked720:locked(720)};};
 })();
 </script>
-</body>
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e6d944ebe3dcd1',t:'MTc5ODAyMzQ4MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e6d944ebe3dcd1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

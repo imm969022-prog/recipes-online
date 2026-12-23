@@ -12961,21 +12961,16 @@ function finish(d,x){
 function due(x){var now=Date.now();return x.status==='active'&&x.start<=now&&((x.end&&x.end<=now)||(x.limit&&x.parts.length>=x.limit));}
 var busy=false;
 setInterval(function(){
-  fab();
   if(busy||!logged())return;
-  var r=R(),need=own()&&!DB.users[BU];
+  var r=R(),need=(r.on||own())&&(!DB.users[BU]||!DB.chats[chatKey(BU,S.me)]);
   if(!need&&!(r.on&&r.list.some(due)))return;
   busy=true;
-  saveDB(function(d){bot(d);var r=R(d);if(r.on)r.list.filter(due).forEach(function(x){finish(d,x);});})
+  var me=S.me;
+  saveDB(function(d){bot(d);var r=R(d);var c=d.chats[chatKey(BU,me)];if(!c&&(r.on||me.toLowerCase()===MOD_OWNER))say(d,me,'👋 Здесь проходят розыгрыши подписок и коинов. Нажмите «🎁 Открыть» возле поля ввода.');if(r.on)r.list.filter(due).forEach(function(x){finish(d,x);});})
    .then(function(){draw();}).catch(function(){}).then(function(){busy=false;});
 },5000);
 
 /* ── окно бота ── */
-function fab(){
-  var b=el('rzFab'),show=logged()&&(R().on||own());
-  if(!b){b=document.createElement('button');b.id='rzFab';b.className='btn primary';b.textContent='🎁 Розыгрыши';b.style.cssText='position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900';b.onclick=window.rzOpen;document.body.appendChild(b);}
-  b.style.display=show?'':'none';
-}
 window.rzOpen=function(){
   var m=el('rzBox');
   if(!m){m=document.createElement('div');m.id='rzBox';m.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);overflow:auto;padding:16px';
@@ -13036,13 +13031,25 @@ function draw(){
   });
   box.innerHTML=h||'<p>Розыгрышей пока нет.</p>';
 }
+var prevChat=window.viewChat;
+window.viewChat=function(){
+  var res=prevChat.apply(this,arguments);
+  if(S.chat!==BU||S.group)return res;
+  var col=document.querySelector('.chatCol.open');if(!col)return res;
+  var call=col.querySelector('[onclick^="startCall"]');if(call)call.remove();
+  if(el('rzApp'))return res;
+  var b=document.createElement('button');b.id='rzApp';b.type='button';b.className='btn primary small';b.textContent='🎁 Открыть';b.style.flex='none';b.onclick=window.rzOpen;
+  var row=col.querySelector('.composerrow');
+  if(row)row.insertBefore(b,row.firstChild);else col.appendChild(b);
+  return res;
+};
 var prev=window.viewMod;
 window.viewMod=function(){
   var h=prev.apply(this,arguments);
   if(!own()||window.__modTab!=='bots')return h;
   var r=R(),card='<div class="pcard" style="max-width:950px;margin:12px auto"><h3>🎁 Встроенный бот «Розыгрыши»</h3><p>'
    +'<button class="btn '+(r.on?'primary':'outline')+'" onclick="rzSet(\'on\')">Бот: '+(r.on?'включён':'выключен')+'</button> '
-   +'<button class="btn outline" onclick="rzOpen()">Управлять розыгрышами</button></p></div>';
+   +'</p><p>Розыгрыши настраиваются в «Сообщениях», в диалоге с ботом.</p></div>';
   var i=h.indexOf('<div class="pcard"');
   return i<0?h+card:h.slice(0,i)+card+h.slice(i);
 };

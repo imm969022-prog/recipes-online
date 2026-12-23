@@ -12888,5 +12888,93 @@ render=function(){
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dfd9914b6830d6',t:'MTc5Nzk1MDA5Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dfd9914b6830d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dfd9914b6830d6',t:'MTc5Nzk1MDA5Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dfd9914b6830d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><style>
+.chc-open{display:block;width:100%;margin-top:8px;padding:8px 10px;border:0;border-top:1px solid rgba(0,0,0,.12);background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.chc-list{max-height:45vh;overflow:auto;margin:10px 0;text-align:left}
+.chc-row{display:flex;gap:10px;margin-bottom:12px}
+.chc-row .avatar{width:36px;height:36px;flex:none;cursor:pointer}
+.chc-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.chc-who{cursor:pointer;font-weight:700}
+.chc-act{border:0;background:none;color:inherit;opacity:.7;font-size:12px;padding:4px 10px 0 0;cursor:pointer}
+</style>
+<script>
+/* ═════════ КОММЕНТАРИИ ПОД ПОСТАМИ КАНАЛОВ ═════════ */
+(function(){
+  var cur=null,busy=false;
+  function group(id){return DB&&DB.groups&&DB.groups[id];}
+  function post(g,mid){return g&&(g.msgs||[]).filter(function(m){return m.id===mid;})[0];}
+  function member(g){return !!(S.me&&!S.guest&&g&&g.kind==='channel'&&(g.members||[]).indexOf(S.me)>=0);}
+  function canDel(g,c){return c.user===S.me||g.owner===S.me||modIsOwner();}
+  function listHTML(g,m){
+    var a=m.comments||[];
+    if(!a.length)return '<div class="like-hint">Комментариев пока нет. Напишите первый.</div>';
+    return a.map(function(c){
+      var u=DB.users[c.user]||{username:c.user,name:c.user},go=' onclick="chcProfile(\''+esc(c.user)+'\')"';
+      return '<div class="chc-row"><span'+go+'>'+avatarHTML(u,'')+'</span><div class="chc-body">'
+        +'<div class="chc-who"'+go+'>'+esc(u.name||c.user)+verBadge(c.user)+'</div><div class="like-hint">@'+esc(c.user)+' · '+timeStr(c.created)+'</div>'
+        +'<div style="white-space:pre-wrap">'+mentionize(c.text)+'</div>'
+        +'<button class="chc-act" onclick="chcReply(\''+esc(c.user)+'\')">Ответить</button>'
+        +(canDel(g,c)?'<button class="chc-act" onclick="chcDel(\''+c.id+'\')">Удалить</button>':'')
+        +'</div></div>';
+    }).join('');
+  }
+  function redraw(){
+    var el=document.getElementById('chcList');if(!el||!cur)return;
+    var g=group(cur.g),m=post(g,cur.m);
+    var h=member(g)&&m?listHTML(g,m):'<div class="like-hint">Пост удалён или недоступен.</div>';
+    if(el._h!==h){el._h=h;el.innerHTML=h;}
+  }
+  window.chcOpen=function(mid){
+    var g=group(S.group),m=post(g,mid);if(!member(g)||!m){toast('Пост недоступен');return;}
+    cur={g:S.group,m:mid};
+    var box=document.getElementById('modalCard');
+    box.innerHTML='<h2>💬 Комментарии</h2><div class="like-hint">'+esc(String(m.text||'Пост с вложением').slice(0,120))+'</div>'
+      +'<div id="chcList" class="chc-list"></div><textarea id="chcText" rows="2" maxlength="1000" placeholder="Ваш комментарий" style="width:100%"></textarea>'
+      +'<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button><button class="btn primary" onclick="chcSend()">Отправить</button></div>';
+    document.getElementById('modal').classList.remove('hidden');
+    redraw();
+  };
+  window.chcProfile=function(u){closeModal();navTo('profile',u);};
+  window.chcReply=function(u){var t=document.getElementById('chcText');if(t){t.value='@'+u+', '+t.value;t.focus();}};
+  function change(fn){
+    var at={g:cur.g,m:cur.m};
+    return saveDB(function(d){
+      var g=d.groups&&d.groups[at.g],m=post(g,at.m);
+      if(!member(g)||!m)throw new Error('Пост удалён или недоступен');
+      fn(g,m);
+    }).then(function(){redraw();refreshChatBox(true,true);});
+  }
+  window.chcSend=function(){
+    var t=document.getElementById('chcText'),text=t?t.value.trim():'';
+    if(!cur||busy)return;
+    if(!text){toast('Напишите комментарий');return;}
+    var g=group(cur.g);if(!member(g)){toast('Сначала вступите в канал');return;}
+    if(!modIsOwner()&&msgPunActive(S.me,'ban')){toast('Вам запрещено комментировать');return;}
+    var no=limNoComment(S.me,g.owner);if(no){toast(no);return;}
+    var c={id:'cc'+Date.now()+Math.floor(Math.random()*9999),user:S.me,text:text.slice(0,1000),created:new Date().toISOString()};
+    busy=true;
+    change(function(g,m){(m.comments=m.comments||[]).push(c);})
+      .then(function(){t.value='';})
+      .catch(function(e){toast(e&&e.message||'Не удалось отправить');})
+      .then(function(){busy=false;});
+  };
+  window.chcDel=function(id){
+    if(!cur||!confirm('Удалить комментарий?'))return;
+    change(function(g,m){m.comments=(m.comments||[]).filter(function(c){return c.id!==id||!canDel(g,c);});})
+      .catch(function(e){toast(e&&e.message||'Не удалось удалить');});
+  };
+  var html=chatMsgHTML;
+  chatMsgHTML=function(m,c){
+    var h=html.apply(this,arguments),g=S.group&&group(S.group);
+    if(!g||g.kind!=='channel'||m.info||!m.id||(S._sending&&S._sending[m.id]))return h;
+    var n=(m.comments||[]).length,i=h.lastIndexOf('</div>');
+    return h.slice(0,i)+'<button class="chc-open" onclick="chcOpen(\''+esc(m.id)+'\')">💬 Комментарии'+(n?' ('+n+')':'')+'</button>'+h.slice(i);
+  };
+  var sig=chatSig;
+  chatSig=function(c){return sig.apply(this,arguments)+'|'+((c&&c.msgs)||[]).map(function(m){return (m.comments||[]).length;}).join('.');};
+  var ref=refreshChatBox;
+  refreshChatBox=function(){var r=ref.apply(this,arguments);redraw();return r;};
+})();
+</script>
+</body>
 </html>

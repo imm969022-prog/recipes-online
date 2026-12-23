@@ -2120,6 +2120,8 @@ function fileToDataURL(file, maxSide, quality){
 /* Гостевой режим: просмотр без любых действий, изменяющих данные */
 document.addEventListener('click',function(ev){
   if(!S.guest)return;
+  /* печать и скачивание доступны гостю без входа; вход нужен только для действий, меняющих данные */
+  if(ev.target&&ev.target.closest&&ev.target.closest('a[download],[onclick^="rpPrint("],[onclick^="rpDownload("],[onclick^="school.get("]'))return;
   var el=ev.target&&ev.target.closest?ev.target.closest('button,[role="button"],[onclick]'):null;
   if(!el)return;
   var code=el.getAttribute('onclick')||'';

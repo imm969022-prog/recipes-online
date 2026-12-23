@@ -12885,6 +12885,170 @@ render=function(){
   window.modShowTab=function(tab){if(tab==='bots'){if(!modIsOwner())return toast('Раздел доступен только владельцу');window.__modTab='bots';render();return;}return prevModShowTab.apply(this,arguments);};
 })();
 </script>
+<script>
+/* ═════ Запрет перемотки вперёд + бот «Розыгрыши» ═════ */
+(function(){
+'use strict';
+var BU='rozygryshi_bot', T=['go','silver','gold','pro','ultra','platinum'],
+ U={'сек':1e3,'мин':6e4,'час':36e5,'дн':864e5,'мес':2592e6,'лет':31536e6},
+ P={random:'случайные',first:'первые по записи',last:'последние по записи',half:'половина первых + половина последних',old:'самые старые аккаунты',fresh:'самые новые аккаунты'};
+function R(d){d=d||DB||{};var r=d.raffle=d.raffle||{};if(r.on===undefined)r.on=true;r.list=r.list||[];return r;}
+function own(){return !!S.me&&String(S.me).toLowerCase()===MOD_OWNER;}
+function logged(){return !!(S.me&&!S.guest&&typeof DB!=='undefined'&&DB&&DB.users);}
+function E(s){return esc(String(s==null?'':s));}
+function el(i){return document.getElementById(i);}
+function save(fn,ok){return saveDB(fn).then(function(){if(ok)toast(ok);draw();if(S.view==='mod')render();}).catch(function(e){toast(e.message);});}
+
+/* ── перемотка: назад можно, вперёд только до просмотренного ── */
+var mem={},warned=0,saved=0;
+function sk(){return 'ro_seen_'+(S.me||'guest');}
+function seen(){if(!mem[sk()]){try{mem[sk()]=JSON.parse(localStorage.getItem(sk()))||{};}catch(e){mem[sk()]={};}}return mem[sk()];}
+function keep(){try{localStorage.setItem(sk(),JSON.stringify(seen()));}catch(e){}}
+function guard(ev){
+  var v=ev.target;
+  if(!v||v.tagName!=='VIDEO'||v.id==='vpAdV'||v.classList.contains('vside-ad-v'))return;
+  if(own()||typeof DB==='undefined'||!DB)return;
+  var w=v.closest('#vpWrap'),src=v.getAttribute('src')||'',k=w?w.getAttribute('data-vid'):src.length+':'+src.slice(-60);
+  if(!w||!(R().noSeekV||{})[k])return;
+  var m=seen(),max=m[k]||0,t=v.currentTime;
+  var jump=ev.type==='seeking'?t>max+.7:(!v.seeking&&t>max+2.5*(v.playbackRate||1));
+  if(jump){v.currentTime=max;if(Date.now()-warned>2000){warned=Date.now();toast('⛔ Вперёд можно только до просмотренного места');}}
+  else if(ev.type==='timeupdate'&&!v.seeking&&t>max){m[k]=t;if(Date.now()-saved>2000){saved=Date.now();keep();}}
+}
+['seeking','timeupdate','pause'].forEach(function(n){document.addEventListener(n,guard,true);});
+window.addEventListener('pagehide',keep);
+
+function seekBtn(){
+  var w=el('vpWrap'),p=el('vp'),b=el('rzSeek');
+  if(!w||!p||!logged()||!own()){if(b)b.remove();return;}
+  var id=w.getAttribute('data-vid');
+  if(!b){b=document.createElement('button');b.id='rzSeek';b.type='button';b.style.marginTop='8px';p.insertAdjacentElement('afterend',b);}
+  var on=!!(R().noSeekV||{})[id],text=on?'⛔ Перемотка вперёд запрещена — разрешить':'⏩ Запретить перемотку вперёд';
+  if(b.textContent!==text){b.textContent=text;b.className='btn small '+(on?'primary':'outline');}
+  b.onclick=function(){save(function(d){var r=R(d),m=r.noSeekV=r.noSeekV||{};if(m[id])delete m[id];else m[id]=1;},on?'Перемотка разрешена':'Перемотка вперёд запрещена');};
+}
+setInterval(seekBtn,700);
+
+/* ── бот ── */
+function bot(d){if(!d.users[BU])d.users[BU]={username:BU,name:'Розыгрыши',phone:'',ph:pwHash('bot:'+Math.random()+Date.now()),avatar:null,about:'Бот розыгрышей подписок и коинов',created:new Date().toISOString(),postCount:0,achievements:[],coins:0,isBot:true,botOwner:MOD_OWNER,botLocked:true,ring:'std',perks:{}};}
+function say(d,to,text){var c=getChat(d,chatKey(BU,to));[BU,to].forEach(function(x){if(c.users.indexOf(x)<0)c.users.push(x);});c.msgs.push({id:'m'+Date.now()+Math.floor(Math.random()*1e5),from:BU,text:text,created:new Date().toISOString()});}
+function prize(x){return x.type==='coins'?x.coins+' коинов':'подписка '+x.tier.toUpperCase()+' на '+x.num+' '+x.unit;}
+function give(d,un,x){
+  var u=d.users[un];
+  if(x.type==='coins'){u.coins=(Number(u.coins)||0)+x.coins;return;}
+  var now=Date.now(),ms=x.num*U[x.unit],c=u.subscription,q=u.subQueue=u.subQueue||[];
+  var live=c&&c.tier&&(!c.until||c.until>now);
+  if(live&&c.tier===x.tier){if(c.until)c.until=Number(c.until)+ms;return;}
+  if(live&&T.indexOf(c.tier)>T.indexOf(x.tier)){q.push({tier:x.tier,ms:ms,from:BU});return;}
+  if(live)q.push({tier:c.tier,ms:c.until?c.until-now:null,from:c.grantedBy||null});
+  u.subscription={tier:x.tier,until:now+ms,purchased:now,grantedBy:BU,grantedAt:now};
+}
+function finish(d,x){
+  if(x.status!=='active')return;
+  var a=x.parts.filter(function(n){return d.users[n]&&n!==MOD_OWNER&&!d.users[n].isBot;});
+  if(x.who==='all')a=Object.keys(d.users).filter(function(n){return n!==MOD_OWNER&&!d.users[n].isBot;});
+  var n=Math.min(x.total,a.length),w;
+  function date(p){return String(d.users[p].created||'');}
+  if(x.pick==='random'){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}}
+  if(x.pick==='old'||x.pick==='fresh')a=a.slice().sort(function(p,q){return date(p).localeCompare(date(q))*(x.pick==='old'?1:-1);});
+  if(x.pick==='last')w=a.slice(a.length-n);
+  else if(x.pick==='half'){var h=Math.ceil(n/2);w=a.slice(0,h).concat(a.slice(a.length-(n-h)));}
+  else w=a.slice(0,n);
+  bot(d);
+  w.forEach(function(p){give(d,p,x);say(d,p,'🎉 Вы выиграли в розыгрыше «'+x.title+'»: '+prize(x)+'!');});
+  x.winners=w;x.status='done';x.doneAt=Date.now();
+}
+function due(x){var now=Date.now();return x.status==='active'&&x.start<=now&&((x.end&&x.end<=now)||(x.limit&&x.parts.length>=x.limit));}
+var busy=false;
+setInterval(function(){
+  fab();
+  if(busy||!logged())return;
+  var r=R(),need=own()&&!DB.users[BU];
+  if(!need&&!(r.on&&r.list.some(due)))return;
+  busy=true;
+  saveDB(function(d){bot(d);var r=R(d);if(r.on)r.list.filter(due).forEach(function(x){finish(d,x);});})
+   .then(function(){draw();}).catch(function(){}).then(function(){busy=false;});
+},5000);
+
+/* ── окно бота ── */
+function fab(){
+  var b=el('rzFab'),show=logged()&&(R().on||own());
+  if(!b){b=document.createElement('button');b.id='rzFab';b.className='btn primary';b.textContent='🎁 Розыгрыши';b.style.cssText='position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:900';b.onclick=window.rzOpen;document.body.appendChild(b);}
+  b.style.display=show?'':'none';
+}
+window.rzOpen=function(){
+  var m=el('rzBox');
+  if(!m){m=document.createElement('div');m.id='rzBox';m.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);overflow:auto;padding:16px';
+    m.innerHTML='<div class="pcard" style="max-width:560px;margin:0 auto"><button class="btn outline small" onclick="document.getElementById(\'rzBox\').remove()">✕ Закрыть</button><h3>🎁 Бот «Розыгрыши»</h3><div id="rzForm"></div><div id="rzList"></div></div>';
+    document.body.appendChild(m);if(own())form();}
+  draw();
+};
+function row(label,html){return '<div class="editline"><label>'+label+'</label>'+html+'</div>';}
+function inp(id,type,val){return '<input id="'+id+'" type="'+type+'" value="'+(val||'')+'">';}
+function sel(id,o){return '<select id="'+id+'">'+Object.keys(o).map(function(k){return '<option value="'+k+'">'+o[k]+'</option>';}).join('')+'</select>';}
+function same(a){var o={};a.forEach(function(k){o[k]=k;});return o;}
+function form(){
+  el('rzForm').innerHTML='<details><summary><b>➕ Новый розыгрыш</b></summary>'
+  +row('Название',inp('rzTitle','text','Розыгрыш подписок'))
+  +row('Приз',sel('rzType',{sub:'Подписка',coins:'Коины'}))
+  +row('Тариф подписки',sel('rzTier',same(T)))
+  +row('Срок подписки',inp('rzNum','number',7)+sel('rzUnit',same(Object.keys(U))))
+  +row('Коинов каждому (если приз коины)',inp('rzCoins','number',100))
+  +row('Сколько призов',inp('rzTotal','number',2))
+  +row('Кого выбрать',sel('rzPick',P))
+  +row('Участники',sel('rzWho',{join:'нажавшие «Участвовать»',all:'все пользователи',list:'мой список'}))
+  +row('Мой список (по одному нику в строке, по порядку)','<textarea id="rzNames" rows="3"></textarea>')
+  +row('Начало (пусто — сейчас)',inp('rzStart','datetime-local'))
+  +row('Завершение',inp('rzEnd','datetime-local'))
+  +row('Или завершить при числе участников',inp('rzLimit','number'))
+  +'<button class="btn primary" onclick="rzCreate()">Создать розыгрыш</button></details>';
+}
+window.rzCreate=function(){
+  if(!own())return;
+  function v(i){return el(i).value.trim();}
+  var x={id:'r'+Date.now().toString(36),title:v('rzTitle')||'Розыгрыш',type:v('rzType'),tier:v('rzTier'),num:Number(v('rzNum')),unit:v('rzUnit'),coins:Math.floor(Number(v('rzCoins'))),total:Math.floor(Number(v('rzTotal'))),pick:v('rzPick'),who:v('rzWho'),
+    start:v('rzStart')?new Date(v('rzStart')).getTime():Date.now(),end:v('rzEnd')?new Date(v('rzEnd')).getTime():0,limit:Math.floor(Number(v('rzLimit')))||0,status:'active',parts:[],winners:[]};
+  if(!(x.total>0))return toast('Укажите, сколько призов');
+  if(x.type==='sub'?!(x.num>0):!(x.coins>0))return toast('Укажите размер приза');
+  if(x.end&&x.end<=Math.max(x.start,Date.now()))return toast('Завершение должно быть позже начала и текущего времени');
+  if(x.who==='list'){
+    var names=v('rzNames').split(/[\n,]+/).map(function(s){return s.trim().replace(/^@/,'').toLowerCase();}).filter(Boolean);
+    var bad=names.filter(function(n){return !DB.users[n];});
+    if(!names.length||bad.length)return toast(bad.length?'Нет пользователей: '+bad.join(', '):'Список пуст');
+    x.parts=names.filter(function(n,i){return names.indexOf(n)===i;});
+  }
+  save(function(d){bot(d);R(d).list.push(x);},'✅ Розыгрыш запланирован');
+};
+window.rzJoin=function(id){save(function(d){var r=R(d),x=r.list.find(function(q){return q.id===id;});if(!r.on||!x||x.status!=='active'||x.who!=='join'||x.start>Date.now()||(x.end&&x.end<=Date.now()))throw new Error('Участие сейчас закрыто');if(x.parts.indexOf(S.me)<0)x.parts.push(S.me);},'Вы участвуете!');};
+window.rzAct=function(id,a){if(!own())return;save(function(d){var r=R(d),x=r.list.find(function(q){return q.id===id;});if(!x)return;if(a==='now'){if(!r.on)throw new Error('Сначала включите бота');finish(d,x);}else r.list.splice(r.list.indexOf(x),1);},a==='now'?'Призы выданы':'Удалено');};
+window.rzSet=function(k){if(!own())return;save(function(d){var r=R(d);r[k]=!r[k];bot(d);},'Сохранено');};
+function draw(){
+  var box=el('rzList');if(!box)return;
+  var r=R(),now=Date.now(),h=r.on?'':'<p>Бот выключен.</p>';
+  r.list.slice().reverse().forEach(function(x){
+    if(!own()&&!r.on)return;
+    var act=x.status==='active',started=x.start<=now,when=function(t){return new Date(t).toLocaleString('ru-RU');};
+    h+='<div class="support-ticket"><b>'+E(x.title)+'</b><div>'+E(prize(x))+' · призов: '+x.total+' · выбор: '+P[x.pick]+'</div><small>'
+     +(act?(started?'Идёт':'Начнётся '+when(x.start))+(x.end?' · до '+when(x.end):'')+' · участников: '+(x.who==='all'?'все':x.parts.length):'Завершён '+when(x.doneAt)+' · победители: '+E(x.winners.join(', ')||'нет'))+'</small><div>'
+     +(act&&started&&x.who==='join'&&!own()?(x.parts.indexOf(S.me)>=0?'✅ Вы участвуете':'<button class="btn primary small" onclick="rzJoin(\''+x.id+'\')">Участвовать</button>'):'')
+     +(own()?(act?'<button class="btn primary small" onclick="rzAct(\''+x.id+'\',\'now\')">Разыграть сейчас</button> ':'')+'<button class="btn outline small" onclick="rzAct(\''+x.id+'\',\'del\')">Удалить</button>':'')
+     +'</div></div>';
+  });
+  box.innerHTML=h||'<p>Розыгрышей пока нет.</p>';
+}
+var prev=window.viewMod;
+window.viewMod=function(){
+  var h=prev.apply(this,arguments);
+  if(!own()||window.__modTab!=='bots')return h;
+  var r=R(),card='<div class="pcard" style="max-width:950px;margin:12px auto"><h3>🎁 Встроенный бот «Розыгрыши»</h3><p>'
+   +'<button class="btn '+(r.on?'primary':'outline')+'" onclick="rzSet(\'on\')">Бот: '+(r.on?'включён':'выключен')+'</button> '
+   +'<button class="btn outline" onclick="rzOpen()">Управлять розыгрышами</button></p></div>';
+  var i=h.indexOf('<div class="pcard"');
+  return i<0?h+card:h.slice(0,i)+card+h.slice(i);
+};
+})();
+</script>
+
 
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6dfd9914b6830d6',t:'MTc5Nzk1MDA5Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6dfd9914b6830d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

@@ -5771,6 +5771,7 @@ function dayLabel(iso){
   return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
 }
 function plMembers(n){ var a=n%10,b=n%100; if(a===1&&b!==11) return 'участник'; if(a>=2&&a<=4&&(b<12||b>14)) return 'участника'; return 'участников'; }
+function plSubs(n){ var a=n%10,b=n%100; if(a===1&&b!==11) return 'подписчик'; if(a>=2&&a<=4&&(b<12||b>14)) return 'подписчика'; return 'подписчиков'; }
 function parseUn(v){ return (v||'').trim().replace(/^@+/,'').toLowerCase(); }
 function findUser(un){
   if(!un) return null;
@@ -6056,9 +6057,11 @@ function viewChat(){
   if(noRead) ban = '<div class="post-full" style="text-align:center;border:2px solid #e53935;margin:10px 12px"><div style="font-size:40px">🔒</div><h2>Чтение группы запрещено</h2><div class="like-hint">Модератор запретил вам читать эту группу.</div></div>';
   var head = '<div class="chathead"><button class="btn outline small chatBack" onclick="navTo(\'msgr\')">←</button>';
   if(isG){
+    var isChannel=g&&g.kind==='channel', chanOwner=isChannel&&g.owner===S.me;
+    var groupTitle=isChannel?String(g.name||'').replace(/^📢\s*/,''):g.name;
     head += groupAvatar(g,'')
-      + '<div class="chtitle" '+(noRead?'':'onclick="groupInfo()"')+'><div class="chname">'+(noRead?'🔒 ':'👥 ')+esc(g.name)+'</div><div class="chsub">'+(noRead?'чтение запрещено':g.members.length+' '+plMembers(g.members.length))+'</div></div>'
-      + (noRead ? '' : '<button class="btn outline small" onclick="groupInfo()">👥<span class="hideM"> Участники</span></button>');
+      + '<div class="chtitle" '+(noRead?'':'onclick="'+(isChannel?'chInfo()':'groupInfo()')+'"')+'><div class="chname">'+(noRead?'🔒 ':(isChannel?'📢 ':'👥 '))+esc(groupTitle)+'</div><div class="chsub">'+(noRead?'чтение запрещено':(isChannel?g.members.length+' '+plSubs(g.members.length):g.members.length+' '+plMembers(g.members.length)))+'</div></div>'
+      + (noRead ? '' : isChannel ? (chanOwner ? '<button class="btn outline small" onclick="chInfo()">⚙<span class="hideM"> Управление</span></button>' : '<button class="btn outline small" onclick="chLeave(\''+esc(g.id||S.group)+'\')">Отписаться</button>') : '<button class="btn outline small" onclick="groupInfo()">👥<span class="hideM"> Участники</span></button>');
   } else if(isNotesChat){
     head += avatarHTML(NOTES_BOT_USER,'')
       + '<div class="chtitle"><div class="chname">Заметки <span class="botchip">БОТ</span></div><div class="chsub">Раздел заметок</div></div>';
@@ -6088,6 +6091,8 @@ function viewChat(){
         + '<div class="notify-actions" style="margin-top:8px"><button class="btn outline small" onclick="byId(&quot;notifyImg&quot;).click()">📷 Фото</button><button class="btn outline small" onclick="byId(&quot;notifyFile&quot;).click()">📎 Файл / видео</button><button class="btn outline small" onclick="notesButtonModal()">＋ Добавить кнопку</button><button class="btn primary small" onclick="notesSend()">Опубликовать</button></div>'
         + '<input type="file" id="notifyImg" accept="image/*" style="display:none" onchange="notifyImagePicked(this)"><input type="file" id="notifyFile" style="display:none" onchange="notifyFilePicked(this)">'
         + '<div id="notifyMediaDraft" class="like-hint" style="margin-top:6px"></div><div id="notesButtonDraft" class="like-hint" style="margin-top:6px"></div></div></div>';
+    } else if(g&&g.kind==='channel'&&g.owner!==S.me){
+      html += '<div class="like-hint" style="text-align:center;padding:12px">📢 В канале пишет только его владелец. Комментарии к постам — кнопкой «Комментарии» под сообщением.</div>';
     } else {
       html += '<div class="composer"><div class="featnote" data-featnote="ph_chat,vd_chat,fl_chat"></div><div id="mReplyHint" class="like-hint"></div><div class="composerrow">'
         + '<span data-feat="ph_chat"><button class="iconbtn" onclick="byId(\'mImg\').click()" title="Фото">📷</button></span>'
@@ -6123,7 +6128,7 @@ function chatSig(c){
   var m = (c && c.msgs) || [];
   var s = m.length + '|' + (m.length ? m[m.length-1].id : '') + '|' + (m.length > 1 ? m[m.length-2].id : '');
   if(S.group && c) s += '|' + c.name + '|' + (c.members||[]).length;
-  return s + '|' + Object.keys(S._sending||{}).length + '|' + m.filter(function(x){ return x.mr || x.file || x.img || x.fileGone || x.imgGone; }).map(function(x){ return (x.mr||0)+(x.file?'f':'')+(x.img?'i':'')+Object.keys(x.rb||{}).length; }).join(',');
+  return s + '|' + Object.keys(S._sending||{}).length + '|' + m.filter(function(x){ return x.mr || x.file || x.img || x.fileGone || x.imgGone || (x.comments||[]).length; }).map(function(x){ return (x.mr||0)+(x.file?'f':'')+(x.img?'i':'')+Object.keys(x.rb||{}).length+':'+((x.comments||[]).length); }).join(',');
 }
 function refreshChatBox(force, keep){
   var box = byId('chatBox'); if(!box) return;
@@ -6187,13 +6192,15 @@ function chatMsgHTML(m, c){
     actions += '<button class="mreplybtn" onclick="mReply(\''+m.id+'\')" title="Ответить">↩</button>';
     if(mine || modIsOwner()) actions += '<button class="mreplybtn del" onclick="event.preventDefault();event.stopPropagation();delMsg(\''+m.id+'\')" title="Удалить">🗑</button>';
   }
+  var commentsBtn='';
+  if(c&&c.kind==='channel'&&!m.info&&!sending) commentsBtn='<button class="mreplybtn" onclick="chCommentsOpen(\''+esc(c.id||'')+'\',\''+esc(m.id||'')+'\')" title="Открыть комментарии">💬 Комментарии ('+((m.comments||[]).length)+')</button> ';
   return '<div class="msg '+(mine?'me':'them')+(isBotMsg?' botmsg':'')+(sending?' sending':'')+'" data-mid="'+esc(m.id||'')+'">'
     + (showName ? '<div class="mfrom"'+(isBotMsg?'':' onclick="navTo(\'profile\',\''+esc(m.from)+'\')"')+'>'+(isBotMsg ? (isNotesMsg ? '📝 Заметки' : '🔔 Уведомления') : esc(u ? u.name : m.from)+verBadge(m.from))+'</div>' : '')
     + q
     + (m.text ? '<div class="mtext">'+mentionize(m.text)+'</div>' : '')
     + mediaHTML(m, c)
     + notesActionsHTML(m)
-    + '<div class="mfoot"><span class="mtime">'+hmTime(m.created)+(mine ? (sending ? ' 🕓' : ' ✓') : '')+'</span>'+actions+'</div>'
+    + '<div class="mfoot"><span class="mtime">'+hmTime(m.created)+(mine ? (sending ? ' 🕓' : ' ✓') : '')+'</span>'+commentsBtn+actions+'</div>'
     + '</div>';
 }
 function renderMHint(){
@@ -12422,9 +12429,12 @@ render=function(){
   function seg(){var t=window.__msgTab==='channels'?'channels':'chats';
     return '<div class="rp-seg" style="max-width:1100px;margin:0 auto 12px"><button class="'+(t==='chats'?'on':'')+'" onclick="chTab(\'chats\')">💬 Чаты</button><button class="'+(t==='channels'?'on':'')+'" onclick="chTab(\'channels\')"><span style="color:#f5a000">📢</span> Каналы</button></div>';}
   function item(g,mine,own){
-    var m=(g.members||[]).indexOf(S.me)>=0,h='<div class="post-full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><div style="flex:1;min-width:140px"><b>'+esc(g.name)+'</b><div class="like-hint">'+(g.private?'🔒 приватный':'🌐 публичный')+' · подписчиков: '+(g.members||[]).length+(g.noMods?' · модерация запрещена':'')+'</div></div>';
-    if(m)h+='<button class="btn primary small" onclick="navTo(\'group\',\''+g.id+'\')">Открыть</button>';
-    else if(!g.private)h+='<button class="btn primary small" onclick="chJoin(\''+g.id+'\')">Вступить</button>';
+    var subscribed=(g.members||[]).indexOf(S.me)>=0, chanOwner=S.me===g.owner;
+    var h='<div class="post-full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><div style="flex:1;min-width:140px"><b>'+esc(g.name)+'</b><div class="like-hint">'+(g.private?'🔒 приватный':'🌐 публичный')+' · подписчиков: '+(g.members||[]).length+(g.noMods?' · модерация запрещена':'')+'</div></div>';
+    if(subscribed)h+='<button class="btn primary small" onclick="navTo(\'group\',\''+g.id+'\')">Открыть</button>';
+    else if(!g.private)h+='<button class="btn primary small" onclick="chJoin(\''+g.id+'\')">Подписаться</button>';
+    if(subscribed&&!chanOwner)h+='<button class="btn outline small" onclick="chLeave(\''+g.id+'\')">Отписаться</button>';
+    if(chanOwner)h+='<span class="vtag ok">Вы владелец</span>';
     if(own)h+='<button class="btn outline small" onclick="chNoMods(\''+g.id+'\')">'+(g.noMods?'🔓 Разрешить модерацию':'🔒 Запретить модерацию')+'</button><button class="btn outline small" onclick="chDel(\''+g.id+'\')">🗑 Удалить</button>';
     return h+'</div>';
   }
@@ -12451,14 +12461,130 @@ render=function(){
     var c=String(document.getElementById('chCode').value||'').trim().toUpperCase();if(!c){toast('Введите код');return;}var id=null;
     saveDB(function(d){var k=Object.keys(d.groups||{}).filter(function(x){var g=d.groups[x];return g&&g.kind==='channel'&&g.private&&g.code===c;})[0];if(!k)throw new Error('Канал с таким кодом не найден');id=k;var g=d.groups[k];if(g.members.indexOf(S.me)<0)g.members.push(S.me);}).then(function(){navTo('group',id);}).catch(function(e){toast(e&&e.message||'Ошибка');});
   };
-  window.chDel=function(id){if(!modIsOwner()||!confirm('Удалить канал для всех?'))return;saveDB(function(d){delete d.groups[id];}).then(function(){toast('Канал удалён');navTo('msgr');});};
+  window.chDel=function(id){var g=DB.groups&&DB.groups[id];if(!g)return;if(!modIsOwner()&&g.owner!==S.me){toast('Нет прав');return;}if(!confirm('Удалить канал для всех?'))return;saveDB(function(d){delete d.groups[id];}).then(function(){closeModal();if(S.group===id)S.group=null;toast('Канал удалён');navTo('msgr');});};
   window.chNoMods=function(id){if(!modIsOwner())return;saveDB(function(d){var g=d.groups[id];if(g)g.noMods=!g.noMods;}).then(function(){navTo('msgr');});};
+  window.chLeave=function(id){
+    var g=DB.groups&&DB.groups[id];if(!g||g.kind!=='channel')return;
+    if(g.owner===S.me){toast('Владелец не может отписаться от своего канала');return;}
+    if((g.members||[]).indexOf(S.me)<0){toast('Вы не подписаны на этот канал');return;}
+    if(!confirm('Отписаться от канала «'+String(g.name||'').replace(/^📢\s*/,'')+'»?'))return;
+    var me_=S.me,wasCurrent=S.group===id;
+    saveDB(function(d){var gg=d.groups&&d.groups[id];if(!gg||gg.kind!=='channel')return;if(gg.owner===me_)throw new Error('Владелец не может отписаться');gg.members=(gg.members||[]).filter(function(x){return x!==me_;});if(gg.read)delete gg.read[me_];})
+      .then(function(){closeModal();if(wasCurrent)S.group=null;navTo('msgr');toast('Вы отписались от канала');})
+      .catch(function(e){toast('Не удалось отписаться: '+e.message);});
+  };
+  window.chInfo=function(){
+    var gid=S.group,g=DB.groups&&DB.groups[gid];if(!g||g.kind!=='channel')return;
+    var own=g.owner===S.me,subscribed=(g.members||[]).indexOf(S.me)>=0;
+    var h='<h3>📢 '+esc(g.name)+'</h3><div class="like-hint">'+(g.private?'🔒 Приватный канал':'🌐 Публичный канал')+' · '+g.members.length+' '+plSubs(g.members.length)+'<br>Владелец: @'+esc(g.owner)+'</div>';
+    if(own){
+      h+='<div class="grow" style="margin:10px 0"><input id="chInfoName" maxlength="40" value="'+esc(String(g.name||'').replace(/^📢\s*/,''))+'"><button class="btn outline small" onclick="chRename()">Переименовать</button></div>';
+      if(g.private&&g.code)h+='<div class="like-hint" style="margin:8px 0">Код входа: <b>'+esc(g.code)+'</b></div>';
+    }
+    h+='<div class="modal-actions" style="flex-wrap:wrap">';
+    if(own)h+='<button class="btn danger small" onclick="chDel(\''+esc(g.id)+'\')">🗑 Удалить канал</button>';
+    else if(subscribed)h+='<button class="btn danger small" onclick="chLeave(\''+esc(g.id)+'\')">Отписаться</button>';
+    h+='<button class="btn outline" onclick="closeModal()">Закрыть</button></div>';
+    modal(h);
+  };
+  window.chRename=function(){
+    var g=DB.groups&&DB.groups[S.group];if(!g||g.kind!=='channel'||g.owner!==S.me)return;
+    var inp=document.getElementById('chInfoName'),nm=inp?String(inp.value||'').trim().slice(0,40):'';
+    if(nm.length<2){toast('Название от 2 символов');return;}
+    var gid=g.id,me_=S.me;
+    saveDB(function(d){var gg=d.groups&&d.groups[gid];if(!gg||gg.owner!==me_)throw new Error('Нет прав');gg.name='📢 '+nm;})
+      .then(function(){toast('Название канала обновлено');try{viewChat();}catch(e){}chInfo();})
+      .catch(function(e){toast('Не удалось переименовать: '+e.message);});
+  };
+  function chFindMsg(gid,mid){
+    var g=DB.groups&&DB.groups[gid];if(!g||g.kind!=='channel')return null;
+    var m=(g.msgs||[]).find(function(x){return x.id===mid;});
+    return m?{g:g,m:m}:null;
+  }
+  function chCommentError(g){
+    if(!S.me||S.guest)return 'Войдите, чтобы комментировать';
+    if(!g||g.kind!=='channel')return 'Канал не найден';
+    if((g.members||[]).indexOf(S.me)<0)return 'Сначала подпишитесь на канал';
+    if(typeof limGroupNoRead==='function'&&limGroupNoRead(S.me,g.id))return 'Модератор запретил вам читать этот канал';
+    if(typeof limNoComment==='function'){var e=limNoComment(S.me,g.owner);if(e)return e;}
+    if(S.me!==MOD_OWNER&&typeof msgPunActive==='function'&&msgPunActive(S.me,'mban'))return 'Доступ к комментариям закрыт модератором';
+    return null;
+  }
+  function chCommentsRender(){
+    var st=window.__chComments;if(!st){closeModal();return;}
+    var found=chFindMsg(st.gid,st.mid);if(!found){closeModal();return;}
+    var g=found.g,m=found.m,err=chCommentError(g),list=(m.comments||[]).slice().reverse();
+    var author=DB.users[m.from];
+    var preview=String(m.text||(m.file?'📎 '+(m.file.name||'Файл'):'📷 Фото')).slice(0,220);
+    var h='<h3>💬 Комментарии ('+list.length+')</h3><div class="like-hint">📢 '+esc(g.name)+'</div>'
+      +'<div class="mquote" style="margin:8px 0 12px"><b>'+esc(author?author.name:m.from)+':</b> '+esc(preview)+'</div>'
+      +'<div style="max-height:300px;overflow:auto;margin:4px 0 12px">';
+    if(!list.length)h+='<p class="like-hint">Пока комментариев нет. Напишите первый!</p>';
+    list.forEach(function(c){
+      var cu=DB.users[c.user],canDel=!!S.me&&(c.user===S.me||g.owner===S.me||modIsOwner());
+      h+='<div class="cmt">'+avatarHTML(cu,'sm')+'<div class="cbody"><div class="chead"><span class="cwho" onclick="closeModal();navTo(\'profile\',\''+esc(c.user)+'\')">'+esc(cu?cu.name:c.user)+verBadge(c.user)+'</span><span class="ctime">'+timeStr(c.created)+'</span></div><div class="ctext">'+mentionize(c.text||'')+'</div>'+(canDel?'<div style="margin-top:4px"><button class="mreplybtn" style="color:#e53935" onclick="chCommentDelete(\''+esc(c.id)+'\')">🗑 Удалить</button></div>':'')+'</div></div>';
+    });
+    h+='</div>';
+    if(err){
+      h+='<div class="like-hint">'+esc(err)+'</div><div class="modal-actions"><button class="btn outline" onclick="closeModal()">Закрыть</button></div>';
+    }else{
+      h+='<textarea id="chCommentText" maxlength="1000" rows="3" placeholder="Напишите комментарий..." onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&!event.isComposing){event.preventDefault();chCommentSend();}" style="width:100%;box-sizing:border-box"></textarea><div class="modal-actions"><button class="btn primary" onclick="chCommentSend()">Отправить</button><button class="btn outline" onclick="closeModal()">Закрыть</button></div>';
+    }
+    modal(h);
+  }
+  window.chCommentsOpen=function(gid,mid){
+    var found=chFindMsg(gid,mid);if(!found){toast('Сообщение канала не найдено');return;}
+    if(found.m.info)return;
+    if((found.g.members||[]).indexOf(S.me)<0){toast('Сначала подпишитесь на канал');return;}
+    window.__chComments={gid:gid,mid:mid};
+    chCommentsRender();
+    var t=document.getElementById('chCommentText');if(t)t.focus();
+  };
+  window.chCommentSend=function(){
+    var st=window.__chComments;if(!st)return;
+    var found=chFindMsg(st.gid,st.mid);if(!found){toast('Сообщение канала не найдено');return;}
+    var err=chCommentError(found.g);if(err){toast(err);return;}
+    var box=document.getElementById('chCommentText'),t=box?String(box.value||'').trim().slice(0,1000):'';
+    if(!t){toast('Напишите текст комментария');return;}
+    var gid=st.gid,mid=st.mid,me_=S.me;
+    var c={id:'cc'+Date.now()+Math.floor(Math.random()*9999),user:me_,text:t,created:new Date().toISOString()};
+    if(box)box.value='';
+    var p=optSave(function(d){
+      var gg=d.groups&&d.groups[gid];if(!gg||gg.kind!=='channel'||gg.members.indexOf(me_)<0)return;
+      var mm=(gg.msgs||[]).find(function(x){return x.id===mid;});if(!mm||mm.info)return;
+      mm.comments=mm.comments||[];
+      if(!mm.comments.some(function(x){return x.id===c.id;}))mm.comments.push(c);
+    });
+    chCommentsRender();try{refreshChatBox(true);}catch(e){}
+    p.then(function(){chCommentsRender();try{refreshChatBox(true);}catch(e){}})
+     .catch(function(e){toast('Не удалось отправить комментарий: '+e.message);chCommentsRender();var b=document.getElementById('chCommentText');if(b&&!b.value)b.value=t;pollServer(true);});
+  };
+  window.chCommentDelete=function(cid){
+    var st=window.__chComments;if(!st)return;
+    var found=chFindMsg(st.gid,st.mid);if(!found)return;
+    var comment=(found.m.comments||[]).find(function(x){return x.id===cid;});if(!comment)return;
+    if(!(comment.user===S.me||found.g.owner===S.me||modIsOwner())){toast('Нет прав');return;}
+    if(!confirm('Удалить комментарий?'))return;
+    var gid=st.gid,mid=st.mid,me_=S.me;
+    var p=optSave(function(d){
+      var gg=d.groups&&d.groups[gid];if(!gg)return;
+      var mm=(gg.msgs||[]).find(function(x){return x.id===mid;});if(!mm||!mm.comments)return;
+      var ix=mm.comments.findIndex(function(x){return x.id===cid;});if(ix<0)return;
+      var cc=mm.comments[ix];
+      if(!(cc.user===me_||gg.owner===me_||me_===MOD_OWNER))return;
+      mm.comments.splice(ix,1);
+    });
+    chCommentsRender();try{refreshChatBox(true);}catch(e){}
+    p.then(function(){chCommentsRender();try{refreshChatBox(true);}catch(e){}})
+     .catch(function(e){toast('Не удалось удалить комментарий: '+e.message);pollServer(true);});
+  };
+
   ['groupAddModerator','groupSetModerator'].forEach(function(n){var o=window[n];if(typeof o!=='function')return;window[n]=function(){var g=DB.groups&&DB.groups[S.group];if(g&&g.noMods&&!modIsOwner()){toast('Владелец сайта запретил модерацию в этом канале');return;}return o.apply(this,arguments);};});
 })();
 
 /* ═════════ ПОДАРКИ В ЧАТЕ И РЕЖИМ КАНАЛА ═════════ */
 (function(){
-  function chanLocked(g){return g&&g.kind==='channel'&&S.me!==g.owner&&!modIsOwner();}
+  function chanLocked(g){return g&&g.kind==='channel'&&S.me!==g.owner;}
   var pv=viewChat;
   viewChat=function(){
     var h=pv.apply(this,arguments);
@@ -12990,5 +13116,5 @@ render=function(){
 })();
 </script>
 
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e7255a7d9618dc',t:'MTc5ODAyNjU5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e7255a7d9618dc',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e8ab00ee9d5d73',t:'MTc5ODA0MjU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e8ab00ee9d5d73',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

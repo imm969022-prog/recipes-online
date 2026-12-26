@@ -3054,7 +3054,7 @@ async function submitPost(e){
   if(paidMode === 'paid' && (!Number.isSafeInteger(paidPrice) || paidPrice < 1)){ toast('Укажите цену не менее 1 коина'); return false; }
   var paidTier = window.tierOf ? window.tierOf(S.me) : 'free';
   if(paidMode === 'paid' && S.me !== MOD_OWNER){
-    var maxPaidCount = paidTier === 'ultra' ? 10 : 1;
+    var maxPaidCount = (paidTier === 'ultra'||paidTier === 'r360') ? 10 : 1;
     var maxPaidPrice = 100;
     var paidUser = DB.users[S.me] || {};
     var paidMonth = new Date().toISOString().slice(0,7);
@@ -3077,7 +3077,7 @@ async function submitPost(e){
       if(paidMode === 'paid' && S.me !== MOD_OWNER){
         var _pm = new Date().toISOString().slice(0,7);
         if(u.paidRecipeMonth !== _pm){u.paidRecipeMonth=_pm;u.paidRecipeCount=0;}
-        var _limit = (window.tierOf ? window.tierOf(S.me,data) : 'free') === 'ultra' ? 10 : 1;
+        var _limit = (window.tierOf ? window.tierOf(S.me,data) : 'free').match(/^(ultra|r360)$/) ? 10 : 1;
         if((Number(u.paidRecipeCount)||0) >= _limit) throw new Error('Лимит платных рецептов на месяц исчерпан');
         u.paidRecipeCount=(Number(u.paidRecipeCount)||0)+1;
       }
@@ -3224,7 +3224,7 @@ function viewProfile(){
   }
   if(mine){
     html += '<div class="pcard"><h3 style="color:#2e7d32;margin-bottom:12px">⚙️ Настройки отображения</h3>'
-      + '<label class="editline" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto" '+(readUiSettings().newUi?'checked ':'')+'onchange="setNewUi(this.checked)">Новый интерфейс 2.0 (новогодний)</label>'
+      + '<label class="editline" style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto" '+(readUiSettings().newUi?'checked ':'')+'onchange="setNewUi(this.checked)">Новый интерфейс 3.0 (всё по-новому)</label>'
       + '<div class="editline"><label>Язык рецептов</label><select onchange="setRecipeLang(this.value)">'+langOptions()+'</select></div>'
       + '<div class="editline"><label>Яркость интерфейса</label><input id="uiBright" type="range" min="75" max="120" value="100" oninput="applyUiSetting(\'brightness\',this.value)"></div>'
       + '<div class="editline"><label>Фон приложения</label><select id="uiBg" onchange="applyUiSetting(\'background\',this.value)"><option value="default">Стандартный</option><option value="warm">Тёплый кремовый</option><option value="white">Светлый</option><option value="sage">Мягкий зелёный</option><option value="night">Тёмный</option></select></div>'
@@ -7612,32 +7612,33 @@ var planAdminHTML;
     gold:{name:'Gold',price:1500,days:14,priority:3,features:['Приоритетная очередь поддержки — уровень 3','Ожидание без обычной очереди','Золотой текст в постах, рецептах, сообщениях и группах','Золотой знак возле имени'],discount:0,description:'Золотое оформление и поддержка уровня 3'},
     pro:{name:'Pro',price:3000,days:14,priority:2,features:['Всё из Gold','Приоритетная поддержка — уровень 2','Золотые и радужные символы','Выбор шрифта и цвета текста','Создание историй'],discount:0,description:'Расширенное оформление и поддержка уровня 2'},
     ultra:{name:'Ultra',price:5000,days:14,priority:1,features:['Всё из Pro','Приоритет очереди поддержки — уровень 1','Переливающийся радужный текст','Расширенный выбор шрифтов и цветов'],discount:0,description:'Максимальные возможности и поддержка уровня 1'},
-    platinum:{name:'Platinum',price:8000,days:14,priority:0,features:['Всё из Ultra','Новогодний стиль текста: эффект леденцовой карамели','Гирлянда: буквы светятся по очереди, мигают или горят постоянно','10 циклов анимации гирлянды с переключением режима нажатием','Без рекламы на всём сайте'],discount:0,description:'Праздничные эффекты текста, гирлянда и сайт без рекламы'}
+    platinum:{name:'Platinum',price:8000,days:14,priority:0,features:['Всё из Ultra','Новогодний стиль текста: эффект леденцовой карамели','Гирлянда: буквы светятся по очереди, мигают или горят постоянно','10 циклов анимации гирлянды с переключением режима нажатием','Без рекламы на всём сайте'],discount:0,description:'Праздничные эффекты текста, гирлянда и сайт без рекламы'},
+    r360:{name:'Recipes360',price:25000,days:30,priority:0,features:['Всё из Platinum и Ultra','Магазин: объявления без лимита','Магазин: ваши товары всегда наверху и с короной','Магазин: файлы до 100 МБ вместо 40 МБ','Все форматы скачивания рецептов','Без рекламы и первая очередь поддержки','Значок 👑360 рядом с именем'],discount:0,description:'Максимальный тариф'}
   };
   function escp(x){return esc(String(x==null?'':x));}
   function tierDB(d){d.tierPlans=d.tierPlans||JSON.parse(JSON.stringify(PLAN_DEFAULTS));Object.keys(PLAN_DEFAULTS).forEach(function(k){if(!d.tierPlans[k])d.tierPlans[k]=JSON.parse(JSON.stringify(PLAN_DEFAULTS[k]));var p=d.tierPlans[k];p.name=p.name||PLAN_DEFAULTS[k].name;p.price=Math.max(0,Number(p.price)||0);p.days=Math.max(1,Number(p.days)||14);p.priority=(p.priority===0||p.priority)?Number(p.priority):PLAN_DEFAULTS[k].priority;p.features=Array.isArray(p.features)?p.features:PLAN_DEFAULTS[k].features;p.discount=Math.max(0,Math.min(90,Number(p.discount)||0));});d.stories=d.stories||[];d.supportTickets=d.supportTickets||[];d.storyAccess=d.storyAccess||{};d.userTierOverrides=d.userTierOverrides||{};d.users=d.users||{};return d;}
   var oldMigrate=dbMigrate;
   dbMigrate=function(d){d=oldMigrate(d);return tierDB(d);};
   function tierOf(un,data){
-    if(!un)return 'free';if(un===MOD_OWNER)return 'ultra';
+    if(!un)return 'free';if(un===MOD_OWNER)return 'r360';
     var d=data||DB,u=d&&d.users&&d.users[un];if(!u)return 'free';
     var sub=u.subscription;if(!sub||!sub.tier)return 'free';
     if(sub.until && Number(sub.until)<=Date.now())return 'free';
-    return ['go','silver','gold','pro','ultra','platinum'].indexOf(sub.tier)>=0?sub.tier:'free';
+    return ['go','silver','gold','pro','ultra','platinum','r360'].indexOf(sub.tier)>=0?sub.tier:'free';
   }
-  function tierPriority(un,data){if(un===MOD_OWNER)return 0;var t=tierOf(un,data);return t==='platinum'?0:t==='ultra'?1:t==='pro'?2:t==='gold'?3:t==='silver'?3.5:t==='go'?4:5;}
-  function tierLabel(t){return t==='go'?'GO':t==='silver'?'Silver':t==='gold'?'Gold':t==='pro'?'Pro':t==='ultra'?'Ultra':t==='platinum'?'Platinum':'Бесплатный';}
-  function tierCan(un,feature){if(un===MOD_OWNER)return true;var t=tierOf(un);if(feature==='go')return ['go','silver','gold','pro','ultra','platinum'].indexOf(t)>=0;if(feature==='silver')return ['silver','gold','pro','ultra','platinum'].indexOf(t)>=0;if(feature==='gold')return ['gold','pro','ultra','platinum'].indexOf(t)>=0;if(feature==='pro')return ['pro','ultra','platinum'].indexOf(t)>=0;if(feature==='ultra')return ['ultra','platinum'].indexOf(t)>=0;if(feature==='platinum')return t==='platinum';return false;}
+  function tierPriority(un,data){if(un===MOD_OWNER)return 0;var t=tierOf(un,data);return (t==='platinum'||t==='r360')?0:t==='ultra'?1:t==='pro'?2:t==='gold'?3:t==='silver'?3.5:t==='go'?4:5;}
+  function tierLabel(t){return t==='go'?'GO':t==='silver'?'Silver':t==='gold'?'Gold':t==='pro'?'Pro':t==='ultra'?'Ultra':t==='platinum'?'Platinum':t==='r360'?'Recipes360':'Бесплатный';}
+  function tierCan(un,feature){if(un===MOD_OWNER)return true;var t=tierOf(un);if(feature==='go')return ['go','silver','gold','pro','ultra','platinum','r360'].indexOf(t)>=0;if(feature==='silver')return ['silver','gold','pro','ultra','platinum','r360'].indexOf(t)>=0;if(feature==='gold')return ['gold','pro','ultra','platinum','r360'].indexOf(t)>=0;if(feature==='pro')return ['pro','ultra','platinum','r360'].indexOf(t)>=0;if(feature==='ultra')return ['ultra','platinum','r360'].indexOf(t)>=0;if(feature==='platinum')return t==='platinum'||t==='r360';return false;}
   function tierBadge(un){var t=tierOf(un);if(t==='free')return '<span class="tier-badge">Бесплатный · очередь 5</span>';return '<span class="tier-badge"><span class="tier-'+t+'">'+tierLabel(t)+'</span> · очередь '+tierPriority(un)+'</span>';}
   window.tierOf=tierOf;window.tierPriority=tierPriority;window.tierCan=tierCan;
   // The owner always has an unlimited Ultra plan; ordinary accounts start on the free plan.
-  var oldVerBadge=verBadge;verBadge=function(un){var h=oldVerBadge(un),t=tierOf(un);if(t==='go')h+='<span class="tier-go-badge" title="GO">GO</span>';if(t==='silver')h+='<span class="tier-silver-badge" title="Silver">SILVER</span>';if(t==='gold')h+='<span class="tier-gold" title="Gold">◆</span>';else if(t==='pro')h+='<span title="Pro">💠</span>';else if(t==='ultra')h+='<span class="tier-rainbow" title="Ultra">✦</span>';else if(t==='platinum')h+='<span class="tier-platinum" title="Platinum">❄</span>';return h;};
+  var oldVerBadge=verBadge;verBadge=function(un){var h=oldVerBadge(un),t=tierOf(un);if(t==='go')h+='<span class="tier-go-badge" title="GO">GO</span>';if(t==='silver')h+='<span class="tier-silver-badge" title="Silver">SILVER</span>';if(t==='gold')h+='<span class="tier-gold" title="Gold">◆</span>';else if(t==='pro')h+='<span title="Pro">💠</span>';else if(t==='ultra')h+='<span class="tier-rainbow" title="Ultra">✦</span>';else if(t==='r360')h+='<span class="tier-r360" title="Recipes360">👑360</span>';else if(t==='platinum')h+='<span class="tier-platinum" title="Platinum">❄</span>';return h;};
   var oldVerName=verName;verName=function(u,un){return oldVerName(u,un);};
   var oldViewCoins=viewCoins;
   viewCoins=function(){
     var html=oldViewCoins();
     var plans=tierDB(DB).tierPlans, t=tierOf(S.me), owner=modIsOwner();
-    var keys=['free','go','silver','gold','pro','ultra','platinum'];
+    var keys=['free','go','silver','gold','pro','ultra','platinum','r360'];
     var slide=keys.indexOf(window.__planSlide||t);if(slide<0)slide=0;
     window.__planSlide=keys[slide];
     var p=plans[window.__planSlide]||{};
@@ -7652,7 +7653,7 @@ var planAdminHTML;
       +'<p class="plan-description">'+escp(isFree?'Начни пользоваться сайтом без подписки.':(p.description||''))+'</p>'
       +'<div class="plan-price">'+(isFree?'0':planPrice(p,cost,owner))+'<small>'+(isFree?'навсегда':' / '+(p.days||14)+' дней')+'</small></div>'
       +(!isFree&&p.note?'<div class="sale-note">💬 '+escp(p.note)+'</div>':'')+'<ul class="plan-benefits">'+features.map(function(f){return '<li><span>✓</span>'+escp(f)+'</li>';}).join('')+'</ul>'
-      +(owner?'<div class="plan-owner-note">У владельца безлимитный Ultra. Изменить цены и описание можно в Модерации → Тарифы и поддержка.</div>':(active?'<div class="plan-current-note">Тариф уже подключён'+(DB.users[S.me]&&DB.users[S.me].subscription&&DB.users[S.me].subscription.until?' до '+new Date(DB.users[S.me].subscription.until).toLocaleString('ru-RU'):'')+'</div>':(isFree?'<div class="plan-current-note">Базовый тариф доступен всем.</div>':'<button class="btn primary plan-buy" onclick="buyTier(\''+theme+'\')">Подключить '+escp(p.name||tierLabel(theme))+' · '+coinFmt(cost)+' 🪙</button>')))
+      +(owner?'<div class="plan-owner-note">У владельца активен Recipes360. Изменить цены и описание можно в Модерации → Тарифы и поддержка.</div>':(active?'<div class="plan-current-note">Тариф уже подключён'+(DB.users[S.me]&&DB.users[S.me].subscription&&DB.users[S.me].subscription.until?' до '+new Date(DB.users[S.me].subscription.until).toLocaleString('ru-RU'):'')+'</div>':(isFree?'<div class="plan-current-note">Базовый тариф доступен всем.</div>':'<button class="btn primary plan-buy" onclick="buyTier(\''+theme+'\')">Подключить '+escp(p.name||tierLabel(theme))+' · '+coinFmt(cost)+' 🪙</button>')))
       +'</article><button class="plan-arrow" aria-label="Следующий тариф" onclick="stepPlan(1)">›</button></div>'
       +'<div class="plan-dots">'+keys.map(function(k,i){return '<button class="plan-dot '+(i===slide?'active':'')+'" aria-label="Показать '+(k==='free'?'Бесплатный':k.toUpperCase())+'" onclick="showPlan('+i+')"></button>';}).join('')+'</div>'
       +'<div class="plan-footnote">GO, Silver и выше открывают расчёт ЖБУ в карточках рецептов. Цветные шрифты начинаются с Gold. Цены и сроки настраивает владелец.</div></section>';
@@ -7660,12 +7661,12 @@ var planAdminHTML;
     if(insertAt>=0)html=html.slice(0,insertAt+6)+block+html.slice(insertAt+6);else html=block+html;
     return html;
   };
-  window.showPlan=function(i){var a=['free','go','silver','gold','pro','ultra','platinum'];window.__planSlide=a[Math.max(0,Math.min(a.length-1,Number(i)||0))];render();};
-  window.stepPlan=function(n){var a=['free','go','silver','gold','pro','ultra','platinum'],i=a.indexOf(window.__planSlide||tierOf(S.me));window.showPlan((i+n+a.length)%a.length);};
+  window.showPlan=function(i){var a=['free','go','silver','gold','pro','ultra','platinum','r360'];window.__planSlide=a[Math.max(0,Math.min(a.length-1,Number(i)||0))];render();};
+  window.stepPlan=function(n){var a=['free','go','silver','gold','pro','ultra','platinum','r360'],i=a.indexOf(window.__planSlide||tierOf(S.me));window.showPlan((i+n+a.length)%a.length);};
   function tierPriceFor(un,k,data){var d=data||DB,p=tierDB(d).tierPlans[k];if(!p)return 0;var ov=d.userTierOverrides&&d.userTierOverrides[un]&&d.userTierOverrides[un][k];if(ov&&ov.price!==null&&ov.price!==undefined&&ov.price!=='')return Math.max(0,Math.floor(Number(ov.price)||0));var discount=ov&&Number.isFinite(Number(ov.discount))?Math.max(0,Math.min(100,Number(ov.discount))):p.discount;return Math.ceil(p.price*(100-discount)/100);}
   window.tierPriceFor=tierPriceFor;
   window.buyTier=async function(k){
-    if(!S.me||S.guest)return; if(modIsOwner()){toast('У владельца безлимитный Ultra');return;}
+    if(!S.me||S.guest)return; if(modIsOwner()){toast('У владельца активен Recipes360');return;}
     var p=tierDB(DB).tierPlans[k];if(!p)return;var price=tierPriceFor(S.me,k,DB);
     if(tierOf(S.me)===k){toast('Этот тариф уже активен');return;}
     if((DB.users[S.me].coins||0)<price){toast('Недостаточно коинов: нужно '+coinFmt(price));return;}
@@ -7675,8 +7676,8 @@ var planAdminHTML;
     if(!modIsOwner())return '';
     var html='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>👑 Управление тарифами</h3><p class="like-hint">Редактируйте цены, сроки, скидки и список преимуществ. Изменения применяются к новым покупкам.</p>';
     var plans=tierDB(DB).tierPlans;
-    ['go','silver','gold','pro','ultra','platinum'].forEach(function(k){var p=plans[k];html+='<div class="tier-card '+k+'"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3><div class="editline"><label>Комментарий к скидке (виден под ценой)</label><input id="tpNote_'+k+'" maxlength="200" value="'+escp(p.note||'')+'"></div><div class="editline"><label>Название</label><input id="tpName_'+k+'" value="'+escp(p.name)+'"></div><div class="editline"><label>Цвет карточки</label><input type="color" id="tpColor_'+k+'" value="'+escp(p.color||'#2e7d4f')+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Цена в коинах</label><input id="tpPrice_'+k+'" type="number" min="0" value="'+p.price+'"></div><div class="editline" style="flex:1"><label>Срок (дней)</label><input id="tpDays_'+k+'" type="number" min="1" value="'+p.days+'"></div><div class="editline" style="flex:1"><label>Скидка (%)</label><input id="tpDiscount_'+k+'" type="number" min="0" max="90" value="'+p.discount+'"></div></div><div class="editline"><label>Описание</label><input id="tpDesc_'+k+'" value="'+escp(p.description||'')+'"></div><div class="editline"><label>Преимущества — по одному на строку</label><textarea id="tpFeatures_'+k+'" rows="4">'+escp((p.features||[]).join('\n'))+'</textarea></div><button class="btn primary small" onclick="saveTierPlan(\''+k+'\')">Сохранить '+escp(p.name)+'</button></div>';});
-    html+='<h3 style="margin-top:18px">🎟 Выдать / забрать подписку</h3><div class="editline"><label>Пользователь @username</label><input id="tierUser" placeholder="username"></div><div class="editline"><label>Тариф</label><select id="tierUserPlan"><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="free">Бесплатный — забрать</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:2"><label>Количество (минус — сократить срок)</label><input id="tierUserDuration" type="number" step="any" value="14"></div><div class="editline" style="flex:1"><label>Единица времени</label><select id="tierUserUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="day" selected>Дни</option><option value="month">Месяцы (30 дней)</option><option value="year">Годы (365 дней)</option></select></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="ownerSetTier()">Выдать / изменить</button><button class="btn danger small" onclick="ownerRevokeTier()">Забрать</button></div><hr><h3>🎁 Персональная скидка и цена</h3><p class="like-hint">Настройки применяются только к одному указанному пользователю и выбранному тарифу. Остальные пользователи видят обычную цену.</p><div class="editline"><label>Один пользователь @username</label><input id="tierDealUser" placeholder="username"></div><div class="editline"><label>Тариф для этого пользователя</label><select id="tierDealPlan"><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Персональная скидка (%)</label><input id="tierDealDiscount" type="number" min="0" max="100" value="0"></div><div class="editline" style="flex:1"><label>Индивидуальная цена (коины, необязательно)</label><input id="tierDealPrice" type="number" min="0" placeholder="Пусто — цена со скидкой"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" onclick="ownerSaveTierDeal()">Сохранить только этому пользователю</button><button class="btn danger small" onclick="ownerClearTierDeal()">Убрать персональные условия</button></div><div class="editline" style="margin-top:14px"><label>Разрешить создавать истории пользователю (даже без тарифа Pro)</label><input id="storyGrantUser" placeholder="username"><button class="btn outline small" onclick="ownerGrantStories()">Выдать доступ к историям</button></div></div>';
+    ['go','silver','gold','pro','ultra','platinum','r360'].forEach(function(k){var p=plans[k];html+='<div class="tier-card '+k+'"><h3 class="tier-'+k+'">'+escp(p.name)+'</h3><div class="editline"><label>Комментарий к скидке (виден под ценой)</label><input id="tpNote_'+k+'" maxlength="200" value="'+escp(p.note||'')+'"></div><div class="editline"><label>Название</label><input id="tpName_'+k+'" value="'+escp(p.name)+'"></div><div class="editline"><label>Цвет карточки</label><input type="color" id="tpColor_'+k+'" value="'+escp(p.color||'#2e7d4f')+'"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Цена в коинах</label><input id="tpPrice_'+k+'" type="number" min="0" value="'+p.price+'"></div><div class="editline" style="flex:1"><label>Срок (дней)</label><input id="tpDays_'+k+'" type="number" min="1" value="'+p.days+'"></div><div class="editline" style="flex:1"><label>Скидка (%)</label><input id="tpDiscount_'+k+'" type="number" min="0" max="90" value="'+p.discount+'"></div></div><div class="editline"><label>Описание</label><input id="tpDesc_'+k+'" value="'+escp(p.description||'')+'"></div><div class="editline"><label>Преимущества — по одному на строку</label><textarea id="tpFeatures_'+k+'" rows="4">'+escp((p.features||[]).join('\n'))+'</textarea></div><button class="btn primary small" onclick="saveTierPlan(\''+k+'\')">Сохранить '+escp(p.name)+'</button></div>';});
+    html+='<h3 style="margin-top:18px">🎟 Выдать / забрать подписку</h3><div class="editline"><label>Пользователь @username</label><input id="tierUser" placeholder="username"></div><div class="editline"><label>Тариф</label><select id="tierUserPlan"><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option><option value="platinum">Platinum</option><option value="r360">Recipes360</option><option value="free">Бесплатный — забрать</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:2"><label>Количество (минус — сократить срок)</label><input id="tierUserDuration" type="number" step="any" value="14"></div><div class="editline" style="flex:1"><label>Единица времени</label><select id="tierUserUnit"><option value="second">Секунды</option><option value="minute">Минуты</option><option value="day" selected>Дни</option><option value="month">Месяцы (30 дней)</option><option value="year">Годы (365 дней)</option></select></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="ownerSetTier()">Выдать / изменить</button><button class="btn danger small" onclick="ownerRevokeTier()">Забрать</button></div><hr><h3>🎁 Персональная скидка и цена</h3><p class="like-hint">Настройки применяются только к одному указанному пользователю и выбранному тарифу. Остальные пользователи видят обычную цену.</p><div class="editline"><label>Один пользователь @username</label><input id="tierDealUser" placeholder="username"></div><div class="editline"><label>Тариф для этого пользователя</label><select id="tierDealPlan"><option value="go">GO</option><option value="silver">Silver</option><option value="gold">Gold</option><option value="pro">Pro</option><option value="ultra">Ultra</option></select></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="editline" style="flex:1"><label>Персональная скидка (%)</label><input id="tierDealDiscount" type="number" min="0" max="100" value="0"></div><div class="editline" style="flex:1"><label>Индивидуальная цена (коины, необязательно)</label><input id="tierDealPrice" type="number" min="0" placeholder="Пусто — цена со скидкой"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" onclick="ownerSaveTierDeal()">Сохранить только этому пользователю</button><button class="btn danger small" onclick="ownerClearTierDeal()">Убрать персональные условия</button></div><div class="editline" style="margin-top:14px"><label>Разрешить создавать истории пользователю (даже без тарифа Pro)</label><input id="storyGrantUser" placeholder="username"><button class="btn outline small" onclick="ownerGrantStories()">Выдать доступ к историям</button></div></div>';
     html+='<div class="pcard" style="max-width:850px;margin:12px auto"><h3>📨 Очередь поддержки</h3><p class="like-hint">Сначала идут запросы уровня 1, затем 2, 3, 4 (GO) и 5. При одинаковом уровне — более ранний запрос.</p>';
     var tickets=(DB.supportTickets||[]).filter(function(x){return x.status!=='closed';}).slice().sort(function(a,b){return tierPriority(a.user)-tierPriority(b.user)||(a.created||0)-(b.created||0);});
     if(!tickets.length)html+='<p class="like-hint">Новых запросов нет.</p>';
@@ -8336,7 +8337,7 @@ if(typeof modShowTab==='function'){
   var OWNER='recepty_vk';
   function isOwner(){return !!(S.me&&String(S.me).toLowerCase()===OWNER);}
   function tier(un){return window.tierOf?window.tierOf(un):'free';}
-  function adFree(un){return ['pro','ultra','platinum'].indexOf(tier(un))>=0||!!(window.hasNoAdsPass&&window.hasNoAdsPass(un));}
+  function adFree(un){return ['pro','ultra','platinum','r360'].indexOf(tier(un))>=0||!!(window.hasNoAdsPass&&window.hasNoAdsPass(un));}
   function escx(v){return typeof esc==='function'?esc(String(v==null?'':v)):String(v==null?'':v);}
   function durationMs(n,unit){var map={second:1000,minute:60000,hour:3600000,day:86400000,year:31557600000,century:3155760000000};return Math.max(1000,Math.floor(Number(n)||0)*(map[unit]||1000));}
   function durationLabel(ms){var sec=Math.max(1,Math.round(ms/1000));return sec+' сек.';}
@@ -8404,7 +8405,7 @@ if(typeof modShowTab==='function'){
   @keyframes roPulse{50%{transform:scale(1.08);opacity:.65}}`;
   document.head.appendChild(css);
   function tier(un){try{return window.tierOf?window.tierOf(un):'free'}catch(e){return 'free'}}
-  function voiceAllowed(){return ['pro','ultra','platinum'].indexOf(tier(S.me))>=0 || (typeof modIsOwner==='function'&&modIsOwner());}
+  function voiceAllowed(){return ['pro','ultra','platinum','r360'].indexOf(tier(S.me))>=0 || (typeof modIsOwner==='function'&&modIsOwner());}
   function escH(x){return typeof esc==='function'?esc(String(x==null?'':x)):String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   window.chatLinkify=function(text){var safe=escH(text||'');return safe.replace(/https?:\/\/[^\s<]+/gi,function(raw){var u=raw.replace(/[),.!?;:]+$/,'');var tail=raw.slice(u.length);return '<a class="chat-link" href="'+u.replace(/&amp;/g,'&')+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'+tail;});};
   var oldChatMsg=window.chatMsgHTML;
@@ -8412,7 +8413,7 @@ if(typeof modShowTab==='function'){
     var h=oldChatMsg(m,c);
     h=h.replace(/(<div class="mtext">)([\s\S]*?)(<\/div>)/,function(_,a,txt,z){return a+(window.roLinkifySafe?window.roLinkifySafe(txt):txt)+z;});
     if(m && m.voice){var v=m.voice, now=Date.now(), ttl=(v.ttl||120000), until=Number(v.until)||((Date.parse(m.created)||now)+ttl), dead=now>until;
-      var block=dead?'<div class="voice-card">🔥 Голосовое сообщение сгорело</div>':'<div class="voice-card"><span>🎙️</span><div style="min-width:0"><audio controls preload="none" src="'+v.data+'"></audio><div class="voice-exp">Голосовое сообщение · '+(tier(m.from)==='platinum'?'хранение до 30 дней':'временное сообщение')+'</div></div><button class="mreplybtn" onclick="transcribeVoiceBeta()" title="Расшифровать">📝</button></div>';
+      var block=dead?'<div class="voice-card">🔥 Голосовое сообщение сгорело</div>':'<div class="voice-card"><span>🎙️</span><div style="min-width:0"><audio controls preload="none" src="'+v.data+'"></audio><div class="voice-exp">Голосовое сообщение · '+(/platinum|r360/.test(tier(m.from))?'хранение до 30 дней':'временное сообщение')+'</div></div><button class="mreplybtn" onclick="transcribeVoiceBeta()" title="Расшифровать">📝</button></div>';
       h=h.replace('<div class="mfoot">',block+'<div class="mfoot">');
     }
     return h;
@@ -8444,7 +8445,7 @@ if(typeof modShowTab==='function'){
     }).catch(function(){toast('Разрешите доступ к микрофону в браузере.');});
   };
   window.sendVoiceData=function(data,size,token){if(token&&token!==voiceSendToken)return Promise.resolve();if(!S.me||(!S.group&&!S.chat)||S.chat===BOT||S.chat===NOTES_BOT)return;var err=S.group?msgCanSendGroup(S.group):msgCanSendTo(S.chat);if(err){toast(err);return;}
-    var platinum=tier(S.me)==='platinum';var created=new Date().toISOString();var ttl=platinum?30*24*60*60*1000:2*60*1000;
+    var platinum=/platinum|r360/.test(tier(S.me));var created=new Date().toISOString();var ttl=platinum?30*24*60*60*1000:2*60*1000;
     var m={id:'m'+Date.now()+Math.floor(Math.random()*9999),from:S.me,text:'',voice:{data:data,size:size,ttl:ttl,until:Date.now()+ttl},created:created};var gid=S.group,un=S.chat,me=S.me;
     return optSave(function(d){var c=convoOf(d,gid,un);if(!c)return;if(!gid){if(c.users.indexOf(me)<0)c.users.push(me);if(c.users.indexOf(un)<0)c.users.push(un);}c.msgs=c.msgs||[];if(c.msgs.some(function(x){return x.id===m.id;}))return;c.msgs.push(m);}).then(function(){refreshChatBox(true);msgrRenderList();}).catch(function(e){toast('Не удалось отправить голосовое: '+e.message);});
   };
@@ -8581,7 +8582,7 @@ if(typeof modShowTab==='function'){
     finally{S._bankBusy=false;}
   };
 
-  window.redeemPromo=async function(){var code=((byId('promoRedeemCode')||{}).value||'').trim().toUpperCase();if(!code)return toast('Введите промокод');try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];var p=d.promoCodes.find(function(x){return x.code===code;});if(!p)throw new Error('Промокод не найден');var now=Date.now();if(p.until&&now>p.until)throw new Error('Срок действия промокода истёк');p.usedBy=Array.isArray(p.usedBy)?p.usedBy:[];if(p.usedBy.indexOf(S.me)>=0)throw new Error('Вы уже активировали этот промокод');if(p.limit>0&&p.usedBy.length>=p.limit)throw new Error('Лимит активаций исчерпан');var u=d.users[S.me];if(!u)throw new Error('Аккаунт не найден');if(p.type==='coins'){u.coins=(Number(u.coins)||0)+p.value;}else if(p.type==='subscription'){var old=u.subscription&&u.subscription.until>Date.now()?u.subscription.until:Date.now();u.subscription={tier:p.tier==='any'?'go':p.tier,until:old+p.duration,grantedBy:'promo:'+code,grantedAt:now};}else if(p.type==='discount'){tierDB(d);u.promoDiscounts=u.promoDiscounts||{};var keys=p.tier==='any'?['go','silver','gold','pro','ultra','platinum']:[p.tier];keys.forEach(function(k){u.promoDiscounts[k]=Math.max(Number(u.promoDiscounts[k])||0,p.value);});}p.usedBy.push(S.me);p.used=(p.used||0)+1;u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];u.bankHistory.push({type:'promo',amount:p.type==='coins'?p.value:0,at:now,details:code});if(u.bankHistory.length>200)u.bankHistory=u.bankHistory.slice(-200);});toast('Промокод успешно активирован!');render();}catch(e){toast(e.message);}};
+  window.redeemPromo=async function(){var code=((byId('promoRedeemCode')||{}).value||'').trim().toUpperCase();if(!code)return toast('Введите промокод');try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];var p=d.promoCodes.find(function(x){return x.code===code;});if(!p)throw new Error('Промокод не найден');var now=Date.now();if(p.until&&now>p.until)throw new Error('Срок действия промокода истёк');p.usedBy=Array.isArray(p.usedBy)?p.usedBy:[];if(p.usedBy.indexOf(S.me)>=0)throw new Error('Вы уже активировали этот промокод');if(p.limit>0&&p.usedBy.length>=p.limit)throw new Error('Лимит активаций исчерпан');var u=d.users[S.me];if(!u)throw new Error('Аккаунт не найден');if(p.type==='coins'){u.coins=(Number(u.coins)||0)+p.value;}else if(p.type==='subscription'){var old=u.subscription&&u.subscription.until>Date.now()?u.subscription.until:Date.now();u.subscription={tier:p.tier==='any'?'go':p.tier,until:old+p.duration,grantedBy:'promo:'+code,grantedAt:now};}else if(p.type==='discount'){tierDB(d);u.promoDiscounts=u.promoDiscounts||{};var keys=p.tier==='any'?['go','silver','gold','pro','ultra','platinum','r360']:[p.tier];keys.forEach(function(k){u.promoDiscounts[k]=Math.max(Number(u.promoDiscounts[k])||0,p.value);});}p.usedBy.push(S.me);p.used=(p.used||0)+1;u.bankHistory=Array.isArray(u.bankHistory)?u.bankHistory:[];u.bankHistory.push({type:'promo',amount:p.type==='coins'?p.value:0,at:now,details:code});if(u.bankHistory.length>200)u.bankHistory=u.bankHistory.slice(-200);});toast('Промокод успешно активирован!');render();}catch(e){toast(e.message);}};
   window.ownerCreatePromo=async function(){if(!modIsOwner())return;var code=((byId('promoNewCode')||{}).value||'').trim().toUpperCase().replace(/\s+/g,''),type=(byId('promoType')||{}).value,tier=(byId('promoTier')||{}).value,value=Number((byId('promoValue')||{}).value),limit=Math.floor(Number((byId('promoLimit')||{}).value)||0),date=((byId('promoExpiry')||{}).value||'').trim(),amount=Number((byId('promoDuration')||{}).value),unit=(byId('promoUnit')||{}).value,mul={second:1000,minute:60000,hour:3600000,day:86400000,month:30*86400000,year:365*86400000,century:100*365*86400000}[unit]||86400000;if(!/^[A-Z0-9_-]{3,32}$/.test(code))return toast('Код: 3–32 символа A–Z, 0–9, _ или -');if(type==='coins'&&(!Number.isFinite(value)||value<1))return toast('Укажите количество коинов');if(type==='discount'&&(!Number.isFinite(value)||value<1||value>100))return toast('Скидка должна быть от 1 до 100%');if(type==='subscription'&&(!Number.isFinite(amount)||amount<=0))return toast('Укажите срок подписки');if(type==='subscription'&&tier==='any')return toast('Для бесплатной подписки выберите конкретный тариф');if(!Number.isInteger(limit)||limit<0)return toast('Лимит активаций должен быть целым числом от 0');var until=0;if(date){var m=date.match(/^(\d{4})\.(\d{2})\.(\d{2})$/);if(!m)return toast('Дата должна быть в формате ГГГГ.ММ.ДД');var yy=Number(m[1]),mm=Number(m[2]),dd=Number(m[3]),check=new Date(yy,mm-1,dd,23,59,59,999);if(check.getFullYear()!==yy||check.getMonth()!==mm-1||check.getDate()!==dd)return toast('Укажите существующую дату в формате ГГГГ.ММ.ДД');until=check.getTime();if(until<=Date.now())return toast('Дата окончания должна быть в будущем');}try{await saveDB(function(d){d.promoCodes=Array.isArray(d.promoCodes)?d.promoCodes:[];if(d.promoCodes.some(function(x){return x.code===code;}))throw new Error('Такой промокод уже существует');d.promoCodes.push({id:'pc'+Date.now(),code:code,type:type,tier:tier,value:type==='subscription'?0:Math.floor(value),duration:type==='subscription'?amount*mul:0,tierForDiscount:tier,limit:Math.max(0,limit),used:0,usedBy:[],until:until,created:Date.now(),createdBy:S.me});});toast('Промокод '+code+' создан');render();}catch(e){toast(e.message);}};
   window.ownerDeletePromo=async function(id){if(!modIsOwner())return;try{await saveDB(function(d){d.promoCodes=(d.promoCodes||[]).filter(function(x){return x.id!==id;});});render();}catch(e){toast(e.message);}};
   function promoAdminHTML(){
@@ -9341,12 +9342,12 @@ function planPrice(p,cost,owner){
 function setNewUi(on){
   var q=readUiSettings();q.newUi=!!on;
   try{localStorage.setItem('recipesOnlineUiSettings',JSON.stringify(q))}catch(e){}
-  document.documentElement.classList.toggle('ui2',!!on);
+  document.documentElement.classList.toggle('ui3',!!on);
 }
-document.documentElement.classList.toggle('ui2',!!readUiSettings().newUi);
+document.documentElement.classList.toggle('ui3',!!readUiSettings().newUi);
 (function(){
   var oldReset=window.resetUiSettings;
-  window.resetUiSettings=function(){oldReset();document.documentElement.classList.remove('ui2');var c=document.querySelector('[onchange^="setNewUi"]');if(c)c.checked=false;};
+  window.resetUiSettings=function(){oldReset();document.documentElement.classList.remove('ui3');var c=document.querySelector('[onchange^="setNewUi"]');if(c)c.checked=false;};
   var old=window.viewCoins;
   window.viewCoins=function(){
     var h=old();if(!S.me||S.guest)return h;
@@ -10932,7 +10933,7 @@ dbMigrate = function(d){
   d = _mig(d);
   d.videos = d.videos || []; d.videoAds = d.videoAds || [];
   d.videoCfg = d.videoCfg || {adMode:'exact', adCount:2, pubOff:false, pubReason:''};
-  if(d.tierPlans){ ['pro','ultra','platinum'].forEach(function(k){ var p=d.tierPlans[k]; if(!p) return; p.features = Array.isArray(p.features)?p.features:[]; if(!p.features.some(function(f){ return /тайм-аут/i.test(f); })) p.features.push('🎬 Отключение рекламы и тайм-аутов в видео'); }); }
+  if(d.tierPlans){ ['pro','ultra','platinum','r360'].forEach(function(k){ var p=d.tierPlans[k]; if(!p) return; p.features = Array.isArray(p.features)?p.features:[]; if(!p.features.some(function(f){ return /тайм-аут/i.test(f); })) p.features.push('🎬 Отключение рекламы и тайм-аутов в видео'); }); }
   return d;
 };
 
@@ -12207,12 +12208,13 @@ render=function(){
     var fr=document.createElement('iframe');fr.id='rpFrame';fr.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';
     document.body.appendChild(fr);fr.srcdoc=doc;
   };
-  var FMT=[['html','HTML'],['pdf','PDF'],['doc','DOC'],['docx','DOCX']];
+  var FMT=[['html','HTML'],['pdf','PDF'],['doc','DOC'],['docx','DOCX'],['txt','TXT'],['md','Markdown'],['rtf','RTF'],['json','JSON'],['csv','CSV']];
   function full(){try{return !!(S.me&&!S.guest&&(S.me.toLowerCase()===MOD_OWNER||window.tierCan(S.me,'silver')));}catch(e){return false;}}
+  function allow(f){if(f==='html')return true;if(/^(txt|md|rtf|json|csv)$/.test(f))return !!(S.me&&!S.guest&&(S.me.toLowerCase()===MOD_OWNER||window.tierCan(S.me,'platinum')));return full();}
   window.rpDownload=function(pid){
     var m=document.getElementById('modal'),c=document.getElementById('modalCard');if(!m||!c)return;
     var id=String(pid).replace(/'/g,"\\'"),ok=full();
-    c.innerHTML='<h3>⬇️ В каком формате скачать?</h3>'+FMT.map(function(f){var on=ok||f[0]==='html';return '<button class="btn '+(on?'primary':'outline')+'" style="display:block;width:100%;margin:6px 0" onclick="rpSave(\''+id+'\',\''+f[0]+'\')">'+(on?'':'🔒 ')+f[1]+(on?'':' · Silver и выше')+'</button>';}).join('')+'<button class="btn text" onclick="closeModal()">Отмена</button>';
+    c.innerHTML='<h3>⬇️ В каком формате скачать?</h3>'+FMT.map(function(f){var on=allow(f[0]);return '<button class="btn '+(on?'primary':'outline')+'" style="display:block;width:100%;margin:6px 0" onclick="rpSave(\''+id+'\',\''+f[0]+'\')">'+(on?'':'🔒 ')+f[1]+(on?'':' · '+(/^(pdf|doc|docx)$/.test(f[0])?'Silver':'Platinum')+' и выше')+'</button>';}).join('')+'<button class="btn text" onclick="closeModal()">Отмена</button>';
     m.classList.remove('hidden');
   };
   function give(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},2000);}
@@ -12298,7 +12300,7 @@ render=function(){
       ['word/_rels/document.xml.rels',X+'<Relationships xmlns="'+P+'relationships">'+rels+'</Relationships>']].concat(media));
   }
   window.rpSave=async function(pid,fmt){
-    if(fmt!=='html'&&!full()){toast('Формат '+fmt.toUpperCase()+' доступен с тарифа Silver. Бесплатно — HTML и печать.');return;}
+    if(!allow(fmt)){toast('Формат '+fmt.toUpperCase()+' доступен с тарифа '+(/^(pdf|doc|docx)$/.test(fmt)?'Silver':'Platinum')+'. Бесплатно — HTML и печать.');return;}
     var p=resolvePost(pid);if(!p){toast('Рецепт не найден');return;}
     closeModal();toast('Готовлю файл…');
     try{
@@ -12306,7 +12308,9 @@ render=function(){
       q.photo=r[0];q.stepPhotos=r.slice(1);
       var html=buildDoc(q,false),blob;
       if(fmt==='html')blob=new Blob([html],{type:'text/html;charset=utf-8'});
-      else{var bl=await blocks(html);blob=fmt==='pdf'?pdf(bl):fmt==='doc'?rtf(bl):docx(bl);}
+      else if(/^(txt|md|json|csv)$/.test(fmt)){var dc=new DOMParser().parseFromString(html,'text/html');dc.querySelectorAll('style,script').forEach(function(e){e.remove()});dc.querySelectorAll('p,div,li,tr,h1,h2,h3,br').forEach(function(e){e.after('\n')});var tx=dc.body.textContent.replace(/\n\s*\n+/g,'\n').trim();
+        var out=fmt==='json'?JSON.stringify({title:p.title,text:tx},null,2):fmt==='csv'?'\ufeff'+tx.split('\n').map(function(l){return '"'+l.trim().replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"'}).join('\r\n'):fmt==='md'?'# '+p.title+'\n\n'+tx.split('\n').join('\n\n'):tx;blob=new Blob([out],{type:'text/plain;charset=utf-8'});}
+      else{var bl=await blocks(html);blob=fmt==='pdf'?pdf(bl):(fmt==='doc'||fmt==='rtf')?rtf(bl):docx(bl);}
       give(blob,String(p.title||'recipe').replace(/[\\\/:*?"<>|]+/g,' ').trim().slice(0,80)+' — РецептыOnline.'+fmt);
       toast('Рецепт скачан');
     }catch(e){toast('Не удалось создать файл');console.error(e);}
@@ -12731,7 +12735,7 @@ render=function(){
 <script>
 /* ═════════ ПОДАРИТЬ ПОДПИСКУ + ПРОБНЫЕ ПЕРИОДЫ ═════════ */
 (function(){
-  var ORD=['free','go','silver','gold','pro','ultra','platinum'],KEYS=['go','silver','gold','pro','ultra','platinum'];
+  var ORD=['free','go','silver','gold','pro','ultra','platinum','r360'],KEYS=['go','silver','gold','pro','ultra','platinum','r360'];
   var UN=[['second','секунд',1000],['minute','минут',60000],['hour','часов',3600000],['day','дней',86400000],['month','месяцев',30*86400000],['year','лет',365*86400000],['century','веков',36500*86400000]];
   function rank(t){return ORD.indexOf(t);}
   function tierLabel(t){return {go:'GO',silver:'Silver',gold:'Gold',pro:'Pro',ultra:'Ultra',platinum:'Platinum'}[t]||'Бесплатный';}
@@ -12882,7 +12886,7 @@ render=function(){
 <script>
 /* ═════════ РУБ → КОИНЫ И ЧЕКИ (только владелец) ═════════ */
 (function(){
-  var UN=[['second',['секунду','секунды','секунд'],1000],['minute',['минуту','минуты','минут'],60000],['hour',['час','часа','часов'],3600000],['day',['день','дня','дней'],86400000],['month',['месяц','месяца','месяцев'],30*86400000],['year',['год','года','лет'],365*86400000],['century',['век','века','веков'],36500*86400000]],KEYS=['go','silver','gold','pro','ultra','platinum'];
+  var UN=[['second',['секунду','секунды','секунд'],1000],['minute',['минуту','минуты','минут'],60000],['hour',['час','часа','часов'],3600000],['day',['день','дня','дней'],86400000],['month',['месяц','месяца','месяцев'],30*86400000],['year',['год','года','лет'],365*86400000],['century',['век','века','веков'],36500*86400000]],KEYS=['go','silver','gold','pro','ultra','platinum','r360'];
   function gv(i){return (document.getElementById(i)||{}).value;}
   function tl(t){return {go:'GO',silver:'Silver',gold:'Gold',pro:'Pro',ultra:'Ultra',platinum:'Platinum'}[t]||t;}
   function plu(n,f){n=Math.abs(Number(n)||0)%100;var d=n%10;if(n>10&&n<20)return f[2];if(d>1&&d<5)return f[1];if(d===1)return f[0];return f[2];}
@@ -12975,8 +12979,8 @@ render=function(){
 /* ═════════ БОТЫ ВЛАДЕЛЬЦА: конструктор, сообщения, розыгрыши (только владелец) ═════════ */
 (function(){
   if(window.__roOwnerBots) return; window.__roOwnerBots = true;
-  var KEYS=['go','silver','gold','pro','ultra','platinum'];
-  var ORD=['free','go','silver','gold','pro','ultra','platinum'];
+  var KEYS=['go','silver','gold','pro','ultra','platinum','r360'];
+  var ORD=['free','go','silver','gold','pro','ultra','platinum','r360'];
   var G='display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px';
   var DRAW_PRIZES=['коины','подписку GO','подписку Silver','подписку Gold','подписку Pro','подписку Ultra','подписку Platinum','промокод на коины','месяц Platinum','случайный приз'];
   var DRAW_ACTIONS=['Создавать розыгрыш приза: %P%','Повторять розыгрыш приза: %P%','Показывать правила розыгрыша приза: %P%','Принимать заявки на приз: %P%','Проверять подписку участника для приза: %P%','Проверять баланс участника для приза: %P%','Проверять рецепты участника для приза: %P%','Выбирать победителей приза: %P%','Перевыбирать победителя приза: %P%','Отменять розыгрыш приза: %P%','Приостанавливать розыгрыш приза: %P%','Публиковать итоги розыгрыша приза: %P%','Писать победителям о призе: %P%','Выдавать приз автоматически: %P%','Создавать промокод на приз: %P%','Давать второй шанс участникам приза: %P%','Вести таблицу участников приза: %P%','Считать шансы участников приза: %P%','Напоминать участникам о призе: %P%','Завершать розыгрыш по таймеру: %P%','Завершать розыгрыш вручную: %P%','Показывать число участников приза: %P%','Экспортировать список участников приза: %P%','Вести журнал действий розыгрыша приза: %P%','Проверять повторное участие в розыгрыше приза: %P%'];
@@ -13001,7 +13005,7 @@ render=function(){
   function tierOpts(sel){return KEYS.map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+E(((DB.tierPlans||{})[k]||{}).name||k)+'</option>';}).join('');}
   function tierLabel(t){return {go:'GO',silver:'Silver',gold:'Gold',pro:'Pro',ultra:'Ultra',platinum:'Platinum'}[t]||'Бесплатный';}
   function rank(t){return ORD.indexOf(t);}
-  function tierLocal(un,d){if(un===MOD_OWNER)return 'ultra';var u=d&&d.users?d.users[un]:null;if(!u||!u.subscription||!u.subscription.tier)return 'free';if(u.subscription.until&&Number(u.subscription.until)<=Date.now())return 'free';return ORD.indexOf(u.subscription.tier)>=0?u.subscription.tier:'free';}
+  function tierLocal(un,d){if(un===MOD_OWNER)return 'r360';var u=d&&d.users?d.users[un]:null;if(!u||!u.subscription||!u.subscription.tier)return 'free';if(u.subscription.until&&Number(u.subscription.until)<=Date.now())return 'free';return ORD.indexOf(u.subscription.tier)>=0?u.subscription.tier:'free';}
   function logIn(d,bot,action,details){d.botLog=(Array.isArray(d.botLog)?d.botLog:[]).concat([{at:Date.now(),botId:bot?bot.id:null,botUser:bot?bot.username:'',botName:bot?bot.name:'Система',action:action,details:String(details||'').slice(0,300)}]).slice(-200);}
   function canIn(d,bot,key){var s=secOf(d);if(!s.enabled||!bot||bot.enabled===false)return false;if(key==='giveCoins'||key==='giveSubs'){if(!s.draws)return false;}else if(Object.prototype.hasOwnProperty.call(s,key)&&!s[key])return false;return !!(bot.perms&&bot.perms[key]);}
   function pushBotMsg(d,botUser,to,text){var ch=getChat(d,chatKey(botUser,to));if(ch.users.indexOf(botUser)<0)ch.users.push(botUser);if(ch.users.indexOf(to)<0)ch.users.push(to);var m={id:'m'+Date.now()+Math.floor(Math.random()*99999),from:botUser,text:String(text||'').slice(0,4000),created:new Date().toISOString()};ch.msgs=ch.msgs||[];ch.msgs.push(m);return m;}
@@ -13183,7 +13187,7 @@ render=function(){
   function elV(){return document.getElementById('vpV');}
   function curVideo(){try{var w=document.getElementById('vpWrap');var id=w&&w.getAttribute('data-vid');if(id&&DB&&DB.videos)return DB.videos.find(function(x){return x.id===id;})||null;}catch(e){}return null;}
   function tier(){try{return window.tierOf?window.tierOf(S.me,DB):'free';}catch(e){return 'free';}}
-  function rank(t){return ['free','go','silver','gold','pro','ultra','platinum'].indexOf(t);}
+  function rank(t){return ['free','go','silver','gold','pro','ultra','platinum','r360'].indexOf(t);}
   function locked(h){return Number(h)>360&&rank(tier())<rank('silver');}
   function bucket(h){h=Number(h)||0;var best=0;LADDER.forEach(function(x){if(x<=h)best=x;});return best||h;}
   function renditionList(v){var r=v&&(v.renditions||v.qualities);if(!r)return [];var out=[];if(Array.isArray(r)){r.forEach(function(x){if(!x)return;var hgt=Number(x.height||x.h||parseInt(x.label,10));var src=x.url||x.src||x.path||x.file;if(hgt>0&&src)out.push({height:hgt,src:String(src)});});}else if(typeof r==='object'){Object.keys(r).forEach(function(k){var src=typeof r[k]==='string'?r[k]:(r[k]&&(r[k].url||r[k].src||r[k].path));var hgt=Number(r[k]&&r[k].height||k);if(hgt>0&&src)out.push({height:hgt,src:String(src)});});}return out.sort(function(a,b){return a.height-b.height;});}
@@ -13244,7 +13248,7 @@ render=function(){
     save(function(d){var u=d.users[S.me];if(Number(u.coins||0)<price)throw new Error('Недостаточно коинов');u.coins-=price;u.noAdsUntil=Math.max(Date.now(),Number(u.noAdsUntil)||0)+c.hours*3600000;},'Реклама отключена').then(function(){if(window.renderUserchip)renderUserchip();});
   };
   var coinsF=viewCoins;
-  viewCoins=function(){return coinsF.apply(this,arguments)+'<div class="pcard" style="max-width:850px;margin:12px auto"><h3>🖨️ Печать и скачивание рецептов</h3><p><b>Гость, Free, GO:</b> печать и скачивание в HTML, регистрация не нужна.</p><p><b>Silver, Gold, Pro, Ultra, Platinum:</b> печать и скачивание в HTML, PDF, DOC и DOCX.</p></div>';};
+  viewCoins=function(){return coinsF.apply(this,arguments)+'<div class="pcard" style="max-width:850px;margin:12px auto"><h3>🖨️ Печать и скачивание рецептов</h3><p><b>Гость, Free, GO:</b> печать и скачивание в HTML, регистрация не нужна.</p><p><b>Silver, Gold, Pro, Ultra, Platinum:</b> печать и скачивание в HTML, PDF, DOC и DOCX.</p><p><b>Platinum и Recipes360:</b> ещё TXT, Markdown, RTF, JSON и CSV.</p></div>';};
   var coins0=viewCoins;
   viewCoins=function(){
     var h=coins0.apply(this,arguments),c=cfg(),t=until(S.me);
@@ -13275,5 +13279,137 @@ render=function(){
 })();
 </script>
 
+<style>
+.tier-r360{color:#b8860b;font-weight:900}.tier-card.r360{border:3px solid #e0a800;background:linear-gradient(135deg,#fff7d1,#e9f7ff);color:#222}
+.shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.shc{background:var(--card,#fff);color:#222;border-radius:16px;padding:10px;border:1px solid #ccd;cursor:pointer}.shc img{width:100%;height:120px;object-fit:cover;border-radius:10px}
+.shrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.shf input,.shf select,.shf textarea{width:100%;margin:5px 0}.shwarn{background:#fff3cd;color:#5c4300;padding:10px;border-radius:10px;font-size:13px}
+#u3btn,#u3nav{display:none}
+html.ui3 body{background:#10242b}html.ui3 header nav,html.ui3 #bnav{display:none!important}
+html.ui3 header{position:static;display:flex;flex-direction:row-reverse;flex-wrap:wrap;border-radius:0 0 28px 28px}
+html.ui3 #view{max-width:900px;margin:14px auto;padding-bottom:110px;display:flex;flex-direction:column}
+html.ui3 #view .card,html.ui3 #view .pcard,html.ui3 .shc{border-radius:4px 26px 4px 26px}
+html.ui3 #view .recipe-heading-row{flex-direction:column-reverse;align-items:stretch}
+html.ui3 .shg{grid-template-columns:1fr}html.ui3 .shc img{float:right;width:110px;height:90px}html.ui3 .shc{overflow:hidden}
+html.ui3 .btn.primary{background:#f2a33a;color:#17272d;border-radius:4px 18px}
+html.ui3 #u3btn{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:900;padding:14px 34px;border:0;border-radius:40px;background:#f2a33a;color:#17272d;font-weight:800}
+html.ui3 #u3nav.open{display:grid;position:fixed;left:8px;right:8px;bottom:80px;z-index:900;max-height:70vh;overflow:auto;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:#17353f;border-radius:22px}
+#u3nav button{padding:18px 4px;border:0;border-radius:14px;background:#e8f3f1;color:#17272d;font-weight:700}
+@media(min-width:900px){html.ui3 #u3btn{display:none}html.ui3 #u3nav,html.ui3 #u3nav.open{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;right:0;left:auto;width:200px;max-height:none;overflow:auto;gap:6px;padding:12px;background:#17353f;z-index:900;border-radius:22px 0 0 22px}html.ui3 body{padding-right:200px}#u3nav button{padding:11px;text-align:left}}
+</style>
+<style id="ui3skin">
+html.ui3 body{background:#eef3ea!important;color:#173126;font-family:system-ui,sans-serif}
+html.ui3 .nydeco,html.ui3 .nybanner{display:none!important}
+html.ui3 header{background:#173126!important;border-bottom:6px solid #f2b134;border-radius:0;box-shadow:none}
+html.ui3 .brand{font-family:Georgia,serif;font-size:24px;color:#fff!important}
+html.ui3 h1,html.ui3 h2,html.ui3 h3,html.ui3 .pagehead{font-family:Georgia,serif;color:#173126}
+html.ui3 .fhero{background:#d9432f!important;border-radius:0 40px 0 40px;box-shadow:none;order:0}
+html.ui3 .fhero *{color:#fff}
+html.ui3 .ftabs{display:grid;grid-auto-flow:column;gap:0;border-bottom:3px solid #173126;background:none;border-radius:0}
+html.ui3 .ftab{border-radius:14px 14px 0 0;text-align:center}
+html.ui3 .ftab.on{background:#173126!important;color:#fff!important}
+html.ui3 .catbar{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px}
+html.ui3 .catchip{flex:none;border-radius:0;border:0;border-bottom:3px solid #c9d5c4;background:none;color:#173126}
+html.ui3 .catchip.active{border-color:#d9432f;background:none;color:#d9432f}
+html.ui3 .rgrid{display:flex!important;flex-direction:column;gap:14px}
+html.ui3 .rcard{display:grid;grid-template-columns:38% 1fr;min-height:150px;background:#fff;color:#173126;border:0;border-left:8px solid #f2b134;border-radius:0 22px 22px 0!important;overflow:hidden;box-shadow:none}
+html.ui3 .rcard:nth-child(even){grid-template-columns:1fr 38%;border-left:0;border-right:8px solid #d9432f;border-radius:22px 0 0 22px!important}
+html.ui3 .rcard:nth-child(even) .rph{order:2}
+html.ui3 .rcard .rph{height:100%!important;min-height:150px;aspect-ratio:auto;margin:0;border-radius:0}
+html.ui3 .rcard .rph img{width:100%;height:100%;object-fit:cover}
+html.ui3 .rcard .rb{min-width:0;padding:12px}
+html.ui3 #view .card,html.ui3 #view .pcard,html.ui3 .shc{background:#fff;color:#173126;border:0;border-top:5px solid #173126;border-radius:0 0 22px 22px!important;box-shadow:none}
+html.ui3 #view input,html.ui3 #view select,html.ui3 #view textarea{background:#fff;color:#173126;border:0;border-bottom:3px solid #173126;border-radius:8px 8px 0 0}
+html.ui3 .btn{border-radius:8px}
+html.ui3 .btn.primary,html.ui3 #u3btn{background:#d9432f!important;color:#fff!important;border-radius:8px}
+html.ui3 #u3nav.open,html.ui3 #u3nav{background:#173126}
+html.ui3 #u3nav button{background:#eef3ea;color:#173126;border-radius:0 14px 0 14px}
+html.ui3 .rcard,html.ui3 .rcard:nth-child(even){grid-template-columns:38% 1fr;grid-template-rows:1fr auto}
+html.ui3 .rcard:nth-child(even){grid-template-columns:1fr 38%}
+html.ui3 .rcard>.rph{grid-column:1;grid-row:1/span 2;order:0}
+html.ui3 .rcard>.rb{grid-column:2;grid-row:1}
+html.ui3 .rcard>.rfoot{grid-column:2;grid-row:2;min-width:0;padding:8px 12px}
+html.ui3 .rcard:nth-child(even)>.rph{grid-column:2}
+html.ui3 .rcard:nth-child(even)>.rb,html.ui3 .rcard:nth-child(even)>.rfoot{grid-column:1}
+</style>
+<button id="u3btn">☰ Меню</button><div id="u3nav"></div>
+<script>(function(){
+var q='',tab='all',LIM=10;
+function E(x){return esc(String(x==null?'':x))}
+function D(d){d=d||DB;d.shop=d.shop||{};d.shop.items=d.shop.items||{};d.shop.orders=d.shop.orders||[];d.shop.reports=d.shop.reports||[];return d.shop}
+function own(){return S.me&&S.me.toLowerCase()===MOD_OWNER}
+function top360(u){return u===MOD_OWNER||window.tierOf(u)==='r360'}
+function $(i){return document.getElementById(i)}
+function modal(h){$('modalCard').innerHTML=h+'<button class="btn outline small" onclick="closeModal()">Закрыть</button>';$('modal').classList.remove('hidden')}
+function guest(){if(!S.me||S.guest){toast('Войдите в аккаунт');return true}return false}
+var WARN='Среди продавцов могут быть мошенники. Если это случилось, откройте профиль продавца и пожалуйтесь. Владелец ресурса не несёт ответственности за ненастоящие коды и товары.';
+function price(i,p){return (p==null?i.price:p)+(i.cur==='rub'?' ₽':' 🪙')}
+function sold(o){var i=D().items[o.id];return i||null}
+function access(id){return D().orders.some(function(o){return o.id===id&&o.buyer===S.me&&(!o.until||o.until>Date.now())})}
+function likes(){return ((DB.users[S.me]||{}).shopLikes)||[]}
+function list(){
+ var s=D(),a=Object.keys(s.items).map(function(k){return s.items[k]}).filter(function(i){
+  if(tab==='liked'&&likes().indexOf(i.id)<0)return false;
+  if(tab==='mine'&&i.seller!==S.me)return false;
+  return (i.title+' '+i.desc+' '+i.seller).toLowerCase().indexOf(q.toLowerCase())>=0});
+ a.sort(function(x,y){return top360(y.seller)-top360(x.seller)||y.t-x.t});
+ return a.map(function(i){return '<div class="shc" onclick="shOpen(\''+i.id+'\')">'+(i.img?'<img src="'+E(i.img)+'">':'')+'<b>'+E(i.title)+'</b><div>'+price(i)+' · '+({digital:'Цифровой',normal:'Обычный',sub:'Подписка'})[i.kind]+'</div><small>@'+E(i.seller)+(top360(i.seller)?' 👑':'')+'</small></div>'}).join('')||'<p>Здесь пока нет товаров.</p>'}
+function orders(){
+ var a=D().orders.filter(function(o){return tab==='buys'?o.buyer===S.me:o.seller===S.me}).reverse();
+ return a.map(function(o){var i=sold(o),o2=tab==='buys'?o.seller:o.buyer;return '<div class="shc"><b>'+E(o.title)+'</b><div>@'+E(o2)+' · '+new Date(o.t).toLocaleDateString('ru-RU')+(o.until?' · до '+new Date(o.until).toLocaleDateString('ru-RU'):'')+'</div><div class="shrow">'+(tab==='buys'&&i&&i.kind!=='normal'&&access(o.id)?'<button class="btn primary small" onclick="shGet(\''+o.id+'\')">Получить</button>':'')+'<button class="btn outline small" onclick="navTo(\'chat\',\''+E(o2)+'\')">Написать</button></div></div>'}).join('')||'<p>Пока пусто.</p>'}
+function body(){return tab==='buys'||tab==='sales'?orders():list()}
+window.viewShop=function(){
+ var tabs=[['all','Все товары'],['liked','🛒 Корзина'],['mine','Мои объявления'],['buys','Покупки'],['sales','Продажи']];
+ var rep=own()&&D().reports.length?'<div class="shwarn"><b>Жалобы</b>'+D().reports.slice(-20).reverse().map(function(r){return '<div onclick="navTo(\'profile\',\''+E(r.to)+'\')">@'+E(r.from)+' → @'+E(r.to)+': '+E(r.text)+'</div>'}).join('')+'</div>':'';
+ return '<div class="pcard"><h2>🏪 Свой магазин</h2><input id="shq" placeholder="Поиск товаров" value="'+E(q)+'" oninput="shQ(this.value)"><div class="shrow">'+tabs.map(function(t){return '<button class="btn small '+(tab===t[0]?'primary':'outline')+'" onclick="shTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'<button class="btn primary small" onclick="shNew()">+ Разместить</button></div></div>'+rep+'<div class="shg" id="shl">'+body()+'</div>'};
+window.shQ=function(v){q=v;$('shl').innerHTML=body()};
+window.shTab=function(t){tab=t;render()};
+window.shNew=function(){if(guest())return;
+ modal('<div class="shf"><h3>Новое объявление</h3><input id="sT" maxlength="80" placeholder="Название"><textarea id="sD" maxlength="300" placeholder="Краткое описание"></textarea><label>Тип<select id="sK" onchange="document.getElementById(\'sDig\').hidden=this.value===\'normal\';document.getElementById(\'sSub\').hidden=this.value!==\'sub\';document.getElementById(\'sP\').hidden=this.value===\'sub\'"><option value="normal">Обычный — отвечает продавец</option><option value="digital">Цифровой — выдаётся сразу</option><option value="sub">Подписка (сервер, репетитор и т. п.)</option></select></label><label>Валюта (советуем коины)<select id="sC"><option value="coin">Коины 🪙</option><option value="rub">Рубли ₽ (по договорённости в чате)</option></select></label><input id="sP" type="number" min="1" placeholder="Цена"><div id="sSub" hidden><small>Планы: дни и цена</small>'+[1,2,3].map(function(n){return '<div class="shrow"><input id="sd'+n+'" type="number" placeholder="Дней"><input id="sp'+n+'" type="number" placeholder="Цена"></div>'}).join('')+'</div><label>Фото товара<input id="sI" type="file" accept="image/*"></label><div id="sDig" hidden><label>Файл (архив, APK, код…)<input id="sF" type="file"></label><textarea id="sX" maxlength="5000" placeholder="Или код / сообщение покупателю"></textarea></div><button class="btn primary" id="sGo" onclick="shSave()">Опубликовать</button></div>')};
+function thumb(f){return new Promise(function(ok){if(!f)return ok('');var im=new Image();im.onload=function(){var k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.7))};im.onerror=function(){ok('')};im.src=URL.createObjectURL(f)})}
+window.shSave=async function(){
+ var kind=$('sK').value,cur=kind==='normal'?$('sC').value:$('sC').value,title=$('sT').value.trim(),f=$('sF').files[0],text=$('sX').value,plans=[];
+ [1,2,3].forEach(function(n){var d=Math.floor($('sd'+n).value),p=Math.floor($('sp'+n).value);if(d>0&&p>0)plans.push({days:d,price:p})});
+ var pr=kind==='sub'?(plans[0]||{}).price:Math.floor($('sP').value);
+ if(!title||!(pr>0))return toast('Укажите название и цену');
+ if(kind!=='normal'&&!f&&!text.trim())return toast('Добавьте файл или текст для выдачи');
+ if(f&&f.size>(top360(S.me)?100:40)*1048576)return toast('Файл слишком большой: до 40 МБ, с Recipes360 — до 100 МБ');
+ if(!top360(S.me)&&Object.values(D().items).filter(function(i){return i.seller===S.me}).length>=LIM)return toast('Лимит 10 объявлений. С Recipes360 — без лимита');
+ $('sGo').disabled=true;
+ try{var id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),item={id:id,seller:S.me,title:title,desc:$('sD').value.trim(),kind:kind,cur:cur,price:pr,plans:plans,t:Date.now(),img:await thumb($('sI').files[0])};
+  if(kind!=='normal'){item.text=text;if(f){item.path='shop/'+id;item.fname=f.name;item.parts=await ghUpload(item.path,f)}}
+  await saveDB(function(d){D(d).items[id]=item});closeModal();toast('Объявление опубликовано');render()}catch(e){$('sGo').disabled=false;toast(e.message)}};
+window.shOpen=function(id){var i=D().items[id];if(!i)return;var mine=i.seller===S.me;
+ modal('<h3>'+E(i.title)+'</h3>'+(i.img?'<img src="'+E(i.img)+'" style="max-width:100%">':'')+'<p>'+E(i.desc)+'</p><p>Продавец: <a href="#" onclick="closeModal();navTo(\'profile\',\''+E(i.seller)+'\');return false">@'+E(i.seller)+'</a></p><div class="shrow">'+(mine?'':i.kind==='sub'?i.plans.map(function(p,n){return '<button class="btn primary" onclick="shBuy(\''+id+'\','+n+')">Купить на '+p.days+' дн. — '+price(i,p.price)+'</button>'}).join(''):'<button class="btn primary" onclick="shBuy(\''+id+'\')">Купить — '+price(i)+'</button>')+'<button class="btn outline" onclick="shLike(\''+id+'\')">'+(S.me&&likes().indexOf(id)>=0?'❤️ В корзине':'🤍 В корзину')+'</button>'+(i.kind!=='normal'&&(mine||access(id))?'<button class="btn primary" onclick="shGet(\''+id+'\')">Получить</button>':'')+(mine||own()?'<button class="btn outline" onclick="shDel(\''+id+'\')">🗑 Удалить</button>':'')+'</div>')};
+window.shLike=async function(id){if(guest())return;try{await saveDB(function(d){var u=d.users[S.me],a=u.shopLikes||[],n=a.indexOf(id);n<0?a.push(id):a.splice(n,1);u.shopLikes=a});render();shOpen(id)}catch(e){toast(e.message)}};
+var busy=false;
+window.shBuy=async function(id,n){if(guest()||busy)return;var i=D().items[id];if(!i)return;var plan=i.kind==='sub'?i.plans[n]:null,p=plan?plan.price:i.price;
+ if(i.kind!=='sub'&&i.kind!=='normal'&&access(id))return toast('Уже куплено — нажмите «Получить»');
+ if(!confirm('⚠️ '+WARN+'\n\nКупить «'+i.title+'» за '+price(i,p)+'?'))return;
+ busy=true;try{await saveDB(function(d){var it=D(d).items[id],u=d.users[S.me],s=d.users[i.seller];if(!it||!s)throw new Error('Товар уже недоступен');
+   if(i.cur==='coin'){if(!own()){if(Number(u.coins||0)<p)throw new Error('Недостаточно коинов');u.coins-=p}s.coins=Number(s.coins||0)+p}
+   var old=D(d).orders.filter(function(o){return o.id===id&&o.buyer===S.me}).reduce(function(m,o){return Math.max(m,o.until||0)},Date.now());
+   var o={id:id,title:it.title,buyer:S.me,seller:i.seller,price:p,cur:i.cur,t:Date.now()};if(plan)o.until=old+plan.days*86400000;
+   if(i.cur==='rub'&&i.kind!=='normal')o.until=1;D(d).orders.push(o)});
+  renderUserchip();closeModal();
+  if(i.cur==='rub'){toast('Заявка отправлена. Договоритесь об оплате с продавцом');navTo('chat',i.seller)}else if(i.kind==='normal'){toast('Оплачено. Напишите продавцу');navTo('chat',i.seller)}else{render();shGet(id)}
+ }catch(e){toast(e.message)}finally{busy=false}};
+window.shGet=function(id){var i=D().items[id];if(!i||!(i.seller===S.me||access(id)))return toast('Нет доступа');
+ modal('<h3>Ваш товар</h3>'+(i.text?'<pre style="white-space:pre-wrap;word-break:break-all">'+E(i.text)+'</pre>':'')+(i.path?'<button class="btn primary" onclick="shFile(\''+id+'\')">⬇️ '+E(i.fname)+'</button>':''))};
+window.shFile=async function(id){var i=D().items[id];toast('Скачиваю…');try{var parts=[],big=i.parts>1;for(var k=0;k<(big?i.parts:1);k++){var r=await ghx(i.path+(big?'.p'+k:'')+'?ref='+encodeURIComponent(CONFIG.branch),{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw 0;parts.push(await r.blob())}
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts));a.download=i.fname;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Не удалось скачать файл')}};
+window.shDel=async function(id){var i=D().items[id];if(!i||!(own()||i.seller===S.me)||!confirm('Удалить объявление?'))return;try{await saveDB(function(d){delete D(d).items[id]});closeModal();render()}catch(e){toast(e.message)}};
+window.shReport=async function(u){if(guest())return;var t=prompt('Опишите, что произошло');if(!t)return;try{await saveDB(function(d){D(d).reports.push({from:S.me,to:u,text:t.slice(0,300),t:Date.now()})});toast('Жалоба отправлена владельцу')}catch(e){toast(e.message)}};
+var r0=render;render=function(){
+ if(S.view!=='shop'){r0.apply(this,arguments);if(S.view==='profile'&&S.profile&&S.profile!==S.me)$('view').insertAdjacentHTML('beforeend','<button class="btn outline" onclick="shReport(\''+E(S.profile)+'\')">⚠️ Пожаловаться на продавца</button>');return}
+ var f=document.activeElement&&document.activeElement.id==='shq';$('view').innerHTML=viewShop();if(f){var x=$('shq');x.focus();x.setSelectionRange(q.length,q.length)}applyUiSettings();modBanCheck()};
+var n0=navTo;navTo=function(v){n0.apply(this,arguments);if(v==='shop'&&S.view==='shop'){try{if(!localStorage.getItem('shopWarn')){alert('⚠️ '+WARN);localStorage.setItem('shopWarn','1')}}catch(e){}}};
+['header nav','#bnav'].forEach(function(s){var n=document.querySelector(s);if(n)n.insertAdjacentHTML('beforeend','<button data-nav="shop" onclick="navTo(\'shop\')">🏪 Магазин</button>')});
+$('u3btn').onclick=function(){fill();$('u3nav').classList.toggle('open')};
+var ORDER=['create','shop','msgr','coins','bank','profile','polls','bookmarks','home','mod'];
+function fill(){var seen={},a=[];document.querySelectorAll('header nav button,#bnav button').forEach(function(b){var k=b.getAttribute('data-nav')||b.textContent.trim();if(seen[k]||b.classList.contains('hidden')||b.style.display==='none'||(k==='mod'&&!own()))return;seen[k]=1;a.push([k,b.textContent.trim(),b])});
+ a.sort(function(x,y){var i=ORDER.indexOf(x[0]),j=ORDER.indexOf(y[0]);return (i<0?7.5:i)-(j<0?7.5:j)});
+ $('u3nav').innerHTML='';a.forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.onclick=function(){$('u3nav').classList.remove('open');x[2].click()};$('u3nav').appendChild(b)})}
+setInterval(function(){if(document.documentElement.classList.contains('ui3')&&!$('u3nav').classList.contains('open'))fill()},2000);fill();
+})();</script>
 <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e8ab00ee9d5d73',t:'MTc5ODA0MjU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e8ab00ee9d5d73',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

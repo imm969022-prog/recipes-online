@@ -13330,6 +13330,21 @@ html.ui3 .rcard>.rb{grid-column:2;grid-row:1}
 html.ui3 .rcard>.rfoot{grid-column:2;grid-row:2;min-width:0;padding:8px 12px}
 html.ui3 .rcard:nth-child(even)>.rph{grid-column:2}
 html.ui3 .rcard:nth-child(even)>.rb,html.ui3 .rcard:nth-child(even)>.rfoot{grid-column:1}
+@media(min-width:900px){
+html.ui3 body{padding:0 0 0 230px!important}
+html.ui3 header{border-bottom-width:4px}
+html.ui3 #u3nav,html.ui3 #u3nav.open{left:0;right:auto;width:230px;border-radius:0;padding:20px 12px;box-sizing:border-box}
+html.ui3 #u3nav button{background:transparent;color:#fff;border-radius:8px;text-align:left;font-size:15px;padding:13px}
+html.ui3 #u3nav button:hover{background:#2b5040}
+html.ui3 #u3nav button:first-child{background:#d9432f}
+html.ui3 #view{max-width:1200px;padding:0 24px 40px}
+html.ui3 .rgrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+html.ui3 .rgrid>.rcard{display:flex;flex-direction:column;border:0;border-top:6px solid #f2b134;border-radius:0 0 18px 18px!important}
+html.ui3 .rgrid>.rcard>.rph{order:0;height:180px!important;min-height:180px}
+html.ui3 .shg{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+html.ui3 .shc img{float:none;width:100%;height:150px}
+}
+html.ui3 body header #topnav#topnav{display:none!important}
 </style>
 <button id="u3btn">☰ Меню</button><div id="u3nav"></div>
 <script>(function(){
@@ -13343,6 +13358,7 @@ function modal(h){$('modalCard').innerHTML=h+'<button class="btn outline small" 
 function guest(){if(!S.me||S.guest){toast('Войдите в аккаунт');return true}return false}
 var WARN='Среди продавцов могут быть мошенники. Если это случилось, откройте профиль продавца и пожалуйтесь. Владелец ресурса не несёт ответственности за ненастоящие коды и товары.';
 function price(i,p){return (p==null?i.price:p)+(i.cur==='rub'?' ₽':' 🪙')}
+function left(i){return i.qty==null?'':i.qty>0?'Осталось: '+i.qty+' шт':'Нет в наличии'}
 function sold(o){var i=D().items[o.id];return i||null}
 function access(id){return D().orders.some(function(o){return o.id===id&&o.buyer===S.me&&(!o.until||o.until>Date.now())})}
 function likes(){return ((DB.users[S.me]||{}).shopLikes)||[]}
@@ -13350,21 +13366,24 @@ function list(){
  var s=D(),a=Object.keys(s.items).map(function(k){return s.items[k]}).filter(function(i){
   if(tab==='liked'&&likes().indexOf(i.id)<0)return false;
   if(tab==='mine'&&i.seller!==S.me)return false;
+  if(i.kind==='sub'&&tab!=='mine')return false;
   return (i.title+' '+i.desc+' '+i.seller).toLowerCase().indexOf(q.toLowerCase())>=0});
  a.sort(function(x,y){return top360(y.seller)-top360(x.seller)||y.t-x.t});
- return a.map(function(i){return '<div class="shc" onclick="shOpen(\''+i.id+'\')">'+(i.img?'<img src="'+E(i.img)+'">':'')+'<b>'+E(i.title)+'</b><div>'+price(i)+' · '+({digital:'Цифровой',normal:'Обычный',sub:'Подписка'})[i.kind]+'</div><small>@'+E(i.seller)+(top360(i.seller)?' 👑':'')+'</small></div>'}).join('')||'<p>Здесь пока нет товаров.</p>'}
+ return a.map(function(i){return '<div class="shc" onclick="shOpen(\''+i.id+'\')">'+(i.img?'<img src="'+E(i.img)+'">':'')+'<b>'+E(i.title)+'</b><div>'+price(i)+' · '+({digital:'Цифровой',normal:'Обычный',sub:'Подписка'})[i.kind]+'</div>'+(i.qty==null?'':'<div>'+left(i)+'</div>')+'<small>@'+E(i.seller)+(top360(i.seller)?' 👑':'')+'</small></div>'}).join('')||'<p>Здесь пока нет товаров.</p>'}
 function orders(){
  var a=D().orders.filter(function(o){return tab==='buys'?o.buyer===S.me:o.seller===S.me}).reverse();
  return a.map(function(o){var i=sold(o),o2=tab==='buys'?o.seller:o.buyer;return '<div class="shc"><b>'+E(o.title)+'</b><div>@'+E(o2)+' · '+new Date(o.t).toLocaleDateString('ru-RU')+(o.until?' · до '+new Date(o.until).toLocaleDateString('ru-RU'):'')+'</div><div class="shrow">'+(tab==='buys'&&i&&i.kind!=='normal'&&access(o.id)?'<button class="btn primary small" onclick="shGet(\''+o.id+'\')">Получить</button>':'')+'<button class="btn outline small" onclick="navTo(\'chat\',\''+E(o2)+'\')">Написать</button></div></div>'}).join('')||'<p>Пока пусто.</p>'}
-function body(){return tab==='buys'||tab==='sales'?orders():list()}
+function plans(){var p=DB.tierPlans||{};return ['go','silver','gold','pro','ultra','platinum','r360'].filter(function(k){return p[k]}).map(function(k){var t=p[k],on=S.me&&window.tierOf(S.me)===k;return '<div class="shc"><b>'+E(t.name)+'</b><div>'+window.tierPriceFor(S.me,k,DB)+' 🪙 · '+t.days+' дн.</div><small>'+E(t.description||'')+'</small><div class="shrow"><button class="btn primary small" '+(on?'disabled':'onclick="shPlan(\''+k+'\')"')+'>'+(on?'Активна':'Купить')+'</button></div></div>'}).join('')}
+window.shPlan=function(k){if(guest())return;if(confirm('Купить подписку '+DB.tierPlans[k].name+' за '+window.tierPriceFor(S.me,k,DB)+' 🪙?'))window.buyTier(k)};
+function body(){if(tab==='plans')return plans();return tab==='buys'||tab==='sales'?orders():list()}
 window.viewShop=function(){
- var tabs=[['all','Все товары'],['liked','🛒 Корзина'],['mine','Мои объявления'],['buys','Покупки'],['sales','Продажи']];
+ var tabs=[['all','Все товары'],['plans','⭐ Подписки'],['liked','🛒 Корзина'],['mine','Мои объявления'],['buys','Покупки'],['sales','Продажи']];
  var rep=own()&&D().reports.length?'<div class="shwarn"><b>Жалобы</b>'+D().reports.slice(-20).reverse().map(function(r){return '<div onclick="navTo(\'profile\',\''+E(r.to)+'\')">@'+E(r.from)+' → @'+E(r.to)+': '+E(r.text)+'</div>'}).join('')+'</div>':'';
  return '<div class="pcard"><h2>🏪 Свой магазин</h2><input id="shq" placeholder="Поиск товаров" value="'+E(q)+'" oninput="shQ(this.value)"><div class="shrow">'+tabs.map(function(t){return '<button class="btn small '+(tab===t[0]?'primary':'outline')+'" onclick="shTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'<button class="btn primary small" onclick="shNew()">+ Разместить</button></div></div>'+rep+'<div class="shg" id="shl">'+body()+'</div>'};
 window.shQ=function(v){q=v;$('shl').innerHTML=body()};
 window.shTab=function(t){tab=t;render()};
 window.shNew=function(){if(guest())return;
- modal('<div class="shf"><h3>Новое объявление</h3><input id="sT" maxlength="80" placeholder="Название"><textarea id="sD" maxlength="300" placeholder="Краткое описание"></textarea><label>Тип<select id="sK" onchange="document.getElementById(\'sDig\').hidden=this.value===\'normal\';document.getElementById(\'sSub\').hidden=this.value!==\'sub\';document.getElementById(\'sP\').hidden=this.value===\'sub\'"><option value="normal">Обычный — отвечает продавец</option><option value="digital">Цифровой — выдаётся сразу</option><option value="sub">Подписка (сервер, репетитор и т. п.)</option></select></label><label>Валюта (советуем коины)<select id="sC"><option value="coin">Коины 🪙</option><option value="rub">Рубли ₽ (по договорённости в чате)</option></select></label><input id="sP" type="number" min="1" placeholder="Цена"><div id="sSub" hidden><small>Планы: дни и цена</small>'+[1,2,3].map(function(n){return '<div class="shrow"><input id="sd'+n+'" type="number" placeholder="Дней"><input id="sp'+n+'" type="number" placeholder="Цена"></div>'}).join('')+'</div><label>Фото товара<input id="sI" type="file" accept="image/*"></label><div id="sDig" hidden><label>Файл (архив, APK, код…)<input id="sF" type="file"></label><textarea id="sX" maxlength="5000" placeholder="Или код / сообщение покупателю"></textarea></div><button class="btn primary" id="sGo" onclick="shSave()">Опубликовать</button></div>')};
+ modal('<div class="shf"><h3>Новое объявление</h3><input id="sT" maxlength="80" placeholder="Название"><textarea id="sD" maxlength="300" placeholder="Краткое описание"></textarea><label>Тип<select id="sK" onchange="document.getElementById(\'sDig\').hidden=this.value===\'normal\';document.getElementById(\'sSub\').hidden=this.value!==\'sub\';document.getElementById(\'sP\').hidden=this.value===\'sub\'"><option value="normal">Обычный — отвечает продавец</option><option value="digital">Цифровой — выдаётся сразу</option></select></label><label>Валюта (советуем коины)<select id="sC"><option value="coin">Коины 🪙</option><option value="rub">Рубли ₽ (по договорённости в чате)</option></select></label><input id="sP" type="number" min="1" placeholder="Цена"><div id="sSub" hidden><small>Планы: дни и цена</small>'+[1,2,3].map(function(n){return '<div class="shrow"><input id="sd'+n+'" type="number" placeholder="Дней"><input id="sp'+n+'" type="number" placeholder="Цена"></div>'}).join('')+'</div><input id="sQ" type="number" min="1" placeholder="Количество, шт (пусто — без ограничения)"><label>Фото товара<input id="sI" type="file" accept="image/*"></label><div id="sDig" hidden><label>Файл (архив, APK, код…)<input id="sF" type="file"></label><textarea id="sX" maxlength="5000" placeholder="Или код / сообщение покупателю"></textarea></div><button class="btn primary" id="sGo" onclick="shSave()">Опубликовать</button></div>')};
 function thumb(f){return new Promise(function(ok){if(!f)return ok('');var im=new Image();im.onload=function(){var k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL('image/jpeg',.7))};im.onerror=function(){ok('')};im.src=URL.createObjectURL(f)})}
 window.shSave=async function(){
  var kind=$('sK').value,cur=kind==='normal'?$('sC').value:$('sC').value,title=$('sT').value.trim(),f=$('sF').files[0],text=$('sX').value,plans=[];
@@ -13374,18 +13393,20 @@ window.shSave=async function(){
  if(kind!=='normal'&&!f&&!text.trim())return toast('Добавьте файл или текст для выдачи');
  if(f&&f.size>(top360(S.me)?100:40)*1048576)return toast('Файл слишком большой: до 40 МБ, с Recipes360 — до 100 МБ');
  if(!top360(S.me)&&Object.values(D().items).filter(function(i){return i.seller===S.me}).length>=LIM)return toast('Лимит 10 объявлений. С Recipes360 — без лимита');
+ var qs=$('sQ').value.trim(),qty=qs===''?null:Math.floor(Number(qs));if(qty!==null&&!(qty>0))return toast('Количество — целое число от 1');
  $('sGo').disabled=true;
- try{var id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),item={id:id,seller:S.me,title:title,desc:$('sD').value.trim(),kind:kind,cur:cur,price:pr,plans:plans,t:Date.now(),img:await thumb($('sI').files[0])};
+ try{var id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),item={id:id,seller:S.me,title:title,desc:$('sD').value.trim(),kind:kind,cur:cur,price:pr,qty:qty,plans:plans,t:Date.now(),img:await thumb($('sI').files[0])};
   if(kind!=='normal'){item.text=text;if(f){item.path='shop/'+id;item.fname=f.name;item.parts=await ghUpload(item.path,f)}}
   await saveDB(function(d){D(d).items[id]=item});closeModal();toast('Объявление опубликовано');render()}catch(e){$('sGo').disabled=false;toast(e.message)}};
 window.shOpen=function(id){var i=D().items[id];if(!i)return;var mine=i.seller===S.me;
- modal('<h3>'+E(i.title)+'</h3>'+(i.img?'<img src="'+E(i.img)+'" style="max-width:100%">':'')+'<p>'+E(i.desc)+'</p><p>Продавец: <a href="#" onclick="closeModal();navTo(\'profile\',\''+E(i.seller)+'\');return false">@'+E(i.seller)+'</a></p><div class="shrow">'+(mine?'':i.kind==='sub'?i.plans.map(function(p,n){return '<button class="btn primary" onclick="shBuy(\''+id+'\','+n+')">Купить на '+p.days+' дн. — '+price(i,p.price)+'</button>'}).join(''):'<button class="btn primary" onclick="shBuy(\''+id+'\')">Купить — '+price(i)+'</button>')+'<button class="btn outline" onclick="shLike(\''+id+'\')">'+(S.me&&likes().indexOf(id)>=0?'❤️ В корзине':'🤍 В корзину')+'</button>'+(i.kind!=='normal'&&(mine||access(id))?'<button class="btn primary" onclick="shGet(\''+id+'\')">Получить</button>':'')+(mine||own()?'<button class="btn outline" onclick="shDel(\''+id+'\')">🗑 Удалить</button>':'')+'</div>')};
+ modal('<h3>'+E(i.title)+'</h3>'+(i.img?'<img src="'+E(i.img)+'" style="max-width:100%">':'')+'<p>'+E(i.desc)+'</p>'+(i.qty==null?'':'<p><b>'+left(i)+'</b></p>')+'<p>Продавец: <a href="#" onclick="closeModal();navTo(\'profile\',\''+E(i.seller)+'\');return false">@'+E(i.seller)+'</a></p><div class="shrow">'+(i.kind==='sub'&&!mine?'':mine?'<button class="btn outline" onclick="shQty(\''+id+'\')">Изменить количество</button>':i.qty===0?'':i.kind==='sub'?i.plans.map(function(p,n){return '<button class="btn primary" onclick="shBuy(\''+id+'\','+n+')">Купить на '+p.days+' дн. — '+price(i,p.price)+'</button>'}).join(''):'<button class="btn primary" onclick="shBuy(\''+id+'\')">Купить — '+price(i)+'</button>')+'<button class="btn outline" onclick="shLike(\''+id+'\')">'+(S.me&&likes().indexOf(id)>=0?'❤️ В корзине':'🤍 В корзину')+'</button>'+(i.kind!=='normal'&&(mine||access(id))?'<button class="btn primary" onclick="shGet(\''+id+'\')">Получить</button>':'')+(mine||own()?'<button class="btn outline" onclick="shDel(\''+id+'\')">🗑 Удалить</button>':'')+'</div>')};
 window.shLike=async function(id){if(guest())return;try{await saveDB(function(d){var u=d.users[S.me],a=u.shopLikes||[],n=a.indexOf(id);n<0?a.push(id):a.splice(n,1);u.shopLikes=a});render();shOpen(id)}catch(e){toast(e.message)}};
 var busy=false;
-window.shBuy=async function(id,n){if(guest()||busy)return;var i=D().items[id];if(!i)return;var plan=i.kind==='sub'?i.plans[n]:null,p=plan?plan.price:i.price;
+window.shBuy=async function(id,n){if(guest()||busy)return;var i=D().items[id];if(!i)return;if(i.kind==='sub')return toast('Подписки продавцов отключены');var plan=i.kind==='sub'?i.plans[n]:null,p=plan?plan.price:i.price;
  if(i.kind!=='sub'&&i.kind!=='normal'&&access(id))return toast('Уже куплено — нажмите «Получить»');
  if(!confirm('⚠️ '+WARN+'\n\nКупить «'+i.title+'» за '+price(i,p)+'?'))return;
  busy=true;try{await saveDB(function(d){var it=D(d).items[id],u=d.users[S.me],s=d.users[i.seller];if(!it||!s)throw new Error('Товар уже недоступен');
+   if(it.qty!=null&&it.qty<1)throw new Error('Товар закончился');if(i.cur==='coin'&&it.qty!=null)it.qty--;
    if(i.cur==='coin'){if(!own()){if(Number(u.coins||0)<p)throw new Error('Недостаточно коинов');u.coins-=p}s.coins=Number(s.coins||0)+p}
    var old=D(d).orders.filter(function(o){return o.id===id&&o.buyer===S.me}).reduce(function(m,o){return Math.max(m,o.until||0)},Date.now());
    var o={id:id,title:it.title,buyer:S.me,seller:i.seller,price:p,cur:i.cur,t:Date.now()};if(plan)o.until=old+plan.days*86400000;
@@ -13397,6 +13418,7 @@ window.shGet=function(id){var i=D().items[id];if(!i||!(i.seller===S.me||access(i
  modal('<h3>Ваш товар</h3>'+(i.text?'<pre style="white-space:pre-wrap;word-break:break-all">'+E(i.text)+'</pre>':'')+(i.path?'<button class="btn primary" onclick="shFile(\''+id+'\')">⬇️ '+E(i.fname)+'</button>':''))};
 window.shFile=async function(id){var i=D().items[id];toast('Скачиваю…');try{var parts=[],big=i.parts>1;for(var k=0;k<(big?i.parts:1);k++){var r=await ghx(i.path+(big?'.p'+k:'')+'?ref='+encodeURIComponent(CONFIG.branch),{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw 0;parts.push(await r.blob())}
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts));a.download=i.fname;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Не удалось скачать файл')}};
+window.shQty=async function(id){var v=prompt('Сколько штук осталось? Пусто — без ограничения');if(v===null)return;var n=v.trim()===''?null:Math.floor(Number(v));if(n!==null&&!(n>=0))return toast('Введите целое число');try{await saveDB(function(d){var it=D(d).items[id];if(it&&(it.seller===S.me||own()))it.qty=n});render();shOpen(id)}catch(e){toast(e.message)}};
 window.shDel=async function(id){var i=D().items[id];if(!i||!(own()||i.seller===S.me)||!confirm('Удалить объявление?'))return;try{await saveDB(function(d){delete D(d).items[id]});closeModal();render()}catch(e){toast(e.message)}};
 window.shReport=async function(u){if(guest())return;var t=prompt('Опишите, что произошло');if(!t)return;try{await saveDB(function(d){D(d).reports.push({from:S.me,to:u,text:t.slice(0,300),t:Date.now()})});toast('Жалоба отправлена владельцу')}catch(e){toast(e.message)}};
 var r0=render;render=function(){
@@ -13407,6 +13429,7 @@ var n0=navTo;navTo=function(v){n0.apply(this,arguments);if(v==='shop'&&S.view===
 $('u3btn').onclick=function(){fill();$('u3nav').classList.toggle('open')};
 var ORDER=['create','shop','msgr','coins','bank','profile','polls','bookmarks','home','mod'];
 function fill(){var seen={},a=[];document.querySelectorAll('header nav button,#bnav button').forEach(function(b){var k=b.getAttribute('data-nav')||b.textContent.trim();if(seen[k]||b.classList.contains('hidden')||b.style.display==='none'||(k==='mod'&&!own()))return;seen[k]=1;a.push([k,b.textContent.trim(),b])});
+ if(window.innerWidth>=900)ORDER=['create','home','shop','msgr','bookmarks','video','polls','coins','bank','profile','mod'];
  a.sort(function(x,y){var i=ORDER.indexOf(x[0]),j=ORDER.indexOf(y[0]);return (i<0?7.5:i)-(j<0?7.5:j)});
  $('u3nav').innerHTML='';a.forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.onclick=function(){$('u3nav').classList.remove('open');x[2].click()};$('u3nav').appendChild(b)})}
 setInterval(function(){if(document.documentElement.classList.contains('ui3')&&!$('u3nav').classList.contains('open'))fill()},2000);fill();

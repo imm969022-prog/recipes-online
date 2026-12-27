@@ -11266,6 +11266,78 @@ function sideAdSync(){
 }
 function sideAdPauseAll(){ var side=document.querySelector('.vside-ad-v'); if(side){ try{ side.pause(); }catch(e){} } }
 document.addEventListener('visibilitychange',sideAdSync);
+/* ── скачивание видео ── */
+var VD=null;
+function vdModal(h){$('modalCard').innerHTML=h+'<button class="btn outline small" onclick="closeModal()">Закрыть</button>';$('modal').classList.remove('hidden')}
+function vdBtn(t,c){return '<button class="btn primary" style="display:block;width:100%;margin:6px 0" onclick="'+c+'">'+t+'</button>'}
+window.vdOpen=function(id){if(!S.me||S.guest){toast('Войдите в аккаунт');return}var v=vById(id);if(!v||!v.path){toast('У этой записи нет видео');return}
+ VD={id:id,h:0,ads:true,list:[]};vdModal('<h3>Шаг 1 из 3</h3><p>'+E(v.title)+'</p>'+vdBtn('⬇️ Скачать','vdStep2()'))};
+window.vdStep2=function(){vdModal('<h3>Шаг 2 из 3: качество</h3>'+[[0,'Оригинал (быстро)'],[720,'720p'],[480,'480p'],[360,'360p']].map(function(q){return vdBtn(q[1],'vdStep3('+q[0]+')')}).join(''))};
+window.vdStep3=function(h){VD.h=h;vdDraw()};
+function vdDraw(){var pro=adFree(),h='<h3>Шаг 3 из 3: вариант</h3>';
+ if(!pro){vdModal(h+'<p>HTML-плеер с рекламой. Без рекламы и другие форматы — с тарифа Pro.</p>'+vdBtn('Скачать HTML','vdGo(\'html\')'));return}
+ h+='<label><input type="radio" name="va" '+(VD.ads?'checked':'')+' onclick="vdAds(true)"> Обычный (с рекламой)</label> <label><input type="radio" name="va" '+(VD.ads?'':'checked')+' onclick="vdAds(false)"> Без рекламы</label>';
+ if(VD.ads&&modIsOwner()){var all=activeAds();
+  h+='<p><b>Моя расстановка</b> (пусто — случайно). Строки можно перетаскивать.</p><select id="vdSel">'+all.map(function(a){return '<option value="'+E(a.id)+'">'+E(a.title||a.text||a.id)+'</option>'}).join('')+'</select> <input id="vdAt" type="number" min="0" placeholder="на какой секунде" style="width:150px"> <button class="btn outline small" onclick="vdAdd()">Добавить</button>'
+  +VD.list.map(function(x,i){return '<div draggable="true" ondragstart="event.dataTransfer.setData(\'text\','+i+')" ondragover="event.preventDefault()" ondrop="event.preventDefault();vdMove(+event.dataTransfer.getData(\'text\'),'+i+')" style="border:1px dashed #888;padding:6px;margin:4px 0;cursor:grab">☰ '+E(x.name)+' — с <input type="number" min="0" value="'+x.at+'" style="width:80px" onchange="vdTime('+i+',this.value)"> с <button class="btn outline small" onclick="vdMove('+i+','+(i-1)+')">↑</button> <button class="btn outline small" onclick="vdDel('+i+')">✕</button></div>'}).join('')}
+ h+=vdBtn('HTML-плеер','vdGo(\'html\')')+vdBtn('MP4','vdGo(\'mp4\')')+vdBtn('WebM','vdGo(\'webm\')')+(VD.ads?'<small>Нельзя пропустить рекламу только в HTML-плеере. В MP4/WebM обычный проигрыватель позволяет перемотку.</small>':'');
+ vdModal(h)}
+window.vdAds=function(x){VD.ads=x;vdDraw()};
+window.vdAdd=function(){var id=$('vdSel').value,a=activeAds().find(function(z){return z.id===id});if(!a)return;VD.list.push({id:id,name:a.title||a.text||id,at:Math.max(0,+$('vdAt').value||0)});vdDraw()};
+/* меняем рекламы местами, а секунды остаются за позициями */
+window.vdMove=function(i,j){var l=VD.list;if(i<0||j<0||j>=l.length||i===j)return;var t=l.map(function(x){return x.at});l.splice(j,0,l.splice(i,1)[0]);l.forEach(function(x,k){x.at=t[k]});vdDraw()};
+window.vdTime=function(i,v){VD.list[i].at=Math.max(0,+v||0)};
+window.vdDel=function(i){VD.list.splice(i,1);vdDraw()};
+async function vdFetch(path,parts){var out=[],n=parts>1?parts:1;for(var i=0;i<n;i++){var u=parts>1?[rawUrl(path+'.p'+i),cdnUrl(path+'.p'+i)]:srcs(path),b=null;
+  for(var k=0;k<u.length&&!b;k++){try{var r=await fetch(u[k]);if(r.ok)b=await r.blob()}catch(e){}}
+  if(!b)throw new Error('не удалось загрузить файл');out.push(b)}
+ return new Blob(out,{type:/\.webm$/i.test(path)?'video/webm':'video/mp4'})}
+function vdEl(blob){return new Promise(function(ok,no){var v=document.createElement('video');v.playsInline=true;v.preload='auto';v.onloadedmetadata=function(){ok(v)};v.onerror=function(){no(new Error('видео не читается'))};v.src=URL.createObjectURL(blob)})}
+function vdImg(src){return new Promise(function(ok){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
+function vdData(b){return new Promise(function(ok){var f=new FileReader();f.onload=function(){ok(f.result)};f.readAsDataURL(b)})}
+async function vdPlan(dur){if(!VD.ads)return [];var all=activeAds(),pick=[];
+ if(modIsOwner()&&VD.list.length)VD.list.forEach(function(x){var a=all.find(function(z){return z.id===x.id});if(a)pick.push({a:a,at:Math.min(x.at,dur||x.at)})});
+ else{var r=all.slice().sort(function(){return Math.random()-.5});if(r[0])pick.push({a:r[0],at:0});if(dur>60&&r.length)pick.push({a:r[1]||r[0],at:Math.floor(dur/2)})}
+ for(var i=0;i<pick.length;i++){var p=pick[i],a=p.a;p.title=a.title||'';p.text=a.text||'';p.link=adLink(a);p.secs=8;
+  if(a.kind==='video'&&a.path)p.blob=await vdFetch(a.path,a.parts);else if(a.kind==='photo'&&a.img)p.img=a.img}
+ return pick.sort(function(x,y){return x.at-y.at})}
+/* перекодирование в реальном времени: качество и вшитая реклама */
+async function vdRender(main,plan,h,type){
+ var m=await vdEl(main),H=h||m.videoHeight||480,W=Math.round(H*(m.videoWidth||16)/(m.videoHeight||9)/2)*2,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+ var ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();var dst=ac.createMediaStreamDestination();
+ function wire(v){ac.createMediaElementSource(v).connect(dst)}wire(m);
+ var st=c.captureStream(30);dst.stream.getAudioTracks().forEach(function(t){st.addTrack(t)});
+ var rec=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:H*3500}),chunks=[];rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+ function frame(src,w,h2){g.fillStyle='#000';g.fillRect(0,0,W,H);if(src&&w){var k=Math.min(W/w,H/h2);g.drawImage(src,(W-w*k)/2,(H-h2*k)/2,w*k,h2*k)}}
+ function label(t){g.fillStyle='rgba(0,0,0,.7)';g.fillRect(0,0,W,H/9);g.fillStyle='#fff';g.font=Math.round(H/18)+'px sans-serif';g.fillText(t,10,H/13,W-20)}
+ function run(v,until,ad){return new Promise(function(ok,no){var t=setInterval(function(){frame(v,v.videoWidth,v.videoHeight);if(ad)label('Реклама · '+ad);else if($('vdPr'))$('vdPr').textContent=Math.round(v.currentTime)+' с';if(v.ended||(until!=null&&v.currentTime>=until)){clearInterval(t);v.pause();ok()}},33);v.play().catch(function(e){clearInterval(t);no(e)})})}
+ async function ad(p){if(p.blob){var v=await vdEl(p.blob);wire(v);await run(v,null,p.title)}else{var im=p.img?await vdImg(p.img):null,end=Date.now()+p.secs*1000;while(Date.now()<end){frame(im,im&&im.width,im&&im.height);label('Реклама · '+p.title+' '+(im?'':p.text));await new Promise(function(z){setTimeout(z,100)})}}}
+ frame();rec.start(1000);
+ for(var i=0;i<plan.length;i++){if(plan[i].at>m.currentTime)await run(m,plan[i].at);await ad(plan[i])}
+ if(!m.ended)await run(m,null);
+ var done=new Promise(function(z){rec.onstop=z});rec.stop();await done;ac.close();return new Blob(chunks,{type:type.split(';')[0]})}
+function vdPlayer(d){var x=d.data;var box=document.getElementById('box'),m=document.getElementById('m'),a=document.getElementById('a'),bar=document.getElementById('bar'),busy=false,seen=[];
+ m.src=x.main;
+ function next(){for(var i=0;i<x.ads.length;i++)if(!seen[i]&&x.ads[i].at<=m.currentTime+.3)return i;return -1}
+ function show(i){busy=true;m.pause();var p=x.ads[i],last=0,left=p.secs;box.style.display='block';box.innerHTML='<p>Реклама · <span></span></p>';box.querySelector('span').textContent=p.title+' '+p.text;
+  function end(){seen[i]=true;busy=false;box.style.display='none';box.innerHTML='';m.play()}
+  if(p.video){var v=document.createElement('video');v.playsInline=true;v.disablePictureInPicture=true;v.src=p.video;v.onseeking=function(){if(Math.abs(v.currentTime-last)>1)v.currentTime=last};v.ontimeupdate=function(){if(!v.seeking)last=v.currentTime};v.onratechange=function(){v.playbackRate=1};v.onpause=function(){if(!v.ended&&!document.hidden)v.play()};v.onended=end;v.onclick=function(){v.play()};box.appendChild(v);v.play().catch(function(){})}
+  else{if(p.img){var im=new Image();im.src=p.img;box.appendChild(im)}var t=setInterval(function(){if(!document.hidden&&--left<=0){clearInterval(t);end()}},1000)}}
+ document.getElementById('pl').onclick=function(){if(busy){var v=box.querySelector('video');if(v)v.play();return}var i=next();if(i>=0)show(i);else if(m.paused)m.play();else m.pause()};
+ m.ontimeupdate=function(){if(busy)return;bar.value=m.currentTime/m.duration*100||0;var i=next();if(i>=0)show(i)};
+ bar.oninput=function(){if(!busy&&isFinite(m.duration))m.currentTime=bar.value/100*m.duration}}
+async function vdHtml(title,main,plan){var ads=[];for(var i=0;i<plan.length;i++){var p=plan[i];ads.push({at:p.at,title:p.title,text:p.text,secs:p.secs,img:p.img||'',video:p.blob?await vdData(p.blob):''})}
+ var json=JSON.stringify({data:{main:await vdData(main),ads:ads}}).replace(/</g,'\\u003c');
+ return new Blob(['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+E(title)+'</title><style>body{margin:0;background:#111;color:#fff;font-family:sans-serif}video,img{width:100%;max-height:80vh}#box{display:none;position:fixed;inset:0;background:#000;text-align:center;z-index:2}#c{display:flex;gap:8px;padding:8px}#bar{flex:1}</style><video id="m" playsinline></video><div id="c"><button id="pl">▶ / ❚❚</button><input id="bar" type="range" min="0" max="100" value="0"></div><div id="box"></div><script>('+vdPlayer.toString()+')('+json+')<\/script>'],{type:'text/html'})}
+var vdBusy=false;
+window.vdGo=async function(fmt){if(vdBusy)return;var v=vById(VD.id);if(!v)return;var pro=adFree();if(!pro){fmt='html';VD.ads=true}
+ var type='';if(fmt!=='html'){type=(fmt==='mp4'?['video/mp4;codecs=avc1,mp4a','video/mp4']:['video/webm;codecs=vp8,opus','video/webm']).find(function(t){return window.MediaRecorder&&MediaRecorder.isTypeSupported(t)})||''}
+ vdBusy=true;vdModal('<h3>Готовлю файл…</h3><p>Не сворачивайте страницу. Перекодирование идёт столько же, сколько длится видео.</p><p id="vdPr"></p>');
+ try{var main=await vdFetch(v.path,v.parts),plan=await vdPlan(v.dur),ext=fmt,same=main.type==='video/'+fmt&&!VD.h&&!plan.length,out;
+  if(fmt==='html'){if(VD.h){var t=['video/webm;codecs=vp8,opus','video/mp4'].find(function(t){return MediaRecorder.isTypeSupported(t)});main=await vdRender(main,[],VD.h,t)}out=await vdHtml(v.title,main,plan)}
+  else if(same)out=main;else{if(!type)throw new Error('этот браузер не умеет записывать '+fmt.toUpperCase()+', выберите другой формат');out=await vdRender(main,plan,VD.h,type)}
+  var a=document.createElement('a');a.href=URL.createObjectURL(out);a.download=(String(v.title||'video').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60))+'.'+ext;document.body.appendChild(a);a.click();a.remove();vdModal('<h3>✅ Готово</h3>')}
+ catch(e){vdModal('<h3>Не получилось</h3><p>'+E(e.message)+'</p>')}finally{vdBusy=false}};
 function viewWatch(){
   var vb=banOf(S.me,'view'); if(vb&&!modIsOwner()) return viewBanned(vb);
   var v=vById(vs.vid);
@@ -11274,7 +11346,8 @@ function viewWatch(){
    +'<div class="vp" id="vp"><video id="vpV" playsinline preload="metadata"'+(v.cover?' poster="'+v.cover+'"':'')+'></video>'+ctlHTML(v)
    +'<div class="vp-ad hidden" id="vpAd"></div>'
    +'<div class="vp-start" id="vpStart"'+(v.cover?' style="background-image:url('+v.cover+')"':'')+' onclick="vidPlay()"><button type="button" aria-label="Смотреть">'+ico('play')+'</button><span class="vp-start-d">'+fmtDur(v.dur)+'</span></div></div>'
-   +'<div id="vMeta">'+metaHTML(v)+'</div>'
+   +'<button class="btn primary small" style="margin:8px 0" onclick="vdOpen(\''+v.id+'\')">⬇️ Скачать видео</button>'
+    +'<div id="vMeta">'+metaHTML(v)+'</div>'
    +'<h3 style="margin:14px 0 6px">💬 Комментарии (<span id="vCount">'+(v.comments||[]).length+'</span>)</h3>'
    +(S.me&&!S.guest?'<div class="vrow"><textarea id="vcText" maxlength="400" rows="2" placeholder="Напишите комментарий…" style="flex:1;min-width:0"></textarea><button class="btn primary small" onclick="vidComment()">Отправить</button></div>':'<div class="vnote">Войдите, чтобы ставить лайки и писать комментарии.</div>')
    +'<div id="vComments">'+commentsHTML(v)+'</div></div><div class="vside" id="vSide">'+sideHTML(v)+'</div></div></div>';
@@ -13282,7 +13355,7 @@ render=function(){
 <style>
 .tier-r360{color:#b8860b;font-weight:900}.tier-card.r360{border:3px solid #e0a800;background:linear-gradient(135deg,#fff7d1,#e9f7ff);color:#222}
 .shg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.shc{background:var(--card,#fff);color:#222;border-radius:16px;padding:10px;border:1px solid #ccd;cursor:pointer}.shc img{width:100%;height:120px;object-fit:cover;border-radius:10px}
-.shrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.shf input,.shf select,.shf textarea{width:100%;margin:5px 0}.shwarn{background:#fff3cd;color:#5c4300;padding:10px;border-radius:10px;font-size:13px}
+.shrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.shf input,.shf select,.shf textarea{width:100%;margin:5px 0}#toast,.toast{z-index:100000!important}.shwarn{background:#fff3cd;color:#5c4300;padding:10px;border-radius:10px;font-size:13px}
 #u3btn,#u3nav{display:none}
 html.ui3 body{background:#10242b}html.ui3 header nav,html.ui3 #bnav{display:none!important}
 html.ui3 header{position:static;display:flex;flex-direction:row-reverse;flex-wrap:wrap;border-radius:0 0 28px 28px}
@@ -13350,7 +13423,30 @@ html.ui3 body header #topnav#topnav{display:none!important}
 <script>(function(){
 var q='',tab='all',LIM=10;
 function E(x){return esc(String(x==null?'':x))}
-function D(d){d=d||DB;d.shop=d.shop||{};d.shop.items=d.shop.items||{};d.shop.orders=d.shop.orders||[];d.shop.reports=d.shop.reports||[];return d.shop}
+var SH=null,SHF='marker/shop.json';
+function norm(m){m=m||{};m.items=m.items||{};m.orders=m.orders||[];m.reports=m.reports||[];return m}
+function D(){return SH||(SH=norm(null))}
+async function shRead(){
+ var u=SHF+'?ref='+encodeURIComponent(CONFIG.branch),r=await ghx(u,{cache:'no-store'});
+ if(r.status===404)return {data:norm(JSON.parse(JSON.stringify((DB&&DB.shop)||{}))),sha:null};
+ if(!r.ok)throw new Error('Магазин: GitHub '+r.status);
+ var j=await r.json(),t;
+ if(j.content)t=new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),function(c){return c.charCodeAt(0)}));
+ else{var w=await ghx(u,{cache:'no-store',headers:{Accept:'application/vnd.github.raw'}});if(!w.ok)throw new Error('Магазин не загрузился');t=await w.text()}
+ return {data:norm(JSON.parse(t)),sha:j.sha}}
+var queue=Promise.resolve();
+function shopSave(fn){var run=queue.then(async function(){
+ for(var n=0;n<5;n++){var c=await shRead();fn(c.data);
+  var body={message:'Магазин',branch:CONFIG.branch,content:btoa(unescape(encodeURIComponent(JSON.stringify(c.data))))};if(c.sha)body.sha=c.sha;
+  var r=await ghx(SHF,{method:'PUT',body:JSON.stringify(body)});
+  if(r.ok){SH=c.data;return}
+  if(r.status!==409&&r.status!==422)throw new Error('Не удалось сохранить: GitHub '+r.status);
+  await new Promise(function(z){setTimeout(z,400*(n+1))})}
+ throw new Error('Магазин занят, попробуйте ещё раз')});queue=run.catch(function(){});return run}
+var loading=false;
+async function shLoad(){if(loading||!S.me)return;loading=true;try{var c=await shRead();if(!c.sha){await shopSave(function(){})}else SH=c.data;if(S.view==='shop'&&$('shl'))$('shl').innerHTML=body()}catch(e){toast(e.message)}finally{loading=false}}
+setInterval(function(){if(S.view==='shop'&&!document.hidden)shLoad()},15000);
+function ask(text,ok,input){modal('<p style="white-space:pre-line">'+E(text)+'</p>'+(input?'<input id="shIn" style="width:100%">':'')+'<div class="shrow"><button class="btn primary" id="shOk">Подтвердить</button></div>');$('shOk').onclick=function(){var v=input?$('shIn').value:true;closeModal();ok(v)}}
 function own(){return S.me&&S.me.toLowerCase()===MOD_OWNER}
 function top360(u){return u===MOD_OWNER||window.tierOf(u)==='r360'}
 function $(i){return document.getElementById(i)}
@@ -13360,7 +13456,7 @@ var WARN='Среди продавцов могут быть мошенники. 
 function price(i,p){return (p==null?i.price:p)+(i.cur==='rub'?' ₽':' 🪙')}
 function left(i){return i.qty==null?'':i.qty>0?'Осталось: '+i.qty+' шт':'Нет в наличии'}
 function sold(o){var i=D().items[o.id];return i||null}
-function access(id){return D().orders.some(function(o){return o.id===id&&o.buyer===S.me&&(!o.until||o.until>Date.now())})}
+function access(id){return D().orders.some(function(o){return !o.pending&&o.id===id&&o.buyer===S.me&&(!o.until||o.until>Date.now())})}
 function likes(){return ((DB.users[S.me]||{}).shopLikes)||[]}
 function list(){
  var s=D(),a=Object.keys(s.items).map(function(k){return s.items[k]}).filter(function(i){
@@ -13374,7 +13470,7 @@ function orders(){
  var a=D().orders.filter(function(o){return tab==='buys'?o.buyer===S.me:o.seller===S.me}).reverse();
  return a.map(function(o){var i=sold(o),o2=tab==='buys'?o.seller:o.buyer;return '<div class="shc"><b>'+E(o.title)+'</b><div>@'+E(o2)+' · '+new Date(o.t).toLocaleDateString('ru-RU')+(o.until?' · до '+new Date(o.until).toLocaleDateString('ru-RU'):'')+'</div><div class="shrow">'+(tab==='buys'&&i&&i.kind!=='normal'&&access(o.id)?'<button class="btn primary small" onclick="shGet(\''+o.id+'\')">Получить</button>':'')+'<button class="btn outline small" onclick="navTo(\'chat\',\''+E(o2)+'\')">Написать</button></div></div>'}).join('')||'<p>Пока пусто.</p>'}
 function plans(){var p=DB.tierPlans||{};return ['go','silver','gold','pro','ultra','platinum','r360'].filter(function(k){return p[k]}).map(function(k){var t=p[k],on=S.me&&window.tierOf(S.me)===k;return '<div class="shc"><b>'+E(t.name)+'</b><div>'+window.tierPriceFor(S.me,k,DB)+' 🪙 · '+t.days+' дн.</div><small>'+E(t.description||'')+'</small><div class="shrow"><button class="btn primary small" '+(on?'disabled':'onclick="shPlan(\''+k+'\')"')+'>'+(on?'Активна':'Купить')+'</button></div></div>'}).join('')}
-window.shPlan=function(k){if(guest())return;if(confirm('Купить подписку '+DB.tierPlans[k].name+' за '+window.tierPriceFor(S.me,k,DB)+' 🪙?'))window.buyTier(k)};
+window.shPlan=function(k){if(guest())return;ask('Купить подписку '+DB.tierPlans[k].name+' за '+window.tierPriceFor(S.me,k,DB)+' 🪙?',function(){window.buyTier(k)})};
 function body(){if(tab==='plans')return plans();return tab==='buys'||tab==='sales'?orders():list()}
 window.viewShop=function(){
  var tabs=[['all','Все товары'],['plans','⭐ Подписки'],['liked','🛒 Корзина'],['mine','Мои объявления'],['buys','Покупки'],['sales','Продажи']];
@@ -13396,35 +13492,37 @@ window.shSave=async function(){
  var qs=$('sQ').value.trim(),qty=qs===''?null:Math.floor(Number(qs));if(qty!==null&&!(qty>0))return toast('Количество — целое число от 1');
  $('sGo').disabled=true;
  try{var id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),item={id:id,seller:S.me,title:title,desc:$('sD').value.trim(),kind:kind,cur:cur,price:pr,qty:qty,plans:plans,t:Date.now(),img:await thumb($('sI').files[0])};
-  if(kind!=='normal'){item.text=text;if(f){item.path='shop/'+id;item.fname=f.name;item.parts=await ghUpload(item.path,f)}}
-  await saveDB(function(d){D(d).items[id]=item});closeModal();toast('Объявление опубликовано');render()}catch(e){$('sGo').disabled=false;toast(e.message)}};
+  if(kind!=='normal'){item.text=text;if(f){item.path='marker/files/'+id;item.fname=f.name;item.parts=await ghUpload(item.path,f)}}
+  await shopSave(function(m){m.items[id]=item});closeModal();toast('Объявление опубликовано');render()}catch(e){$('sGo').disabled=false;toast(e.message)}};
 window.shOpen=function(id){var i=D().items[id];if(!i)return;var mine=i.seller===S.me;
  modal('<h3>'+E(i.title)+'</h3>'+(i.img?'<img src="'+E(i.img)+'" style="max-width:100%">':'')+'<p>'+E(i.desc)+'</p>'+(i.qty==null?'':'<p><b>'+left(i)+'</b></p>')+'<p>Продавец: <a href="#" onclick="closeModal();navTo(\'profile\',\''+E(i.seller)+'\');return false">@'+E(i.seller)+'</a></p><div class="shrow">'+(i.kind==='sub'&&!mine?'':mine?'<button class="btn outline" onclick="shQty(\''+id+'\')">Изменить количество</button>':i.qty===0?'':i.kind==='sub'?i.plans.map(function(p,n){return '<button class="btn primary" onclick="shBuy(\''+id+'\','+n+')">Купить на '+p.days+' дн. — '+price(i,p.price)+'</button>'}).join(''):'<button class="btn primary" onclick="shBuy(\''+id+'\')">Купить — '+price(i)+'</button>')+'<button class="btn outline" onclick="shLike(\''+id+'\')">'+(S.me&&likes().indexOf(id)>=0?'❤️ В корзине':'🤍 В корзину')+'</button>'+(i.kind!=='normal'&&(mine||access(id))?'<button class="btn primary" onclick="shGet(\''+id+'\')">Получить</button>':'')+(mine||own()?'<button class="btn outline" onclick="shDel(\''+id+'\')">🗑 Удалить</button>':'')+'</div>')};
 window.shLike=async function(id){if(guest())return;try{await saveDB(function(d){var u=d.users[S.me],a=u.shopLikes||[],n=a.indexOf(id);n<0?a.push(id):a.splice(n,1);u.shopLikes=a});render();shOpen(id)}catch(e){toast(e.message)}};
 var busy=false;
-window.shBuy=async function(id,n){if(guest()||busy)return;var i=D().items[id];if(!i)return;if(i.kind==='sub')return toast('Подписки продавцов отключены');var plan=i.kind==='sub'?i.plans[n]:null,p=plan?plan.price:i.price;
- if(i.kind!=='sub'&&i.kind!=='normal'&&access(id))return toast('Уже куплено — нажмите «Получить»');
- if(!confirm('⚠️ '+WARN+'\n\nКупить «'+i.title+'» за '+price(i,p)+'?'))return;
- busy=true;try{await saveDB(function(d){var it=D(d).items[id],u=d.users[S.me],s=d.users[i.seller];if(!it||!s)throw new Error('Товар уже недоступен');
-   if(it.qty!=null&&it.qty<1)throw new Error('Товар закончился');if(i.cur==='coin'&&it.qty!=null)it.qty--;
-   if(i.cur==='coin'){if(!own()){if(Number(u.coins||0)<p)throw new Error('Недостаточно коинов');u.coins-=p}s.coins=Number(s.coins||0)+p}
-   var old=D(d).orders.filter(function(o){return o.id===id&&o.buyer===S.me}).reduce(function(m,o){return Math.max(m,o.until||0)},Date.now());
-   var o={id:id,title:it.title,buyer:S.me,seller:i.seller,price:p,cur:i.cur,t:Date.now()};if(plan)o.until=old+plan.days*86400000;
-   if(i.cur==='rub'&&i.kind!=='normal')o.until=1;D(d).orders.push(o)});
-  renderUserchip();closeModal();
-  if(i.cur==='rub'){toast('Заявка отправлена. Договоритесь об оплате с продавцом');navTo('chat',i.seller)}else if(i.kind==='normal'){toast('Оплачено. Напишите продавцу');navTo('chat',i.seller)}else{render();shGet(id)}
- }catch(e){toast(e.message)}finally{busy=false}};
+window.shBuy=function(id,n){if(guest()||busy)return;var i=D().items[id];if(!i)return;
+ if(i.kind==='sub')return toast('Подписки продавцов отключены');
+ if(i.kind!=='normal'&&access(id))return shGet(id);
+ if(i.cur==='coin'&&!own()&&Number((DB.users[S.me]||{}).coins||0)<i.price)return ask('Недостаточно коинов: нужно '+i.price+' 🪙',function(){});
+ ask('⚠️ '+WARN+'\n\nКупить «'+i.title+'» за '+price(i)+'?',function(){pay(id)})};
+async function pay(id){if(busy)return;busy=true;toast('Оформляю покупку…');var oid='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),o,reserved=false,paid=false;
+ try{await shopSave(function(m){var it=m.items[id];if(!it)throw new Error('Товар уже недоступен');if(it.qty!=null&&it.qty<1)throw new Error('Товар закончился');if(it.cur==='coin'&&it.qty!=null)it.qty--;
+    o={oid:oid,id:id,title:it.title,buyer:S.me,seller:it.seller,price:it.price,cur:it.cur,t:Date.now(),pending:it.cur==='coin'};if(it.cur==='rub'&&it.kind!=='normal')o.until=1;m.orders.push(o)});
+  reserved=true;var i=D().items[id];
+  if(o.cur==='coin'){await saveDB(function(d){var u=d.users[S.me],s=d.users[o.seller];if(!u||!s)throw new Error('Аккаунт не найден');if(!own()){if(Number(u.coins||0)<o.price)throw new Error('Недостаточно коинов');u.coins-=o.price}s.coins=Number(s.coins||0)+o.price});
+   paid=true;await shopSave(function(m){m.orders.forEach(function(x){if(x.oid===oid)delete x.pending})});renderUserchip()}
+  if(o.cur==='rub'){toast('Заявка отправлена. Договоритесь об оплате с продавцом');navTo('chat',o.seller)}else if(i.kind==='normal'){toast('Оплачено. Напишите продавцу');navTo('chat',o.seller)}else{render();shGet(id)}
+ }catch(e){if(reserved&&!paid){try{await shopSave(function(m){m.orders=m.orders.filter(function(x){return x.oid!==oid});var it=m.items[id];if(it&&o.cur==='coin'&&it.qty!=null)it.qty++})}catch(x){}}
+  ask(paid?'Коины списаны, но покупка не подтвердилась. Напишите владельцу ресурса. Номер: '+oid:'Покупка не прошла: '+e.message,function(){})}finally{busy=false}}
 window.shGet=function(id){var i=D().items[id];if(!i||!(i.seller===S.me||access(id)))return toast('Нет доступа');
  modal('<h3>Ваш товар</h3>'+(i.text?'<pre style="white-space:pre-wrap;word-break:break-all">'+E(i.text)+'</pre>':'')+(i.path?'<button class="btn primary" onclick="shFile(\''+id+'\')">⬇️ '+E(i.fname)+'</button>':''))};
 window.shFile=async function(id){var i=D().items[id];toast('Скачиваю…');try{var parts=[],big=i.parts>1;for(var k=0;k<(big?i.parts:1);k++){var r=await ghx(i.path+(big?'.p'+k:'')+'?ref='+encodeURIComponent(CONFIG.branch),{headers:{Accept:'application/vnd.github.raw'}});if(!r.ok)throw 0;parts.push(await r.blob())}
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts));a.download=i.fname;document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Не удалось скачать файл')}};
-window.shQty=async function(id){var v=prompt('Сколько штук осталось? Пусто — без ограничения');if(v===null)return;var n=v.trim()===''?null:Math.floor(Number(v));if(n!==null&&!(n>=0))return toast('Введите целое число');try{await saveDB(function(d){var it=D(d).items[id];if(it&&(it.seller===S.me||own()))it.qty=n});render();shOpen(id)}catch(e){toast(e.message)}};
-window.shDel=async function(id){var i=D().items[id];if(!i||!(own()||i.seller===S.me)||!confirm('Удалить объявление?'))return;try{await saveDB(function(d){delete D(d).items[id]});closeModal();render()}catch(e){toast(e.message)}};
-window.shReport=async function(u){if(guest())return;var t=prompt('Опишите, что произошло');if(!t)return;try{await saveDB(function(d){D(d).reports.push({from:S.me,to:u,text:t.slice(0,300),t:Date.now()})});toast('Жалоба отправлена владельцу')}catch(e){toast(e.message)}};
+window.shQty=function(id){ask('Сколько штук осталось? Пусто — без ограничения',async function(v){var n=v.trim()===''?null:Math.floor(Number(v));if(n!==null&&!(n>=0))return toast('Введите целое число');try{await shopSave(function(m){var it=m.items[id];if(it&&(it.seller===S.me||own()))it.qty=n});render();shOpen(id)}catch(e){toast(e.message)}},true)};
+window.shDel=function(id){var i=D().items[id];if(!i||!(own()||i.seller===S.me))return;ask('Удалить объявление?',async function(){try{await shopSave(function(m){delete m.items[id]});render()}catch(e){toast(e.message)}})};
+window.shReport=function(u){if(guest())return;ask('Опишите, что произошло',async function(t){if(!t)return;try{await shopSave(function(m){m.reports.push({from:S.me,to:u,text:t.slice(0,300),t:Date.now()})});toast('Жалоба отправлена владельцу')}catch(e){toast(e.message)}},true)};
 var r0=render;render=function(){
  if(S.view!=='shop'){r0.apply(this,arguments);if(S.view==='profile'&&S.profile&&S.profile!==S.me)$('view').insertAdjacentHTML('beforeend','<button class="btn outline" onclick="shReport(\''+E(S.profile)+'\')">⚠️ Пожаловаться на продавца</button>');return}
  var f=document.activeElement&&document.activeElement.id==='shq';$('view').innerHTML=viewShop();if(f){var x=$('shq');x.focus();x.setSelectionRange(q.length,q.length)}applyUiSettings();modBanCheck()};
-var n0=navTo;navTo=function(v){n0.apply(this,arguments);if(v==='shop'&&S.view==='shop'){try{if(!localStorage.getItem('shopWarn')){alert('⚠️ '+WARN);localStorage.setItem('shopWarn','1')}}catch(e){}}};
+var n0=navTo;navTo=function(v){n0.apply(this,arguments);if(v==='shop'&&S.view==='shop'){shLoad();try{if(!localStorage.getItem('shopWarn')){localStorage.setItem('shopWarn','1');ask('⚠️ '+WARN,function(){})}}catch(e){}}};
 ['header nav','#bnav'].forEach(function(s){var n=document.querySelector(s);if(n)n.insertAdjacentHTML('beforeend','<button data-nav="shop" onclick="navTo(\'shop\')">🏪 Магазин</button>')});
 $('u3btn').onclick=function(){fill();$('u3nav').classList.toggle('open')};
 var ORDER=['create','shop','msgr','coins','bank','profile','polls','bookmarks','home','mod'];

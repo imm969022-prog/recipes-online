@@ -13629,5 +13629,177 @@ function fill(){var seen={},a=[];document.querySelectorAll('header nav button,#b
  $('u3nav').innerHTML='';a.forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.onclick=function(){$('u3nav').classList.remove('open');x[2].click()};$('u3nav').appendChild(b)})}
 setInterval(function(){if(document.documentElement.classList.contains('ui3')&&!$('u3nav').classList.contains('open'))fill()},2000);fill();
 })();</script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e8ab00ee9d5d73',t:'MTc5ODA0MjU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e8ab00ee9d5d73',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a708f6beaac5d2ae',t:'MTc5ODM4MTIwNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a708f6beaac5d2ae',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e8ab00ee9d5d73',t:'MTc5ODA0MjU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e8ab00ee9d5d73',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a708f6beaac5d2ae',t:'MTc5ODM4MTIwNA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a708f6beaac5d2ae',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>
+/* ═══ Импорт рецепта из DOC / DOCX / TXT — доступен всем тарифам ═══ */
+(function(){
+var MAX=1024*1024;
+var old=viewCreate;
+viewCreate=function(){
+  return old().replace('<form class="pubf"','<div class="pubs" style="max-width:760px;margin:0 auto 12px"><div class="pubh">📄 Загрузить рецепт из файла</div><div class="pubhint">DOC, DOCX или TXT, до 1 МБ. Бесплатно для всех. Название, ингредиенты, шаги и фото разложатся по полям сами — проверьте перед публикацией.</div><input type="file" accept=".doc,.docx,.txt" onchange="importRecipeFile(this)" style="display:block;width:100%;padding:9px"><div id="impReport" class="pubhint"></div></div><form class="pubf"');
+};
+function textBlocks(s){return s.replace(/\r\n?/g,'\n').split('\n').map(function(t){return {t:t.trim()};}).filter(function(b){return b.t;});}
+async function inflate(u){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}
+function dataURL(u,type){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result);};r.readAsDataURL(new Blob([u],{type:type}));});}
+async function docx(u){
+  var v=new DataView(u.buffer),e=u.length-22,files={},td=new TextDecoder();
+  while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('файл повреждён');
+  for(var i=0,p=v.getUint32(e+16,true);i<v.getUint16(e+10,true);i++){
+    var nl=v.getUint16(p+28,true);
+    files[td.decode(u.subarray(p+46,p+46+nl))]={m:v.getUint16(p+10,true),s:v.getUint32(p+20,true),o:v.getUint32(p+42,true)};
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  async function get(n){var f=files[n];if(!f)return null;var s=f.o+30+v.getUint16(f.o+26,true)+v.getUint16(f.o+28,true),d=u.subarray(s,s+f.s);return f.m?await inflate(d):d;}
+  async function xml(n){var d=await get(n);return d&&new DOMParser().parseFromString(td.decode(d),'application/xml');}
+  var doc=await xml('word/document.xml'),rel=await xml('word/_rels/document.xml.rels'),map={},out=[];
+  if(!doc)throw new Error('это не документ Word');
+  if(rel)Array.from(rel.getElementsByTagName('Relationship')).forEach(function(r){map[r.getAttribute('Id')]=r.getAttribute('Target');});
+  var ps=Array.from(doc.getElementsByTagName('w:p'));
+  for(var k=0;k<ps.length;k++){
+    var els=Array.from(ps[k].getElementsByTagName('*')),text='';
+    var flush=function(){textBlocks(text).forEach(function(b){out.push(b);});text='';};
+    for(var j=0;j<els.length;j++){
+      var el=els[j],n=el.nodeName,a=el.parentNode,skip=false;
+      while(a&&a!==ps[k]){if(a.nodeName==='mc:Fallback'||a.nodeName==='w:p')skip=true;a=a.parentNode;}
+      if(skip)continue;
+      if(n==='w:t')text+=el.textContent;else if(n==='w:tab')text+=' ';else if(n==='w:br')text+='\n';
+      else if(n==='a:blip'||n==='v:imagedata'){
+        var t=map[el.getAttribute('r:embed')||el.getAttribute('r:id')],m=t&&t.match(/\.(jpe?g|png|gif|webp|bmp)$/i);
+        if(!m)continue;
+        var bytes=await get(t.charAt(0)==='/'?t.slice(1):'word/'+t);
+        if(bytes){flush();out.push({img:await dataURL(bytes,'image/'+m[1].toLowerCase().replace('jpg','jpeg'))});}
+      }
+    }
+    flush();
+  }
+  return out;
+}
+/* Старый Word 97–2003: контейнер OLE + таблица фрагментов текста */
+async function doc(u){
+  var v=new DataView(u.buffer),g=function(o){return v.getUint32(o,true);},ss=1<<v.getUint16(30,true),sec=function(n){return (n+1)*ss;};
+  var fatS=[],i,j;
+  for(i=0;i<109&&i<g(44);i++)fatS.push(g(76+i*4));
+  var fat=[];fatS.forEach(function(s){for(var k=0;k<ss/4;k++)fat.push(g(sec(s)+k*4));});
+  function chain(s,table,size,read){var parts=[],c=0;while(s<0xFFFFFFFA&&c++<20000){parts.push(read(s));s=table[s];}var all=new Uint8Array(await_len(parts)),p=0;parts.forEach(function(x){all.set(x,p);p+=x.length;});return size==null?all:all.subarray(0,size);}
+  function await_len(a){return a.reduce(function(n,x){return n+x.length;},0);}
+  var big=function(s){return u.subarray(sec(s),sec(s)+ss);};
+  var dir=chain(g(48),fat,null,big),dv=new DataView(dir.buffer),ent={};
+  for(i=0;i+128<=dir.length;i+=128){var len=dv.getUint16(i+64,true),name='';for(j=0;j<len-2;j+=2)name+=String.fromCharCode(dv.getUint16(i+j,true));if(name)ent[name]={s:dv.getUint32(i+116,true),n:dv.getUint32(i+120,true),type:dir[i+66]};}
+  var mf=chain(g(60),fat,null,big),mfv=new DataView(mf.buffer),mini=[];
+  for(i=0;i<mf.length;i+=4)mini.push(mfv.getUint32(i,true));
+  var root=ent['Root Entry'],ms=root?chain(root.s,fat,root.n,big):null;
+  function stream(n){var e=ent[n];if(!e)return null;return e.n<g(56)?chain(e.s,mini,e.n,function(s){return ms.subarray(s*64,s*64+64);}):chain(e.s,fat,e.n,big);}
+  var wd=stream('WordDocument');if(!wd)throw new Error('это не документ Word');
+  var w=new DataView(wd.slice().buffer),tb=stream((w.getUint16(10,true)&0x200)?'1Table':'0Table').slice(),t=new DataView(tb.buffer);
+  var p=w.getUint32(418,true),total=w.getUint32(76,true),text='';
+  while(tb[p]===1)p+=3+t.getUint16(p+1,true);
+  var lcb=t.getUint32(p+1,true),n=(lcb-4)/12;p+=5;
+  for(i=0;i<n;i++){
+    var cnt=t.getUint32(p+(i+1)*4,true)-t.getUint32(p+i*4,true),fc=t.getUint32(p+(n+1)*4+i*8+2,true),ansi=fc&0x40000000;fc&=0x3FFFFFFF;
+    text+=new TextDecoder(ansi?'windows-1251':'utf-16le').decode(ansi?wd.subarray(fc/2,fc/2+cnt):wd.subarray(fc,fc+cnt*2));
+  }
+  text=text.slice(0,total).replace(/\x13[^\x14\x15]*\x14?/g,'').replace(/\x15/g,'');
+  /* картинки: в порядке хранения, места в тексте отмечены символом \x01 */
+  var d=stream('Data')||new Uint8Array(0),imgs=[];
+  for(i=0;i<d.length-8;i++){
+    var end=0,type='';
+    if(d[i]===0xFF&&d[i+1]===0xD8&&d[i+2]===0xFF){type='image/jpeg';for(j=i+2;j<d.length-1;j++)if(d[j]===0xFF&&d[j+1]===0xD9){end=j+2;if(d[j+2]!==0xFF)break;}}
+    else if(d[i]===0x89&&d[i+1]===0x50&&d[i+2]===0x4E&&d[i+3]===0x47){type='image/png';for(j=i+8;j<d.length-7;j++)if(d[j]===0x49&&d[j+1]===0x45&&d[j+2]===0x4E&&d[j+3]===0x44){end=j+8;break;}}
+    if(end){imgs.push(await dataURL(d.slice(i,end),type));i=end-1;}
+  }
+  var out=[],k=0;
+  text.split(/(\x01|\x08)/).forEach(function(part){
+    if(part==='\x01'||part==='\x08'){if(imgs[k])out.push({img:imgs[k++]});}
+    else textBlocks(part.replace(/[\x07\x0b\x0c]/g,'\n').replace(/[\x00-\x06\x0e-\x1f]/g,'')).forEach(function(b){out.push(b);});
+  });
+  while(imgs[k])out.push({img:imgs[k++]});
+  return out;
+}
+/* Разбор: что название, ингредиенты, шаги, обложка и фото шагов */
+function parse(blocks){
+  var r={title:'',desc:[],ing:[],steps:[],photos:[],cover:null,cat:'',port:0,extra:0},mode='intro',pending=null,wantCover=false,newStep=false;
+  var H={ing:/^(ингредиенты|продукты|состав|вам (по)?надобится|что (нужно|понадобится))(?![а-яё])/i,steps:/^(приготовление|способ приготовления|как (при)?готовить|шаги( приготовления)?|инструкция|этапы)(?![а-яё])/i,desc:/^(краткое описание|описание|о рецепте)(?![а-яё])/i};
+  var STEP=/^(шаг\s*№?\s*\d+\s*[.):\-—]?|\d{1,2}\s*[.)](?!\d))\s*/i;
+  var QTY=/(\d|½|¼|пол)\s*[^.!?]{0,6}?(кг|гр?|мл|л|шт|ст\.?\s?л|ч\.?\s?л|стакан|зуб|щепот|пуч)(?![а-яё])|по вкусу|щепотка/i;
+  blocks.forEach(function(b){
+    if(b.img){
+      if(wantCover||(!r.cover&&mode!=='steps')){if(r.cover)r.extra++;else r.cover=b.img;wantCover=false;}
+      else if(mode==='steps'){
+        var last=r.steps.length-1;
+        if(!newStep&&last>=0&&!r.photos[last])r.photos[last]=b.img;
+        else if(!pending)pending=b.img;
+        else r.extra++;
+      }else r.extra++;
+      return;
+    }
+    var s=b.t,m;
+    if((m=s.match(/^(название|рецепт)\s*:\s*(.+)/i))){r.title=m[2];return;}
+    if((m=s.match(/^категория\s*:\s*(.+)/i))){r.cat=m[1];return;}
+    if(s.length<50&&((m=s.match(/порци[а-я]*\s*[:\-—]?\s*(\d+)/i))||(m=s.match(/(\d+)\s*порц/i)))){r.port=+m[1];return;}
+    if(/^(фото )?(обложк|готов(ого|ое) блюд)/i.test(s)&&s.length<40){wantCover=true;return;}
+    if(/^фото(\s+к)?(\s+шаг[ау]?)?\s*\d*\s*:?$/i.test(s))return;
+    for(var key in H)if(H[key].test(s)&&s.length<60){mode=key;var rest=s.replace(H[key],'').replace(/^\s*[:\-—]\s*/,'');if(rest===s||!/:/.test(s))return;s=rest;if(!s)return;break;}
+    var isStep=STEP.test(s);
+    if(/^шаг\s*№?\s*\d+/i.test(s))mode='steps';
+    else if(mode!=='steps'&&isStep&&s.length>45&&!QTY.test(s))mode='steps';
+    else if(mode==='intro'&&r.title&&s.length<60&&QTY.test(s))mode='ing';
+    else if(mode==='ing'&&s.length>70&&/[.!]$/.test(s))mode='steps';
+    if(!r.title&&mode==='intro'){r.title=s;return;}
+    if(mode==='ing')r.ing.push(s.replace(/^[•\-–—*·]\s*/,'').replace(/^\d{1,2}[.)]\s+/,''));
+    else if(mode==='steps'){
+      var text=s.replace(STEP,'');
+      if(!text){newStep=true;return;}
+      r.steps.push(text);newStep=false;
+      if(pending){r.photos[r.steps.length-1]=pending;pending=null;}
+    }else r.desc.push(s);
+  });
+  if(pending){if(!r.cover)r.cover=pending;else r.extra++;}
+  return r;
+}
+function shrink(src){return new Promise(function(ok){fetch(src).then(function(x){return x.blob();}).then(function(b){return fileToDataURL(b,1200,0.84);}).then(ok,function(){ok(null);});});}
+window.importRecipeFile=async function(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  var rep=byId('impReport');
+  try{
+    if(f.size>MAX)throw new Error('файл больше 1 МБ');
+    if(!/\.(docx?|txt)$/i.test(f.name))throw new Error('нужен файл DOC, DOCX или TXT');
+    var u=new Uint8Array(await f.arrayBuffer()),blocks;
+    if(u[0]===0x50&&u[1]===0x4B)blocks=await docx(u);
+    else if(u[0]===0xD0&&u[1]===0xCF)blocks=await doc(u);
+    else{
+      var s;
+      if(u[0]===0xFF&&u[1]===0xFE)s=new TextDecoder('utf-16le').decode(u);
+      else try{s=new TextDecoder('utf-8',{fatal:true}).decode(u);}catch(e){s=new TextDecoder('windows-1251').decode(u);}
+      if(/^\s*(\{\\rtf|<)/.test(s))throw new Error('внутри RTF или HTML — сохраните как DOCX');
+      blocks=textBlocks(s);
+    }
+    var r=parse(blocks);
+    if(!r.title&&!r.steps.length&&!r.ing.length)throw new Error('в файле не найден текст рецепта');
+    if((byId('pTitle').value||byId('pIng').value)&&!confirm('Заменить уже заполненные поля данными из файла?'))return;
+    var noPhoto=!!featBlock('ph_rec');
+    var photos=[];
+    for(var i=0;i<r.steps.length;i++)photos[i]=(!noPhoto&&r.photos[i])?(await shrink(r.photos[i]))||'':'';
+    byId('pTitle').value=r.title.slice(0,90);
+    byId('pDesc').value=r.desc.join('\n').slice(0,1200);
+    byId('pIng').value=r.ing.join('\n');
+    if(r.port)byId('pPort').value=portClamp(r.port);
+    var cat=r.cat.trim().toLowerCase();
+    if(cat)Array.from(byId('pCat').options).forEach(function(o){if(o.text.toLowerCase().indexOf(cat)>=0)byId('pCat').value=o.value;});
+    byId('pStepEditor').innerHTML=stepEditorHTML('p',r.steps,photos);
+    var cover=byId('pPhoto');
+    if(cover)cover.value='';
+    if(cover&&r.cover&&!noPhoto){
+      var blob=await (await fetch((await shrink(r.cover))||r.cover)).blob(),dt=new DataTransfer();
+      dt.items.add(new File([blob],'cover.jpg',{type:blob.type}));cover.files=dt.files;
+      cover.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    pubPrev();
+    rep.textContent='✅ Название: '+(r.title?'есть':'не найдено')+' · ингредиентов: '+r.ing.length+' · шагов: '+r.steps.length+' · фото шагов: '+photos.filter(Boolean).length+' · обложка: '+(r.cover&&!noPhoto?'есть':'нет')+(r.desc.length?'':' · добавьте описание')+(r.extra?' · нераспределённых фото: '+r.extra:'')+(noPhoto?' · фото отключены настройками':'');
+  }catch(e){rep.textContent='❌ Не удалось загрузить: '+e.message;}
+  finally{inp.value='';}
+};
+window.__recipeImport={docx:docx,doc:doc,parse:parse,textBlocks:textBlocks};
+})();
+</script>
+</body>
 </html>

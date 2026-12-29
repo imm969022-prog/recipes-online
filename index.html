@@ -13801,5 +13801,119 @@ window.importRecipeFile=async function(inp){
 window.__recipeImport={docx:docx,doc:doc,parse:parse,textBlocks:textBlocks};
 })();
 </script>
+<script>
+/* ═══ Планшеты · Админы и модераторы · Подбор продуктов ═══ */
+(function(){
+var css=document.createElement('style');
+css.textContent='.vbadge.own{background:#1faa4b}.stchip{display:inline-block;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px;font-size:11px;font-weight:700;vertical-align:middle}'
++'.shop{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px}.shop>div{background:#fff;color:#222;border-radius:14px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:14px}.shop input[type=text],.shop input:not([type]){width:100%;box-sizing:border-box;padding:11px;border:1px solid #ccc;border-radius:10px}.shop li{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eee}.shop li span{flex:1}'
++'@media(min-width:600px) and (max-width:1366px) and (pointer:coarse){main{box-sizing:border-box;padding-left:18px;padding-right:18px;margin-left:auto;margin-right:auto}.btn{min-height:42px}input,select,textarea{font-size:16px}}'
++'@media(min-width:600px) and (max-width:1100px) and (orientation:portrait) and (pointer:coarse){main{max-width:860px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.profile{grid-template-columns:1fr}.shop>div{max-width:640px}}'
++'@media(min-width:900px) and (max-width:1366px) and (orientation:landscape) and (pointer:coarse){main{max-width:1200px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.profile{grid-template-columns:320px 1fr}.pubf{max-width:900px;margin-left:auto;margin-right:auto}}';
+document.head.appendChild(css);
+
+var PERMS={del:'Удалять рецепты',mute:'Выдавать мут',ban:'Банить',unban:'Снимать мут и бан'};
+var PRESET={mod:{title:'Модератор',color:'#e53935',p:['del','mute']},admin:{title:'Админ',color:'#1d9bf0',p:['del','mute','ban','unban']},custom:{title:'Капитан',color:'#8e44ad',p:[]}};
+function staff(un){return un&&un!==MOD_OWNER&&DB&&DB.roles&&DB.roles[un]||null;}
+function can(k){var r=staff(S.me);return modIsOwner()||!!(r&&r.p.indexOf(k)>=0&&!modActive(DB.users[S.me],'ban')&&!modActive(DB.users[S.me],'mute'));}
+var oldBadge=verBadge;
+verBadge=function(un){
+  var h=oldBadge(un),r=staff(un);
+  if(un===MOD_OWNER)return h.replace('class="vbadge"','class="vbadge own"');
+  if(r){var c=/^#[0-9a-f]{6}$/i.test(r.color)?r.color:'#888';h='<span class="vbadge" style="background:'+c+'" title="'+esc(r.title)+'">✔</span><span class="stchip" style="background:'+c+'">'+esc(r.title)+'</span>'+h;}
+  return h;
+};
+/* вкладка владельца */
+function form(un,r){
+  var id=un||'new';
+  return '<div class="post-full" data-staff="'+esc(id)+'" style="max-width:760px;margin:0 auto 10px">'
+  +(un?'<b>@'+esc(un)+'</b> '+verBadge(un):'<b>Назначить</b><input class="st-user" placeholder="@username">')
+  +'<div class="editline"><label>Роль</label><select onchange="staffPreset(this)"><option value="">— выбрать набор прав —</option><option value="mod">Модератор</option><option value="admin">Админ</option><option value="custom">Своя</option></select></div>'
+  +'<div class="editline"><label>Название тега</label><input class="st-title" maxlength="20" value="'+esc(r.title)+'"></div>'
+  +'<div class="editline"><label>Цвет галочки</label><input type="color" class="st-color" value="'+esc(r.color)+'"></div>'
+  +Object.keys(PERMS).map(function(k){return '<label style="display:block;padding:5px 0"><input type="checkbox" class="st-p" value="'+k+'"'+(r.p.indexOf(k)>=0?' checked':'')+'> '+PERMS[k]+'</label>';}).join('')
+  +'<button class="btn primary" onclick="staffSave(this)">Сохранить</button> '+(un?'<button class="btn danger" onclick="staffSave(this,true)">Снять роль</button>':'')+'</div>';
+}
+window.staffPreset=function(sel){var x=PRESET[sel.value];if(!x)return;var b=sel.closest('[data-staff]');b.querySelector('.st-title').value=x.title;b.querySelector('.st-color').value=x.color;b.querySelectorAll('.st-p').forEach(function(c){c.checked=x.p.indexOf(c.value)>=0;});};
+window.staffSave=async function(btn,remove){
+  if(!modIsOwner())return;
+  var b=btn.closest('[data-staff]'),un=b.getAttribute('data-staff');
+  if(un==='new'){var q=b.querySelector('.st-user').value.trim().replace(/^@/,'').toLowerCase();un=Object.keys(DB.users).find(function(k){return k.toLowerCase()===q;});}
+  if(!un||un===MOD_OWNER)return toast('Пользователь не найден');
+  var r={title:b.querySelector('.st-title').value.trim()||'Модератор',color:b.querySelector('.st-color').value,p:Array.from(b.querySelectorAll('.st-p:checked')).map(function(c){return c.value;})};
+  try{await saveDB(function(d){d.roles=d.roles||{};if(remove)delete d.roles[un];else d.roles[un]=r;});toast('Сохранено');render();}catch(e){toast('Ошибка: '+e.message);}
+};
+var oldMod=viewMod;
+viewMod=function(){
+  if(!modIsOwner())return oldMod.apply(this,arguments);
+  if(window.__modTab==='staff')return '<div class="pagehead"><h2>👮 Админы и модераторы</h2></div><div style="max-width:760px;margin:0 auto 10px"><button class="btn outline" onclick="modShowTab(\'main\')">← К модерации</button></div>'+form('',PRESET.mod)+Object.keys(DB.roles||{}).map(function(u){return form(u,DB.roles[u]);}).join('');
+  return '<div style="max-width:760px;margin:0 auto 10px"><button class="btn outline" onclick="modShowTab(\'staff\')">👮 Админы и модераторы</button></div>'+oldMod.apply(this,arguments);
+};
+var oldTab=window.modShowTab;
+modShowTab=window.modShowTab=function(t){if(t==='staff'){if(!modIsOwner())return;window.__modTab=t;render();}else oldTab(t);};
+/* действия команды */
+window.staffAct=async function(kind,target,pid){
+  var k=kind==='unban'?'unban':kind;if(!can(k))return toast('Нет права на это действие');
+  if(!target){target=(prompt('@username пользователя')||'').trim().replace(/^@/,'').toLowerCase();target=Object.keys(DB.users).find(function(x){return x.toLowerCase()===target;});}
+  if(!target)return toast('Пользователь не найден');
+  if(target===MOD_OWNER||(!modIsOwner()&&staff(target)))return toast('Этого пользователя трогать нельзя');
+  var reason='',hours=0;
+  if(kind==='del'){if(!confirm('Удалить этот рецепт?'))return;}
+  else if(kind!=='unban'){reason=prompt('Причина');if(!reason)return;hours=Number(prompt('На сколько часов? 0 — навсегда','24'));if(!(hours>=0))return;}
+  try{await saveDB(function(d){
+    if(kind==='del')d.posts=d.posts.filter(function(p){return p.id!==pid;});
+    else if(kind==='unban'){delete d.users[target].ban;delete d.users[target].mute;}
+    else d.users[target][kind]={until:hours?Date.now()+hours*36e5:0,reason:reason,by:S.me};
+  });toast('Готово');if(kind==='del')navTo('home');}catch(e){toast('Ошибка: '+e.message);}
+};
+/* подбор продуктов: ₽ за кг / л, яйца за штуку, вес одной штуки в граммах */
+var PRICE=[[/яйц|яиц/,11.8],[/слив\S* масл|масл\S* слив/,1110],[/масл/,135],[/мук/,62],[/сахар/,80],[/сгущ/,450],[/молок/,100],[/сметан/,350],[/творог/,500],[/кефир/,114],[/сыр/,900],[/кур(ин|иц)|филе/,290],[/говя/,700],[/свин|фарш/,450],[/картоф|картош/,52,100],[/лук/,50,100],[/морков/,60,80],[/капуст/,55,1000],[/помидор|томат(?!н)/,280,120],[/огур/,280,100],[/св[её]кл/,60,200],[/чеснок/,300,5],[/яблок/,150,180],[/банан/,170,150],[/рис/,130],[/греч/,85],[/макарон|спагетти|паст[аы]/,125],[/дрожж/,1800],[/перец черн|черный перец|чёрный перец/,1600],[/соль|соли/,30]];
+function cost(line){
+  var s=line.toLowerCase().replace(/ё/g,'е').replace(/(\d),(\d)/g,'$1.$2').replace(/пол[- ]?стакан/,'0.5 стакан').replace('½','0.5');
+  var pr=PRICE.find(function(x){return x[0].test(s);});if(!pr)return null;
+  var m=s.match(/(\d+(?:\.\d+)?)\s*(кг|гр|г(?![а-я])|мл|литр|л(?![а-я])|ст\.?\s?л|ч\.?\s?л|стакан|шт|зуб)?/)||(/стакан/.test(s)?[0,'1','стакан']:null);
+  if(!m)return null;
+  var n=+m[1],u=m[2]||'шт';
+  if(/яйц|яиц/.test(s))return n*pr[1];
+  var g=u==='кг'||u==='л'||u==='литр'?n*1000:u==='г'||u==='гр'||u==='мл'?n:/^ст\.?\s?л/.test(u)?n*15:/^ч/.test(u)?n*5:u==='стакан'?n*(/мук/.test(s)?130:200):pr[2]?n*pr[2]:0;
+  return g?g*pr[1]/1000:null;
+}
+var STOP=/^(стак|щепот|зубч|штук|вкус|грамм)/;
+function words(s){return (s.toLowerCase().replace(/ё/g,'е').match(/[а-яa-z]{3,}/g)||[]).filter(function(w){return !STOP.test(w);}).map(function(w){return w.slice(0,w.length>4?4:3);});}
+window.openShop=function(pid){
+  var p=DB.posts.find(function(x){return x.id===pid;});if(!p)return;
+  var list=String(p.ing||'').split('\n').map(function(x){return x.trim();}).filter(Boolean),sum=0,unknown=0;
+  var box=document.createElement('div');box.className='shop';
+  var rows=list.map(function(x){var c=cost(x);if(c===null)unknown++;else sum+=c;return '<li><input type="checkbox"><span>'+esc(x)+'</span><small>'+(c===null?'—':'≈ '+Math.ceil(c)+' ₽')+'</small><button type="button" class="btn outline small">Найти</button></li>';}).join('');
+  box.innerHTML='<div><div style="display:flex;justify-content:space-between"><b>🛒 Продукты в «Магните»</b><button type="button" class="btn outline small x">✕</button></div><p><input class="q" placeholder="Введите продукт и нажмите Enter"></p><ul style="list-style:none;padding:0">'+rows+'</ul><b>≈ '+Math.ceil(sum)+' ₽ за нужное количество</b><div class="done"></div><small>Ориентир на декабрь 2026 (порций: '+(p.portions||1)+'), не цены конкретного магазина. Упаковки целиком обойдутся дороже.'+(unknown?' Без цены позиций: '+unknown+'.':'')+' Сайт «Магнита» открывается в отдельном маленьком окне.</small></div>';
+  document.body.appendChild(box);
+  var lis=Array.from(box.querySelectorAll('li'));
+  function count(){box.querySelector('.done').textContent='Отмечено: '+lis.filter(function(l){return l.querySelector('input').checked;}).length+' из '+lis.length;}
+  function go(q){window.open('https://magnit.ru/search?term='+encodeURIComponent(q),'magnit','popup,width=420,height=720');}
+  function clean(t){return t.replace(/[—–-]?\s*\d.*$/,'').replace(/по вкусу/i,'').trim()||t;}
+  box.onclick=function(e){if(e.target===box||e.target.closest('.x'))return box.remove();var b=e.target.closest('li button');if(b)go(clean(b.parentNode.querySelector('span').textContent));count();};
+  box.querySelector('.q').onkeydown=function(e){
+    if(e.key!=='Enter'||!this.value.trim())return;
+    var w=words(this.value);
+    lis.forEach(function(l){var t=words(l.querySelector('span').textContent);if(w.length&&w.every(function(a){return t.indexOf(a)>=0;}))l.querySelector('input').checked=true;});
+    go(this.value.trim());this.value='';count();
+  };
+  count();
+};
+var oldPost=viewPost;
+viewPost=function(){
+  var res=oldPost.apply(this,arguments);
+  var p=DB.posts.find(function(x){return x.id===S.post;}),view=byId('view');
+  if(p&&view&&!view.querySelector('.shop-btn')&&view.querySelector('.recipe-steps, #ingBox')){
+    var id="'"+String(p.id).replace(/[^\w-]/g,'')+"'",who="'"+String(p.author).replace(/[^\w.\-а-яё]/gi,'')+"'";
+    var h='<button class="btn primary shop-btn" onclick="openShop('+id+')">🛒 Подобрать ингредиенты под рецепт</button>';
+    if(staff(S.me))[['del','🗑 Удалить'],['mute','🔇 Мут автору'],['ban','⛔ Бан автору'],['unban','✅ Снять мут/бан']].forEach(function(a){if(can(a[0]))h+=' <button class="btn outline small" onclick="staffAct(\''+a[0]+'\','+(a[0]==='unban'?"''":who)+','+id+')">'+a[1]+'</button>';});
+    (view.querySelector('.recipe-heading-row')||view).insertAdjacentHTML('beforeend',h);
+  }
+  return res;
+};
+window.__shopCost=cost;
+})();
+</script>
 </body>
 </html>

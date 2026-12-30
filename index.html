@@ -1789,7 +1789,7 @@ async function __saveFlush(){
 }
 /* ══════════ РЕЦЕПТЫ В ПАПКЕ recieset ══════════
    Новые и изменённые рецепты (с лайками и комментариями) лежат в recieset/<id>.json.
-   Старые рецепты в data.json НЕ переписываются и НЕ удаляются. */
+   Старые рецепты в data.json не переписываются; убираются только при удалении. */
 var RS_DIR = 'recieset', RS_CACHE = {};
 async function rsApi(path, opt){
   var h = ghHeaders(); if(opt && opt.raw) h['Accept'] = 'application/vnd.github.v3.raw';
@@ -1801,11 +1801,12 @@ async function rsApi(path, opt){
 }
 function rsName(id){ return String(id).replace(/[^\w-]/g,'_')+'.json'; }
 /* накладывает рецепты из папки поверх data.json */
-async function rsMerge(data, ref){
+async function rsMerge(data, ref, files){
   var list;
   try{ list = (await rsApi('git/trees/'+encodeURIComponent((ref||CONFIG.branch)+':'+RS_DIR)+(ref?'':'?_t='+Date.now()))).tree; }
   catch(e){ if(e.status === 404) return data; throw e; }   /* папки ещё нет */
   list = list.filter(function(f){ return f.type==='blob' && /\.json$/.test(f.path); });
+  if(files) list.forEach(function(f){ files[f.path] = 1; });
   for(var i=0;i<list.length;i+=8){
     await Promise.all(list.slice(i,i+8).map(async function(f){
       if(!RS_CACHE[f.sha]) RS_CACHE[f.sha] = await rsApi('git/blobs/'+f.sha, {raw:true});
@@ -1834,7 +1835,8 @@ async function __saveBatch(batch){
       catch(e0){ if(e0.status !== 404) throw e0; }
       var data = dbMigrate(raw ? JSON.parse(raw) : emptyDB());
       var legacy = raw ? (JSON.parse(raw).posts || []) : [];
-      await rsMerge(data, head);
+      var files = {};
+      await rsMerge(data, head, files);
       var before = {};
       data.posts.forEach(function(p){ before[String(p.id)] = JSON.stringify(p); });
       var results = [], errs = [];
@@ -1848,8 +1850,11 @@ async function __saveBatch(batch){
         if(before[k] !== JSON.stringify(p)) put(k, {id:p.id, post:p});
         delete left[k];
       });
-      /* удалённый рецепт не стирается: внутри файла остаётся его копия */
-      Object.keys(left).forEach(function(k){ put(k, {id:k, deleted:true, post:JSON.parse(left[k])}); });
+      /* удалённый рецепт стирается и из recieset, и из data.json */
+      Object.keys(left).forEach(function(k){
+        if(files[rsName(k)]) tree.push({path:RS_DIR+'/'+rsName(k), mode:'100644', type:'blob', sha:null});
+      });
+      legacy = legacy.filter(function(p){ return !(String(p.id) in left); });
       var text = JSON.stringify(Object.assign({}, data, {posts:legacy}));
       var blob = await rsApi('git/blobs', {body:{content:text, encoding:'utf-8'}});
       tree.push({path:CONFIG.file, mode:'100644', type:'blob', sha:blob.sha});

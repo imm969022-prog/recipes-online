@@ -4384,6 +4384,32 @@ async function checkAutoReset(){
   }catch(e){toast('Ошибка автосброса: '+e.message);}
   finally{window.__autoResetBusy=false;}
 }
+function vadsPanelHTML(){
+  if(!modIsOwner()) return '';
+  var c=DB.videoCfg||{}, boost=c.boost||{}, act=(DB.videoAds||[]).filter(function(a){ return a.status==='active'&&(!a.until||a.until>Date.now()); });
+  var h='<div style="max-width:760px;margin:0 auto 14px"><div class="post-full"><h3>Общие настройки</h3>'
+    +'<p><label>Шанс рекламы каждые 3 минуты, % <input id="vaChance" type="number" min="0" max="100" value="'+adChancePct()+'"></label></p>'
+    +'<p><label>Реклам за каждую перемотанную точку (если их несколько) <input id="vaSkip" type="number" min="1" max="10" value="'+(c.skipPer||2)+'"></label></p></div>';
+  if(!act.length) h+='<div class="post-full">Активной рекламы в видео пока нет. Добавьте её, и здесь появятся настройки.</div>';
+  act.forEach(function(a){ var b=boost[a.id]||{};
+    h+='<div class="post-full vaRow" data-id="'+esc(a.id)+'"><b>'+esc(a.title||'Без названия')+'</b>'
+      +'<p><label>Повышенный шанс показа в паузе, % <input class="vaP" type="number" min="0" max="100" value="'+(b.p||0)+'"></label></p>'
+      +'<p><label><input class="vaM" type="checkbox"'+(b.multi?' checked':'')+'> Показывать несколько раз за одну паузу</label></p>'
+      +'<p><label>Сколько раз <input class="vaR" type="number" min="2" max="50" value="'+(b.rep||23)+'"></label></p></div>';
+  });
+  return h+'<button class="btn primary" onclick="vadsSave()">Сохранить</button></div>';
+}
+function adChancePct(){ var x=(DB.videoCfg||{}).chance; return x==null?90:x; }
+function vadsSave(){
+  if(!modIsOwner()) return;
+  function num(el,min,max,def){ var x=parseInt(el.value,10); return isNaN(x)?def:Math.max(min,Math.min(max,x)); }
+  var chance=num(byId('vaChance'),0,100,90), skip=num(byId('vaSkip'),1,10,2), boost={};
+  document.querySelectorAll('.vaRow').forEach(function(r){
+    boost[r.getAttribute('data-id')]={p:num(r.querySelector('.vaP'),0,100,0), multi:r.querySelector('.vaM').checked, rep:num(r.querySelector('.vaR'),2,50,23)};
+  });
+  optSave(function(d){ d.videoCfg=d.videoCfg||{}; d.videoCfg.chance=chance; d.videoCfg.skipPer=skip; d.videoCfg.boost=boost; })
+    .then(function(){ toast('Сохранено'); render(); }).catch(function(e){ toast(e.message); });
+}
 function viewMod(){
   var html = '<div class="pagehead"><h2>🛡 Модерация</h2><div style="opacity:.7;font-size:14px">Панель владельца @'+MOD_OWNER+' · пользователей: '+Object.keys(DB.users).filter(function(u){return !(DB.users[u]&&DB.users[u].isBot);}).length+'</div></div>';
   html += '<div class="rp-seg" style="max-width:760px;margin:0 auto 12px">'
@@ -10929,7 +10955,7 @@ var AD_PRICE_X = 10;                    /* реклама в видео в 10 р
 var WAIT_SEC = 10;                      /* тайм-аут, если рекламы нет */
 /* Рекламные блоки в видео. Сколько реклам в блоке — в видео-модерации (videoCfg.adCount). */
 var AD_EVERY_SEC = 180;                 /* блок каждые 3 минуты… */
-var AD_EVERY_CHANCE = 0.7;              /* …с вероятностью 70% */
+var AD_EVERY_CHANCE = 0.9;              /* по умолчанию 90%, меняется в модерации */
 var AD_END_SEC = 10;                    /* обязательный блок за 10 секунд до конца видео */
 var AD_GAP_SEC = 15;                    /* 3-минутный блок не ставится вплотную к последнему */
 var AD_STALL_SEC = 8;                   /* реклама не грузится столько секунд — берём запасной адрес */
@@ -11662,23 +11688,38 @@ function planBreaks(v,dur){
   if(adFree()||!activeAds().length||!((parseInt((DB.videoCfg||{}).adCount,10)||0)>0)) return plan;
   plan.start=plan.post=true;
   var last=D-AD_END_SEC;
-  for(var t=AD_EVERY_SEC;t<last-AD_GAP_SEC;t+=AD_EVERY_SEC) if(Math.random()<AD_EVERY_CHANCE) plan.list.push({t:t,end:false,done:false});
+  for(var t=AD_EVERY_SEC;t<last-AD_GAP_SEC;t+=AD_EVERY_SEC) if(Math.random()*100<((DB.videoCfg||{}).chance==null?AD_EVERY_CHANCE*100:DB.videoCfg.chance)) plan.list.push({t:t,end:false,done:false});
   if(last>=1) plan.list.push({t:last,end:true,done:false});
   return plan;
 }
 /* Рекламы для одного блока. Внутри блока повторов нет; следующий блок продолжает список с того места, где остановился предыдущий. */
-function nextAds(){
+function nextAds(points){
   if(adFree()) return [];
-  var act=activeAds(), c=DB.videoCfg||{}, n=Math.min(act.length,Math.max(0,Math.min(AD_LIST_MAX,parseInt(c.adCount,10)||0))), by={};
-  if(c.adMode==='random'&&n>1) n=1+Math.floor(Math.random()*n);
+  var act=activeAds(), c=DB.videoCfg||{}, boost=c.boost||{}, base=Math.max(0,Math.min(AD_LIST_MAX,parseInt(c.adCount,10)||0)), by={}, out=[];
+  if(!act.length||!base) return out;
+  var many=points>1, n=many?(c.skipPer||2):Math.min(act.length,base);
+  if(!many&&c.adMode==='random'&&n>1) n=1+Math.floor(Math.random()*n);
   act.forEach(function(a){ by[a.id]=a; });
   adDeck=adDeck.filter(function(id){ return by[id]; });
   shuffle(act).forEach(function(a){ if(adDeck.indexOf(a.id)<0) adDeck.push(a.id); });
-  return adDeck.splice(0,n).map(function(id){ adDeck.push(id); return by[id]; });
+  for(var j=0;j<(many?points:1);j++){
+    for(var k=0;k<n;k++){ var id=adDeck.shift(); adDeck.push(id); out.push(by[id]); }
+  }
+  /* повышенный шанс: реклама добавляется в начало паузы */
+  act.forEach(function(a){ var b=boost[a.id]; if(b&&out.indexOf(a)<0&&Math.random()*100<(b.p||0)) out.unshift(a); });
+  /* «несколько раз»: выбранная реклама идёт подряд */
+  var res=[], done={};
+  out.forEach(function(a){ var b=boost[a.id];
+    if(!b||!b.multi){ res.push(a); return; }
+    if(done[a.id]) return; done[a.id]=1;
+    var times=Math.max(b.rep||23, out.filter(function(x){ return x===a; }).length);
+    for(var i=0;i<times;i++) res.push(a);
+  });
+  return res;
 }
 /* Показать блок целиком, затем вызвать done(). */
-function startBreak(done){
-  var me=P, el=$('vpV'), q=nextAds(); if(!me) return;
+function startBreak(done,points){
+  var me=P, el=$('vpV'), q=nextAds(points); if(!me) return;
   if(!q.length||!adBox()){ done(); return; }
   me.adBusy=true; me.drag=null; me.queue=q; if(el) el.pause();
   try{ if(document.pictureInPictureElement) document.exitPictureInPicture().catch(function(){}); }catch(e){}
@@ -11742,15 +11783,18 @@ window.vidPlay=function(){
   };
   el.ontimeupdate=function(){
     if(P!==me) return; uiTime();
-    var t=el.currentTime; if(me.adBusy||me.over||el.paused||el.seeking||t>=mainDur()-1.5) return;     /* у самого конца блок «после видео» и так следующий */
+    var t=el.currentTime; if(me.adBusy||me.over||(el.paused&&!me.sought)||el.seeking||t>=mainDur()-1.5) return;     /* у самого конца блок «после видео» и так следующий */
     var due=me.plan.list.filter(function(x){ return !x.done&&t>=x.t; }); if(!due.length) return;
-    due.forEach(function(x){ x.done=true; });                                                        /* перемотали через несколько точек — показываем один блок, а не все подряд */
-    uiMarks(); startBreak(playMain);
+    due.forEach(function(x){ x.done=true; });                                                        /* перемотали через несколько точек — за каждую пропущенную точку идут свои рекламы, подряд */
+    uiMarks(); startBreak(playMain,due.length);
   };
+  var onSeek=el.onseeked;
+  el.onseeked=function(e){ if(onSeek) onSeek.call(el,e); if(P!==me) return; me.sought=true; el.ontimeupdate(); me.sought=false; };
   el.onended=function(){
     if(P!==me||me.adBusy||me.over) return;
+    var missed=me.plan.list.filter(function(x){ return !x.done; }).length;
     me.plan.list.forEach(function(x){ x.done=true; }); uiMarks();
-    if(me.plan.post){ me.plan.post=false; startBreak(showEnd); } else showEnd();
+    if(me.plan.post){ me.plan.post=false; startBreak(showEnd,missed); } else showEnd();
   };
   if(me.plan.start&&adBox()) $('vpAdV').load();
   volApply(); loadMain(); uiMarks(); uiTime();
@@ -13851,6 +13895,16 @@ viewMod=function(){
 };
 var oldTab=window.modShowTab;
 modShowTab=window.modShowTab=function(t){if(t==='staff'){if(!modIsOwner())return;window.__modTab=t;render();}else oldTab(t);};
+/* вкладка «Реклама в видео» */
+var vaPrevMod=viewMod;
+viewMod=window.viewMod=function(){
+  if(!modIsOwner())return vaPrevMod.apply(this,arguments);
+  var back='<div style="max-width:760px;margin:0 auto 10px"><button class="btn outline" onclick="modShowTab(\''+(window.__modTab==='vads'?'main':'vads')+'\')">'+(window.__modTab==='vads'?'← К модерации':'📣 Реклама в видео')+'</button></div>';
+  if(window.__modTab==='vads')return '<div class="pagehead"><h2>📣 Реклама в видео</h2></div>'+back+vadsPanelHTML();
+  return back+vaPrevMod.apply(this,arguments);
+};
+var vaPrevTab=window.modShowTab;
+modShowTab=window.modShowTab=function(t){if(t==='vads'){if(!modIsOwner())return;window.__modTab=t;render();}else vaPrevTab(t);};
 /* действия команды */
 window.staffAct=async function(kind,target,pid){
   var k=kind==='unban'?'unban':kind;if(!can(k))return toast('Нет права на это действие');

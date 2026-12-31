@@ -11606,14 +11606,21 @@ function ctlHTML(v){
    +(window.vqQualityHTML?window.vqQualityHTML(v):'')+b('cast','cast','Показать на телевизоре',' hidden')+b('pip','pip','Картинка в картинке',' hidden')+b('fs','fs','Во весь экран')+'</div></div>';
 }
 /* громкость общая для видео и рекламы и запоминается в браузере */
-function volMuted(){ return VOL.m||VOL.v===0||!!(P&&P.autoMuted); }
+function volMuted(){ if(P&&P.adVol!=null) return !!P.autoMuted; return VOL.m||VOL.v===0||!!(P&&P.autoMuted); }
 function volApply(){
-  [$('vpV'),$('vpAdV')].forEach(function(m){ if(!m) return; try{ m.volume=VOL.v; }catch(e){} m.muted=VOL.m||!!(P&&P.autoMuted); });
+  [$('vpV'),$('vpAdV')].forEach(function(m){ if(!m) return; var ad=m.id==='vpAdV'&&(P&&P.adVol!=null); try{ m.volume=ad?P.adVol:VOL.v; }catch(e){} m.muted=(!ad&&VOL.m)||!!(P&&P.autoMuted); });
   var vp=$('vp'), off=volMuted(), r=vq('.vp-vol'); if(!vp) return;
   vp.querySelectorAll('[data-a="mute"]').forEach(function(b){ setIco(b,off?'mute':'vol',off?'Включить звук':'Выключить звук'); });
-  if(r) r.value=off?0:Math.round(VOL.v*100);
+  if(r) r.value=off?0:Math.round(((P&&P.adVol!=null)?P.adVol:VOL.v)*100);
 }
-function volSet(v,m){ VOL.v=Math.max(0,Math.min(1,v)); VOL.m=!!m; if(P) P.autoMuted=false; try{ localStorage.setItem('ro_vp_vol',JSON.stringify(VOL)); }catch(e){} volApply(); }
+function volSet(v,m){
+  /* во время рекламы попытка убавить или выключить звук прибавляет его; громкость самого видео не меняется */
+  if(P&&P.adVol!=null){
+    if(P.autoMuted) P.autoMuted=false;
+    else P.adVol=(m||v<P.adVol-.001)?Math.min(1,P.adVol+.1):Math.min(1,v);
+    volApply(); return;
+  }
+  VOL.v=Math.max(0,Math.min(1,v)); VOL.m=!!m; if(P) P.autoMuted=false; try{ localStorage.setItem('ro_vp_vol',JSON.stringify(VOL)); }catch(e){} volApply(); }
 function volToggle(){ if(volMuted()) volSet(VOL.v>0?VOL.v:.6,false); else volSet(VOL.v,true); }
 function mainDur(){ var el=$('vpV'), d=el?el.duration:0; return isFinite(d)&&d>0?d:(Number(P&&P.v.dur)||0); }
 /* внешний вид плеера по текущему состоянию */
@@ -11733,7 +11740,7 @@ document.addEventListener('keydown',function(e){
   else if(c==='ArrowRight') seekBy(5);
   else if(c==='KeyJ') seekBy(-10);
   else if(c==='KeyL') seekBy(10);
-  else if((c==='ArrowUp'||c==='ArrowDown')&&(inside||fsOn())) volSet(VOL.v+(c==='ArrowUp'?.1:-.1),false);
+  else if((c==='ArrowUp'||c==='ArrowDown')&&(inside||fsOn())) volSet(((P&&P.adVol!=null)?P.adVol:VOL.v)+(c==='ArrowUp'?.1:-.1),false);
   else return;
   e.preventDefault(); wake();
 });
@@ -11935,7 +11942,8 @@ function showAd(ad,i,n,done){
   var segs=''; for(var k=1;k<=n;k++) segs+='<i><b'+(k<i?' style="width:100%"':'')+'></b></i>'; bar.innerHTML=segs;
   var fill=bar.children[i-1].firstChild;
   uiState();
-  function fin(){ if(finished) return; finished=true; clearInterval(iv); MEDIA_ON.forEach(function(x){ av[x]=null; }); more.onclick=null; try{ av.pause(); }catch(e){} if(P===me) done(); }
+  me.adVol=adVolOf(ad)/100;
+  function fin(){ if(finished) return; finished=true; clearInterval(iv); MEDIA_ON.forEach(function(x){ av[x]=null; }); more.onclick=null; try{ av.pause(); }catch(e){} me.adVol=null; if(P===me){ volApply(); done(); } }
   function go(){
     if(finished||!isV) return; var p=av.play();
     if(p&&p.catch) p.catch(function(e){
@@ -11985,7 +11993,7 @@ function showAd(ad,i,n,done){
       me.pre=document.createElement('video'); me.pre.muted=true; me.pre.preload='auto'; me.pre.src=srcs(x.path)[0];
     };
     av.src=ss[0]; volApply(); me.adGo=go; go();
-  } else { mediaOff(av); me.adGo=null; }
+  } else { mediaOff(av); me.adGo=null; volApply(); }
   skip.textContent=''; draw(len);
   iv=setInterval(tick,200); me.timers.push(iv);
 }
@@ -12181,9 +12189,11 @@ viewCoins = function(){
   return h+sec+'</div>';
 };
 function adStatus(a){ return a.status==='active'?'<span class="vtag ok">Идёт · ещё '+fmtLeft(a.until-Date.now())+'</span>':a.status==='pending'?'<span class="vtag wait">На проверке</span>':'<span class="vtag bad">Отклонена</span>'; }
+function adVolOf(a){ var n=parseInt(a&&a.vol,10); return n>=10&&n<=100?n:100; }
+window.vidAdVol=function(id,v){ if(!modIsOwner()) return; optSave(function(d){ var a=(d.videoAds||[]).find(function(x){ return x.id===id; }); if(a) a.vol=adVolOf({vol:v}); }).then(function(){ toast('Громкость сохранена'); }).catch(function(e){ toast(e.message); }); };
 function adRow(a,mod){
   var kindT=a.kind==='video'?'🎬 Видео '+fmtDur(a.dur):a.kind==='photo'?'🖼 Фото':'📝 Текст';
-  return '<div class="vad-item">'+(a.img?'<img src="'+a.img+'" alt="">':'')+'<div style="flex:1;min-width:140px"><b>'+E(a.title||'(без заголовка)')+'</b><br><small>'+kindT+(mod?' · @'+E(a.owner):'')+' · пропуск через '+(a.skipAfter||'5 (кнопка)')+' с · '+(mod?(a.price?coinFmt(a.price)+' 🪙':'бесплатно'):'')+'</small></div>'+adStatus(a)
+  return '<div class="vad-item" style="flex-wrap:wrap">'+(a.img?'<img src="'+a.img+'" alt="">':'')+'<div style="flex:1;min-width:140px"><b>'+E(a.title||'(без заголовка)')+'</b><br><small>'+kindT+(mod?' · @'+E(a.owner):'')+' · пропуск через '+(a.skipAfter||'5 (кнопка)')+' с · '+(mod?(a.price?coinFmt(a.price)+' 🪙':'бесплатно'):'')+'</small></div>'+adStatus(a)+(mod&&a.kind==='video'&&modIsOwner()?'<label style="display:flex;align-items:center;gap:6px;flex-basis:100%">🔊 Громкость <input type="range" min="10" max="100" step="5" value="'+adVolOf(a)+'" style="flex:1" oninput="this.nextElementSibling.textContent=this.value+\'%\'" onchange="vidAdVol(\''+a.id+'\',this.value)"><b>'+adVolOf(a)+'%</b></label>':'')
    +(mod?(a.status==='pending'?'<button class="btn primary small" onclick="vidAdOk(\''+a.id+'\')">Принять</button><button class="btn outline small" onclick="vidAdNo(\''+a.id+'\')">Отклонить</button>':'')+'<button class="btn danger small" onclick="vidAdDel(\''+a.id+'\')">Удалить</button>':'')+'</div>';
 }
 window.vidAdOk=function(id){ if(!modIsOwner()) return; optSave(function(d){ var a=(d.videoAds||[]).find(function(x){ return x.id===id; }); if(a&&a.status==='pending'){ a.status='active'; a.until=Date.now()+a.planMs; } }).then(function(){ toast('Реклама запущена'); vs.force=true; render(); }).catch(function(e){ toast(e.message); }); };

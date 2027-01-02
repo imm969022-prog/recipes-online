@@ -4973,7 +4973,7 @@ function renderCoinChip(){
   if(!el) return;
   if(!S.me){ el.classList.add('hidden'); return; }
   el.classList.remove('hidden');
-  el.textContent = '🪙 ' + coinFmt(coinsOf(S.me));
+  el.innerHTML = '🪙 ' + coinFmt(coinsOf(S.me)) + ' &nbsp;' + yanShow(S.me);
 }
 function viewCoins(){
   var own = modIsOwner(), bal = coinsOf(S.me), u = DB.users[S.me] || {};
@@ -5218,8 +5218,7 @@ async function buyPerk(id){
       u.perks = u.perks || {};
       if(u.perks[id]) return {ok:false,msg:'Уже куплено'};
       if(!own){
-        if((u.coins||0) < pk.price) return {ok:false,msg:'Не хватает коинов'};
-        u.coins = (u.coins||0) - pk.price;
+        var ye=yanCharge(d,u,pk.name,pk.price); if(ye) return {ok:false,msg:ye};
       }
       u.perks[id] = true;
       return {ok:true};
@@ -5235,8 +5234,9 @@ function coinModal(uname, mode){
   var give = mode === 'give';
   document.getElementById('modalCard').innerHTML =
     '<h3>'+(give?'➕ Выдать коины':'➖ Отнять коины')+' · @'+esc(uname)+'</h3>'
-    + '<div class="like-hint" style="margin-bottom:8px">Сейчас у пользователя: 🪙 '+coinFmt(coinsOf(uname))+'</div>'
-    + '<input id="coinNum" type="number" min="1" step="1" value="100" style="margin-bottom:10px">'
+    + '<div class="like-hint" style="margin-bottom:8px">Сейчас у пользователя: 🪙 '+coinFmt(coinsOf(uname))+' &nbsp;'+yanShow(uname)+'</div>'
+    + '<select id="coinCur" style="margin-bottom:10px"><option value="coins">🪙 Коины</option><option value="yans">♦️ Яны</option></select>'
++ '<input id="coinNum" type="number" min="1" step="1" value="100" style="margin-bottom:10px">'
     + '<input id="coinWhy" maxlength="150" placeholder="Комментарий (придёт пользователю)">'
     + '<div class="modal-actions"><button class="btn outline" onclick="closeModal()">Отмена</button>'
     + '<button class="btn primary" onclick="coinApply(\''+uname+'\',\''+mode+'\')">'+(give?'Выдать':'Отнять')+'</button></div>';
@@ -5248,6 +5248,7 @@ async function coinApply(uname, mode){
   var why = ((document.getElementById('coinWhy')||{}).value || '').trim();
   if(!n || n < 1){ toast('Укажите количество'); return; }
   var give = mode === 'give';
+if((document.getElementById('coinCur')||{}).value==='yans'){ await yanGive(uname,n,give,why); closeModal(); return; }
   try{
     var res = await saveDB(function(d){
       var u = d.users[uname];
@@ -5636,8 +5637,7 @@ async function adSubmit(){
       if(!u) return {ok:false,msg:'Аккаунт не найден'};
       var price = own ? 0 : plan.price;
       if(!own){
-        if((u.coins||0) < plan.price) return {ok:false,msg:'Не хватает коинов: нужно '+plan.price};
-        u.coins = (u.coins||0) - plan.price;
+        var ye=yanCharge(d,u,plan.name,plan.price); if(ye) return {ok:false,msg:ye};
       }
       var ad = { id:'a'+Date.now()+Math.floor(Math.random()*1000), author:me_, text:text, photo:photo, video:video, age:age, plan:plan.id, label:plan.label, ms:plan.ms, paid:price, status:'pending', created:new Date().toISOString() };
       if(own){ ad.status = 'active'; ad.approvedAt = Date.now(); ad.until = Date.now() + plan.ms; ad.by = me_; }
@@ -5753,7 +5753,7 @@ function adBadgeUpdate(){
 function modExtraHTML(uname){
   var u = DB.users[uname] || {}, fb = modActive(u,'fban'), fm = modActive(u,'fmute');
   var h = '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #e0c0c0;text-align:left">'
-    + '<div style="font-size:13px;margin-bottom:6px"><b>🪙 Коины:</b> '+coinFmt(coinsOf(uname))+'</div>'
+    + '<div style="font-size:13px;margin-bottom:6px"><b>🪙 Коины:</b> '+coinFmt(coinsOf(uname))+' &nbsp;'+yanShow(uname)+'</div>'
     + '<div class="rowbtns"><button class="btn primary small" onclick="coinModal(\''+uname+'\',\'give\')">➕ Выдать</button>'
     + '<button class="btn danger small" onclick="coinModal(\''+uname+'\',\'take\')">➖ Отнять</button></div>'
     + '<div style="font-size:13px;margin:10px 0 6px"><b>📰 В постах:</b></div>';
@@ -7789,8 +7789,8 @@ var planAdminHTML;
     if(!S.me||S.guest)return; if(modIsOwner()){toast('У владельца активен Recipes360');return;}
     var p=tierDB(DB).tierPlans[k];if(!p)return;var price=tierPriceFor(S.me,k,DB);
     if(tierOf(S.me)===k){toast('Этот тариф уже активен');return;}
-    if((DB.users[S.me].coins||0)<price){toast('Недостаточно коинов: нужно '+coinFmt(price));return;}
-    try{await saveDB(function(d){var u=d.users[S.me];if(!u||Number(u.coins||0)<price)throw new Error('Недостаточно коинов');u.coins-=price;u.subscription={tier:k,until:Date.now()+p.days*86400000,purchased:Date.now(),price:price};});toast('Подписка '+p.name+' активирована!');renderUserchip();render();}catch(e){toast('Не удалось оформить подписку: '+e.message);}
+    
+    try{await saveDB(function(d){var u=d.users[S.me];if(!u)throw new Error('Аккаунт не найден');var ye=yanCharge(d,u,p.name,price);if(ye)throw new Error(ye);u.subscription={tier:k,until:Date.now()+p.days*86400000,purchased:Date.now(),price:price};});toast('Подписка '+p.name+' активирована!');renderUserchip();render();}catch(e){toast('Не удалось оформить подписку: '+e.message);}
   };
   planAdminHTML = function(){
     if(!modIsOwner())return '';
@@ -13748,7 +13748,7 @@ var r0=render;render=function(){
  if(S.view!=='shop'){r0.apply(this,arguments);if(S.view==='profile'&&S.profile&&S.profile!==S.me)$('view').insertAdjacentHTML('beforeend','<button class="btn outline" onclick="shReport(\''+E(S.profile)+'\')">⚠️ Пожаловаться на продавца</button>');return}
  var f=document.activeElement&&document.activeElement.id==='shq';$('view').innerHTML=viewShop();if(f){var x=$('shq');x.focus();x.setSelectionRange(q.length,q.length)}applyUiSettings();modBanCheck()};
 var n0=navTo;navTo=function(v){n0.apply(this,arguments);if(v==='shop'&&S.view==='shop'){shLoad();try{if(!localStorage.getItem('shopWarn')){localStorage.setItem('shopWarn','1');ask('⚠️ '+WARN,function(){})}}catch(e){}}};
-['header nav','#bnav'].forEach(function(s){var n=document.querySelector(s);if(n)n.insertAdjacentHTML('beforeend','<button data-nav="shop" onclick="navTo(\'shop\')">🏪 Магазин</button>')});
+['header nav','#bnav'].forEach(function(s){var n=document.querySelector(s);if(n)n.insertAdjacentHTML('beforeend','')});
 $('u3btn').onclick=function(){fill();$('u3nav').classList.toggle('open')};
 var ORDER=['create','shop','msgr','coins','bank','profile','polls','bookmarks','home','mod'];
 function fill(){var seen={},a=[];document.querySelectorAll('header nav button,#bnav button').forEach(function(b){var k=b.getAttribute('data-nav')||b.textContent.trim();if(seen[k]||b.classList.contains('hidden')||b.style.display==='none'||(k==='mod'&&!own()))return;seen[k]=1;a.push([k,b.textContent.trim(),b])});
@@ -14051,6 +14051,148 @@ viewPost=function(){
   return res;
 };
 window.__shopCost=cost;
+})();
+</script>
+<style>.ruby{width:1em;height:1em;vertical-align:-.12em}.yg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:12px auto}.yg button{aspect-ratio:1;font-size:28px;border:1.5px solid var(--line);border-radius:12px;background:transparent}.yp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.yp input{width:90px}.yp select,.yp input{margin:0}</style>
+<script>
+(function(){
+var R='<svg class="ruby" viewBox="0 0 24 24" aria-label="яны"><path fill="#d3103f" d="M6 3h12l5 6-11 12L1 9z"/><path fill="#ff5c7f" d="M6 3l3 6H1zM18 3l-3 6h8zM9 9h6l-3 12z"/></svg>';
+function $(i){return document.getElementById(i)}
+function val(i){return Math.max(0,Math.floor(Number(($(i)||{}).value)||0))}
+function y(u){return Math.max(0,Math.floor(Number(u&&u.yans)||0))}
+function rate(d){return Number(((d||DB).yanCfg||{}).rate)||100}
+function owner(n){return String(n||'').toLowerCase()===MOD_OWNER}
+window.yanShow=function(n){return R+' '+(owner(n)?'∞':y(DB.users[n]))};
+function cost(d,key,base){var p=(((d.yanCfg||{}).prices)||{})[key]||{m:'c'};var c=p.c>0?p.c:base;return {m:p.m||'c',c:c,y:p.y>0?p.y:Math.ceil(c/rate(d))}}
+function label(k){return k.m==='y'?k.y+' ♦️':k.m==='any'?k.c+' 🪙 или '+k.y+' ♦️':k.m==='both'?k.c+' 🪙 + '+k.y+' ♦️':k.c+' 🪙'}
+window.yanCharge=function(d,u,key,base){
+ var k=cost(d,key,base),c=Number(u.coins)||0,yy=y(u),uc=0,uy=0;
+ if(k.m==='c')uc=k.c;else if(k.m==='y')uy=k.y;else if(k.m==='both'){uc=k.c;uy=k.y}
+ else{var wantY=u.payWith==='yans';if(wantY?yy>=k.y:c<k.c)uy=k.y;else uc=k.c}
+ if(c<uc||yy<uy)return 'Не хватает средств. Цена: '+label(k);
+ if(uc)u.coins=c-uc;if(uy)u.yans=yy-uy;return '';
+};
+async function run(fn,ok){try{var r=await saveDB(fn);if(r&&r.msg){toast(r.msg);return false}if(ok)toast(ok);renderUserchip();render();return true}catch(e){toast(e.message);return false}}
+window.yanGive=function(n,a,give,why){if(!modIsOwner()||!a)return;return run(function(d){var u=d.users[n];if(!u)return{msg:'Пользователь не найден'};var r=give?a:Math.min(a,y(u));u.yans=y(u)+(give?r:-r);sysNotifyIn(d,n,'Владелец '+(give?'выдал вам ':'списал у вас ')+r+' янов ♦️.'+(why?' Комментарий: '+why:''))},'Готово')};
+window.yanOwner=function(give){var n=($('yUser').value||'').trim().replace(/^@/,'').toLowerCase();if(!DB.users[n])return toast('Пользователь не найден');yanGive(n,val('ySum'),give,'')};
+window.yanBank=function(mode){var a=val('yBankSum');if(!a)return toast('Укажите количество');var to=(($('yTo')||{}).value||'').trim().replace(/^@/,'').toLowerCase(),me=S.me;
+ run(function(d){var u=d.users[me],v=Number(u.yanBank)||0;
+  if(mode==='in'){if(y(u)<a)return{msg:'Не хватает янов'};u.yans=y(u)-a;u.yanBank=v+a}
+  else if(mode==='out'){if(v<a)return{msg:'На вкладе меньше янов'};u.yanBank=v-a;u.yans=y(u)+a}
+  else{var b=d.users[to];if(!b||to===me)return{msg:'Проверьте получателя'};if(!owner(me)){if(y(u)<a)return{msg:'Не хватает янов'};u.yans=y(u)-a}b.yans=y(b)+a;sysNotifyIn(d,to,'@'+me+' перевёл вам '+a+' ♦️')}
+ },'Готово')};
+function plans(){var o={};try{var t=tierDB(DB).tierPlans;for(var k in t)o[t[k].name]=t[k].price}catch(e){}
+ try{AD_PLANS.forEach(function(p){o[p.name]=p.price})}catch(e){}return o}
+window.yanSavePrices=function(){var pr={},r=val('yRate')||100;document.querySelectorAll('[data-plan]').forEach(function(el){pr[el.dataset.plan]={m:el.querySelector('select').value,c:Math.floor(+el.querySelector('.pc').value||0),y:Math.floor(+el.querySelector('.py').value||0)}});
+ run(function(d){d.yanCfg={rate:r,prices:pr}},'Цены сохранены')};
+window.yanPref=function(v){var me=S.me;run(function(d){d.users[me].payWith=v})};
+var vc=viewCoins;viewCoins=function(){var h=vc();if(!S.me||S.guest)return h;var u=DB.users[S.me]||{},P=plans();
+ var x='<section class="pcard"><h3>'+R+' Яны: '+(modIsOwner()?'∞':y(u))+'</h3><p class="like-hint">Самая дорогая валюта. 1 ♦️ = '+rate()+' 🪙</p><div class="yp">Если можно выбрать, платить <select onchange="yanPref(this.value)"><option value="coins">коинами</option><option value="yans"'+(u.payWith==='yans'?' selected':'')+'>янами</option></select></div>';
+ if(modIsOwner()){x+='<h3>Выдать или забрать яны</h3><div class="yp"><input id="yUser" placeholder="@username"><input id="ySum" type="number" min="1" placeholder="Сколько"><button class="btn primary" onclick="yanOwner(true)">Выдать</button><button class="btn outline" onclick="yanOwner(false)">Забрать</button></div><h3>Курс и цены подписок</h3><div class="yp">1 ♦️ = <input id="yRate" type="number" min="1" value="'+rate()+'"> 🪙</div><p class="like-hint">Пустое поле считается автоматически: коины — обычная цена, яны — по курсу.</p>';
+  Object.keys(P).forEach(function(n){var p=((DB.yanCfg||{}).prices||{})[n]||{};x+='<div class="yp" data-plan="'+esc(n)+'"><b style="min-width:110px">'+esc(n)+'</b><select>'+[['c','только коины'],['y','только яны'],['any','коины или яны'],['both','коины и яны']].map(function(o){return '<option value="'+o[0]+'"'+(p.m===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><input class="pc" type="number" min="0" placeholder="'+P[n]+' 🪙" value="'+(p.c||'')+'"><input class="py" type="number" min="0" placeholder="'+Math.ceil(P[n]/rate())+' ♦️" value="'+(p.y||'')+'"></div>'});
+  x+='<button class="btn primary" onclick="yanSavePrices()">Сохранить курс и цены</button>'}
+ else{x+='<h3>Цены подписок</h3>'+Object.keys(P).map(function(n){return '<div class="yp"><b>'+esc(n)+'</b>'+label(cost(DB,n,P[n]))+'</div>'}).join('')}
+ return h+x+'</section>'};
+var vb=viewBank;viewBank=function(){var h=vb();if(!S.me||S.guest)return h;var u=DB.users[S.me]||{};
+ return h+'<section class="pcard"><h3>'+R+' Яны в банке: '+(Number(u.yanBank)||0)+'</h3><p class="like-hint">В кошельке: '+yanShow(S.me)+'</p><div class="yp"><input id="yBankSum" type="number" min="1" placeholder="Сколько"><button class="btn primary" onclick="yanBank(\'in\')">Положить</button><button class="btn outline" onclick="yanBank(\'out\')">Снять</button></div><div class="yp"><input id="yTo" placeholder="@username"><button class="btn outline" onclick="yanBank(\'send\')">Перевести яны</button></div></section>'};
+/* Игры */
+var DAY=86400000;function access(u){return S.guest||modIsOwner()||Date.now()<(u.gameStart||0)+3*DAY||Date.now()<(u.gameUntil||0)}
+
+var C=null,T=null;
+function stop(){clearInterval(T);T=null;C=null}
+function R_(n){return Math.random()*n|0}
+var TYPES=[
+['blocks','🧱 Падающие блоки (как тетрис)',[1,2,3,4,5,6,7,8,9,10],'скорость'],
+['train','🚂 Поезд и пассажиры',[1,2,3,4,5,6,7,8,9,10],'скорость'],
+['g2048','🔢 2048',[3,4,5,6,7,8,9,10],'поле'],
+['fifteen','🧩 Пятнашки',[3,4,5,6,7,8],'поле'],
+['mines','💣 Сапёр',[3,5,8,10,12,15,18,20,24,28],'мин'],
+['memory','🃏 Найди пару',[3,4,6,8,10,12,14,16,18,20],'пар'],
+['lights','💡 Погаси огни',[3,4,5,6,7,8,9,10],'поле'],
+['schulte','👀 Числа по порядку',[3,4,5,6,7,8,9,10],'поле'],
+['guess','❓ Угадай число',[10,50,100,500,1000,5000,10000,100000],'до'],
+['ruby','♦️ Поймай рубин',[3,4,5,6,7,8,9,10],'поле'],
+['simon','🎵 Повтори узор',[3,4,6,8,9,12,16,25],'клеток'],
+['xo','❌ Крестики-нолики',[3,4,5,6,7,8],'поле']];
+function menu(){return TYPES.map(function(t){return '<details><summary style="padding:10px;font-weight:700">'+t[1]+' ('+t[2].length+')</summary><div class="yp">'+t[2].map(function(v){return '<button class="btn outline" onclick="gamePlay(\''+t[0]+'\','+v+')">'+t[3]+' '+v+'</button>'}).join('')+'</div></details>'}).join('')}
+function board(w,cells,msg,keys){var el=$('gameBox');if(!el)return;el.innerHTML='<p>'+msg+'</p><div style="display:grid;grid-template-columns:repeat('+w+',1fr);gap:2px;max-width:'+Math.min(360,w*64)+'px;margin:auto">'+cells.map(function(c,i){return '<button onclick="gameTap('+i+')" style="aspect-ratio:1;padding:0;min-width:0;border:1px solid var(--line);border-radius:4px;font-size:'+(w>7?12:20)+'px;background:'+(c[1]||'transparent')+'">'+c[0]+'</button>'}).join('')+'</div>'+(keys?'<div class="yp" style="justify-content:center">'+['←','↑','↓','→'].map(function(k,i){return '<button class="btn outline" onclick="gameKey('+i+')">'+k+'</button>'}).join('')+'</div>':'')+'<div class="yp" style="justify-content:center"><button class="btn primary" onclick="gamePlay(C_id,C_v)">Заново</button><button class="btn outline" onclick="gameMenu()">Все игры</button></div>'}
+function seq(n){return Array.from({length:n},function(_,i){return i})}
+function mix(a){for(var i=a.length-1;i>0;i--){var j=R_(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+function near(i,w,diag){var r=i/w|0,c=i%w,o=[];for(var y=-1;y<=1;y++)for(var x=-1;x<=1;x++)if((x||y)&&(diag||!x||!y)&&r+y>=0&&r+y<w&&c+x>=0&&c+x<w)o.push((r+y)*w+c+x);return o}
+var M={
+guess:function(v){var n=1+R_(v),k=0;function d(m){$('gameBox').innerHTML='<p>'+m+'</p><div class="yp" style="justify-content:center"><input id="gn" type="number"><button class="btn primary" onclick="gameTap(0)">Проверить</button><button class="btn outline" onclick="gameMenu()">Все игры</button></div>'}d('Загадано число от 1 до '+v);return{tap:function(){var x=+$('gn').value;k++;d(x===n?'Угадали за '+k+' попыток!':x<n?x+': мало':x+': много')}}},
+fifteen:function(w){var a=seq(w*w),e=0,last=-1;for(var k=0;k<w*w*30;k++){var o=near(e,w).filter(function(i){return i!==last}),j=o[R_(o.length)];a[e]=a[j];a[j]=0;last=e;e=j}function d(){var ok=a.every(function(x,i){return x===(i+1)%(w*w)});board(w,a.map(function(x){return [x||'']}),ok?'Собрано!':'Расставьте числа по порядку')}d();return{tap:function(i){if(near(i,w).indexOf(e)<0)return;a[e]=a[i];a[i]=0;e=i;d()}}},
+lights:function(w){var a=seq(w*w).map(function(){return 0});function f(i){near(i,w).concat(i).forEach(function(j){a[j]^=1})}seq(w*2).forEach(function(){f(R_(w*w))});function d(){board(w,a.map(function(x){return ['',x?'#ffd23f':'']}),a.some(Boolean)?'Погасите все огни':'Победа!')}d();return{tap:function(i){f(i);d()}}},
+schulte:function(w){var a=mix(seq(w*w)),n=0,t=Date.now();function d(){board(w,a.map(function(x){return [x+1,x<n?'#8fce8f':'']}),n===w*w?'Готово за '+((Date.now()-t)/1000|0)+' с':'Найдите число '+(n+1))}d();return{tap:function(i){if(a[i]===n){n++;d()}}}},
+memory:function(p){var e='🍎🍌🍇🍓🍒🍋🍉🥝🍍🥕🌽🍄🐱🐶🦊🐸🐼🐵🦁🐷',a=mix(Array.from(e).slice(0,p).concat(Array.from(e).slice(0,p))),open=[],done={};function d(){board(Math.ceil(Math.sqrt(p*2)),a.map(function(x,i){return [done[i]||open.indexOf(i)>=0?x:'?']}),Object.keys(done).length===p*2?'Все пары найдены!':'Найдите пары')}d();return{tap:function(i){if(done[i]||open.indexOf(i)>=0)return;if(open.length===2)open=[];open.push(i);if(open.length===2&&a[open[0]]===a[open[1]]){done[open[0]]=done[open[1]]=1;open=[]}d()}}},
+mines:function(n){var w=n>15?10:8,m=null,o={},end='';function d(){board(w,seq(w*w).map(function(i){if(end&&m&&m[i])return ['💣'];if(!o[i])return ['','var(--line)'];return [near(i,w,1).filter(function(j){return m[j]}).length||'']}),end||'Откройте все клетки без мин')}function op(i){if(o[i])return;o[i]=1;if(!near(i,w,1).some(function(j){return m[j]}))near(i,w,1).forEach(op)}d();return{tap:function(i){if(end)return;if(!m){m={};mix(seq(w*w).filter(function(j){return j!==i})).slice(0,n).forEach(function(j){m[j]=1})}if(m[i])end='Мина! Попробуйте ещё';else{op(i);if(Object.keys(o).length===w*w-n)end='Победа!'}d()}}},
+ruby:function(w){var pos=R_(w*w),sc=0,left=30;function d(){board(w,seq(w*w).map(function(i){return [left&&i===pos?R:'']}),'Очки: '+sc+', осталось '+left+' с')}d();T=setInterval(function(){left--;if(!left)clearInterval(T);d()},1000);return{tap:function(i){if(left&&i===pos){sc++;pos=(i+1+R_(w*w-1))%(w*w);d()}}}},
+simon:function(n){var w=Math.ceil(Math.sqrt(n)),q=[],k=0,show=0,end=false;function d(l,m){board(w,seq(n).map(function(i){return ['',i===l?'#ffd23f':'var(--line)']}),m)}function next(){q.push(R_(n));k=0;show=1;var j=0,on=false;clearInterval(T);T=setInterval(function(){on=!on;if(on&&j<q.length)d(q[j++],'Запоминайте');else if(on){clearInterval(T);show=0;d(-1,'Повторите, уровень '+q.length)}else d(-1,'Запоминайте')},450)}next();return{tap:function(i){if(show||end)return;if(i!==q[k]){end=true;d(-1,'Ошибка. Пройдено уровней: '+(q.length-1))}else if(++k===q.length)next()}}},
+xo:function(w){var a=seq(w*w).map(function(){return ''}),need=Math.min(w,4),end='';function win(i,s){return [[1,0],[0,1],[1,1],[1,-1]].some(function(v){var n=1;[1,-1].forEach(function(g){for(var k=1;;k++){var x=i%w+v[0]*k*g,y=(i/w|0)+v[1]*k*g;if(x<0||y<0||x>=w||y>=w||a[y*w+x]!==s)break;n++}});return n>=need})}function d(){board(w,a.map(function(x){return [x]}),end||'Соберите '+need+' в ряд')}d();return{tap:function(i){if(end||a[i])return;a[i]='❌';if(win(i,'❌'))end='Вы победили!';else{var f=seq(w*w).filter(function(j){return !a[j]});if(f.length){var best=f.find(function(j){return win(j,'⭕')});if(best===undefined)best=f.find(function(j){return win(j,'❌')});if(best===undefined)best=f[R_(f.length)];a[best]='⭕';if(win(best,'⭕'))end='Победил компьютер'}if(!end&&a.every(Boolean))end='Ничья'}d()}}},
+g2048:function(w){var a=seq(w*w).map(function(){return 0});function add(){var f=seq(w*w).filter(function(i){return !a[i]});if(f.length)a[f[R_(f.length)]]=2}function d(){board(w,a.map(function(x){return [x||'',x?'hsl('+(50-Math.log2(x)*5)+',85%,75%)':'']}),'Соединяйте одинаковые числа',true)}add();add();d();return{tap:function(){},key:function(k){var moved=false;for(var l=0;l<w;l++){var ids=seq(w).map(function(j){return k===0?l*w+j:k===3?l*w+w-1-j:k===1?j*w+l:(w-1-j)*w+l}),v=ids.map(function(i){return a[i]}).filter(Boolean),r=[];for(var j=0;j<v.length;j++)if(v[j]===v[j+1]){r.push(v[j]*2);j++}else r.push(v[j]);ids.forEach(function(i,j){if(a[i]!==(r[j]||0))moved=true;a[i]=r[j]||0})}if(moved){add();d()}}}},
+train:function(sp){var w=10,body=[55],dir=1,p=23,end=false;function d(){board(w,seq(w*w).map(function(i){return [i===body[0]?'🚂':body.indexOf(i)>0?'🚃':i===p?'🧍':'']}),end?'Крушение! Пассажиров: '+(body.length-1):'Пассажиров: '+(body.length-1),true)}d();T=setInterval(function(){var h=body[0],x=h%w+(dir===1?1:dir===-1?-1:0),y=(h/w|0)+(dir===w?1:dir===-w?-1:0),n=y*w+x;if(x<0||y<0||x>=w||y>=w||body.indexOf(n)>=0){end=true;clearInterval(T)}else{body.unshift(n);if(n===p){var f=seq(100).filter(function(i){return body.indexOf(i)<0});p=f[R_(f.length)]}else body.pop()}d()},600-sp*45);return{tap:function(){},key:function(k){var n=[-1,-w,w,1][k];if(n!==-dir)dir=n}}},
+blocks:function(sp){var w=10,H=16,f=seq(w*H).map(function(){return 0}),P=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[1,1],[2,1]],[[1,0],[2,0],[0,1],[1,1]]],s,x,y,sc=0,end=false;
+function fit(q,X,Y){return q.every(function(c){var i=c[0]+X,j=c[1]+Y;return i>=0&&i<w&&j>=0&&j<H&&!f[j*w+i]})}function nw(){s=P[R_(7)];x=3;y=0;if(!fit(s,x,y)){end=true;clearInterval(T)}}
+function d(){var g=f.slice();if(!end)s.forEach(function(c){g[(c[1]+y)*w+c[0]+x]=1});board(w,g.map(function(v){return ['',v?'#d3103f':'']}),(end?'Конец. ':'')+'Линий: '+sc+'. ↑ поворот',true)}
+function step(){if(end)return;if(fit(s,x,y+1))y++;else{s.forEach(function(c){f[(c[1]+y)*w+c[0]+x]=1});for(var r=0;r<H;r++)if(f.slice(r*w,r*w+w).every(Boolean)){f.splice(r*w,w);f.unshift.apply(f,seq(w).map(function(){return 0}));sc++}nw()}d()}
+nw();d();T=setInterval(step,850-sp*70);return{tap:function(){},key:function(k){if(end)return;if(k===0&&fit(s,x-1,y))x--;if(k===3&&fit(s,x+1,y))x++;if(k===1){var m=Math.max.apply(0,s.map(function(c){return c[1]})),q=s.map(function(c){return [m-c[1],c[0]]});if(fit(q,x,y))s=q}if(k===2)step();else d()}}}
+};
+window.gamePlay=function(id,v){if(!access(DB.users[S.me]||{}))return render();stop();window.C_id=id;window.C_v=v;C=M[id](v);$('gameBox').scrollIntoView()};
+window.gameTap=function(i){if(C)C.tap(i)};window.gameKey=function(k){if(C&&C.key)C.key(k)};
+window.gameMenu=function(){stop();if($('gameBox'))$('gameBox').innerHTML=menu()};
+document.addEventListener('keydown',function(e){var k=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key);if(k>=0&&C&&C.key&&S.view==='game'){e.preventDefault();C.key(k)}});
+function view(){var u=DB.users[S.me]||{},h='<div class="pagehead"><h2>🎮 Игра</h2></div><section class="pcard" style="text-align:center">';
+ if(!S.guest&&!u.gameStart&&!modIsOwner())return h+'<p>Первые 3 дня бесплатно, потом 3 ♦️ в день.</p><button class="btn primary" onclick="gameTrial()">Начать бесплатный период</button></section>';
+ if(!access(u))return h+'<p>Бесплатные дни закончились. Доступ на 24 часа стоит 3 ♦️.</p><p>У вас: '+yanShow(S.me)+'</p><button class="btn primary" onclick="gamePay()">Заплатить 3 яна</button></section>';
+ return h+'<p class="like-hint">100 вариантов 12 игр. За игру яны не начисляются.</p><div id="gameBox">'+menu()+'</div></section>'}
+window.gameTrial=function(){var me=S.me;run(function(d){var u=d.users[me];if(!u.gameStart)u.gameStart=Date.now()})};
+window.gamePay=function(){var me=S.me;run(function(d){var u=d.users[me];if(y(u)<3)return{msg:'Нужно 3 яна'};u.yans=y(u)-3;u.gameUntil=Date.now()+DAY},'Доступ открыт на 24 часа')};
+var r0=render;render=function(){if(S.view!=='game'){stop();return r0.apply(this,arguments)}if(C&&$('gameBox')&&access(DB.users[S.me]||{}))return;stop();r0.apply(this,arguments);$('view').innerHTML=view()};
+var n0=navTo;navTo=function(v){if(v==='game'&&S.guest){S.view='game';render();return}return n0.apply(this,arguments)};
+setInterval(function(){['header nav','#bnav'].forEach(function(q){var n=document.querySelector(q);if(n&&!n.querySelector('[data-nav="game"]'))n.insertAdjacentHTML('beforeend','<button data-nav="game" onclick="navTo(\'game\')">🎮 Игра</button>')});document.querySelectorAll('[data-nav="shop"]').forEach(function(b){b.remove()})},1000);
+})();
+</script>
+<div id="playsBox" style="display:none;max-width:780px;margin:12px auto;padding:0 10px 90px"></div>
+<script>
+(function(){
+var R=null,ID=null,SHA=null,TAG=null,OFF=0,busy=false,list=[],KEEP=300000,tick=0,last='';
+var NAMES={xo:'❌ Крестики-нолики (4 в ряд)',memory:'🃏 Найди пару',race:'👀 Кто быстрее найдёт числа'};
+var box=document.getElementById('playsBox');
+function now(){return Date.now()+OFF}
+function url(path){return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+path}
+async function api(path,opt,tag){var h=ghHeaders();if(tag)h['If-None-Match']=tag;var r=await fetch(url(path)+(opt?'':'?ref='+encodeURIComponent(CONFIG.branch)),Object.assign({headers:h,cache:'no-store'},opt||{}));var d=Date.parse(r.headers.get('date'));if(d)OFF=d-Date.now();return r}
+async function read(id,tag){var r=await api('plays/'+id+'.json',null,tag);if(r.status===304)return 'same';if(r.status===404)return null;if(!r.ok)throw new Error('GitHub '+r.status);var j=await r.json();return {sha:j.sha,tag:r.headers.get('etag'),room:JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))))}}
+function write(id,room,sha){var b={message:'plays '+id,branch:CONFIG.branch,content:b64encode(JSON.stringify(room))};if(sha)b.sha=sha;return api('plays/'+id+'.json',{method:'PUT',body:JSON.stringify(b)})}
+function erase(id,sha){return api('plays/'+id+'.json',{method:'DELETE',body:JSON.stringify({message:'plays end '+id,branch:CONFIG.branch,sha:sha})})}
+function expired(r){return now()-(r.hostLeft||r.hostSeen)>KEEP}
+async function change(fn){if(!ID||busy)return;busy=true;try{for(var i=0;i<4;i++){var x=await read(ID);if(!x||expired(x.room)){if(x)await erase(ID,x.sha);close_('Партия закончена, данные удалены');break}if(fn(x.room)===false){R=x.room;break}var w=await write(ID,x.room,x.sha);if(w.ok){R=x.room;TAG=null;break}if(w.status!==409&&w.status!==422)throw new Error('GitHub '+w.status)}}catch(e){toast('Нет связи: '+e.message)}busy=false;draw()}
+function close_(m){ID=R=TAG=null;if(m)toast(m);load()}
+async function load(){if(!S.me||S.guest)return draw();try{var r=await api('plays'),a=r.ok?await r.json():[],out=[];for(var f of a.filter(function(f){return /\.json$/.test(f.name)}).slice(0,30)){var id=f.name.slice(0,-5),x=await read(id);if(!x)continue;if(expired(x.room)){await erase(id,x.sha);continue}if(x.room.invited.indexOf(S.me)>=0)out.push(x.room)}list=out}catch(e){toast('Не удалось загрузить партии')}draw()}
+function rnd(n){return Array.from({length:n},function(_,i){return i}).sort(function(){return Math.random()-.5})}
+function fresh(g){if(g==='xo')return {cells:Array(100).fill(''),turn:0,end:''};if(g==='race')return {cells:rnd(36).map(function(n){return n+1}),next:1,score:{}};var e=Array.from('🍎🍌🍇🍓🍒🍋🍉🥝🍍🥕🌽🍄');return {cells:rnd(24).map(function(i){return e[i%12]}),open:[],done:{},turn:0,score:{}}}
+function move(i){var me=S.me;change(function(r){var s=r.state,k=r.members.indexOf(me);if(k<0)return false;
+ if(r.game==='race'){if(s.cells[i]!==s.next)return false;s.next++;s.score[me]=(s.score[me]||0)+1;return}
+ if(r.members[s.turn%r.members.length]!==me){toast('Сейчас не ваш ход');return false}
+ if(r.game==='xo'){if(s.end||s.cells[i])return false;s.cells[i]=me;var win=[[1,0],[0,1],[1,1],[1,-1]].some(function(v){var n=1;[1,-1].forEach(function(g){for(var t=1;t<4;t++){var x=i%10+v[0]*t*g,y=(i/10|0)+v[1]*t*g;if(x<0||y<0||x>9||y>9||s.cells[y*10+x]!==me)break;n++}});return n>=4});if(win)s.end=me;else s.turn=(k+1)%r.members.length;return}
+ if(s.open.length===2)s.open=[];if(s.done[i]||s.open.indexOf(i)>=0)return false;s.open.push(i);if(s.open.length===2){var a=s.open[0];if(s.cells[a]===s.cells[i]){s.done[a]=s.done[i]=1;s.score[me]=(s.score[me]||0)+1;s.open=[]}else s.turn=(k+1)%r.members.length}})}
+function btn(t,a,cls){return '<button class="btn '+(cls||'outline')+'" onclick="'+a+'">'+t+'</button>'}
+function draw(){var h='';if(S.guest)h='<section class="pcard"><h3>Онлайн-игры</h3><p>Чтобы играть вместе, создайте аккаунт. Офлайн-игры открыты без ограничений.</p>'+btn('Создать аккаунт',"openGuestAuth('profile')",'primary')+'</section>';
+ else if(!ID){h='<section class="pcard"><h3>Онлайн-игры</h3><div class="yp">'+Object.keys(NAMES).map(function(g){return btn('Создать: '+NAMES[g],"playsNew('"+g+"')")}).join('')+'</div>'+list.map(function(r){return '<div class="yp">@'+esc(r.host)+': '+NAMES[r.game]+btn(r.host===S.me?'Вернуться':'Войти',"playsJoin('"+esc(r.id)+"')",'primary')+'</div>'}).join('')+btn('Обновить список','playsLoad()')+'</section>'}
+ else if(R){var s=R.state,host=R.host===S.me,w=R.game==='xo'?10:6,turn=R.members[s.turn%R.members.length];
+  var info=R.hostLeft||now()-R.hostSeen>60000?'Владелец вышел. Партия хранится 5 минут.':R.game==='race'?'Найдите число '+(s.next>36?'(всё найдено)':s.next):s.end?'Победил @'+esc(s.end):'Ходит @'+esc(turn||'');
+  var marks=['❌','⭕','🔺','⭐','🟦','🟢'];
+  h='<section class="pcard" style="text-align:center"><h3>'+NAMES[R.game]+'</h3><p>'+info+'</p><p>'+R.members.map(function(m,k){return (R.game==='xo'?marks[k%6]:'')+' @'+esc(m)+(s.score?': '+(s.score[m]||0):'')}).join(', ')+'</p><div style="display:grid;grid-template-columns:repeat('+w+',1fr);gap:2px;max-width:360px;margin:auto">'+s.cells.map(function(c,i){var t=R.game==='xo'?(c?marks[Math.max(0,R.members.indexOf(c))%6]:''):R.game==='race'?c:(s.done[i]||s.open.indexOf(i)>=0?c:'?');return '<button onclick="playsMove('+i+')" style="aspect-ratio:1;padding:0;min-width:0;border:1px solid var(--line);border-radius:4px;background:'+(R.game==='race'&&c<s.next?'#8fce8f':'transparent')+'">'+t+'</button>'}).join('')+'</div>'+(host?'<div class="yp"><input id="pInv" placeholder="@username" style="width:160px">'+btn('Пригласить','playsInvite()','primary')+btn('Новый раунд','playsReset()')+btn('Завершить и удалить','playsEnd()')+'</div><p class="like-hint">Приглашены: '+R.invited.map(esc).join(', ')+'</p>':'')+btn('Выйти','playsLeave()')+'</section>'}
+ if(h!==last){var v=(document.getElementById('pInv')||{}).value;box.innerHTML=last=h;if(v&&document.getElementById('pInv'))document.getElementById('pInv').value=v}}
+window.playsLoad=load;window.playsMove=move;
+window.playsNew=async function(g){var id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),r={id:id,host:S.me,game:g,members:[S.me],invited:[S.me],hostSeen:now(),hostLeft:0,state:fresh(g)};try{var w=await write(id,r);if(!w.ok)throw new Error(w.status);ID=id;R=r;TAG=null;draw()}catch(e){toast('Не удалось создать партию: '+e.message)}};
+window.playsJoin=function(id){ID=id;var me=S.me;change(function(r){if(r.invited.indexOf(me)<0)return false;if(r.members.indexOf(me)<0)r.members.push(me);if(r.host===me){r.hostLeft=0;r.hostSeen=now()}})};
+window.playsInvite=function(){var n=document.getElementById('pInv').value.trim().replace(/^@/,'').toLowerCase();if(!DB.users[n])return toast('Пользователь не найден');change(function(r){if(r.host!==S.me||r.invited.indexOf(n)>=0)return false;r.invited.push(n)}).then(function(){document.getElementById('pInv').value='';saveDB(function(d){sysNotifyIn(d,n,'@'+S.me+' приглашает вас в игру. Откройте вкладку «Игра».')}).catch(function(){})})};
+window.playsReset=function(){change(function(r){r.state=fresh(r.game)})};
+window.playsEnd=async function(){try{var x=await read(ID);if(x){var d=await erase(ID,x.sha);if(!d.ok)throw new Error(d.status)}close_('Партия удалена')}catch(e){toast('Не удалось удалить: '+e.message)}};
+window.playsLeave=async function(){var me=S.me;await change(function(r){if(r.host===me)r.hostLeft=now();else r.members=r.members.filter(function(m){return m!==me})});close_()};
+var shown=false,who=null;
+setInterval(async function(){var on=S.view==='game'&&(S.me||S.guest);box.style.display=on?'block':'none';if(S.me!==who){who=S.me;ID=R=null;list=[];shown=false}if(!on){shown=false;return}if(!shown){shown=true;if(!ID)load();else draw()}
+ if(!ID||busy||++tick%5)return;try{var x=await read(ID,TAG);if(x===null)return close_('Партия закончена, данные удалены');if(x!=='same'){R=x.room;TAG=x.tag}if(!R)return;if(expired(R)){var y=await read(ID);if(y&&expired(y.room))await erase(ID,y.sha);return close_('Владелец не вернулся. Партия удалена')}if(R.host===S.me&&now()-R.hostSeen>30000)await change(function(r){r.hostSeen=now();r.hostLeft=0});draw()}catch(e){}},1000);
 })();
 </script>
 </body>

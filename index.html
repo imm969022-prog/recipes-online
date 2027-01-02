@@ -8599,7 +8599,7 @@ if(typeof modShowTab==='function'){
   window.submitUserReport=function(target){var reason=((byId('userReportReason')||{}).value||'').trim();if(reason.length<5){toast('Укажите причину (минимум 5 символов)');return;}var report={id:'r'+Date.now(),from:S.me,to:target,reason:reason,created:new Date().toISOString(),status:'new'};optSave(function(d){d.reports=d.reports||[];d.reports.push(report);var c=getChat(d,chatKey(BOT,MOD_OWNER));c.users=c.users||[BOT,MOD_OWNER];c.msgs=c.msgs||[];c.msgs.push({id:'m'+Date.now(),from:BOT,text:'⚑ Новая жалоба от @'+S.me+' на @'+target+'\nПричина: '+reason,reportId:report.id,created:new Date().toISOString()});}).then(function(){closeModal();toast('Жалоба отправлена владельцу.');}).catch(function(e){toast('Не удалось отправить жалобу: '+e.message);});};
   // Owner-only read-only report listing in the notification bot chat; no automated sanctions/actions.
   var oldViewChat2=window.viewChat;
-  if(typeof oldViewChat2==='function')window.viewChat=function(){oldViewChat2();if(S.chat!==BOT||!modIsOwner())return;var col=document.querySelector('.chatCol.open');if(!col)return;var rs=DB.reports||[];if(!rs.length)return;var box=document.createElement('div');box.className='post-full';box.style.margin='10px';box.innerHTML='<h3>⚑ Жалобы пользователей</h3>'+rs.slice().reverse().map(function(r){return '<div class="report-box"><b>@'+escH(r.from)+' → @'+escH(r.to)+'</b><div class="like-hint">'+escH(r.created)+'</div><p>'+escH(r.reason)+'</p><small>Только просмотр · никаких автоматических действий</small></div>';}).join('');var chatbox=col.querySelector('#chatBox');if(chatbox)chatbox.parentNode.insertBefore(box,chatbox.nextSibling);};
+  if(typeof oldViewChat2==='function')window.viewChat=function(){oldViewChat2();if(S.chat!==BOT||!modIsOwner())return;var col=document.querySelector('.chatCol.open');if(!col)return;var rs=DB.reports||[];if(!rs.length)return;var box=document.createElement('div');box.className='post-full';box.style.margin='10px';box.innerHTML='<details><summary style="font-weight:800;cursor:pointer">⚑ Жалобы пользователей ('+rs.length+')</summary>'+rs.slice().reverse().map(function(r){return '<div class="report-box"><b>@'+escH(r.from)+' → @'+escH(r.to)+'</b><div class="like-hint">'+escH(r.created)+'</div><p>'+escH(r.reason)+'</p><small>Только просмотр · никаких автоматических действий</small></div>';}).join('')+'</details>';var chatbox=col.querySelector('#chatBox');if(chatbox)chatbox.parentNode.insertBefore(box,chatbox.nextSibling);};
   // Remove call controls from any profile card and chat header after render.
   document.addEventListener('click',function(e){var a=e.target.closest('button');if(a&&/Позвонить|Звонок/.test(a.textContent||'')){e.preventDefault();e.stopPropagation();toast('Звонки отключены.');}},true);
 
@@ -14195,5 +14195,11 @@ setInterval(async function(){var on=S.view==='game'&&(S.me||S.guest);box.style.d
  if(!ID||busy||++tick%5)return;try{var x=await read(ID,TAG);if(x===null)return close_('Партия закончена, данные удалены');if(x!=='same'){R=x.room;TAG=x.tag}if(!R)return;if(expired(R)){var y=await read(ID);if(y&&expired(y.room))await erase(ID,y.sha);return close_('Владелец не вернулся. Партия удалена')}if(R.host===S.me&&now()-R.hostSeen>30000)await change(function(r){r.hostSeen=now();r.hostLeft=0});draw()}catch(e){}},1000);
 })();
 </script>
+<style>
+.chatCol.open:has(.notify-mobile-wrap){overflow-y:auto!important}
+.chatCol.open:has(.notify-mobile-wrap)>*{flex-shrink:0!important}
+.chatCol.open:has(.notify-mobile-wrap) .chatbox{flex:0 0 auto!important;height:38vh!important;min-height:180px!important;overscroll-behavior:auto!important}
+.chatCol.open .notify-composer{max-height:none!important;overflow:visible!important}
+</style>
 </body>
 </html>
